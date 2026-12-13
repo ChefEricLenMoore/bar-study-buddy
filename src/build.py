@@ -1,8 +1,9 @@
 import json, sys, os
+HERE = os.path.dirname(os.path.abspath(__file__))
 src = sys.argv[1]; out = sys.argv[2]; mbe_path = sys.argv[3] if len(sys.argv) > 3 else ''
 t = open(src, encoding='utf-8').read()
 fc = open('/mnt/project-files/bar-flashcards/California Bar Essay Flashcards.html', encoding='utf-8').read()
-essays = json.load(open('/home/user/sb/essays.json', encoding='utf-8'))
+essays = json.load(open(os.path.join(HERE, 'essays.json'), encoding='utf-8'))
 mbe = json.load(open(mbe_path, encoding='utf-8')) if mbe_path and os.path.exists(mbe_path) else []
 mbe = [{k: q[k] for k in ('id','subject','topic','stem','choices','answer','explanation','why','rule') if k in q} for q in mbe]
 import datetime
@@ -35,6 +36,10 @@ def ld(n, d):
     f = X + n
     return json.load(open(f, encoding='utf-8')) if os.path.exists(f) else d
 t = t.replace("/*__PT__*/[]", js(ld('performance-tests.json', []))).replace("/*__MPRE__*/[]", js(ld('mpre-questions.json', []))).replace("/*__CHECKLISTS__*/[]", js(ld('issue-checklists.json', []))).replace("/*__PTGUIDE__*/null", js(ld('pt-guide.json', None))).replace("/*__MPRERULES__*/null", js(ld('mpre-rules.json', None)))
+fb = os.path.join(HERE, 'firebase.json')   # {"projectId": "...", "apiKey": "..."} turns on Sync my devices
+sync = json.load(open(fb)) if os.path.exists(fb) else None
+if sync: sync = {'projectId': sync['projectId'], 'apiKey': sync['apiKey']}
+t = t.replace("/*__SYNC__*/null", js(sync))
 t = t.replace("/*__ESSAYS__*/[]", js(essays)).replace("/*__MBE__*/[]", js(mbe)).replace("/*__FLASHCARDS__*/''", js(fc))
 open(out, 'w', encoding='utf-8').write(t)
 print(out, len(t)//1024, 'KB', len(essays), 'essays', len(mbe), 'mbe')
@@ -44,5 +49,5 @@ import re
 if os.path.basename(out) == 'index.html':
     ver = re.search(r"APP_VERSION = '([^']+)'", t).group(1)
     d = os.path.dirname(out)
-    open(os.path.join(d, 'sw.js'), 'w').write(open('/home/user/sb/sw.template.js').read().replace('__VERSION__', ver + '-' + datetime.date.today().isoformat()))
+    open(os.path.join(d, 'sw.js'), 'w').write(open(os.path.join(HERE, 'sw.template.js')).read().replace('__VERSION__', ver + '-' + datetime.date.today().isoformat()))
     json.dump({'version': ver, 'date': datetime.date.today().isoformat(), 'notes': sys.argv[4] if len(sys.argv) > 4 else ''}, open(os.path.join(d, 'version.json'), 'w'))

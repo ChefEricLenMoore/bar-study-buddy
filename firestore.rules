@@ -1,0 +1,17 @@
+rules_version = '2';
+// Rules for Paulina's Study Buddy sync. Each synced group of devices has one document in "sync",
+// named by a 64-character hash of its private sync code. Documents hold only encrypted text.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /sync/{slot} {
+      // Read one slot only if you already know its name (no listing, so slots can't be found).
+      allow get: if slot.size() == 64;
+      allow create, update: if slot.size() == 64
+        && request.resource.data.keys().hasOnly(['v', 'at', 'd', 'iv', 'moved'])
+        && request.resource.data.d is string && request.resource.data.d.size() < 900000
+        && request.resource.data.iv is string && request.resource.data.iv.size() < 64;
+      allow list, delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
