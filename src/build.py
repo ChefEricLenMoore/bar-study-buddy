@@ -30,6 +30,11 @@ PATCH = """<style id="sb-phone">
 k = fc.rindex('</body>'); fc = fc[:k] + PATCH + fc[k:]
 t = t.replace('/*__BUILD_DATE__*/', datetime.date.today().isoformat())
 def js(o): return json.dumps(o, ensure_ascii=False).replace('</', '<\\/').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
+X = '/mnt/project-files/bar-extras/'
+def ld(n, d):
+    f = X + n
+    return json.load(open(f, encoding='utf-8')) if os.path.exists(f) else d
+t = t.replace("/*__PT__*/[]", js(ld('performance-tests.json', []))).replace("/*__MPRE__*/[]", js(ld('mpre-questions.json', []))).replace("/*__CHECKLISTS__*/[]", js(ld('issue-checklists.json', []))).replace("/*__PTGUIDE__*/null", js(ld('pt-guide.json', None))).replace("/*__MPRERULES__*/null", js(ld('mpre-rules.json', None)))
 t = t.replace("/*__ESSAYS__*/[]", js(essays)).replace("/*__MBE__*/[]", js(mbe)).replace("/*__FLASHCARDS__*/''", js(fc))
 open(out, 'w', encoding='utf-8').write(t)
 print(out, len(t)//1024, 'KB', len(essays), 'essays', len(mbe), 'mbe')

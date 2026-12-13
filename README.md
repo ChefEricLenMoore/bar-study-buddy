@@ -1,6 +1,6 @@
 # Paulina's Study Buddy
 
-A California Bar Exam study app: 246 rule flashcards with spaced repetition, 158 MBE practice questions, 13 original timed essay questions with a copy-paste grading prompt for ChatGPT or Gemini, a countdown study plan, and a progress dashboard.
+A California Bar Exam study app: 246 rule flashcards with spaced repetition, 158 MBE practice questions, 79 MPRE questions, 13 original timed essay questions, 3 Performance Tests, 13 issue checklists with a copy-paste grading prompt for ChatGPT or Gemini, a countdown study plan, and a progress dashboard.
 
 **Open it:** https://chefericlenmoore.github.io/bar-study-buddy/
 
@@ -12,4 +12,4 @@ Made by Eric Moore · ELM Creative Productions. Study content was written with C
 
 ## Files
 - `index.html` – the whole app (built). `sw.js`, `manifest.webmanifest`, icons, `version.json` – install/offline/update support.
-- `src/` – build sources: `template.html` (app code), `essays.json` (essay questions + grader checklists), `build.py` (combines template, flashcards, MBE and essays into `index.html`).
+- `src/` – build sources: `template.html` (app code), `essays.json` (essay questions + grader checklists), `build.py` (combines template, flashcards, MBE, essays and the bar-extras data (PTs, MPRE, checklists) into `index.html`).
