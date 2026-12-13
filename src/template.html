@@ -452,6 +452,10 @@ body.cardsmode main{padding:.5rem;max-width:none}body.cardsmode footer{display:n
       <h3>Updates</h3>
       <p class="small">Version <b id="verTxt"></b>. When Eric adds new questions, the installed app picks them up by itself the next time you open it online, and your progress stays. If you use a downloaded copy of the file instead, this button tells you when a newer one is ready.</p>
       <div class="row"><button id="updBtn">🔄 Check for updates</button><span class="msg" id="updMsg"></span></div>
+      <h3>Law changes</h3>
+      <p class="small muted">Rules that changed since your Study Buddy was made. Cards and questions that were fixed say <b>🆕 UPDATED</b>.</p>
+      <div id="lawList" class="small"></div>
+      <div class="row"><button id="lawBtn">📰 Show what's new</button></div>
     </div>
   </div>
 </section>
@@ -469,14 +473,36 @@ body.cardsmode main{padding:.5rem;max-width:none}body.cardsmode footer{display:n
   </div>
 </div>
 
+<div class="modal hidden" id="newsModal" role="dialog" aria-modal="true" aria-labelledby="newsH">
+  <div class="card stack" style="max-height:90vh;overflow:auto">
+    <h2 id="newsH">📰 What's new: the law changed</h2>
+    <p class="small muted">Your Study Buddy was updated so it teaches the current rules. Older outlines and practice books may still show the old version.</p>
+    <div id="newsBody"></div>
+    <div class="row"><button class="primary" id="newsOk">Got it</button></div>
+  </div>
+</div>
+
 <script>
+// ===================== LAW CHANGES (add new ones at the top) =====================
+// Each entry shows once in the "What's new" box after the update, and stays listed under Setup > Law changes.
+const LAW_UPDATES = [
+  {v: '1.3.1', date: 'Dec 1, 2026', subject: 'Evidence', title: 'Prior inconsistent statements (FRE 801(d)(1)(A))',
+   before: 'Under the federal rules, a witness\'s earlier statement that conflicts with their trial testimony counted as proof only if it was made under oath at a trial, hearing, deposition or grand jury.',
+   now: 'Any earlier inconsistent statement counts as proof, as long as the witness testifies and can be cross-examined about it. This is now the same as California (Evidence Code 1235).',
+   where: 'Flashcard "Hearsay exemptions under the FRE", one Evidence MBE question, and the Evidence essay checklist.'},
+  {v: '1.3.1', date: 'June 1, 2026', subject: 'Professional Responsibility', title: 'California Rule 7.3: solicitation in restraining order cases',
+   before: 'No special rule.',
+   now: 'A lawyer may not solicit a person named as the respondent in a petition for an ex parte domestic violence restraining order before that person is served, unless they are a current or former client.',
+   where: 'Flashcard "Advertising and solicitation".'}
+];
+
 // ===================== DATA (filled in by the build) =====================
 const JURIS = {
   CA: {name: 'California', short: 'CA', exam: 'California Bar Exam', essayMinutes: 60,
     glance: 'Day 1: five 1-hour essays + one 90-minute Performance Test. Day 2: 200 MBE questions. Written and MBE count 50% each. Passing: 1390 of 2000. Graders score each essay 40–100 in 5-point steps.',
     essaySubjects: ['Business Associations','Civil Procedure','Community Property','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Professional Responsibility','Real Property','Remedies','Torts','Trusts','Wills & Succession']}
 };
-const APP_VERSION = '1.3.0', CONTENT_DATE = '/*__BUILD_DATE__*/';
+const APP_VERSION = '1.3.1', CONTENT_DATE = '/*__BUILD_DATE__*/';
 const HOME_URL = 'https://chefericlenmoore.github.io/bar-study-buddy/';
 const UPDATE_URL = HOME_URL + 'version.json';   // {version, date, notes}
 const HOSTED = /^https?:/.test(location.protocol);
@@ -922,6 +948,16 @@ function updatesInit(){ const v = APP_VERSION + ' (content ' + CONTENT_DATE + ')
     add('manifest', 'manifest.webmanifest'); add('apple-touch-icon', 'icon-192.png');
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => { swReg = r;
       r.addEventListener('updatefound', () => { const w = r.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) showUpdateBar(); }); }); }).catch(() => {}); } }
+function lawHtml(list){ return list.map(u => `<div class="card" style="margin:.5rem 0;padding:.8rem 1rem"><b>${esc(u.subject)}: ${esc(u.title)}</b> <span class="muted small">(changed ${esc(u.date)})</span>
+  <p class="small" style="margin:.4rem 0 .2rem"><b>Before:</b> ${esc(u.before)}</p><p class="small" style="margin:.2rem 0"><b>Now:</b> ${esc(u.now)}</p>
+  <p class="small muted" style="margin:.2rem 0 0">Fixed in: ${esc(u.where)}</p></div>`).join(''); }
+function lawInit(){ const newer = (a, b) => String(a).localeCompare(String(b), undefined, {numeric: true}) > 0;
+  $('lawList').innerHTML = LAW_UPDATES.length ? lawHtml(LAW_UPDATES) : '<p class="muted">No law changes yet.</p>';
+  const open = list => { $('newsBody').innerHTML = lawHtml(list); $('newsModal').classList.remove('hidden'); };
+  $('lawBtn').onclick = () => open(LAW_UPDATES);
+  $('newsOk').onclick = () => { $('newsModal').classList.add('hidden'); ls.set('sb_lawSeen', APP_VERSION); };
+  const seen = ls.get('sb_lawSeen') || '0'; const fresh = LAW_UPDATES.filter(u => newer(u.v, seen));
+  if (fresh.length) open(fresh); }
 function showUpdateBar(){ if ($('updBar')) return; const d = document.createElement('div'); d.id = 'updBar'; d.className = 'notice';
   d.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;box-shadow:0 4px 20px rgba(0,0,0,.2);display:flex;gap:.6rem;align-items:center';
   d.innerHTML = '✨ A new version of your Study Buddy is ready. <button class="primary">Reload</button>'; d.querySelector('button').onclick = () => { if (E) saveDraft(); location.reload(); }; document.body.appendChild(d); }
@@ -1073,7 +1109,7 @@ function syncInit(){ syncDraw();
   window.addEventListener('online', () => syncRun('online')); }
 
 // ===================== START =====================
-(function start(){ if (!ls.get('bar_juris')) ls.set('bar_juris', J()); setEasy(!!S.profile.easy); header(); setupInit(); mbeInit(); renderEssayList();
+(function start(){ if (!ls.get('bar_juris')) ls.set('bar_juris', J()); setEasy(!!S.profile.easy); header(); setupInit(); mbeInit(); renderEssayList(); lawInit();
   lastSeen = fcSeenTotal();
   const t = ls.get('sb_tab'); showTab(['today','plan','pt','cards','mbe','essays','progress','setup'].includes(t) ? t : 'today');
   const oe = ls.get('sb_openEssay'); if (t === 'essays' && oe && findEssay(oe)) openEssay(oe);
