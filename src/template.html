@@ -405,7 +405,7 @@ body.cardsmode main{padding:.5rem;max-width:none}body.cardsmode footer{display:n
     </div>
     <div class="card stack">
       <h2>Back up and restore</h2>
-      <p>Your progress (flashcards, MBE answers, essays and scores) is saved in this browser on this device. It is not sent anywhere.</p>
+      <p>Your progress (flashcards, MBE answers, essays and scores) is saved in this browser on this device. It is only sent anywhere if you turn on <b>Sync my devices</b> below, and then only locked (encrypted).</p>
       <p><b>Back up once a week</b>, and before clearing your browser history. To move to another computer, phone or tablet: back up here, send the file to yourself (email or cloud drive), then open the Study Buddy there and press Restore.</p>
       <div class="row"><button class="primary" id="backupBtn">💾 Back up my progress</button><button id="restoreBtn">📂 Restore from a backup</button><input type="file" id="restoreFile" accept=".json,application/json" class="hidden"></div>
       <label class="chk"><input type="checkbox" id="mergeRestore" checked> <span>When restoring, <b>combine</b> with what's on this device (keeps the newest of each). Uncheck to replace everything.</span></label>
@@ -413,6 +413,26 @@ body.cardsmode main{padding:.5rem;max-width:none}body.cardsmode footer{display:n
       <span class="msg" id="bkMsg"></span>
       <h3>Start over</h3>
       <button class="danger" id="resetBtn">Erase all progress on this device</button>
+    </div>
+    <div class="card stack" id="syncCard">
+      <h2>☁ Sync my devices</h2>
+      <p>Keep your laptop, phone and tablet up to date with each other. Turn sync on here, then type the same <b>sync code</b> on your other devices once. After that, your progress moves between them by itself whenever you're online.</p>
+      <p class="small muted">Your progress is locked (encrypted) on this device with your sync code before it leaves. The storage server only sees scrambled text, and nobody can read it without the code. No account or password needed.</p>
+      <div id="syncOff">
+        <div class="row"><button class="primary" id="syncNew">Turn on sync (make a code)</button><button id="syncHave">I have a code</button></div>
+        <div class="row hidden" id="syncJoinRow" style="margin-top:.6rem"><input type="text" id="syncCodeIn" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" style="font:600 1.05rem ui-monospace,Consolas,monospace;letter-spacing:.06em;width:17rem;max-width:100%"><button class="primary" id="syncJoin">Link this device</button></div>
+      </div>
+      <div id="syncOn" class="hidden stack">
+        <div>Your sync code: <b id="syncCodeShow" style="white-space:nowrap;font:700 1.15rem ui-monospace,Consolas,monospace;letter-spacing:.06em"></b> <button id="syncCopy">Copy</button> <button id="syncLink">Copy a link for my other device</button></div>
+        <div class="small muted">Keep this code private, like a password. On another device, open your Study Buddy, go to Setup › Sync my devices › "I have a code".</div>
+        <label>This device's name <input type="text" id="syncName" maxlength="30" style="width:12rem"></label>
+        <div class="row"><button class="primary" id="syncNow">🔄 Sync now</button><span id="syncStatus" class="small"></span></div>
+        <div id="syncDevices"></div>
+        <details><summary class="small">More options</summary>
+          <div class="row" style="margin-top:.5rem"><button id="syncRekey">Make a new code (if the old one got out)</button><button class="danger" id="syncStop">Turn off sync on this device</button></div>
+        </details>
+      </div>
+      <span class="msg" id="syncMsg"></span>
     </div>
     <div class="card">
       <h2>Install it on your phone, tablet or laptop</h2>
@@ -436,7 +456,7 @@ body.cardsmode main{padding:.5rem;max-width:none}body.cardsmode footer{display:n
   </div>
 </section>
 </main>
-<footer>Paulina's Study Buddy · version <span id="verFoot"></span> · works offline · your progress stays on this device</footer>
+<footer>Paulina's Study Buddy · version <span id="verFoot"></span> · works offline · your progress stays on your devices</footer>
 
 <div class="modal hidden" id="ownModal" role="dialog" aria-modal="true" aria-labelledby="ownH">
   <div class="card stack">
@@ -456,7 +476,7 @@ const JURIS = {
     glance: 'Day 1: five 1-hour essays + one 90-minute Performance Test. Day 2: 200 MBE questions. Written and MBE count 50% each. Passing: 1390 of 2000. Graders score each essay 40–100 in 5-point steps.',
     essaySubjects: ['Business Associations','Civil Procedure','Community Property','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Professional Responsibility','Real Property','Remedies','Torts','Trusts','Wills & Succession']}
 };
-const APP_VERSION = '1.2.0', CONTENT_DATE = '/*__BUILD_DATE__*/';
+const APP_VERSION = '1.3.0', CONTENT_DATE = '/*__BUILD_DATE__*/';
 const HOME_URL = 'https://chefericlenmoore.github.io/bar-study-buddy/';
 const UPDATE_URL = HOME_URL + 'version.json';   // {version, date, notes}
 const HOSTED = /^https?:/.test(location.protocol);
@@ -545,7 +565,9 @@ function renderToday(){ header(); const n = S.profile.name || 'Paulina', h = new
   if (pT) steps.push({done: doneFor(today(), 'pt'), t: 'Performance Test', s: pT.t, b: PTS.length ? 'Open PTs' : 'See plan', go: () => showTab(PTS.length ? 'pt' : 'plan')});
   else steps.push({done: weekEss >= S.profile.weeklyEssays || doneFor(today(), 'essay'), t: eT ? `Timed essay: ${eT.subj}` : 'Essay (optional today)', s: `This week: ${weekEss} of ${S.profile.weeklyEssays} essays.` + (eT ? '' : ` Suggested: ${sug ? sug.s : 'any subject'}.`),
     b: 'Write it', go: () => eT ? studyEssay(eT.subj) : (showTab('essays'), sug && openEssay(sug.id))});
-  steps.push({done: bkDays !== null && bkDays < 7, t: 'Back up your progress', s: bkDays === null ? 'Not backed up yet. It takes one click.' : bkDays < 7 ? `Last backup ${bkDays === 0 ? 'today' : bkDays + ' day' + (bkDays === 1 ? '' : 's') + ' ago'}.` : `Last backup ${bkDays} days ago. Time for a new one.`, b: 'Back up', go: () => backup()});
+  const sc = (typeof syncCfg === 'function') && syncCfg(), synced = sc && sc.last && (Date.now() - new Date(sc.last)) < 2 * 86400e3;
+  if (synced) steps.push({done: true, t: 'Your devices are synced', s: 'Last synced ' + new Date(sc.last).toLocaleString([], {weekday: 'short', hour: 'numeric', minute: '2-digit'}) + '. A backup file now and then is still a good idea.', b: 'Back up', go: () => backup()});
+  else steps.push({done: bkDays !== null && bkDays < 7, t: 'Back up your progress', s: bkDays === null ? 'Not backed up yet. It takes one click.' : bkDays < 7 ? `Last backup ${bkDays === 0 ? 'today' : bkDays + ' day' + (bkDays === 1 ? '' : 's') + ' ago'}.` : `Last backup ${bkDays} days ago. Time for a new one.`, b: 'Back up', go: () => backup()});
   $('plan').innerHTML = steps.map((x, k) => `<li class="${x.done ? 'done' : ''}"><span class="n">${x.done ? '✓' : k + 1}</span><span class="txt"><b>${esc(x.t)}</b><span class="small muted">${esc(x.s)}</span></span><button data-k="${k}" ${x.off ? 'disabled' : ''}>${esc(x.b)}</button></li>`).join('');
   $('plan').querySelectorAll('button').forEach(b => b.addEventListener('click', () => steps[+b.dataset.k].go()));
   // calendar
@@ -907,7 +929,7 @@ function showLastBackup(){ $('lastBackup').textContent = S.lastBackup ? 'Last ba
 const OURS = k => /^(sb_|bar_|fc_)/.test(k);
 function download(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
 function backup(){ S.lastBackup = now(); save(); const data = {app: 'study-buddy', version: 1, saved: now(), keys: {}};
-  for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (OURS(key)) data.keys[key] = localStorage.getItem(key); }
+  for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (OURS(key) && key !== SYNC_KEY) data.keys[key] = localStorage.getItem(key); }
   download(new Blob([JSON.stringify(data)], {type: 'application/json'}), `${(S.profile.name || 'Paulina').replace(/\W+/g, '')}-study-buddy-backup-${today()}.json`);
   $('bkMsg').textContent = '✔ Backup saved to your Downloads folder.'; showLastBackup(); if (current === 'today') renderToday(); }
 $('backupBtn').onclick = backup;
@@ -929,8 +951,8 @@ $('restoreFile').addEventListener('change', ev => { const f = ev.target.files[0]
       else if (d.app === 'bar-flashcards' && d.srs) keys = {['bar_srs|' + (d.juris || 'CA')]: JSON.stringify(d.srs), ['fc_missed|' + (d.juris || 'CA')]: JSON.stringify(d.missed || {})};
       else throw 0;
       const merge = $('mergeRestore').checked;
-      if (!merge) { const del = []; for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (OURS(key)) del.push(key); } del.forEach(k => ls.del(k)); }
-      for (const [k, v] of Object.entries(keys)) {
+      if (!merge) { const del = []; for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (OURS(key) && key !== SYNC_KEY) del.push(key); } del.forEach(k => ls.del(k)); }
+      for (const [k, v] of Object.entries(keys)) { if (k === SYNC_KEY) continue;
         if (merge && k === KEY && ls.get(KEY)) { ls.set(KEY, JSON.stringify(mergeState(JSON.parse(ls.get(KEY)), JSON.parse(v)))); }
         else if (merge && k.startsWith('bar_srs') && ls.get(k)) { ls.set(k, JSON.stringify(mergeSrs(JSON.parse(ls.get(k)), JSON.parse(v)))); }
         else if (merge && ls.get(k) !== null && !k.startsWith('fc_missed')) { /* keep this device's setting */ }
@@ -942,6 +964,114 @@ let resetArm = false;
 $('resetBtn').onclick = () => { if (!resetArm) { resetArm = true; $('resetBtn').textContent = 'Press again within 5 seconds to erase everything'; setTimeout(() => { resetArm = false; $('resetBtn').textContent = 'Erase all progress on this device'; }, 5000); return; }
   const del = []; for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (OURS(key)) del.push(key); } del.forEach(k => ls.del(k)); location.reload(); };
 
+// ===================== SYNC: encrypted cloud sync between her devices =====================
+// Pairing works like ELM Computer View's device ID + PIN: one device makes a sync code, others type it once.
+// The code never leaves the device. From it we derive (1) the storage slot name (a SHA-256 hash) and
+// (2) an AES-GCM key (PBKDF2). Firestore only ever stores ciphertext. Merging reuses the Restore logic.
+const SYNC_CFG = /*__SYNC__*/null;   // {projectId, apiKey}, filled in by build.py from firebase.json
+const SYNC_KEY = 'sb_sync', B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const NO_SYNC = k => /^(sb_sync|sb_tab|sb_open)/.test(k);   // per-device keys that never sync
+let syncBusy = false, syncTimer = null, syncCrypto = null, syncLastSent = null;
+const syncCfg = () => { try { return JSON.parse(ls.get(SYNC_KEY) || 'null') } catch(e) { return null } };
+const syncReady = () => !!(SYNC_CFG && SYNC_CFG.projectId && SYNC_CFG.apiKey && window.crypto && crypto.subtle);
+function syncNorm(c){ return String(c || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/[IL]/g, '1').replace(/O/g, '0').replace(/U/g, 'V'); }
+function syncPretty(c){ return syncNorm(c).match(/.{1,4}/g).join('-'); }
+function syncMakeCode(){ const b = crypto.getRandomValues(new Uint8Array(16)); return Array.from(b, x => B32[x & 31]).join(''); }   // 16 chars = 80 bits
+function syncGuessName(){ const u = navigator.userAgent; return /iPad|Tablet/i.test(u) || (/Android/i.test(u) && !/Mobile/i.test(u)) ? 'Tablet' : /iPhone|Android|Mobile/i.test(u) ? 'Phone' : 'Laptop'; }
+const b64 = buf => btoa(String.fromCharCode.apply(null, new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function syncKeys(code){ if (syncCrypto && syncCrypto.code === code) return syncCrypto;
+  const enc = new TextEncoder(), h = await crypto.subtle.digest('SHA-256', enc.encode('study-buddy-sync-id:' + code));
+  const id = Array.from(new Uint8Array(h), x => x.toString(16).padStart(2, '0')).join('');
+  const base = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: enc.encode('study-buddy-sync-key'), iterations: 150000, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
+  return syncCrypto = {code, id, key}; }
+function syncUrl(id){ return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(SYNC_CFG.projectId)}/databases/(default)/documents/sync/${id}?key=${encodeURIComponent(SYNC_CFG.apiKey)}`; }
+async function syncGet(k){ const r = await fetch(syncUrl(k.id), {cache: 'no-store'});
+  if (r.status === 404) return {data: null, time: null};
+  if (!r.ok) throw new Error('get ' + r.status);
+  const doc = await r.json(), f = doc.fields || {};
+  if (!f.d || !f.d.stringValue) return {data: null, time: doc.updateTime, moved: !!(f.moved && f.moved.booleanValue)};
+  const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(f.iv.stringValue)}, k.key, unb64(f.d.stringValue));
+  return {data: JSON.parse(new TextDecoder().decode(plain)), time: doc.updateTime}; }
+async function syncPut(k, data, time, moved){ const fields = {v: {integerValue: '1'}, at: {timestampValue: now()}};
+  if (moved) { fields.d = {stringValue: ''}; fields.iv = {stringValue: ''}; fields.moved = {booleanValue: true}; }
+  else { const iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, k.key, new TextEncoder().encode(JSON.stringify(data)));
+    fields.d = {stringValue: b64(ct)}; fields.iv = {stringValue: b64(iv)}; fields.moved = {booleanValue: false}; }
+  // only write if nobody else wrote since we read (else re-read and merge again)
+  const pre = time ? '&currentDocument.updateTime=' + encodeURIComponent(time) : '&currentDocument.exists=false';
+  const r = await fetch(syncUrl(k.id) + pre, {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({fields})});
+  if (r.status === 400 || r.status === 409 || r.status === 412) { const t = await r.text(); if (/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND|ABORTED/.test(t)) return false; throw new Error('put ' + r.status + ' ' + t.slice(0, 200)); }
+  if (!r.ok) throw new Error('put ' + r.status); return true; }
+function syncLocal(){ const keys = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (OURS(k) && !NO_SYNC(k)) keys[k] = localStorage.getItem(k); } return keys; }
+function syncMergeKeys(local, remote){ const out = Object.assign({}, remote, local), J2 = s => { try { return JSON.parse(s) } catch(e) { return null } };
+  for (const [k, rv] of Object.entries(remote)) { const lv = local[k]; if (lv === undefined || lv === rv) continue;
+    const a = J2(lv), b = J2(rv); if (!a || !b) continue;
+    if (k === KEY) out[k] = JSON.stringify(mergeState(Object.assign(DEFAULT(), a), Object.assign(DEFAULT(), b)));
+    else if (k.startsWith('bar_srs')) out[k] = JSON.stringify(mergeSrs(a, b));
+    else if (k.startsWith('fc_missed') && typeof a === 'object' && typeof b === 'object') out[k] = JSON.stringify(Object.assign({}, b, a)); }
+  return out; }
+function syncSetStatus(t, bad){ const e = $('syncStatus'); if (e) { e.textContent = t; e.style.color = bad ? 'var(--bad)' : ''; } }
+// One sync round: read the cloud copy, merge it with this device, save the result on both sides.
+async function syncRun(why){ const cfg = syncCfg(); if (!cfg || !syncReady() || syncBusy) return; if (!navigator.onLine) { syncSetStatus('Offline. Will sync when you are back online.'); return; }
+  syncBusy = true; syncSetStatus('Syncing…');
+  try { if (E) saveDraft(); if (PT) ptSaveDraft();
+    const k = await syncKeys(cfg.code);
+    for (let tries = 0; tries < 4; tries++) {
+      const remote = await syncGet(k);
+      if (remote.moved) { syncSetStatus('This sync code was replaced by a new one. Turn sync off here and type the new code.', true); return; }
+      const rdata = remote.data || {keys: {}, devices: {}}, local = syncLocal();
+      const merged = syncMergeKeys(local, rdata.keys || {});
+      const devices = Object.assign({}, rdata.devices || {}); devices[cfg.device] = {name: cfg.name || syncGuessName(), at: now()};
+      const onCards = current === 'cards' && cardsLoaded; let changedHere = false, srsChanged = false;
+      for (const [kk, v] of Object.entries(merged)) if (local[kk] !== v) { if (/^(bar_srs|fc_missed)/.test(kk)) { if (onCards) continue; srsChanged = true; } ls.set(kk, v); changedHere = true; }
+      const sameAsCloud = remote.data && JSON.stringify(rdata.keys) === JSON.stringify(merged);
+      const ok = sameAsCloud && why !== 'devices' && (Date.now() - new Date((rdata.devices || {})[cfg.device] && rdata.devices[cfg.device].at || 0)) < 6 * 3600e3 ? true : await syncPut(k, {keys: merged, devices}, remote.time);
+      if (!ok) continue;   // someone else wrote first: read again and merge again
+      syncLastSent = JSON.stringify(syncLocal()); cfg.last = now(); ls.set(SYNC_KEY, JSON.stringify(cfg));
+      if (changedHere) syncApply(srsChanged);
+      syncDrawDevices(devices); syncSetStatus('✔ Synced ' + new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) + (changedHere ? ' · got updates from your other devices' : ''));
+      return; }
+    syncSetStatus('Busy, will try again shortly.'); }
+  catch(e) { console.warn('sync', e); syncSetStatus(navigator.onLine ? 'Could not sync right now (' + (e.message || e) + '). Your progress is safe on this device.' : 'Offline. Will sync when you are back online.', true); }
+  finally { syncBusy = false; } }
+function syncApply(srsChanged){ // bring merged data into the running app without disturbing what she is doing
+  try { const n = JSON.parse(ls.get(KEY) || '{}'); S = Object.assign(DEFAULT(), n); S.profile = Object.assign(DEFAULT().profile, n.profile || {}); } catch(e) {}
+  if (srsChanged && cardsLoaded && current !== 'cards') { cardsLoaded = false; $('fcFrame').srcdoc = ''; }
+  header(); if (['today', 'plan', 'progress'].includes(current)) showTab(current); }
+function syncDrawDevices(devs){ const e = $('syncDevices'); if (!e) return; const me = (syncCfg() || {}).device;
+  const list = Object.entries(devs || {}).sort((a, b) => (b[1].at || '') < (a[1].at || '') ? -1 : 1);
+  e.innerHTML = '<div class="small"><b>Linked devices</b></div>' + list.map(([id, d]) => `<div class="small">• ${esc(d.name || 'Device')}${id === me ? ' <span class="muted">(this one)</span>' : ''} <span class="muted">· last synced ${esc(new Date(d.at).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}))}</span></div>`).join(''); }
+function syncDraw(){ const cfg = syncCfg(); $('syncOff').classList.toggle('hidden', !!cfg); $('syncOn').classList.toggle('hidden', !cfg);
+  if (!syncReady()) { $('syncNew').disabled = $('syncHave').disabled = true; $('syncMsg').style.color = 'var(--muted)'; $('syncMsg').textContent = SYNC_CFG ? 'Sync needs a newer browser.' : 'Sync is not switched on in this version yet. Eric is setting it up.'; return; }
+  if (cfg) { $('syncCodeShow').textContent = syncPretty(cfg.code); $('syncName').value = cfg.name || ''; syncSetStatus(cfg.last ? 'Last synced ' + new Date(cfg.last).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : 'Not synced yet.'); } }
+function syncStart(code, msg){ ls.set(SYNC_KEY, JSON.stringify({code, device: syncMakeCode().slice(0, 10), name: syncGuessName(), last: null})); syncDraw(); $('syncMsg').style.color = ''; $('syncMsg').textContent = msg; syncRun('devices'); syncSchedule(); }
+function syncSchedule(){ clearInterval(syncTimer); if (!syncCfg() || !syncReady()) return;
+  syncTimer = setInterval(() => { if (document.hidden) return; const changed = JSON.stringify(syncLocal()) !== syncLastSent, stale = Date.now() - new Date((syncCfg() || {}).last || 0) > 5 * 60e3;
+    if ((changed && current !== 'cards') || stale) syncRun('timer'); }, 60e3); }
+function syncInit(){ syncDraw();
+  $('syncNew').onclick = () => syncStart(syncMakeCode(), '✔ Sync is on. Now type this code on your other devices.');
+  $('syncHave').onclick = () => { $('syncJoinRow').classList.remove('hidden'); $('syncCodeIn').focus(); };
+  $('syncJoin').onclick = () => { const c = syncNorm($('syncCodeIn').value); if (c.length !== 16) { $('syncMsg').style.color = 'var(--bad)'; $('syncMsg').textContent = 'A sync code has 16 letters and numbers. Check it and try again.'; return; }
+    syncStart(c, '✔ Linked. Your progress from your other devices is coming in.'); };
+  $('syncCodeIn').addEventListener('keydown', ev => { if (ev.key === 'Enter') $('syncJoin').click(); });
+  $('syncNow').onclick = () => syncRun('devices');
+  $('syncCopy').onclick = () => copyText(syncPretty(syncCfg().code)).then(() => { $('syncMsg').textContent = '✔ Code copied.'; });
+  $('syncLink').onclick = () => copyText(HOME_URL + '#sync=' + syncPretty(syncCfg().code)).then(() => { $('syncMsg').textContent = '✔ Link copied. Send it to yourself and open it on the other device. (It contains your code, so only send it to yourself.)'; });
+  $('syncName').addEventListener('change', () => { const c = syncCfg(); c.name = $('syncName').value.trim() || syncGuessName(); ls.set(SYNC_KEY, JSON.stringify(c)); syncRun('devices'); });
+  $('syncStop').onclick = () => { ls.del(SYNC_KEY); clearInterval(syncTimer); syncCrypto = null; syncDraw(); $('syncMsg').textContent = 'Sync is off on this device. Your progress stays here.'; };
+  $('syncRekey').onclick = async () => { const old = syncCfg(); if (!old || syncBusy) return; $('syncMsg').textContent = 'Making a new code…';
+    try { await syncRun('devices'); const ok = await syncKeys(old.code), cur = await syncGet(ok); const code = syncMakeCode(), nk = await syncKeys(code);
+      await syncPut(nk, {keys: syncLocal(), devices: {[old.device]: {name: old.name, at: now()}}}, null); await syncPut(ok, null, cur.time, true);   // old slot now just says "moved"
+      old.code = code; ls.set(SYNC_KEY, JSON.stringify(old)); syncDraw(); $('syncMsg').textContent = '✔ New code made. The old code no longer works. Type the new one on your other devices.'; }
+    catch(e) { syncCrypto = null; $('syncMsg').style.color = 'var(--bad)'; $('syncMsg').textContent = 'Could not make a new code right now. Try again when online.'; } };
+  const fromLink = () => { const m = location.hash.match(/sync=([0-9A-Za-z-]{16,24})/); if (!m || !syncReady()) return; history.replaceState(null, '', location.pathname + location.search);
+    if (!syncCfg()) { showTab('setup'); $('syncJoinRow').classList.remove('hidden'); $('syncCodeIn').value = syncPretty(m[1]); $('syncMsg').textContent = 'Press "Link this device" to sync with your other devices.'; setTimeout(() => $('syncCard').scrollIntoView({behavior: 'smooth'}), 200); } };
+  fromLink(); window.addEventListener('hashchange', fromLink);
+  if (syncCfg() && syncReady()) { syncRun('open'); syncSchedule(); }
+  document.addEventListener('visibilitychange', () => { if (!syncCfg()) return; if (document.hidden) { if (JSON.stringify(syncLocal()) !== syncLastSent) syncRun('hide'); } else syncRun('show'); });
+  window.addEventListener('online', () => syncRun('online')); }
+
 // ===================== START =====================
 (function start(){ if (!ls.get('bar_juris')) ls.set('bar_juris', J()); setEasy(!!S.profile.easy); header(); setupInit(); mbeInit(); renderEssayList();
   lastSeen = fcSeenTotal();
@@ -951,6 +1081,7 @@ $('resetBtn').onclick = () => { if (!resetArm) { resetArm = true; $('resetBtn').
   window.addEventListener('beforeunload', () => { if (PT) ptSaveDraft(); });
   window.addEventListener('beforeunload', () => { if (E) saveDraft(); });
   if (!S.profile.welcomed) { S.profile.welcomed = true; save(); }
+  syncInit();
 })();
 </script>
 </body>
