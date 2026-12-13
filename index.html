@@ -968,7 +968,7 @@ $('resetBtn').onclick = () => { if (!resetArm) { resetArm = true; $('resetBtn').
 // Pairing works like ELM Computer View's device ID + PIN: one device makes a sync code, others type it once.
 // The code never leaves the device. From it we derive (1) the storage slot name (a SHA-256 hash) and
 // (2) an AES-GCM key (PBKDF2). Firestore only ever stores ciphertext. Merging reuses the Restore logic.
-const SYNC_CFG = null;   // {projectId, apiKey}, filled in by build.py from firebase.json
+const SYNC_CFG = {"projectId": "study-buddy-sync", "apiKey": "AIzaSyC5F1fuQOkEoqSY29JM0TgDBYAmA0F_Rmc"};   // {projectId, apiKey}, filled in by build.py from firebase.json
 const SYNC_KEY = 'sb_sync', B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const NO_SYNC = k => /^(sb_sync|sb_tab|sb_open)/.test(k);   // per-device keys that never sync
 let syncBusy = false, syncTimer = null, syncCrypto = null, syncLastSent = null;
