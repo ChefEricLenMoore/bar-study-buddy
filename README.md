@@ -1,0 +1,15 @@
+# Paulina's Study Buddy
+
+A California Bar Exam study app: 246 rule flashcards with spaced repetition, 158 MBE practice questions, 13 original timed essay questions with a copy-paste grading prompt for ChatGPT or Gemini, a countdown study plan, and a progress dashboard.
+
+**Open it:** https://chefericlenmoore.github.io/bar-study-buddy/
+
+- Works offline after the first visit, and installs like an app (Safari: Share › Add to Home Screen; Chrome/Edge: Install).
+- Progress stays in the browser on each device; Setup › Back up / Restore moves it between devices.
+- Updates: publish a new `index.html` (and bump `APP_VERSION` in `src/template.html`); installed copies pick it up on their next online visit.
+
+Made by Eric Moore · ELM Creative Productions. Study content was written with Claude from general black-letter law; it is a study aid, not legal advice.
+
+## Files
+- `index.html` – the whole app (built). `sw.js`, `manifest.webmanifest`, icons, `version.json` – install/offline/update support.
+- `src/` – build sources: `template.html` (app code), `essays.json` (essay questions + grader checklists), `build.py` (combines template, flashcards, MBE and essays into `index.html`).

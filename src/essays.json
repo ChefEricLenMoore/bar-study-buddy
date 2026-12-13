@@ -1,0 +1,876 @@
+[
+ {
+  "id": "ca-e-k1",
+  "j": "CA",
+  "s": "Contracts",
+  "title": "The Bakery Ovens",
+  "facts": [
+   "Rosa owns Sunrise Bakery, a small bakery in Fresno. On March 1, Rosa emailed Valley Kitchen Supply (Valley), a dealer in commercial kitchen equipment, asking for a price on two commercial convection ovens. Valley's sales manager replied by email the same day: \"We can sell you two Model X-40 ovens for $9,000 each, delivered and installed by April 15. This price is good through March 31. — Dan Ortiz, Sales Manager.\"",
+   "On March 20, Rosa mailed Valley her bakery's standard purchase order for two Model X-40 ovens at $9,000 each, delivery by April 15. The purchase order's printed terms included: \"Seller warrants the goods are fit for high-volume bread production.\" Valley never responded to that term. On March 22, Valley emailed Rosa: \"Got your order. Due to rising steel costs, the price is now $10,500 per oven. Please confirm.\" Rosa, who had already booked a large wedding order for late April, replied: \"Fine, I'll pay $10,500, but I'm not happy about it.\"",
+   "On April 5, Rosa read in a trade newsletter that Valley was in financial trouble and had missed deliveries to other customers. She emailed Valley asking whether the ovens would arrive on time. Valley did not answer. On April 12, Rosa bought two comparable ovens from another dealer for $11,000 each, the lowest price she could find on short notice. On April 14, Valley delivered the two X-40 ovens. Rosa refused to accept them.",
+   "Because the replacement ovens had to be shipped from out of state, they were installed one week late. Rosa had to cancel the wedding order, losing a profit of $4,000."
+  ],
+  "calls": [
+   "1. Was a contract formed between Rosa and Valley, and if so, on what terms? Discuss.",
+   "2. Is Rosa bound by the price increase to $10,500 per oven? Discuss.",
+   "3. Was Rosa entitled to refuse the April 14 delivery? Discuss.",
+   "4. What damages, if any, can Rosa recover? Discuss."
+  ],
+  "issues": [
+   {
+    "issue": "Governing law: UCC Article 2 (sale of goods); predominant purpose despite installation; merchant status",
+    "points": "Ovens are movable goods; installation is incidental. Valley is a merchant (dealer); Rosa likely a merchant too (buys equipment for business) or at least for 2-207 analysis compare both views.",
+    "weight": "major"
+   },
+   {
+    "issue": "Offer and firm offer (UCC 2-205)",
+    "points": "Valley's email: specific quantity, price, delivery = offer. Signed writing by merchant (email signature), assurance it stays open through March 31 = firm offer, irrevocable without consideration (under 3 months).",
+    "weight": "major"
+   },
+   {
+    "issue": "Acceptance and battle of the forms (UCC 2-207)",
+    "points": "Purchase order March 20 accepts within the firm-offer period. Added warranty term: between merchants it becomes part of the contract unless it materially alters (a warranty of fitness for high-volume use likely a material alteration → proposal only) or offeror objects. Discuss both sides. Even without the express term, implied warranty of merchantability and possibly fitness for particular purpose.",
+    "weight": "major"
+   },
+   {
+    "issue": "Statute of frauds (goods $500+)",
+    "points": "Satisfied: emails and purchase order are signed writings stating quantity; merchant's confirmatory memo.",
+    "weight": "minor"
+   },
+   {
+    "issue": "Modification and pre-existing duty (UCC 2-209)",
+    "points": "No consideration needed under UCC, only good faith. Rising steel costs may be a legitimate commercial reason (good faith) vs. exploiting Rosa's wedding deadline (bad faith/economic duress). Modification over $500 must satisfy SOF: Rosa's email reply is a signed writing.",
+    "weight": "major"
+   },
+   {
+    "issue": "Reasonable grounds for insecurity and adequate assurance (UCC 2-609)",
+    "points": "Newsletter report of missed deliveries = reasonable grounds. Rosa's email was a demand; was it in writing (yes) and was it clear enough? Valley's failure to respond: repudiation only after a reasonable time not exceeding 30 days; only 7 days passed before she bought elsewhere.",
+    "weight": "major"
+   },
+   {
+    "issue": "Anticipatory repudiation",
+    "points": "Valley never unequivocally refused to perform; silence after 7 days is likely not repudiation. Rosa's cover on April 12 was premature; she may be the one in breach.",
+    "weight": "major"
+   },
+   {
+    "issue": "Perfect tender rule and rejection (UCC 2-601)",
+    "points": "Valley tendered conforming goods on time (April 14, before April 15). No basis for rejection under perfect tender; rejecting conforming goods = Rosa's wrongful rejection / breach.",
+    "weight": "major"
+   },
+   {
+    "issue": "Rosa's remedies if Valley breached: cover (2-712), consequential damages (2-715), mitigation, Hadley foreseeability",
+    "points": "Cover = $11,000 − contract price ($9,000 or $10,500 depending on modification) × 2. Lost wedding profit: foreseeable? Valley knew she was a bakery but not of the specific order; certainty; could she have mitigated (rent ovens)?",
+    "weight": "major"
+   },
+   {
+    "issue": "Valley's counterclaim (seller's remedies)",
+    "points": "If Rosa wrongfully rejected: Valley may resell and recover contract price minus resale price, or contract minus market, or lost profits as a lost-volume dealer (2-708(2)), plus incidentals.",
+    "weight": "minor"
+   }
+  ]
+ },
+ {
+  "id": "ca-e-t1",
+  "j": "CA",
+  "s": "Torts",
+  "title": "The Spilled Smoothie",
+  "facts": [
+   "FreshMart is a large grocery store in Sacramento. At 2:00 p.m., an employee restocking shelves noticed that a customer had dropped a smoothie, leaving a pink puddle in aisle 7. The employee put up a small yellow cone at one end of the aisle and went to find a mop, stopping on the way to take a 20-minute break.",
+   "At 2:15 p.m., Lena, age 70, entered aisle 7 from the end without the cone. She was reading a text message on her phone. She slipped in the puddle and fell, breaking her hip. Her adult daughter, Mia, who had been looking at cereal at the far end of the same aisle, heard a crash, turned, and saw her mother lying on the floor in pain. Mia has since suffered recurring nightmares and anxiety and has seen a therapist.",
+   "Lena's walker, which she had bought from MedGo two weeks earlier, collapsed as she tried to get up, causing her to fall a second time and cut her head. An engineer has examined the walker and found that the locking pin on the left leg was made of a softer metal than the manufacturer's specifications required. MedGo bought the walker from its manufacturer, Ambulo Inc.",
+   "Also in the aisle was Tom, a teenager who had sneaked into FreshMart's stockroom through a door marked \"Employees Only\" to vape and had just come out into aisle 7. Seeing Lena fall, Tom ran over to help but slipped in the same puddle and sprained his wrist."
+  ],
+  "calls": [
+   "1. What claims can Lena bring against FreshMart, MedGo, and Ambulo, and what defenses might they raise? Discuss.",
+   "2. Can Mia recover from FreshMart for her emotional distress? Discuss.",
+   "3. Can Tom recover from FreshMart? Discuss.",
+   "Answer according to California law."
+  ],
+  "issues": [
+   {
+    "issue": "Negligence elements; duty of landowner / premises liability under California law (Rowland v. Christian; Civ. Code 1714)",
+    "points": "Lena is a business invitee under traditional categories; CA uses general reasonable care with status as a factor. Store owes duty to inspect and protect.",
+    "weight": "major"
+   },
+   {
+    "issue": "Breach",
+    "points": "Employee knew of spill, placed one cone at only one end, then took a 20-minute break before mopping. Actual notice. Hand formula: low burden to mop or guard both ends vs. high risk to elderly customers.",
+    "weight": "major"
+   },
+   {
+    "issue": "Causation (actual and proximate) and damages",
+    "points": "But for the puddle no fall; slip-and-fall is the foreseeable harm. Broken hip = damages. Second fall: was the walker failure a superseding cause, or a foreseeable intervening event? Store liable for harm flowing from first fall.",
+    "weight": "major"
+   },
+   {
+    "issue": "Comparative negligence (California pure comparative fault, Li v. Yellow Cab)",
+    "points": "Lena was texting while walking. Her recovery reduced by her percentage of fault, not barred.",
+    "weight": "major"
+   },
+   {
+    "issue": "Strict products liability against MedGo (retailer) and Ambulo (manufacturer)",
+    "points": "Commercial suppliers in the chain; manufacturing defect (pin deviates from specifications); defect existed when it left defendant's control; walker used as intended; caused the second fall and head cut. CA: Greenman v. Yuba Power; retailer liable too (Vandermark).",
+    "weight": "major"
+   },
+   {
+    "issue": "Negligence and warranty theories for the walker",
+    "points": "Negligence against Ambulo (failure to use specified metal); implied warranty of merchantability against MedGo (merchant seller).",
+    "weight": "minor"
+   },
+   {
+    "issue": "Joint and several liability / Proposition 51",
+    "points": "In CA, economic damages joint and several; non-economic damages several only, in proportion to fault (Civ. Code 1431.2). Apportion among FreshMart, MedGo/Ambulo, Lena.",
+    "weight": "minor"
+   },
+   {
+    "issue": "Mia: Negligent infliction of emotional distress, bystander (Thing v. La Chusa)",
+    "points": "Close relative (daughter); must be present at the scene and contemporaneously aware the event is causing injury. She heard a crash and turned: aware at the time? Argue both sides (Thing requires sensory perception of the injury-causing event; hearing plus immediate sight may suffice). Serious distress beyond a disinterested witness: nightmares, therapy.",
+    "weight": "major"
+   },
+   {
+    "issue": "Tom: Duty to trespasser / Rowland factors; rescue doctrine",
+    "points": "Tom entered an employees-only area: trespasser (or licensee who exceeded scope) under traditional rules, but CA applies reasonable care; status relevant to foreseeability. Danger invites rescue: rescuer is a foreseeable plaintiff (Wagner v. International Railway). Tom was back in the public aisle when hurt.",
+    "weight": "major"
+   },
+   {
+    "issue": "Tom: Comparative fault and assumption of risk",
+    "points": "Running over a known puddle? Rescuer not barred unless reckless; reduce damages for his fault. Primary assumption of risk does not apply.",
+    "weight": "minor"
+   }
+  ]
+ },
+ {
+  "id": "ca-e-cr1",
+  "j": "CA",
+  "s": "Criminal Law & Procedure",
+  "title": "The Pawnshop Plan",
+  "facts": [
+   "Dev and Kyle agreed to break into Gold Star Pawn after closing time and steal jewelry. Kyle would drive and wait outside as the lookout. Dev bought a crowbar for the job. Kyle told Dev, \"No guns. I don't want anyone hurt.\" Dev agreed but secretly brought a loaded pistol.",
+   "At 11:00 p.m., Kyle parked behind the shop. Dev pried open the back door. Inside, Dev was surprised by Sam, the owner's son, who was sleeping on a cot in the back room. Sam grabbed a baseball bat. Dev shot and killed Sam, grabbed a tray of rings, and ran to the car. Kyle, hearing the shot, drove away with Dev.",
+   "Two blocks away, Officer Park saw the car speeding with no headlights on and pulled it over. When Park approached, she saw a tray of rings on the back seat with a Gold Star Pawn price tag. She ordered both men out, handcuffed them, and searched the car, finding the pistol in a closed backpack in the trunk.",
+   "At the station, Kyle was put in a room without being told his rights. Detective Lee said, \"Your buddy is already talking. This is your one chance to help yourself.\" Kyle said, \"It was all Dev's idea. I just drove.\" Kyle then asked, \"Should I get a lawyer?\" Lee said, \"That's up to you,\" and continued asking questions. Kyle described the plan in detail."
+  ],
+  "calls": [
+   "1. With what crimes can Dev and Kyle reasonably be charged, and what defenses might they raise? Discuss.",
+   "2. Can Kyle successfully move to suppress (a) the rings and the pistol, and (b) his statements? Discuss."
+  ],
+  "issues": [
+   {
+    "issue": "Conspiracy (agreement, intent, overt act in most jurisdictions incl. CA)",
+    "points": "Agreement to burglarize and steal; overt act: buying crowbar. Pinkerton liability for foreseeable crimes in furtherance.",
+    "weight": "major"
+   },
+   {
+    "issue": "Burglary",
+    "points": "Common law requires dwelling at night; modern/CA: entry of a building with intent to commit theft or a felony, any time. Back door pried open at night; Sam sleeping there may make it a dwelling (first-degree in CA).",
+    "weight": "major"
+   },
+   {
+    "issue": "Larceny / robbery",
+    "points": "Taking rings with intent to permanently deprive = larceny. Robbery requires force or fear against the person in their presence: Dev shot Sam then took rings; argue robbery.",
+    "weight": "major"
+   },
+   {
+    "issue": "Murder of Sam: malice (intent to kill, intent to cause serious bodily harm), first-degree (premeditation)",
+    "points": "Shooting at close range = intent to kill or depraved heart; premeditation unlikely (surprise), so second-degree unless felony murder.",
+    "weight": "major"
+   },
+   {
+    "issue": "Felony murder (burglary/robbery as enumerated felonies)",
+    "points": "Killing during an inherently dangerous enumerated felony = first-degree murder for Dev. In CA after SB 1437 (Penal Code 189(e)), a non-killer participant is liable for felony murder only if he aided with intent to kill or was a major participant acting with reckless indifference to human life.",
+    "weight": "major"
+   },
+   {
+    "issue": "Self-defense",
+    "points": "Dev was the initial aggressor committing a felony; Sam's defense was lawful. No self-defense for Dev.",
+    "weight": "minor"
+   },
+   {
+    "issue": "Kyle's liability: accomplice and Pinkerton; withdrawal / scope",
+    "points": "Kyle aided burglary as lookout/getaway driver. Was the killing foreseeable? He said 'no guns' (argues not foreseeable, not a major participant with reckless indifference under SB 1437). Withdrawal: never withdrew; fled with Dev.",
+    "weight": "major"
+   },
+   {
+    "issue": "Standing and the stop (Fourth Amendment)",
+    "points": "Passenger may challenge the stop (Brendlin). Traffic violations (speeding, no headlights) give probable cause; Whren makes motive irrelevant.",
+    "weight": "major"
+   },
+   {
+    "issue": "Plain view; probable cause to arrest; automobile exception",
+    "points": "Tagged rings in plain view → probable cause. Automobile exception permits search of the whole car including trunk and closed containers where evidence may be (Ross, Acevedo). Search incident to arrest (Gant) would not reach the trunk. Kyle's standing as to the backpack is doubtful.",
+    "weight": "major"
+   },
+   {
+    "issue": "Miranda: custody and interrogation",
+    "points": "Kyle in custody at station; questioning was interrogation; no warnings → statements inadmissible in prosecution's case in chief (may be used to impeach if voluntary).",
+    "weight": "major"
+   },
+   {
+    "issue": "Invocation of right to counsel (Edwards / Davis)",
+    "points": "'Should I get a lawyer?' is ambiguous under Davis, so police need not stop; but Miranda violation already exists. Voluntariness (due process): deceptive statement 'your buddy is talking' alone does not render it involuntary.",
+    "weight": "minor"
+   },
+   {
+    "issue": "California: Truth in Evidence (Prop 8)",
+    "points": "Exclusion in CA criminal cases only where required by federal Constitution.",
+    "weight": "minor"
+   }
+  ]
+ },
+ {
+  "id": "ca-e-ev1",
+  "j": "CA",
+  "s": "Evidence",
+  "title": "The Delivery Van Crash",
+  "facts": [
+   "Paula sued Quick Parcel, Inc. for injuries she suffered when a Quick Parcel delivery van, driven by employee Dan, hit her car at an intersection in Oakland. Paula claims Dan ran a red light. The case was tried to a jury in California state court. The following occurred at trial:",
+   "(a) Paula called Wes, a pedestrian, who testified that, just after the crash, a woman standing next to him screamed, \"Oh my God, the van went right through the red!\" The woman has never been identified.",
+   "(b) Paula offered a certified copy of a traffic court record showing that Dan had paid a fine for running a red light on the day of the crash.",
+   "(c) Paula testified that, while she was lying in the street, Dan came over and said, \"I'm so sorry, I was checking my delivery tablet. Don't worry, the company will pay your medical bills.\"",
+   "(d) Paula offered evidence that one week after the crash, Quick Parcel installed software that locks drivers' tablets while the van is moving.",
+   "(e) Quick Parcel called Dan, who testified that the light was yellow. On cross-examination, Paula's lawyer asked Dan, \"Isn't it true that you were convicted of misdemeanor shoplifting three years ago?\"",
+   "(f) Quick Parcel offered testimony from Dan's supervisor that Dan is \"the most careful driver in our fleet\" and has had no accidents in ten years."
+  ],
+  "calls": [
+   "Assume all appropriate objections were made. Should the court have admitted the evidence in items (a) through (f)? Discuss.",
+   "Answer according to California law."
+  ],
+  "issues": [
+   {
+    "issue": "Relevance and CEC 352 balancing (for every item)",
+    "points": "Logical relevance (any tendency in reason to prove a disputed fact); exclude if probative value substantially outweighed by undue prejudice, confusion, or undue consumption of time. Prop 8 does not apply: this is a civil case.",
+    "weight": "major"
+   },
+   {
+    "issue": "(a) Hearsay; spontaneous statement (CEC 1240) / excited utterance; personal knowledge of unidentified declarant",
+    "points": "Out-of-court statement offered for truth (van ran red). Startling event, said while under stress, describes the event. Unidentified declarant OK if circumstances show she perceived it. Federal present sense impression has no CA counterpart except contemporaneous statement (CEC 1241) explaining conduct of declarant: not apply.",
+    "weight": "major"
+   },
+   {
+    "issue": "(b) Record of a traffic infraction: hearsay and the conviction exception (CEC 1300); party admission",
+    "points": "CEC 1300 makes a final judgment of conviction admissible only for a felony; a traffic infraction does not qualify, so the court record is hearsay when offered to prove Dan ran the light. Paying a fine may be treated as a guilty plea, but offered against Quick Parcel it is Dan's conduct, not the party's own; consider CEC 1224 (declarant's liability is the basis of the employer's liability). Authentication of a certified copy is not a problem. Most likely excluded; argue both sides.",
+    "weight": "major"
+   },
+   {
+    "issue": "(c) Party admission by Dan; authorized/employee statements (CEC 1222, 1224) vs. federal 801(d)(2)(D)",
+    "points": "Dan is not the party; Quick Parcel is. CA requires the employee be authorized to speak for the employer (1222) or, under 1224, the liability of the declarant is the basis of the party's liability (respondeat superior → admissible against Quick Parcel). Dan's 'checking my tablet' also against Dan.",
+    "weight": "major"
+   },
+   {
+    "issue": "(c) Offer to pay medical expenses / expressions of sympathy (CEC 1160, 1152)",
+    "points": "'I'm so sorry' and benevolent gestures relating to the pain or suffering are inadmissible in CA (1160), but statements of fault ('I was checking my tablet') are admissible. Offer to pay medical bills inadmissible (CEC 1152 humanitarian offers). Sever the statement.",
+    "weight": "major"
+   },
+   {
+    "issue": "(d) Subsequent remedial measures (CEC 1151)",
+    "points": "Inadmissible to prove negligence or culpable conduct. CA applies 1151 to negligence; for strict products liability CA admits them (Ault v. International Harvester) but this is negligence. Admissible for other purposes (ownership/control, feasibility if disputed, impeachment).",
+    "weight": "major"
+   },
+   {
+    "issue": "(e) Impeachment with a prior misdemeanor (Prop 8 does not apply in civil cases; CEC 787, 788)",
+    "points": "In civil cases, CA allows impeachment only with felony convictions (CEC 788); misdemeanor conduct generally inadmissible to impeach in civil cases (CEC 787 bars specific instances of conduct). Shoplifting is moral turpitude but misdemeanor → objection sustained. Contrast criminal cases under Prop 8 (Wheeler).",
+    "weight": "major"
+   },
+   {
+    "issue": "(f) Character evidence to prove conduct in a civil case (CEC 1101(a)); habit (CEC 1105)",
+    "points": "Character for carefulness inadmissible to prove he acted carefully on the occasion. Ten years without accidents is not a habit (habit is a regular response to a specific situation). Opinion inadmissible.",
+    "weight": "major"
+   },
+   {
+    "issue": "Lay opinion and personal knowledge",
+    "points": "Supervisor's opinion about careful driving improper for propensity. Wes has personal knowledge of what he heard.",
+    "weight": "minor"
+   }
+  ]
+ },
+ {
+  "id": "ca-e-cp1",
+  "j": "CA",
+  "s": "Civil Procedure",
+  "title": "The Defective E-Bike",
+  "facts": [
+   "Carla, a citizen of Nevada, bought an electric bicycle online from VeloCo, a Delaware corporation with its headquarters and all of its offices in Oregon. VeloCo sells bikes only through its website, which is available everywhere; about 8% of its sales are shipped to Nevada buyers, and it runs Facebook ads targeted at Las Vegas.",
+   "Carla rode the bike on a trip to Lake Tahoe on the California side, where the battery caught fire, burning her leg. Carla's medical bills are $60,000. The battery was made by PowerCell Ltd., a company incorporated and based in Oregon that sells only to VeloCo.",
+   "Carla sued VeloCo and PowerCell in the U.S. District Court for the District of Nevada, asserting strict products liability and seeking $200,000. Both defendants were served by mail at their Oregon offices. PowerCell moved to dismiss for lack of personal jurisdiction. VeloCo answered and asserted a counterclaim against Carla for $4,000, the unpaid balance on her purchase.",
+   "Before the federal case went to trial, Carla's friend Ben, a California citizen who was riding with her and whose bike from VeloCo also caught fire, sued VeloCo in California state court and won a judgment finding the VeloCo battery model defective. VeloCo then moved to transfer Carla's case to the District of Oregon."
+  ],
+  "calls": [
+   "1. Does the Nevada federal court have subject matter jurisdiction over Carla's claim and VeloCo's counterclaim? Discuss.",
+   "2. Should the court grant PowerCell's motion to dismiss for lack of personal jurisdiction? Discuss.",
+   "3. Was venue proper, and should the court grant VeloCo's motion to transfer? Discuss.",
+   "4. What effect, if any, does Ben's judgment have on Carla's case? Discuss."
+  ],
+  "issues": [
+   {
+    "issue": "Diversity jurisdiction (28 U.S.C. 1332): complete diversity and amount in controversy",
+    "points": "Carla = Nevada. VeloCo = Delaware (incorporation) and Oregon (principal place of business / nerve center, Hertz). PowerCell = Oregon. Complete diversity. $200,000 claimed in good faith > $75,000 (legal certainty test).",
+    "weight": "major"
+   },
+   {
+    "issue": "Counterclaim: compulsory vs. permissive; supplemental jurisdiction (28 U.S.C. 1367)",
+    "points": "$4,000 balance arises from same transaction (purchase of bike)? Argue logical relationship. Compulsory → supplemental jurisdiction (same case or controversy); 1367(b) limits apply only to claims by plaintiffs. If permissive, needs its own basis: diversity exists but under $75,000 → no SMJ unless common nucleus.",
+    "weight": "major"
+   },
+   {
+    "issue": "Personal jurisdiction: Nevada long-arm statute (reaches to due process limits) and minimum contacts",
+    "points": "Federal court borrows state long-arm (Rule 4(k)(1)(A)). Nevada's reaches to constitutional limits.",
+    "weight": "major"
+   },
+   {
+    "issue": "Specific jurisdiction over PowerCell: purposeful availment, relatedness, fair play",
+    "points": "PowerCell sells only to VeloCo in Oregon; stream of commerce (Asahi plurality: awareness vs. 'plus' conduct; McIntyre). No targeting of Nevada. Injury happened in California, not Nevada: claim does not arise from Nevada contacts (contrast Ford 'relate to' standard: VeloCo's Nevada ads/sales relate, but PowerCell has none of its own). Likely dismiss.",
+    "weight": "major"
+   },
+   {
+    "issue": "Personal jurisdiction over VeloCo (not challenged: waiver under Rule 12(h))",
+    "points": "VeloCo answered without objecting → waived. Briefly note Ford-type contacts would likely suffice anyway.",
+    "weight": "minor"
+   },
+   {
+    "issue": "Service of process (Rule 4)",
+    "points": "Mail service on corporations: allowed if permitted by state law of forum or place of service, or via waiver request; otherwise deliver to officer/agent. Discuss.",
+    "weight": "minor"
+   },
+   {
+    "issue": "Venue (28 U.S.C. 1391)",
+    "points": "Where any defendant resides if all reside in the same state (corporations reside where subject to PJ for the claim), or where a substantial part of events occurred (California, not Nevada). If PowerCell is not subject to PJ in Nevada, venue on residency fails; purchase/shipment to Nevada may be a substantial part. Discuss.",
+    "weight": "major"
+   },
+   {
+    "issue": "Transfer (28 U.S.C. 1404(a)) and 1406",
+    "points": "Convenience of parties and witnesses, interest of justice: Oregon is defendants' home and where the battery was made; plaintiff's choice of forum gets deference. If venue improper, 1406 transfer/dismiss. Transferee court must be where the case could have been brought (Oregon: both defendants reside there). Choice of law follows transferor (Van Dusen).",
+    "weight": "major"
+   },
+   {
+    "issue": "Erie: state substantive law (products liability)",
+    "points": "Federal court in diversity applies state substantive law and forum state's choice-of-law rules (Klaxon).",
+    "weight": "minor"
+   },
+   {
+    "issue": "Issue preclusion (collateral estoppel), nonmutual offensive use",
+    "points": "Same issue (battery model defective), actually litigated and decided, essential to judgment, final. VeloCo had full and fair opportunity. Carla was not a party: offensive nonmutual use allowed in court's discretion (Parklane factors: could she have joined easily? she did not wait and see—her case was filed first; inconsistent judgments; incentive to litigate). Full faith and credit: federal court gives the state judgment the preclusive effect California would.",
+    "weight": "major"
+   },
+   {
+    "issue": "Claim preclusion",
+    "points": "Not applicable: Carla's claim is a different claim/party.",
+    "weight": "minor"
+   }
+  ]
+ },
+ {
+  "id": "ca-e-con1",
+  "j": "CA",
+  "s": "Constitutional Law",
+  "title": "The Quiet Neighborhood Ordinance",
+  "facts": [
+   "The City of Bayview, California, passed Ordinance 12, which provides: (1) \"No person may picket or demonstrate within 300 feet of any private residence, except during a labor dispute involving that residence.\" (2) \"No sign larger than 4 square feet may be displayed on any residential lawn, except real estate 'For Sale' signs.\" (3) The City will grant a permit for any parade on public streets, but the Chief of Police \"may deny a permit if, in the Chief's judgment, the parade would not serve the public welfare.\"",
+   "The City Council's stated purposes are to protect residential privacy and the beauty of neighborhoods. During the council meeting, one councilmember said she wanted to stop \"those immigration protesters\" who had marched near the mayor's home.",
+   "Ana, a member of an immigrant-rights group, has twice demonstrated on the sidewalk in front of the mayor's house and plans to do so again. She also wants to put a 6-square-foot sign reading \"Justice for Immigrants\" on her lawn. Her group applied for a parade permit, which the Chief denied without explanation.",
+   "Ben, a Bayview homeowner, wants to challenge the sign rule but has no plans to put up any sign; he says he simply dislikes the law."
+  ],
+  "calls": [
+   "1. Do Ana and Ben have standing to challenge Ordinance 12 in federal court? Discuss.",
+   "2. Is each part of Ordinance 12 constitutional under the First Amendment? Discuss.",
+   "3. Does the labor-dispute exception violate the Equal Protection Clause? Discuss."
+  ],
+  "issues": [
+   {
+    "issue": "Standing: injury in fact, causation, redressability; pre-enforcement challenge",
+    "points": "Ana: concrete plans to demonstrate and post sign; credible threat of enforcement; permit denial is actual injury. Ben: generalized grievance, no concrete injury → no standing.",
+    "weight": "major"
+   },
+   {
+    "issue": "State action / incorporation",
+    "points": "City ordinance is state action; First Amendment applies to states through the Fourteenth Amendment.",
+    "weight": "minor"
+   },
+   {
+    "issue": "Public forum analysis",
+    "points": "Sidewalks and streets are traditional public forums. Residential lawn is private property (own speech on own property).",
+    "weight": "major"
+   },
+   {
+    "issue": "Part (1): content-based vs. content-neutral; labor-dispute exception",
+    "points": "Exception for labor disputes makes it content-based (Carey v. Brown) → strict scrutiny: compelling interest + necessary/narrowly tailored. Residential privacy is significant, but discrimination between labor and other topics fails. Without exception, a narrow ban on focused residential picketing could survive TPM (Frisby v. Schultz) — but 300 feet from ANY residence is overbroad and may not leave ample alternatives. Councilmember's statement suggests viewpoint motive.",
+    "weight": "major"
+   },
+   {
+    "issue": "Part (2): sign size limit with real estate exception",
+    "points": "Exception favors one content (Reed v. Town of Gilbert: content-based on its face → strict scrutiny). City of Ladue v. Gilleo: residential signs are a venerable, cheap means of speech; aesthetics may not justify near-total ban. Size limit itself could be a valid TPM if content-neutral; the exception dooms it. Compare City of Austin (location-based distinctions).",
+    "weight": "major"
+   },
+   {
+    "issue": "Part (3): prior restraint / licensing with unbridled discretion",
+    "points": "Permit schemes must have narrow, objective, definite standards and be content-neutral (Forsyth County; Shuttlesworth). 'Public welfare in the Chief's judgment' = unfettered discretion → facially invalid; denial without explanation, no procedural safeguards. Facial challenge allowed even without applying.",
+    "weight": "major"
+   },
+   {
+    "issue": "Overbreadth and vagueness",
+    "points": "Part (1) sweeps in substantial protected speech (any demonstration within 300 feet of any home in a residential city).",
+    "weight": "minor"
+   },
+   {
+    "issue": "Equal Protection: classification burdening a fundamental right",
+    "points": "Distinguishing labor from non-labor picketing burdens the fundamental right of speech → strict scrutiny (Police Dept. of Chicago v. Mosley; Carey v. Brown). Fails. Also discuss whether intent to target immigration protesters triggers heightened scrutiny (not a suspect class per se as protesters; viewpoint).",
+    "weight": "major"
+   }
+  ]
+ },
+ {
+  "id": "ca-e-rp1",
+  "j": "CA",
+  "s": "Real Property",
+  "title": "The Lakeside Lease",
+  "facts": [
+   "Lou owned a two-unit building on Lake Way. In 2022, Lou leased the upstairs unit to Tia for five years at $2,000 per month by a written lease signed by both. The lease said: \"Tenant shall not assign this lease without Landlord's written consent.\" The lease also said: \"Landlord shall keep the roof in good repair.\"",
+   "Lou also owned the vacant lot next door. For years, Tia and other tenants walked across the lot to reach the lake. In 2023, Lou sold the vacant lot to Nina by a deed that said: \"Grantor reserves for the benefit of the Lake Way building a footpath across the lot to the lake.\" The deed was recorded. Nina later sold the lot to Omar, whose deed said nothing about the path. Omar put up a fence blocking the path.",
+   "In 2024, Tia moved to another city and transferred her lease to Sam for the remaining term without asking Lou. Sam paid rent to Lou for six months; Lou cashed the checks. In 2025, the roof began to leak badly into the upstairs unit. Sam notified Lou four times; Lou did nothing. Mold grew and Sam's daughter developed asthma. Sam moved out and stopped paying rent.",
+   "Lou has sued Tia and Sam for the unpaid rent for the rest of the lease term."
+  ],
+  "calls": [
+   "1. Is Sam liable to Lou for rent? Discuss.",
+   "2. Is Tia liable to Lou for rent? Discuss.",
+   "3. Can Sam or Lou require Omar to remove the fence? Discuss."
+  ],
+  "issues": [
+   {
+    "issue": "Assignment vs. sublease",
+    "points": "Tia transferred the entire remaining term → assignment. Sam in privity of estate with Lou.",
+    "weight": "major"
+   },
+   {
+    "issue": "Anti-assignment clause and waiver",
+    "points": "Clause is valid; assignment in breach is voidable by landlord, not void. Lou accepted rent from Sam for six months knowing of the transfer → waiver. CA: Kendall v. Ernest Pestana (commercial; consent not unreasonably withheld) — note; residential lease clause enforceable but waived.",
+    "weight": "major"
+   },
+   {
+    "issue": "Sam's liability: privity of estate; covenants that run (rent)",
+    "points": "Assignee liable for rent on privity of estate while in possession; did not assume the lease personally (no privity of contract) → liable only for the period he holds the estate unless he assumed.",
+    "weight": "major"
+   },
+   {
+    "issue": "Sam's defenses: implied warranty of habitability (CA Green v. Superior Court; Civ. Code 1941)",
+    "points": "Leaking roof and mold affecting health = uninhabitable; notice given 4 times; landlord failed to repair. Tenant may withhold rent, repair-and-deduct (CA Civ. Code 1942, up to one month's rent, twice a year), or move out.",
+    "weight": "major"
+   },
+   {
+    "issue": "Constructive eviction and breach of express covenant to repair",
+    "points": "Landlord's breach of duty (express roof covenant) substantially interfered with use; notice; tenant vacated within reasonable time → rent obligation ends. Covenant of quiet enjoyment.",
+    "weight": "major"
+   },
+   {
+    "issue": "Tia's liability: privity of contract remains after assignment",
+    "points": "Original tenant remains liable on the lease contract as a surety unless novation; Lou's acceptance of rent from Sam is not a release. But Tia may raise the same defenses (landlord's breach, habitability, constructive eviction) to avoid liability for post-breach rent.",
+    "weight": "major"
+   },
+   {
+    "issue": "Landlord's duty to mitigate (CA Civ. Code 1951.2)",
+    "points": "If tenant abandons wrongfully, landlord must make reasonable efforts to re-let; recover only damages that could not be avoided.",
+    "weight": "minor"
+   },
+   {
+    "issue": "Easement creation: express reservation; easement appurtenant",
+    "points": "Deed reserved a footpath for the benefit of the building (dominant estate = Lake Way building; servient = lot). Common law barred reservations in favor of third parties; here reserved for grantor's own land → valid. Also implied easement from prior use (quasi-easement) as alternative.",
+    "weight": "major"
+   },
+   {
+    "issue": "Easement binding successors; recording acts (notice)",
+    "points": "Appurtenant easement runs with land. Nina's deed was recorded in Omar's chain of title → constructive notice; visible path → inquiry notice. Omar not a BFP. CA is a race-notice state.",
+    "weight": "major"
+   },
+   {
+    "issue": "Who can enforce: Lou (owner of dominant estate) and Sam (tenant in possession)",
+    "points": "Easement benefits the dominant estate's possessors, including tenants. Remedy: injunction to remove fence; damages.",
+    "weight": "minor"
+   }
+  ]
+ },
+ {
+  "id": "ca-e-comp1",
+  "j": "CA",
+  "s": "Community Property",
+  "title": "Hannah and Leo",
+  "facts": [
+   "Hannah and Leo, domiciled in California at all times, married in 2012. Before the marriage, Hannah had bought a condo for $300,000, paying $60,000 down and borrowing the rest with a mortgage in her name only. During the marriage, the mortgage payments were made from the couple's joint checking account, into which both deposited their salaries. In 2015, Hannah added Leo to the condo's title as \"Hannah and Leo, as joint tenants.\" They signed nothing else. The condo is now worth $700,000; the remaining mortgage is $120,000.",
+   "Leo started a software consulting business in 2016 using $20,000 he had inherited from his aunt. He worked 60 hours a week and paid himself a modest salary. The business is now worth $900,000. Experts agree a fair salary for his work would have been much higher than what he took.",
+   "In 2019, Hannah was injured in a car accident caused by another driver and received a $150,000 settlement, which she deposited in a savings account in her own name. She has used $30,000 of it to pay the couple's household bills.",
+   "In 2022, without telling Hannah, Leo spent $40,000 from the joint account on a sports car that he gave to his brother. In 2024, Hannah and Leo separated. Hannah has filed for divorce."
+  ],
+  "calls": [
+   "What are Hannah's and Leo's rights and liabilities regarding: 1. The condo? Discuss. 2. The business? Discuss. 3. The personal injury settlement? Discuss. 4. The sports car? Discuss.",
+   "Answer according to California law."
+  ],
+  "issues": [
+   {
+    "issue": "General presumptions: community property (Fam. Code 760) vs. separate property (770); characterization by source, then actions and presumptions",
+    "points": "Property acquired during marriage while domiciled in CA is CP; property owned before marriage or acquired by gift/inheritance is SP. Equal division on divorce (2550).",
+    "weight": "major"
+   },
+   {
+    "issue": "Condo: separate property purchased before marriage with community payments (Moore / Marsden apportionment)",
+    "points": "SP at acquisition. CP mortgage payments toward principal earn a pro rata share of appreciation during marriage. Compute: CP share = principal paid by community ÷ purchase price; also pre-marriage appreciation (Marsden).",
+    "weight": "major"
+   },
+   {
+    "issue": "Transmutation (Fam. Code 852) vs. joint-title presumption (2581)",
+    "points": "Adding Leo as joint tenant: transmutation requires an express written declaration by the adversely affected spouse; the deed itself may qualify if it shows a change in ownership (Valli). On divorce, property in joint form is presumed CP (2581); rebuttable only by a written statement or agreement. Hannah's SP reimbursement right under 2640 for her $60,000 down payment and principal reduction from SP (without interest or appreciation).",
+    "weight": "major"
+   },
+   {
+    "issue": "Business: SP capital plus community labor — Pereira vs. Van Camp",
+    "points": "Inheritance → SP start. Growth due mostly to Leo's personal efforts (60 hours/week) → Pereira: SP gets fair return on capital (e.g., 10% simple interest), remainder CP. Van Camp: if growth from capital/market, community gets reasonable salary minus amounts taken. Leo underpaid himself, so Pereira favors community. Court picks the approach that achieves substantial justice.",
+    "weight": "major"
+   },
+   {
+    "issue": "Personal injury settlement (Fam. Code 780, 781, 2603)",
+    "points": "Damages for personal injury received during marriage are CP, but on divorce are assigned to the injured spouse unless interests of justice require otherwise; at least half goes to injured spouse. Money spent on household bills: no reimbursement presumed (gift to community / family expenses).",
+    "weight": "major"
+   },
+   {
+    "issue": "Tracing and commingling",
+    "points": "Savings account in Hannah's name holds PI money; family expense or direct tracing to identify what remains ($120,000).",
+    "weight": "minor"
+   },
+   {
+    "issue": "Management and control; gift of community property without consent (Fam. Code 1100(b)); fiduciary duty between spouses (721, 1101)",
+    "points": "Spouse may not make a gift of CP without written consent of the other spouse. Hannah may void the gift entirely during marriage, or after death up to her half; on divorce, she can get reimbursement/credit of $20,000 (her half) or set aside. Breach of fiduciary duty remedies: 50% of the asset; 100% if fraud/oppression (1101(h)).",
+    "weight": "major"
+   },
+   {
+    "issue": "Debts and date of separation",
+    "points": "Earnings after separation (2024) are SP (771). Mortgage balance: community obligation allocated on division.",
+    "weight": "minor"
+   }
+  ]
+ },
+ {
+  "id": "ca-e-w1",
+  "j": "CA",
+  "s": "Wills & Succession",
+  "title": "Grandpa Walt's Will",
+  "facts": [
+   "In 2015, Walt, a widower domiciled in California, signed a typed will in the presence of two witnesses: his neighbor Nora and his son Carl. The will left \"my 1965 Mustang to my son Carl,\" \"$50,000 to my friend Frank,\" and \"the rest of my estate to my children, Carl and Diane, in equal shares.\"",
+   "In 2018, Walt sold the Mustang and used the money to buy a sailboat. In 2019, Walt married Gina. In 2020, Frank died, leaving one daughter, Fay. Walt never updated his will.",
+   "In 2022, Walt took his will out of his desk, drew a line through the gift to Frank, and wrote in the margin in his own handwriting: \"Give the $50,000 to Gina instead. — W., 2022.\" No one witnessed this.",
+   "Walt died in 2025. His estate consists of the sailboat, $400,000 in a bank account he opened before the marriage, and a house that Walt and Gina bought during the marriage with Walt's earnings, titled in Walt's name alone. Carl, Diane, Gina, and Fay all claim shares of Walt's estate."
+  ],
+  "calls": [
+   "How should Walt's estate be distributed? Discuss.",
+   "Answer according to California law."
+  ],
+  "issues": [
+   {
+    "issue": "Valid attested will (Prob. Code 6110); interested witness (6112)",
+    "points": "Signed by Walt, two witnesses present at the same time who understood it was his will. Carl is an interested witness. Under Prob. Code 6112 the will stays valid, but because there are not two OTHER disinterested subscribing witnesses (only Nora), a rebuttable presumption arises that Carl procured his gift by duress, menace, fraud or undue influence. If Carl cannot rebut it, he takes no more than his intestate share.",
+    "weight": "major"
+   },
+   {
+    "issue": "Ademption by extinction (Mustang sold)",
+    "points": "A specific gift is adeemed if the item is not in the estate at death (identity theory). Prob. Code 21133 lets a beneficiary take certain proceeds still unpaid at death (sale price owed, insurance, condemnation awards), but not replacement property bought with paid proceeds. Carl likely takes nothing for the Mustang; argue the sailboat as a substitute under an intent theory.",
+    "weight": "major"
+   },
+   {
+    "issue": "Revocation by physical act (6120) — partial revocation",
+    "points": "Line through Frank's gift with intent to revoke = partial revocation by cancellation; CA permits partial revocation by act.",
+    "weight": "major"
+   },
+   {
+    "issue": "Holographic codicil (6111) / dependent relative revocation",
+    "points": "Handwritten words: material provisions in testator's handwriting and signed ('W.'). Does an initial count as a signature? Is the dispositive language complete without the typed text (incorporating the typed will by reference)? If the holograph fails, DRR: revocation of Frank's gift conditioned on the gift to Gina being valid → disregard the revocation if Walt would prefer Frank's gift to nothing; but Frank is dead anyway.",
+    "weight": "major"
+   },
+   {
+    "issue": "Lapse and anti-lapse (Prob. Code 21110)",
+    "points": "Frank predeceased Walt. CA anti-lapse applies only to kindred of the testator or of a surviving, deceased or former spouse; Frank is a friend → gift lapses (if not revoked) and falls into residue.",
+    "weight": "major"
+   },
+   {
+    "issue": "Omitted (pretermitted) spouse (Prob. Code 21610)",
+    "points": "Gina married Walt after the will. She takes her intestate share: all of decedent's half of CP, plus share of SP (one-third, since two children survive), not more than one-half of SP. Exceptions: intentional omission, provided for outside the will, waiver. The holographic codicil giving Gina $50,000 is a later testamentary instrument made during marriage that provides for her → may defeat omitted spouse claim (codicil republishes the will after marriage). Argue both.",
+    "weight": "major"
+   },
+   {
+    "issue": "Characterization: house is community property; bank account and sailboat are separate property",
+    "points": "House acquired during marriage with earnings = CP even though titled in Walt's name; Gina owns her one-half outright; Walt can devise only his half. Bank account opened before marriage = SP (unless commingled with marital earnings → tracing). Sailboat bought before marriage with Mustang money = SP.",
+    "weight": "major"
+   },
+   {
+    "issue": "Residue distribution; abatement",
+    "points": "Residue to Carl and Diane equally, subject to Gina's share if omitted spouse; general legacies abate before specific; residuary first.",
+    "weight": "minor"
+   },
+   {
+    "issue": "Fay's claim",
+    "points": "Fay can take only via anti-lapse, which does not apply to a friend → Fay takes nothing.",
+    "weight": "minor"
+   }
+  ]
+ },
+ {
+  "id": "ca-e-tr1",
+  "j": "CA",
+  "s": "Trusts",
+  "title": "The Rivera Family Trust",
+  "facts": [
+   "In 2018, Elena signed a written declaration of trust naming herself as trustee of her stock portfolio, \"for my benefit during my life, then for my grandchildren who are living at my death, in equal shares.\" The document said nothing about whether the trust could be revoked. It also provided: \"No beneficiary may transfer his or her interest, and no creditor may reach it before distribution.\" Her nephew Raul was named successor trustee.",
+   "In 2021, Elena wrote a letter to Raul saying, \"I revoke my trust; I want the stocks to go to the Coastal Animal Shelter instead.\" She signed the letter but did nothing else. Elena died in 2023. The Coastal Animal Shelter had closed in 2022.",
+   "Raul became trustee. He sold the portfolio's stocks for $1,000,000 and invested 90% of the money in a start-up company that his wife owns, believing it would grow fast. The start-up has since lost half its value. Raul also paid himself a \"trustee bonus\" of $50,000.",
+   "Elena's grandchildren are Ivy, age 25, and Jack, age 10. Ivy owes $20,000 to a credit card company, which wants to collect from her trust share."
+  ],
+  "calls": [
+   "1. Was a valid trust created, and did Elena revoke it? Discuss.",
+   "2. If the trust was revoked, who takes the trust property? Discuss.",
+   "3. What claims do the beneficiaries have against Raul, and what remedies are available? Discuss.",
+   "4. Can Ivy's creditor reach her interest? Discuss.",
+   "Answer according to California law."
+  ],
+  "issues": [
+   {
+    "issue": "Creation of a valid private express trust",
+    "points": "Intent (written declaration), trust property (stock portfolio), ascertainable beneficiaries (grandchildren living at death: class is ascertainable), valid purpose, trustee. Self-declared trust OK; settlor as trustee and life beneficiary with remainder to others → no merger.",
+    "weight": "major"
+   },
+   {
+    "issue": "Revocability (Prob. Code 15400)",
+    "points": "In California, a trust is revocable unless expressly made irrevocable (contrast majority common law rule: irrevocable unless reserved). Elena's trust is revocable.",
+    "weight": "major"
+   },
+   {
+    "issue": "Method of revocation (Prob. Code 15401)",
+    "points": "If trust instrument is silent on method, settlor may revoke by any writing (other than a will) signed by the settlor and delivered to the trustee during settlor's lifetime. Elena was the trustee herself; she wrote to Raul (successor). Delivery to herself as trustee? Discuss whether the signed letter suffices.",
+    "weight": "major"
+   },
+   {
+    "issue": "Effect of revocation; gift to shelter",
+    "points": "Revocation → property returns to settlor (her estate). The letter's gift to the shelter is not a valid will (not witnessed; holographic will? handwritten, signed, testamentary intent → may be a valid holographic will in CA if handwritten). If a valid gift/will, charitable purpose fails because the shelter closed.",
+    "weight": "major"
+   },
+   {
+    "issue": "Cy pres / lapse of charitable gift",
+    "points": "Cy pres applies if general charitable intent (animal welfare) → gift to a similar animal shelter. If specific intent only, gift lapses and passes by intestacy/residue.",
+    "weight": "major"
+   },
+   {
+    "issue": "Resulting trust",
+    "points": "If express trust fails, property reverts to settlor's estate via resulting trust.",
+    "weight": "minor"
+   },
+   {
+    "issue": "Duty of loyalty: self-dealing / conflict of interest (Prob. Code 16004)",
+    "points": "Investing in start-up owned by his wife = indirect self-dealing; no further inquiry rule — breach regardless of good faith or fairness absent settlor authorization, beneficiary consent or court approval.",
+    "weight": "major"
+   },
+   {
+    "issue": "Duty of prudence / Uniform Prudent Investor Act (Prob. Code 16047, 16048 diversification)",
+    "points": "90% in one speculative start-up: failure to diversify, not appropriate for beneficiaries (minor child, remainder interest). Measured by conduct at the time, not hindsight; still a breach.",
+    "weight": "major"
+   },
+   {
+    "issue": "Trustee compensation",
+    "points": "Trustee entitled to reasonable compensation (Prob. Code 15681); self-awarded $50,000 'bonus' without court approval or trust authority is likely excessive → breach of loyalty.",
+    "weight": "minor"
+   },
+   {
+    "issue": "Remedies for breach of trust (Prob. Code 16440 et seq.)",
+    "points": "Surcharge for the $500,000 loss plus lost profits; disgorge the bonus; removal of trustee; constructive trust / tracing into the start-up interest; beneficiaries may ratify and keep the investment if it gains. Interest. Raul's good faith is no defense to self-dealing.",
+    "weight": "major"
+   },
+   {
+    "issue": "Spendthrift clause (Prob. Code 15300, 15301) and creditor exceptions",
+    "points": "Valid restraint on voluntary and involuntary alienation of income/principal before distribution. Exceptions in CA: child/spousal support, restitution judgments, public support, and the 25% wage-garnishment-type limit on payments due (15306.5) — general creditor can reach up to 25% of payments otherwise due to beneficiary, and amounts in excess of support needs (15307). Credit card creditor cannot reach until distribution, then can collect from distributed funds.",
+    "weight": "major"
+   }
+  ]
+ },
+ {
+  "id": "ca-e-pr1",
+  "j": "CA",
+  "s": "Professional Responsibility",
+  "title": "Attorney Alvarez",
+  "facts": [
+   "Attorney Alvarez practices alone in San Diego. Two years ago, she represented Big Builders, Inc. in negotiating construction contracts. During that work she learned that Big Builders routinely uses lower-grade concrete than its contracts require. She no longer represents Big Builders.",
+   "Last month, Hugo and Iris, a married couple, asked Alvarez to sue Big Builders for defects in the house it built for them. They also asked her to prepare their joint estate plan. Alvarez agreed to both. For the lawsuit, she asked for a fee of 40% of any recovery; Hugo and Iris agreed orally. For the estate plan, they paid her a $5,000 advance fee, which Alvarez deposited in her personal checking account because her client trust account was \"running low on funds for office rent.\"",
+   "Hugo later met privately with Alvarez and told her he plans to divorce Iris after the lawsuit ends and asked Alvarez not to tell Iris. He also asked Alvarez to name his girlfriend as a beneficiary of his share of the estate plan.",
+   "At a settlement conference, Big Builders' lawyer asked whether the clients had any other expert reports. Alvarez, who had received an unfavorable expert report, replied, \"We have nothing else that would interest you.\""
+  ],
+  "calls": [
+   "What ethical violations, if any, has Alvarez committed? Discuss.",
+   "Answer according to California and ABA authorities."
+  ],
+  "issues": [
+   {
+    "issue": "Former-client conflict (CA Rule 1.9; ABA Model Rule 1.9)",
+    "points": "Lawsuit against Big Builders is materially adverse; substantially related? Prior contract negotiation and knowledge of concrete practices are directly relevant → substantial relationship; she possesses material confidential information. Needs former client's informed written consent (CA) / informed consent confirmed in writing (ABA). Without it, must decline.",
+    "weight": "major"
+   },
+   {
+    "issue": "Duty of confidentiality (Bus. & Prof. Code 6068(e); CA Rule 1.6; ABA 1.6) and use of former client information (1.9(c))",
+    "points": "Cannot use Big Builders' confidential information against it unless generally known. CA duty is broader (inviolate secrets).",
+    "weight": "major"
+   },
+   {
+    "issue": "Concurrent conflict: joint representation of spouses (CA Rule 1.7; ABA 1.7)",
+    "points": "Joint estate planning is permitted with informed written consent after disclosure of risks, including limits on confidentiality between joint clients. Hugo's divorce plan and girlfriend request create a direct conflict; she cannot keep secrets from Iris in a joint representation; likely must withdraw from the estate matter (CA Rule 1.16; ABA 1.16).",
+    "weight": "major"
+   },
+   {
+    "issue": "Contingent fee agreement formalities (Bus. & Prof. Code 6147; ABA 1.5(c))",
+    "points": "CA: contingent fee agreements must be in writing, signed by both lawyer and client, stating the rate, how costs affect recovery, that the fee is negotiable, etc.; otherwise voidable at client's option and lawyer gets quantum meruit. ABA: writing signed by client. 40% reasonableness / unconscionability (CA Rule 1.5; ABA reasonableness factors).",
+    "weight": "major"
+   },
+   {
+    "issue": "Written fee agreement for non-contingency matters (Bus. & Prof. Code 6148)",
+    "points": "CA requires a written fee agreement where fees will exceed $1,000 (estate plan).",
+    "weight": "minor"
+   },
+   {
+    "issue": "Safekeeping client funds; commingling and misappropriation (CA Rule 1.15; ABA 1.15)",
+    "points": "Advance fee not yet earned must be deposited in the client trust account. Depositing in personal account = commingling; using trust account for rent = misappropriation/conversion — serious discipline, possible disbarment. (A true retainer differs from an advance fee.)",
+    "weight": "major"
+   },
+   {
+    "issue": "Communication duties (CA Rule 1.4; Bus. & Prof. 6068(m); ABA 1.4)",
+    "points": "Must keep Iris informed of significant developments relevant to the joint matter.",
+    "weight": "minor"
+   },
+   {
+    "issue": "Candor and fairness to opposing party (CA Rule 4.1, 3.4; ABA 4.1, 3.4)",
+    "points": "Lawyer may not make false statements of material fact to third persons. 'Nothing else that would interest you' is a misleading half-truth about the existence of a report → misrepresentation; but generally no duty to volunteer adverse evidence absent a discovery request. Bus. & Prof. 6068(d), 6106 (moral turpitude, dishonesty).",
+    "weight": "major"
+   },
+   {
+    "issue": "Duty of loyalty and competence (CA Rule 1.1; ABA 1.1)",
+    "points": "General: conflicts undermine loyalty; competence in handling both matters.",
+    "weight": "minor"
+   }
+  ]
+ },
+ {
+  "id": "ca-e-rem1",
+  "j": "CA",
+  "s": "Remedies",
+  "title": "The Vineyard and the Painting",
+  "facts": [
+   "Owen owned a 20-acre vineyard in Napa with a farmhouse and a rare 1940s mural painted on the farmhouse's barn wall by a well-known local artist. In May, Owen signed a written contract to sell the entire property to Priya for $2,000,000, closing on August 1. Priya, who planned to open a winery tasting room featuring the mural, paid a $100,000 deposit.",
+   "In July, Owen received an offer of $2,400,000 from a developer, Delta Corp., which planned to tear down the barn and build luxury homes. Owen told Priya he would not go through with the sale and returned her deposit. Priya had already spent $30,000 on architectural plans for the tasting room.",
+   "Priya learned that Delta planned to sign a contract with Owen on September 1 and start demolition of the barn on September 15. Delta knew of Priya's contract. Comparable vineyards in the area sell for about $2,300,000.",
+   "Separately, Owen's neighbor, Sal, built a garage that extends 3 feet onto Owen's land. Sal relied on a survey that turned out to be wrong. Removing the encroaching part of the garage would cost $80,000; the strip of land is worth $2,000 and is not used for anything."
+  ],
+  "calls": [
+   "1. What remedies may Priya obtain against Owen and Delta, including any interim relief before September 15? Discuss.",
+   "2. What remedies may Owen obtain against Sal? Discuss."
+  ],
+  "issues": [
+   {
+    "issue": "Temporary restraining order and preliminary injunction",
+    "points": "Need to preserve the status quo before demolition. TRO (can be ex parte with notice efforts): irreparable harm (mural destroyed), likelihood of success on the merits, balance of hardships, public interest; bond. Preliminary injunction after notice and hearing.",
+    "weight": "major"
+   },
+   {
+    "issue": "Specific performance of a land sale contract",
+    "points": "Valid contract with definite terms (written, satisfies SOF); conditions satisfied — Priya ready, willing and able; inadequate legal remedy (land is unique, plus the unique mural); mutuality of performance; feasibility of enforcement (simple conveyance); no defenses (laches, unclean hands, SOF).",
+    "weight": "major"
+   },
+   {
+    "issue": "Defenses: Owen's better offer is no defense; laches; unclean hands",
+    "points": "Higher offer does not excuse performance. Priya acted promptly.",
+    "weight": "minor"
+   },
+   {
+    "issue": "Delta: bona fide purchaser and equitable conversion; tortious interference",
+    "points": "Delta knew of the contract → not a BFP; specific performance can run against Delta if it takes title (Priya should record lis pendens). Tortious interference with contract: valid contract, Delta's knowledge, intentional inducement of breach, damages → compensatory and possibly punitive damages; injunction against Delta.",
+    "weight": "major"
+   },
+   {
+    "issue": "Expectation damages (alternative)",
+    "points": "Market value at time of breach ($2,300,000) minus contract price ($2,000,000) = $300,000, plus incidental. Lost winery profits: speculative for a new business (certainty), foreseeability.",
+    "weight": "major"
+   },
+   {
+    "issue": "Reliance damages and restitution",
+    "points": "$30,000 plans as reliance (if not recovering expectation). Restitution of the deposit already returned. Restitution of Owen's profit ($400,000 from Delta) via disgorgement / constructive trust on proceeds is debated; discuss as an option for an opportunistic breach.",
+    "weight": "minor"
+   },
+   {
+    "issue": "Owen v. Sal: trespass / encroachment — injunction to remove",
+    "points": "Continuing trespass; legal damages may be inadequate because land is unique and trespass is continuing (multiplicity of suits).",
+    "weight": "major"
+   },
+   {
+    "issue": "Balancing of hardships (relative hardship) for good-faith encroacher",
+    "points": "Sal acted in good faith on a professional survey; cost of removal ($80,000) grossly disproportionate to harm ($2,000, unused strip) → court may deny injunction and award damages or order a forced sale / equitable easement (CA courts may grant equitable easement to innocent encroacher: Hirshfield v. Schwartz).",
+    "weight": "major"
+   },
+   {
+    "issue": "Damages for Owen",
+    "points": "Fair market value of the strip, or rental value; nominal damages; quiet title / ejectment as legal options.",
+    "weight": "minor"
+   }
+  ]
+ },
+ {
+  "id": "ca-e-ba1",
+  "j": "CA",
+  "s": "Business Associations",
+  "title": "Taco Trio",
+  "facts": [
+   "Ana, Ben, and Cruz agreed to open a food truck business called Taco Trio. Before they filed any papers, Ana signed a one-year lease for a commercial kitchen in the name of \"Taco Trio, Inc., a corporation to be formed, by Ana, President.\" Two months later, they filed articles of incorporation for Taco Trio, Inc. The corporation used the kitchen for six months, then stopped paying rent.",
+   "Ana, Ben, and Cruz each contributed $1,000 for stock and are the only directors. They never held board or shareholder meetings, paid personal bills from the corporate account, and kept no minutes. The corporation carried no insurance. A Taco Trio truck, driven by an employee, hit a pedestrian, Dina, causing $500,000 in injuries. The corporation has $5,000 in assets.",
+   "Ben owns a separate restaurant supply business. At a quick hallway conversation, Ana and Cruz agreed that Taco Trio would buy all its supplies from Ben's company, which charges 25% above market price. Ben did not tell them about the price difference. The corporation has paid Ben's company $60,000 under the arrangement.",
+   "Cruz, without investigating, approved a large purchase of new trucks even though a consultant had warned that the business could not afford them."
+  ],
+  "calls": [
+   "1. Who is liable on the kitchen lease? Discuss.",
+   "2. Can Dina hold Ana, Ben, and Cruz personally liable for her injuries? Discuss.",
+   "3. Did Ben or Cruz breach any duties to Taco Trio, Inc.? Discuss."
+  ],
+  "issues": [
+   {
+    "issue": "Promoter liability on pre-incorporation contracts",
+    "points": "Ana as promoter is personally liable on a contract signed for a corporation not yet formed, unless the other party agreed to look only to the corporation (novation).",
+    "weight": "major"
+   },
+   {
+    "issue": "Corporation's liability: adoption (express or implied)",
+    "points": "Corporation not liable merely by forming; becomes liable by adoption — accepting benefits with knowledge (six months' use) = implied adoption. Ana remains liable absent novation; she may seek indemnification.",
+    "weight": "major"
+   },
+   {
+    "issue": "De facto corporation / corporation by estoppel (before formation)",
+    "points": "Not applicable: no good faith attempt to incorporate before signing; promoter liability governs. Note partnership liability: before incorporation, Ana, Ben and Cruz carried on as co-owners for profit → general partnership; partners jointly and severally liable for partnership obligations.",
+    "weight": "minor"
+   },
+   {
+    "issue": "Limited liability of shareholders; piercing the corporate veil",
+    "points": "Shareholders generally not personally liable. Pierce when unity of interest and ownership (alter ego) and inequitable result if corporation alone treated as liable. Factors: commingling (paying personal bills), no formalities (no meetings/minutes), undercapitalization ($3,000 capital; no insurance for a vehicle business), tort creditor (involuntary). Strong case to pierce for Dina.",
+    "weight": "major"
+   },
+   {
+    "issue": "Respondeat superior",
+    "points": "Corporation is liable for employee's negligence within scope of employment; the question is reaching the shareholders.",
+    "weight": "minor"
+   },
+   {
+    "issue": "Duty of loyalty: interested director transaction (Corp. Code 310; MBCA 8.60)",
+    "points": "Ben has a material financial interest. Safe harbors: full disclosure of material facts and approval by disinterested directors in good faith (Ana and Cruz approved, but Ben did not disclose the 25% markup) or by shareholders, or transaction is just and reasonable (fair) to the corporation at the time. Not fair at 25% over market. Breach → rescission or recovery of excess (~$12,000) / disgorgement.",
+    "weight": "major"
+   },
+   {
+    "issue": "Board action requirements",
+    "points": "Hallway conversation is not a proper board meeting (notice, quorum) unless unanimous written consent; informal approval may be ineffective, though in a close corporation consider ratification.",
+    "weight": "minor"
+   },
+   {
+    "issue": "Duty of care and business judgment rule (Corp. Code 309)",
+    "points": "Directors must act in good faith, with the care of an ordinarily prudent person, after reasonable inquiry. BJR presumes informed, good-faith decisions; Cruz did not investigate and ignored a consultant's warning → uninformed decision, BJR protection lost (Smith v. Van Gorkom). Causation and damages; possible exculpation clause in articles (none stated).",
+    "weight": "major"
+   },
+   {
+    "issue": "Shareholder derivative suit (procedural)",
+    "points": "Claims for breach of fiduciary duty belong to the corporation; demand on board or excuse (futility: all directors interested), contemporaneous ownership.",
+    "weight": "minor"
+   }
+  ]
+ }
+]

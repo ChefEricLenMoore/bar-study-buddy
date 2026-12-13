@@ -1,0 +1,828 @@
+<!doctype html>
+<!--
+============================================================================
+ Paulina's Study Buddy | California Bar Exam
+ Made for Paulina by Eric Moore (ELM Creative Productions), modeled on Eric's Study Buddy app.
+ Online (installable, updates itself): https://chefericlenmoore.github.io/bar-study-buddy/
+ One self-contained file: open it in any web browser. Works offline; nothing is sent anywhere.
+ Progress is saved in this browser. Setup › Back up saves it all to one file; Restore loads it on another device.
+ Expandable: add a bar exam by adding an entry to JURIS and essays/flashcards with that jurisdiction code (j).
+============================================================================
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5b3a8c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Study Buddy">
+<title>Paulina's Study Buddy</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235b3a8c'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Georgia'%3E%E2%9A%96%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f6f4fa;--card:#fff;--text:#1f1b2d;--muted:#5f5a70;--line:#e2ddeb;--brand:#5b3a8c;--brand-dark:#47296f;--brand-soft:#efe8f8;
+--ok:#1e7a46;--ok-bg:#e5f4ea;--warn:#8a5a00;--warn-bg:#fff4dc;--bad:#b3261e;--bad-bg:#fde7e5;--radius:12px;--shadow:0 1px 3px rgba(40,20,70,.08);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#15121c;--card:#1f1a28;--text:#ece8f3;--muted:#a59fb4;--line:#332c40;--brand:#b99cf0;--brand-dark:#cdb6f7;--brand-soft:#2a2238;
+--ok:#6fd39a;--ok-bg:#173324;--warn:#f0c36a;--warn-bg:#3a2e12;--bad:#ff8a80;--bad-bg:#3d1c1a;color-scheme:dark}}
+html.easy{--bg:#fff;--card:#fff;--text:#000;--muted:#222;--line:#9aa3b5;--brand:#4a2380;--brand-dark:#3a1a66;--brand-soft:#f1ebfa;color-scheme:light}
+html.easy body{font-size:19px;line-height:1.65}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+h1{font-size:1.25rem;margin:0}h2{font-size:1.1rem;margin:0 0 .5rem}h3{font-size:1rem;margin:.8rem 0 .4rem}
+p{margin:.3rem 0 .75rem}a{color:var(--brand)}.muted{color:var(--muted)}.small{font-size:.85rem}.hidden{display:none!important}
+.top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:.6rem 1.1rem 0;box-shadow:var(--shadow);padding-top:max(.6rem,env(safe-area-inset-top))}
+.brand{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--brand);color:#fff;display:grid;place-items:center;font:700 22px Georgia,serif;flex:none}
+.brand p{margin:0;font-size:.82rem}.brand .grow{flex:1;min-width:180px}
+.hdr-right{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.pill{border:1px solid var(--line);border-radius:99px;padding:.2rem .7rem;font-size:.82rem;background:var(--brand-soft);color:var(--brand-dark);font-weight:600;white-space:nowrap}
+.tabs{display:flex;gap:.15rem;margin-top:.45rem;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:0;background:none;padding:.6rem .85rem;border-bottom:3px solid transparent;color:var(--muted);font-weight:600;border-radius:0;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--brand);border-bottom-color:var(--brand)}
+main{padding:1.1rem;max-width:1280px;margin:0 auto}
+.tab[hidden]{display:none}
+.grid{display:grid;gap:1rem}.grid.two{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1rem 1.1rem;box-shadow:var(--shadow)}
+button,.btn{font:inherit;cursor:pointer;padding:.5rem .9rem;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);text-decoration:none;display:inline-block;min-height:40px}
+button:hover,.btn:hover{border-color:var(--brand)}button:disabled{opacity:.45;cursor:default}
+button.primary,.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}button.primary:hover,.btn.primary:hover{background:var(--brand-dark)}
+button.ok{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
+button.danger{color:var(--bad)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+input[type=text],input[type=number],input[type=date],select,textarea{font:inherit;padding:.45rem .6rem;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text)}
+textarea{width:100%;resize:vertical}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.stack>*+*{margin-top:.6rem}
+/* Today */
+.hello{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center}
+.hello h2{font:600 1.6rem Georgia,"Times New Roman",serif;margin:0;color:var(--brand-dark)}
+.count{text-align:center;background:var(--brand);color:#fff;border-radius:14px;padding:.6rem 1.1rem;min-width:140px}
+.count b{display:block;font-size:2rem;line-height:1.1}.count span{font-size:.8rem;opacity:.9}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75rem}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.8rem;box-shadow:var(--shadow)}
+.tile b{display:block;font-size:1.6rem;color:var(--brand-dark)}.tile span{color:var(--muted);font-size:.85rem}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}
+.steps li{display:flex;gap:.8rem;align-items:center;border:1px solid var(--line);border-radius:12px;padding:.7rem .85rem;background:var(--card)}
+.steps .n{width:32px;height:32px;border-radius:50%;background:var(--brand-soft);color:var(--brand-dark);display:grid;place-items:center;font-weight:700;flex:none}
+.steps li.done .n{background:var(--ok);color:#fff}
+.steps .txt{flex:1}.steps .txt b{display:block}
+.quote{font:italic 1.02rem Georgia,serif;color:var(--muted);border-left:4px solid var(--brand);padding-left:.8rem;margin:.4rem 0}
+.cal{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;max-width:420px}
+.cal i{aspect-ratio:1;border-radius:4px;background:var(--line);display:block}.cal i.l1{background:#c9b5ea}.cal i.l2{background:#9a78d6}.cal i.l3{background:var(--brand)}
+.cal i.today{outline:2px solid var(--brand-dark)}
+/* Flashcards */
+#fcFrame{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--card);height:calc(100vh - 150px);min-height:420px;display:block}
+/* MBE + shared quiz */
+.setup{display:grid;grid-template-columns:minmax(240px,300px) 1fr;gap:1rem;align-items:start}
+@media (max-width:800px){.setup{grid-template-columns:1fr}}
+.chk{display:flex;gap:.5rem;align-items:flex-start;padding:.2rem 0;cursor:pointer}.chk input{margin-top:.3rem;width:18px;height:18px}
+.qmeta{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;color:var(--muted);font-size:.85rem}
+.tag{background:var(--brand-soft);border-radius:99px;padding:.1rem .6rem;color:var(--brand-dark)}
+.clock{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;color:var(--brand-dark)}.clock.low{color:var(--bad)}
+.stem{font-size:1.05rem;margin:.8rem 0;white-space:pre-wrap}
+.choices{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.choices li{border:1px solid var(--line);border-radius:10px;padding:.7rem .85rem;display:flex;gap:.7rem;cursor:pointer;background:var(--card)}
+.choices li:hover{border-color:var(--brand)}
+.choices .l{font-weight:700;color:var(--brand-dark);flex:none;width:1.4rem}
+.choices li.right{background:var(--ok-bg);border-color:var(--ok)}.choices li.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.choices li.picked{border-width:2px;border-color:var(--brand)}
+.choices .why{display:block;font-size:.88rem;color:var(--muted);margin-top:.25rem}
+.explain{background:var(--brand-soft);border-radius:10px;padding:.8rem .9rem;margin-top:.8rem}
+.navrow{display:flex;gap:.5rem;justify-content:space-between;flex-wrap:wrap;margin-top:1rem}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:.6rem 0}.bar>i{display:block;height:100%;background:var(--brand)}
+table.res{border-collapse:collapse;width:100%;font-size:.92rem}table.res th,table.res td{border-bottom:1px solid var(--line);padding:.45rem .5rem;text-align:left;vertical-align:top}
+table.res th{color:var(--muted);font-weight:600}
+.good{color:var(--ok);font-weight:600}.badc{color:var(--bad);font-weight:600}
+.score{display:flex;gap:.75rem;flex-wrap:wrap;margin:.5rem 0 1rem}.score div{background:var(--brand-soft);border-radius:12px;padding:.6rem .9rem}.score b{display:block;font-size:1.5rem;color:var(--brand-dark)}
+/* Essays */
+.elist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.75rem}
+.ecard{border:1px solid var(--line);border-radius:12px;padding:.8rem .9rem;background:var(--card);cursor:pointer;display:flex;flex-direction:column;gap:.3rem}
+.ecard:hover{border-color:var(--brand)}.ecard .s{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.ecard b{font-size:1.02rem}
+.ecard .st{font-size:.85rem;margin-top:auto}
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:1rem;align-items:start}
+@media (max-width:900px){.work{grid-template-columns:1fr}}
+.facts{max-height:calc(100vh - 230px);overflow:auto}.facts p{margin:0 0 .8rem}
+@media (max-width:900px){.facts{max-height:none}}
+.calls{background:var(--brand-soft);border-radius:10px;padding:.6rem .8rem}.calls p{margin:.2rem 0;font-weight:600}
+#answer{min-height:52vh;font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+html.easy #answer{font-size:19px}
+.timerbox{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;position:sticky;top:96px;background:var(--card);z-index:5;padding:.4rem 0}
+.bigclock{font:700 1.6rem ui-monospace,Consolas,monospace;color:var(--brand-dark);min-width:5.5ch}.bigclock.warn{color:var(--warn)}.bigclock.low{color:var(--bad)}
+.prompt{width:100%;min-height:220px;font:13px/1.45 ui-monospace,Consolas,monospace}
+.issues{margin:0;padding-left:1.2rem}.issues li{margin-bottom:.5rem}.issues .w{font-size:.75rem;padding:.05rem .45rem;border-radius:99px;background:var(--brand-soft);color:var(--brand-dark);margin-left:.3rem}
+.steplist{counter-reset:s;list-style:none;padding:0;margin:0}.steplist>li{counter-increment:s;position:relative;padding-left:2.4rem;margin-bottom:1rem}
+.steplist>li:before{content:counter(s);position:absolute;left:0;top:0;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700}
+.msg{min-height:1.2em;color:var(--ok);font-weight:600}
+.notice{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:.6rem .8rem}
+.empty{text-align:center;padding:2rem 1rem;color:var(--muted)}
+.modal{position:fixed;inset:0;background:rgba(20,10,35,.55);display:grid;place-items:center;z-index:50;padding:1rem}
+.modal .card{max-width:520px;width:100%}
+.week{margin-bottom:1rem}.week h3{margin:.2rem 0 .5rem}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.6rem}
+.day{border:1px solid var(--line);border-radius:12px;padding:.6rem .7rem;background:var(--card);font-size:.88rem}
+.day.today{border:2px solid var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}.day.past{opacity:.8}.day.rest{background:var(--bg)}.day.exam{background:var(--brand);color:#fff}
+.day .dh{display:flex;justify-content:space-between;font-weight:700;margin-bottom:.3rem}.day .ph{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.day ul{margin:0;padding-left:1.1rem}.day li.done{color:var(--ok)}.day li.done::marker{content:'✓ '}
+.meter{height:8px;background:var(--line);border-radius:6px;overflow:hidden;min-width:60px}.meter>i{display:block;height:100%}
+.chipw{display:inline-block;padding:.05rem .5rem;border-radius:99px;font-size:.78rem;font-weight:600}
+.chipw.weak{background:var(--bad-bg);color:var(--bad)}.chipw.mid{background:var(--warn-bg);color:var(--warn)}.chipw.strong{background:var(--ok-bg);color:var(--ok)}.chipw.none{background:var(--line);color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:1.5rem 1rem 2.5rem}
+@media (max-width:600px){main{padding:.7rem}.card{padding:.85rem}.hello h2{font-size:1.3rem}.timerbox{top:0;position:static}#appSub{display:none}.logo{width:34px;height:34px;font-size:19px}.brand{gap:.5rem;flex-wrap:nowrap}.brand .grow{min-width:0}#appTitle{font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#jurisPick{display:none}.top{padding:.45rem .7rem 0}.tabs button{padding:.55rem .65rem}}
+@media (max-width:600px){.steps li{flex-wrap:wrap}.steps li button{margin-left:44px}}
+body.cardsmode main{padding:.5rem;max-width:none}body.cardsmode footer{display:none}
+@media print{.top,.tabs,footer,button{display:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">⚖</div>
+    <div class="grow">
+      <h1 id="appTitle">Paulina's Study Buddy</h1>
+      <p class="muted" id="appSub">California Bar Exam · flashcards, MBE practice and essay writing</p>
+    </div>
+    <div class="hdr-right">
+      <span class="pill" id="hdrCount" title="Days until your exam (change the date in Setup)">…</span>
+      <select id="jurisPick" aria-label="Which bar exam" title="Which bar exam you are studying for"></select>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" aria-selected="true" data-tab="today">🏠 Today</button>
+    <button role="tab" aria-selected="false" data-tab="plan">📅 Plan</button>
+    <button role="tab" aria-selected="false" data-tab="cards">🗂️ Flashcards</button>
+    <button role="tab" aria-selected="false" data-tab="mbe">✅ MBE Practice</button>
+    <button role="tab" aria-selected="false" data-tab="essays">✍️ Essays</button>
+    <button role="tab" aria-selected="false" data-tab="progress">📈 Progress</button>
+    <button role="tab" aria-selected="false" data-tab="setup">⚙️ Setup</button>
+  </nav>
+</header>
+
+<main>
+<!-- ============ TODAY ============ -->
+<section class="tab" id="tab-today" role="tabpanel">
+  <div class="grid">
+    <div class="card hello">
+      <div>
+        <h2 id="greet">Hello, Paulina</h2>
+        <p class="quote" id="quote"></p>
+      </div>
+      <div class="count"><b id="daysLeft">–</b><span id="daysLabel">days to the bar</span></div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="grid two">
+      <div class="card">
+        <h2>Today's plan <button class="small" style="float:right;min-height:0;padding:.2rem .6rem" onclick="showTab('plan')">Full plan 📅</button></h2>
+        <ol class="steps" id="plan"></ol>
+      </div>
+      <div class="card">
+        <h2>Your study days</h2>
+        <p class="small muted">The last 4 weeks. Darker = more studying that day.</p>
+        <div class="cal" id="cal"></div>
+        <p id="streak" style="margin-top:.8rem"></p>
+        <h3>Exam at a glance</h3>
+        <div class="small" id="examGlance"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PLAN ============ -->
+<section class="tab" id="tab-plan" role="tabpanel" hidden>
+  <div class="grid">
+    <div class="card">
+      <h2>Your study plan to exam day</h2>
+      <p id="planIntro"></p>
+      <div class="row small">
+        <label>Day off each week <select id="restDay"><option value="-1">None</option><option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option></select></label>
+        <label>Performance Test day <select id="ptDay"><option value="6">Saturday</option><option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option></select></label>
+        <span class="muted">Exam date, daily goals and essays per week are in Setup.</span>
+      </div>
+      <p class="small muted" style="margin-top:.6rem">The plan rebuilds itself every day from your progress: subjects you are weakest in come up first and more often. Past days show what you actually did.</p>
+    </div>
+    <div id="planWeeks"></div>
+  </div>
+</section>
+
+<!-- ============ FLASHCARDS ============ -->
+<section class="tab" id="tab-cards" role="tabpanel" hidden>
+  <iframe id="fcFrame" title="California bar essay flashcards"></iframe>
+</section>
+
+<!-- ============ MBE ============ -->
+<section class="tab" id="tab-mbe" role="tabpanel" hidden>
+  <div id="mbeEmpty" class="card empty hidden">
+    <h2>MBE practice questions are coming soon</h2>
+    <p>This section will hold multiple-choice practice for the 7 MBE subjects. Until then, use the Flashcards and Essays tabs.</p>
+  </div>
+  <div id="mbeWrap" class="setup">
+    <div class="card" id="mbeSetup">
+      <h2>Set up a practice set</h2>
+      <h3>How to practice</h3>
+      <label class="chk"><input type="radio" name="mbeMode" value="learn" checked> <span><b>Learn</b>: see the answer and explanation right after each question</span></label>
+      <label class="chk"><input type="radio" name="mbeMode" value="exam"> <span><b>Timed exam</b>: 1 min 48 s per question (real MBE pace), results at the end</span></label>
+      <h3>Which questions?</h3>
+      <label class="chk"><input type="radio" name="mbeWhich" value="all" checked> <span>All questions in the subjects below</span></label>
+      <label class="chk"><input type="radio" name="mbeWhich" value="new"> <span>Ones I haven't tried (<span id="mbeNewN">0</span>)</span></label>
+      <label class="chk"><input type="radio" name="mbeWhich" value="missed"> <span>Ones I got wrong last time (<span id="mbeMissN">0</span>)</span></label>
+      <h3>Subjects</h3>
+      <div class="row small"><button type="button" id="mbeAll">Select all</button><button type="button" id="mbeNone">Clear</button></div>
+      <div id="mbeSubj"></div>
+      <h3>How many?</h3>
+      <div class="row"><input type="number" id="mbeCount" min="1" value="20" style="width:90px"><span class="small muted" id="mbeOf"></span></div>
+      <p style="margin-top:1rem"><button class="primary" id="mbeGo" style="width:100%">Start practice set</button></p>
+    </div>
+    <div class="card" id="mbeMain">
+      <div id="mbeIntro">
+        <h2>MBE practice</h2>
+        <p>The MBE is 200 multiple-choice questions over two 3-hour sessions on Day 2, in 7 subjects: Civil Procedure, Constitutional Law, Contracts, Criminal Law &amp; Procedure, Evidence, Real Property and Torts. It counts for half of your score.</p>
+        <p class="muted">Pick your settings and press <b>Start practice set</b>. Every answer you give is saved, so the “got wrong last time” list is always ready for a review round.</p>
+        <div id="mbeStats"></div>
+      </div>
+      <div id="mbeQ" class="hidden">
+        <div class="qmeta"><span id="mbePos"></span><span class="tag" id="mbeTag"></span><span class="clock" id="mbeClock"></span></div>
+        <div class="bar"><i id="mbeBar"></i></div>
+        <div class="stem" id="mbeStem"></div>
+        <ol class="choices" id="mbeChoices"></ol>
+        <div class="explain hidden" id="mbeExplain"></div>
+        <div class="navrow">
+          <button id="mbePrev">◀ Previous</button>
+          <button id="mbeAsk" class="hidden" title="Copy a prompt that asks ChatGPT or Gemini to explain this question">💬 Ask a chatbot to explain</button>
+          <button id="mbeFinish">Finish and score</button>
+          <button class="primary" id="mbeNext">Next ▶</button>
+        </div>
+        <p class="small muted">Keys: A–D or 1–4 pick an answer · → next · ← previous</p>
+      </div>
+      <div id="mbeDone" class="hidden"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ESSAYS ============ -->
+<section class="tab" id="tab-essays" role="tabpanel" hidden>
+  <div id="essayHome">
+    <div class="card">
+      <h2>Essay practice</h2>
+      <p>The California bar has five 1-hour essays on Day 1. Pick a question, press <b>Start timer</b>, and write your answer in IRAC form. When you finish, the app builds a grading prompt you paste into <b>ChatGPT</b> or <b>Gemini</b>. It grades you like a California bar grader, on a 0–100 scale, and tells you what to fix.</p>
+      <div class="row">
+        <label class="small">Show: <select id="essayFilter"><option value="all">All subjects</option></select></label>
+        <button id="addOwn">➕ Add my own essay question</button>
+      </div>
+    </div>
+    <div class="elist" id="elist" style="margin-top:1rem"></div>
+  </div>
+
+  <div id="essayWork" class="hidden">
+    <div class="row" style="margin-bottom:.8rem"><button id="essayBack">◀ All essay questions</button><span class="muted small" id="essaySaved"></span></div>
+    <div class="work">
+      <div class="card facts">
+        <div class="qmeta"><span class="tag" id="eSubj"></span><span id="eNote"></span></div>
+        <h2 id="eTitle" style="margin-top:.5rem"></h2>
+        <div id="eFacts"></div>
+        <div class="calls" id="eCalls"></div>
+      </div>
+      <div class="card">
+        <div class="timerbox">
+          <span class="bigclock" id="eClock">60:00</span>
+          <select id="eMinutes" aria-label="Minutes for this essay"><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>60 min (real exam)</option><option value="75">75 min</option><option value="90">90 min</option></select>
+          <button class="primary" id="eStart">▶ Start timer</button>
+          <button id="eReset" title="Set the timer back to the start">↺ Reset</button>
+          <span class="small muted" id="eWords">0 words</span>
+        </div>
+        <p class="small muted" id="eTip">Tip: spend about 15 minutes reading and outlining, then 45 minutes writing. Use headings for each issue: Issue, Rule, Analysis, Conclusion.</p>
+        <textarea id="answer" spellcheck="true" placeholder="Write your answer here. It is saved automatically as you type."></textarea>
+        <div class="row" style="margin-top:.7rem">
+          <button class="ok" id="eDone">✔ I'm done: grade my answer</button>
+          <button id="eWord" title="Save the question and your answer as a Word document">💾 Save as Word</button>
+          <button class="danger" id="eClear">Clear answer</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card hidden" id="gradeBox" style="margin-top:1rem">
+      <h2>Get your grade</h2>
+      <ol class="steplist">
+        <li><b>Copy the grading prompt.</b> It holds the grading instructions, the question, a grader's checklist and your answer.<br>
+          <div class="row" style="margin:.5rem 0"><button class="primary" id="copyPrompt">📋 Copy grading prompt</button><span class="msg" id="copyMsg"></span></div>
+          <details><summary class="small">Show the prompt text</summary><textarea class="prompt" id="promptText" readonly></textarea></details></li>
+        <li><b>Paste it into your chatbot</b> and send it.<br>
+          <div class="row" style="margin-top:.5rem"><a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT ↗</a><a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Open Gemini ↗</a></div>
+          <span class="small muted">Any chatbot works. This step needs the internet; the rest of the app works offline.</span></li>
+        <li><b>Write down your score</b> so you can track your progress.<br>
+          <div class="row" style="margin-top:.5rem"><label>Score <input type="number" id="scoreIn" min="0" max="100" step="5" style="width:90px"> / 100</label>
+          <button class="primary" id="saveScore">Save this attempt</button></div>
+          <textarea id="notesIn" rows="3" placeholder="Optional: paste the chatbot's top 3 fixes here, so you can see them next time." style="margin-top:.5rem"></textarea>
+          <span class="msg" id="scoreMsg"></span></li>
+      </ol>
+      <details id="checkDet"><summary><b>See the grader's issue checklist</b> (check yourself before or after the chatbot grades you)</summary><div id="checklist" style="margin-top:.6rem"></div></details>
+    </div>
+
+    <div class="card hidden" id="attemptsBox" style="margin-top:1rem"><h2>Your past attempts at this question</h2><div id="attempts"></div></div>
+  </div>
+</section>
+
+<!-- ============ PROGRESS ============ -->
+<section class="tab" id="tab-progress" role="tabpanel" hidden>
+  <div class="grid">
+    <div class="tiles" id="pTiles"></div>
+    <div class="card"><h2>Strong and weak subjects</h2><p class="small muted">Combines flashcards learned, MBE accuracy and essay scores for each subject. Weakest first. Practice buttons open that subject.</p><div id="pWeak"></div></div>
+    <div class="grid two">
+      <div class="card"><h2>Essay scores</h2><div id="pEssays"></div></div>
+      <div class="card"><h2>MBE by subject</h2><div id="pMbe"></div></div>
+    </div>
+    <div class="card"><h2>Flashcards by subject</h2><div id="pCards"></div></div>
+  </div>
+</section>
+
+<!-- ============ SETUP ============ -->
+<section class="tab" id="tab-setup" role="tabpanel" hidden>
+  <div class="grid two">
+    <div class="card stack">
+      <h2>About you</h2>
+      <label>Your first name<br><input type="text" id="setName" maxlength="40"></label>
+      <label>Bar exam date (Day 1)<br><input type="date" id="setDate"></label>
+      <div class="small muted">The February 2027 California Bar Exam is Feb 23–24, 2027 (in person). Change this if you sit in July.</div>
+      <label>Flashcards to review each day <input type="number" id="setCards" min="5" max="300" style="width:90px"></label>
+      <label>MBE questions each day <input type="number" id="setMbe" min="5" max="200" style="width:90px"></label>
+      <label>Essays each week <input type="number" id="setEssays" min="1" max="20" style="width:90px"></label>
+      <label class="chk"><input type="checkbox" id="setEasy"> <span>Easy to read: white page, black text, bigger letters</span></label>
+      <span class="msg" id="setMsg"></span>
+    </div>
+    <div class="card stack">
+      <h2>Back up and restore</h2>
+      <p>Your progress (flashcards, MBE answers, essays and scores) is saved in this browser on this device. It is not sent anywhere.</p>
+      <p><b>Back up once a week</b>, and before clearing your browser history. To move to another computer, phone or tablet: back up here, send the file to yourself (email or cloud drive), then open the Study Buddy there and press Restore.</p>
+      <div class="row"><button class="primary" id="backupBtn">💾 Back up my progress</button><button id="restoreBtn">📂 Restore from a backup</button><input type="file" id="restoreFile" accept=".json,application/json" class="hidden"></div>
+      <label class="chk"><input type="checkbox" id="mergeRestore" checked> <span>When restoring, <b>combine</b> with what's on this device (keeps the newest of each). Uncheck to replace everything.</span></label>
+      <p class="small muted" id="lastBackup"></p>
+      <span class="msg" id="bkMsg"></span>
+      <h3>Start over</h3>
+      <button class="danger" id="resetBtn">Erase all progress on this device</button>
+    </div>
+    <div class="card">
+      <h2>Install it on your phone, tablet or laptop</h2>
+      <p>Open <a id="homeLink" target="_blank" rel="noopener"></a> once while online. After that it works offline and updates itself.</p>
+      <ul>
+        <li><b>iPhone / iPad (Safari):</b> tap <i>Share</i> › <i>Add to Home Screen</i>.</li>
+        <li><b>Android (Chrome):</b> tap <i>⋮</i> › <i>Install app</i> (or <i>Add to Home screen</i>).</li>
+        <li><b>Laptop (Chrome or Edge):</b> click the install icon at the right end of the address bar.</li>
+        <li>Each device keeps its own progress. Use <b>Back up</b> on one and <b>Restore</b> (combine) on the other to bring them together.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>About</h2>
+      <p>Made for Paulina by Eric Moore · ELM Creative Productions, modeled on his own Study Buddy app.</p>
+      <p class="small muted">Flashcards, MBE questions and essay questions were written with Claude (an AI assistant) from general black-letter law, not copied from any bar course or past exam. They are study aids: check anything that surprises you against your bar course outline. Chatbot grades are practice estimates, not official scores.</p>
+      <p class="small muted" id="aboutCounts"></p>
+      <h3>Updates</h3>
+      <p class="small">Version <b id="verTxt"></b>. When Eric adds new questions, the installed app picks them up by itself the next time you open it online, and your progress stays. If you use a downloaded copy of the file instead, this button tells you when a newer one is ready.</p>
+      <div class="row"><button id="updBtn">🔄 Check for updates</button><span class="msg" id="updMsg"></span></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>Paulina's Study Buddy · version <span id="verFoot"></span> · works offline · your progress stays on this device</footer>
+
+<div class="modal hidden" id="ownModal" role="dialog" aria-modal="true" aria-labelledby="ownH">
+  <div class="card stack">
+    <h2 id="ownH">Add my own essay question</h2>
+    <p class="small muted">For example, a past California bar essay from the State Bar website or your bar course. Paste the question; the grader will build its own issue list.</p>
+    <label>Title<br><input type="text" id="ownTitle" style="width:100%" placeholder="e.g. February 2019 Q3"></label>
+    <label>Subject<br><select id="ownSubj"></select></label>
+    <label>Question (facts and calls)<br><textarea id="ownText" rows="10"></textarea></label>
+    <div class="row"><button class="primary" id="ownSave">Add question</button><button id="ownCancel">Cancel</button></div>
+  </div>
+</div>
+
+<script>
+// ===================== DATA (filled in by the build) =====================
+const JURIS = {
+  CA: {name: 'California', short: 'CA', exam: 'California Bar Exam', essayMinutes: 60,
+    glance: 'Day 1: five 1-hour essays + one 90-minute Performance Test. Day 2: 200 MBE questions. Written and MBE count 50% each. Passing: 1390 of 2000. Graders score each essay 40–100 in 5-point steps.',
+    essaySubjects: ['Business Associations','Civil Procedure','Community Property','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Professional Responsibility','Real Property','Remedies','Torts','Trusts','Wills & Succession']}
+};
+const APP_VERSION = '1.1.0', CONTENT_DATE = '/*__BUILD_DATE__*/';
+const HOME_URL = 'https://chefericlenmoore.github.io/bar-study-buddy/';
+const UPDATE_URL = HOME_URL + 'version.json';   // {version, date, notes}
+const HOSTED = /^https?:/.test(location.protocol);
+const MBE_SUBJECTS = ['Civil Procedure','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Real Property','Torts'];
+const ESSAYS = /*__ESSAYS__*/[];
+const MBE = /*__MBE__*/[];
+const PTS = /*__PT__*/[];
+const MPRE = /*__MPRE__*/[];
+const CHECKLISTS = /*__CHECKLISTS__*/[];
+const FLASHCARDS_HTML = /*__FLASHCARDS__*/'';
+
+// ===================== STORAGE =====================
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls = { get(k){ try { return localStorage.getItem(k) } catch(e){ return null } }, set(k,v){ try { localStorage.setItem(k,v) } catch(e){} }, del(k){ try { localStorage.removeItem(k) } catch(e){} } };
+const dstr = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const today = () => dstr(new Date());
+const now = () => new Date().toISOString();
+const KEY = 'sb_state';
+const DEFAULT = () => ({v: 1, profile: {name: 'Paulina', examDate: '2027-02-23', juris: 'CA', dailyCards: 30, dailyMbe: 20, weeklyEssays: 3, easy: false, welcomed: false},
+  mbe: {}, mbeSessions: [], essays: {}, custom: [], activity: {}, lastBackup: null, updated: now()});
+let S; try { S = Object.assign(DEFAULT(), JSON.parse(ls.get(KEY) || '{}')); S.profile = Object.assign(DEFAULT().profile, S.profile || {}); } catch(e) { S = DEFAULT(); }
+function save(){ S.updated = now(); ls.set(KEY, JSON.stringify(S)); }
+function act(field, n = 1){ const d = today(); const a = S.activity[d] || (S.activity[d] = {cards: 0, mbe: 0, essays: 0, minutes: 0}); a[field] = (a[field] || 0) + n; save(); }
+const J = () => JURIS[S.profile.juris] ? S.profile.juris : 'CA';
+
+// ===================== TABS =====================
+let current = 'today';
+function showTab(t){ current = t; document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  document.querySelectorAll('.tab').forEach(s => s.hidden = s.id !== 'tab-' + t); document.body.classList.toggle('cardsmode', t === 'cards');
+  if (t === 'cards') loadCards(); if (t === 'plan') renderPlan(); if (t === 'today') renderToday(); if (t === 'progress') renderProgress(); if (t === 'mbe') mbeRefresh(); if (t === 'essays' && !$('essayWork').classList.contains('hidden')) {} else if (t === 'essays') renderEssayList();
+  ls.set('sb_tab', t); window.scrollTo(0, 0); }
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+// ===================== HEADER, EASY READ =====================
+function setEasy(v){ S.profile.easy = v; document.documentElement.classList.toggle('easy', v); ls.set('fc_easy', v ? '1' : '0'); $('setEasy').checked = v; }
+function daysLeft(){ const d = new Date(S.profile.examDate + 'T09:00:00'); if (isNaN(d)) return null; return Math.ceil((d - new Date()) / 86400000); }
+function header(){ const n = S.profile.name || 'Paulina'; $('appTitle').textContent = n + "'s Study Buddy"; document.title = n + "'s Study Buddy";
+  const ji = JURIS[J()]; $('appSub').textContent = ji.exam + ' · flashcards, MBE practice and essay writing';
+  const dl = daysLeft(); $('hdrCount').textContent = dl === null ? 'Set your exam date' : dl > 0 ? '⏳ ' + dl + ' days to go' : dl === 0 ? '🍀 Exam day!' : '🎓 Exam done';
+  $('jurisPick').innerHTML = Object.entries(JURIS).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join(''); $('jurisPick').value = J(); }
+$('jurisPick').addEventListener('change', () => { S.profile.juris = $('jurisPick').value; ls.set('bar_juris', S.profile.juris); save(); location.reload(); });
+
+// ===================== FLASHCARDS (the full deck, embedded) =====================
+let cardsLoaded = false;
+function fitCards(){ const h = document.querySelector('.top').offsetHeight; $('fcFrame').style.height = Math.max(420, window.innerHeight - h - 16) + 'px'; }
+window.addEventListener('resize', () => { if (current === 'cards') fitCards(); });
+function loadCards(){ fitCards(); if (cardsLoaded) return; cardsLoaded = true; $('fcFrame').srcdoc = ''; setTimeout(() => { $('fcFrame').srcdoc = FLASHCARDS_HTML; }, 0); }
+function fcProgress(){ let P = {}; try { P = JSON.parse(ls.get('bar_srs|' + J()) || '{}') || {} } catch(e) {}
+  const t = today(), ids = Object.keys(P); return {P, due: ids.filter(k => P[k].due <= t).length, seen: ids.length, learned: ids.filter(k => P[k].box >= 4).length}; }
+const FC_TOTAL = (() => { const m = FLASHCARDS_HTML.match(/"id": "ca-/g); return m ? m.length : 0; })();
+const FC_SUBJ = (() => { const out = {}; const re = /"id": "(ca-[^"]+)", "j": "CA", "s": "([^"]+)"/g; let m; while ((m = re.exec(FLASHCARDS_HTML))) out[m[1]] = m[2]; return out; })();
+// count flashcard reviews made inside the deck (it saves to bar_srs in the same browser storage)
+let lastSeen = null;
+function fcSeenTotal(){ const {P} = fcProgress(); return Object.values(P).reduce((a, r) => a + (r.seen || 0), 0); }
+setInterval(() => { if (current !== 'cards') return; const s = fcSeenTotal(); if (lastSeen !== null && s > lastSeen) act('cards', s - lastSeen); lastSeen = s; }, 4000);
+window.addEventListener('storage', e => { if (e.key && e.key.startsWith('bar_srs')) { const s = fcSeenTotal(); if (lastSeen !== null && s > lastSeen) act('cards', s - lastSeen); lastSeen = s; } });
+
+// ===================== TODAY =====================
+const QUOTES = ['Issue, rule, analysis, conclusion. One essay at a time.', 'Every flashcard you review today is a rule you won\'t have to look for on exam day.',
+  'Use the facts. Graders reward the word "because."', 'Progress, not perfection. Showing up is the hard part, and you did.', 'Spot the issue, state the rule, argue both sides, decide.',
+  'A missed question today is a point earned in February.', 'You already earned the J.D. This is the last mile.', 'Small, steady sessions beat late-night cramming.',
+  'When in doubt, write it out: headings, rule, facts, conclusion.', 'Breathe. Read the call of the question first.'];
+function renderToday(){ header(); const n = S.profile.name || 'Paulina', h = new Date().getHours();
+  $('greet').textContent = (h < 12 ? 'Good morning, ' : h < 18 ? 'Good afternoon, ' : 'Good evening, ') + n;
+  const dayN = Math.floor(Date.now() / 86400000); $('quote').textContent = QUOTES[dayN % QUOTES.length];
+  const dl = daysLeft(); $('daysLeft').textContent = dl === null ? '–' : Math.max(0, dl); $('daysLabel').textContent = dl === 1 ? 'day to the bar' : 'days to the bar';
+  const fc = fcProgress(), m = mbeSummary(), e = essaySummary(), a = S.activity[today()] || {};
+  $('tiles').innerHTML = [
+    [fc.learned + ' / ' + FC_TOTAL, 'flashcards learned'], [fc.due, 'flashcards due today'],
+    [MBE.length ? (m.tried ? m.pct + '%' : '–') : 'soon', MBE.length ? 'MBE correct (' + m.tried + ' tried)' : 'MBE questions'],
+    [e.attempts, 'essays written'], [e.avg === null ? '–' : e.avg, 'average essay score']
+  ].map(([b, s]) => `<div class="tile"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const weekEss = Object.entries(S.activity).filter(([d]) => d > dstr(new Date(Date.now() - 7 * 86400000))).reduce((x, [, v]) => x + (v.essays || 0), 0);
+  const sug = suggestEssay();
+  const bkDays = S.lastBackup ? Math.floor((Date.now() - new Date(S.lastBackup)) / 86400000) : null;
+  const pd = (buildPlan()[0]) || {kind: 'none', tasks: []}; const tk = f => pd.tasks.find(x => x.f === f);
+  const fcT = tk('cards'), mT = tk('mbe'), eT = tk('essay'), pT = tk('pt');
+  const steps = [];
+  if (pd.kind === 'rest') steps.push({done: false, t: pd.title, s: pd.tasks.map(x => x.t).join(' · '), b: 'See my plan', go: () => showTab('plan')});
+  steps.push({done: doneFor(today(), 'cards'), t: fcT && fcT.subj ? `Flashcards: ${fcT.subj}` : 'Review your flashcards', s: (fc.due ? `${fc.due} cards are due. ` : '') + `Goal: ${S.profile.dailyCards}. Reviewed today: ${a.cards || 0}.`,
+    b: fcT && fcT.subj ? 'Study ' + fcT.subj.split(' ')[0] + ' cards' : 'Open flashcards', go: () => fcT && fcT.subj ? studyCards(fcT.subj) : showTab('cards')});
+  if (MBE.length) steps.push({done: (a.mbe || 0) >= S.profile.dailyMbe, t: mT && mT.subj ? `MBE: ${mT.subj}` : 'MBE practice set', s: (mT ? mT.t.replace(/^MBE: /, '') + '. ' : '') + `Done today: ${a.mbe || 0}.`, b: 'Start MBE', go: () => mT && mT.subj ? studyMbe(mT.subj) : showTab('mbe')});
+  if (pT) steps.push({done: doneFor(today(), 'pt'), t: 'Performance Test', s: pT.t, b: PTS.length ? 'Open PTs' : 'See plan', go: () => showTab(PTS.length ? 'pt' : 'plan')});
+  else steps.push({done: weekEss >= S.profile.weeklyEssays || doneFor(today(), 'essay'), t: eT ? `Timed essay: ${eT.subj}` : 'Essay (optional today)', s: `This week: ${weekEss} of ${S.profile.weeklyEssays} essays.` + (eT ? '' : ` Suggested: ${sug ? sug.s : 'any subject'}.`),
+    b: 'Write it', go: () => eT ? studyEssay(eT.subj) : (showTab('essays'), sug && openEssay(sug.id))});
+  steps.push({done: bkDays !== null && bkDays < 7, t: 'Back up your progress', s: bkDays === null ? 'Not backed up yet. It takes one click.' : bkDays < 7 ? `Last backup ${bkDays === 0 ? 'today' : bkDays + ' day' + (bkDays === 1 ? '' : 's') + ' ago'}.` : `Last backup ${bkDays} days ago. Time for a new one.`, b: 'Back up', go: () => backup()});
+  $('plan').innerHTML = steps.map((x, k) => `<li class="${x.done ? 'done' : ''}"><span class="n">${x.done ? '✓' : k + 1}</span><span class="txt"><b>${esc(x.t)}</b><span class="small muted">${esc(x.s)}</span></span><button data-k="${k}" ${x.off ? 'disabled' : ''}>${esc(x.b)}</button></li>`).join('');
+  $('plan').querySelectorAll('button').forEach(b => b.addEventListener('click', () => steps[+b.dataset.k].go()));
+  // calendar
+  const cells = []; for (let k = 27; k >= 0; k--) { const d = dstr(new Date(Date.now() - k * 86400000)), v = S.activity[d] || {}; const sc = (v.cards || 0) / 20 + (v.mbe || 0) / 10 + (v.essays || 0) * 2;
+    cells.push(`<i class="${sc >= 4 ? 'l3' : sc >= 2 ? 'l2' : sc > 0 ? 'l1' : ''} ${k === 0 ? 'today' : ''}" title="${d}: ${v.cards || 0} cards, ${v.mbe || 0} MBE, ${v.essays || 0} essays"></i>`); }
+  $('cal').innerHTML = cells.join('');
+  let st = 0; for (let k = 0; k < 400; k++) { const v = S.activity[dstr(new Date(Date.now() - k * 86400000))]; if (v && (v.cards || v.mbe || v.essays)) st++; else if (k > 0) break; }
+  $('streak').innerHTML = st ? `🔥 <b>${st}-day</b> study streak. Keep it going!` : 'Study a little today to start a streak.';
+  $('examGlance').textContent = JURIS[J()].glance; }
+
+// ===================== MBE =====================
+let mbeDeck = [], mi = 0, mbeAns = [], mbeMode = 'learn', mbeTick = null, mbeLeft = 0;
+const mbeQs = () => MBE.filter(q => !q.j || q.j === 'MBE' || q.j === J());
+function mbeSummary(){ const r = Object.values(S.mbe); const tried = r.length, right = r.filter(x => x.last === 'ok').length; return {tried, right, pct: tried ? Math.round(right / tried * 100) : 0}; }
+function mbeSubjects(){ const set = [...new Set(mbeQs().map(q => q.subject))]; return MBE_SUBJECTS.filter(s => set.includes(s)).concat(set.filter(s => !MBE_SUBJECTS.includes(s))); }
+function mbeInit(){ if (!MBE.length) { $('mbeEmpty').classList.remove('hidden'); $('mbeWrap').classList.add('hidden'); return; }
+  let saved = null; try { saved = JSON.parse(ls.get('sb_mbeSubj')) } catch(e) {}
+  $('mbeSubj').innerHTML = mbeSubjects().map(s => `<label class="chk"><input type="checkbox" data-ms="${esc(s)}" ${!saved || saved.includes(s) ? 'checked' : ''}> ${esc(s)} (${mbeQs().filter(q => q.subject === s).length})</label>`).join('');
+  document.querySelectorAll('[data-ms],[name=mbeWhich],[name=mbeMode],#mbeCount').forEach(e => e.addEventListener('change', mbeRefresh));
+  $('mbeAll').onclick = () => { document.querySelectorAll('[data-ms]').forEach(e => e.checked = true); mbeRefresh(); };
+  $('mbeNone').onclick = () => { document.querySelectorAll('[data-ms]').forEach(e => e.checked = false); mbeRefresh(); };
+  $('mbeCount').value = S.profile.dailyMbe; }
+function mbePool(){ const subs = [...document.querySelectorAll('[data-ms]:checked')].map(e => e.dataset.ms), w = (document.querySelector('[name=mbeWhich]:checked') || {}).value;
+  ls.set('sb_mbeSubj', JSON.stringify(subs));
+  return mbeQs().filter(q => subs.includes(q.subject) && (w !== 'new' || !S.mbe[q.id]) && (w !== 'missed' || (S.mbe[q.id] && S.mbe[q.id].last === 'miss'))); }
+function mbeRefresh(){ if (!MBE.length) return; const p = mbePool(); $('mbeOf').textContent = 'out of ' + p.length; $('mbeGo').disabled = !p.length;
+  $('mbeNewN').textContent = mbeQs().filter(q => !S.mbe[q.id]).length; $('mbeMissN').textContent = mbeQs().filter(q => S.mbe[q.id] && S.mbe[q.id].last === 'miss').length;
+  $('mbeStats').innerHTML = mbeTable(); }
+function mbeTable(){ const rows = mbeSubjects().map(s => { const qs = mbeQs().filter(q => q.subject === s), t = qs.filter(q => S.mbe[q.id]), r = t.filter(q => S.mbe[q.id].last === 'ok');
+    return `<tr><td>${esc(s)}</td><td>${t.length} / ${qs.length}</td><td>${t.length ? `<span class="${r.length / t.length >= .6 ? 'good' : 'badc'}">${Math.round(r.length / t.length * 100)}%</span>` : '–'}</td></tr>`; }).join('');
+  return `<table class="res"><tr><th>Subject</th><th>Tried</th><th>Correct (latest try)</th></tr>${rows}</table><p class="small muted">Aim for 65–70% or better on practice questions.</p>`; }
+$('mbeGo').addEventListener('click', () => { const p = mbePool(); if (!p.length) return; for (let k = p.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [p[k], p[j]] = [p[j], p[k]]; }
+  const n = Math.max(1, Math.min(+$('mbeCount').value || 20, p.length)); mbeDeck = p.slice(0, n); mi = 0; mbeAns = []; mbeMode = (document.querySelector('[name=mbeMode]:checked') || {}).value || 'learn';
+  $('mbeIntro').classList.add('hidden'); $('mbeDone').classList.add('hidden'); $('mbeQ').classList.remove('hidden');
+  clearInterval(mbeTick); $('mbeClock').textContent = '';
+  if (mbeMode === 'exam') { mbeLeft = Math.round(n * 108); mbeTick = setInterval(() => { mbeLeft--; mbeDraw(); if (mbeLeft <= 0) { clearInterval(mbeTick); mbeFinish(); } }, 1000); mbeDraw(); }
+  mbeShow(); if (window.innerWidth < 800) $('mbeMain').scrollIntoView(); });
+function mbeDraw(){ const m = Math.floor(mbeLeft / 60), s = mbeLeft % 60; $('mbeClock').textContent = '⏱ ' + m + ':' + String(s).padStart(2, '0'); $('mbeClock').classList.toggle('low', mbeLeft < 120); }
+function mbeShow(){ const q = mbeDeck[mi], pick = mbeAns[mi], reveal = mbeMode === 'learn' && pick !== undefined;
+  $('mbePos').textContent = `Question ${mi + 1} of ${mbeDeck.length}`; $('mbeTag').textContent = q.subject + (q.topic ? ' · ' + q.topic : '');
+  $('mbeBar').style.width = ((mi + 1) / mbeDeck.length * 100) + '%'; $('mbeStem').textContent = q.stem;
+  $('mbeChoices').innerHTML = q.choices.map((c, k) => { const cls = [pick === k ? 'picked' : '', reveal && k === q.answer ? 'right' : '', reveal && pick === k && k !== q.answer ? 'wrong' : ''].join(' ');
+    return `<li class="${cls}" data-k="${k}"><span class="l">${'ABCD'[k]}</span><span>${esc(c)}${reveal && q.why && q.why[k] ? `<span class="why">${esc(q.why[k])}</span>` : ''}</span></li>`; }).join('');
+  $('mbeChoices').querySelectorAll('li').forEach(li => li.addEventListener('click', () => mbePick(+li.dataset.k)));
+  $('mbeExplain').classList.toggle('hidden', !reveal);
+  $('mbeExplain').innerHTML = reveal ? `<b>${pick === q.answer ? '✔ Correct.' : '✗ Not quite. The answer is ' + 'ABCD'[q.answer] + '.'}</b> ${esc(q.explanation)}${q.rule ? `<p style="margin:.5rem 0 0"><b>Rule to remember:</b> ${esc(q.rule)}</p>` : ''}` : '';
+  $('mbeAsk').classList.toggle('hidden', !reveal); $('mbePrev').disabled = mi === 0; $('mbeNext').textContent = mi === mbeDeck.length - 1 ? 'Finish ✔' : 'Next ▶'; }
+function mbePick(k){ if (mbeMode === 'learn' && mbeAns[mi] !== undefined) return; const q = mbeDeck[mi]; const firstTime = mbeAns[mi] === undefined; mbeAns[mi] = k;
+  if (mbeMode === 'learn' && firstTime) mbeRecord(q, k); mbeShow(); }
+function mbeRecord(q, k){ const r = S.mbe[q.id] || {tries: 0, right: 0}; r.tries++; if (k === q.answer) r.right++; r.last = k === q.answer ? 'ok' : 'miss'; r.at = now(); S.mbe[q.id] = r; act('mbe'); }
+$('mbePrev').onclick = () => { if (mi > 0) { mi--; mbeShow(); } };
+$('mbeNext').onclick = () => { if (mi < mbeDeck.length - 1) { mi++; mbeShow(); } else mbeFinish(); };
+$('mbeFinish').onclick = () => mbeFinish();
+$('mbeAsk').onclick = () => { const q = mbeDeck[mi]; copyText(`I'm studying for the California Bar Exam (MBE). Please explain this question like a bar tutor: which rule decides it, why the correct answer is right, and why each other choice is wrong. Then give me one memory tip.\n\n${q.stem}\n\n${q.choices.map((c, k) => 'ABCD'[k] + '. ' + c).join('\n')}\n\nThe correct answer is ${'ABCD'[q.answer]}. I chose ${'ABCD'[mbeAns[mi]]}.`).then(ok => { $('mbeAsk').textContent = ok ? '✔ Copied: paste it into ChatGPT or Gemini' : 'Copy failed'; setTimeout(() => $('mbeAsk').textContent = '💬 Ask a chatbot to explain', 3000); }); };
+function mbeFinish(){ clearInterval(mbeTick); if (!mbeDeck.length) return;
+  if (mbeMode === 'exam') mbeDeck.forEach((q, k) => { if (mbeAns[k] !== undefined) mbeRecord(q, mbeAns[k]); });
+  const n = mbeDeck.length, right = mbeDeck.filter((q, k) => mbeAns[k] === q.answer).length, none = mbeDeck.filter((q, k) => mbeAns[k] === undefined).length, pct = Math.round(right / n * 100);
+  S.mbeSessions.push({when: now(), n, right, mode: mbeMode}); save();
+  $('mbeQ').classList.add('hidden'); $('mbeDone').classList.remove('hidden');
+  const order = mbeDeck.map((q, k) => k).sort((a, b) => (mbeAns[a] === mbeDeck[a].answer) - (mbeAns[b] === mbeDeck[b].answer) || a - b);
+  $('mbeDone').innerHTML = `<h2>Your results</h2><div class="score"><div><b>${right} / ${n}</b>correct</div><div><b>${pct}%</b>score</div><div><b>${none}</b>not answered</div></div>
+    <p>${pct >= 70 ? 'Excellent work! 🎉' : pct >= 60 ? 'Good, you are close to the target. Review the misses below.' : 'Keep going. Review the explanations below; these questions will be waiting under “got wrong last time.”'}</p>
+    <div style="overflow-x:auto"><table class="res"><tr><th>#</th><th>Question</th><th>You</th><th>Answer</th></tr>${order.map(k => { const q = mbeDeck[k], ok = mbeAns[k] === q.answer;
+      return `<tr><td>${k + 1}</td><td><b>${esc(q.subject)}</b><br><span class="small">${esc(q.stem.length > 260 ? q.stem.slice(0, 260) + '…' : q.stem)}</span><details><summary class="small">Explanation</summary><p class="small">${esc(q.explanation)}</p></details></td><td class="${ok ? 'good' : 'badc'}">${mbeAns[k] === undefined ? '—' : 'ABCD'[mbeAns[k]]} ${ok ? '✔' : '✗'}</td><td class="good">${'ABCD'[q.answer]}</td></tr>`; }).join('')}</table></div>
+    <p class="row" style="margin-top:1rem"><button class="primary" onclick="document.getElementById('mbeGo').click()">Another set</button><button onclick="mbeBackToIntro()">Back to MBE home</button></p>`;
+  mbeRefresh(); }
+window.mbeBackToIntro = () => { $('mbeDone').classList.add('hidden'); $('mbeIntro').classList.remove('hidden'); mbeRefresh(); };
+document.addEventListener('keydown', e => { if (current !== 'mbe' || $('mbeQ').classList.contains('hidden') || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  const k = 'abcd'.indexOf(e.key.toLowerCase()), n = '1234'.indexOf(e.key); if (k >= 0) mbePick(k); else if (n >= 0) mbePick(n); else if (e.key === 'ArrowRight') $('mbeNext').click(); else if (e.key === 'ArrowLeft') $('mbePrev').click(); });
+
+// ===================== ESSAYS =====================
+const allEssays = () => ESSAYS.filter(e => e.j === J()).concat(S.custom.filter(e => !e.j || e.j === J()));
+const findEssay = id => allEssays().find(e => e.id === id);
+const erec = id => S.essays[id] || (S.essays[id] = {draft: '', elapsed: 0, attempts: []});
+function essaySummary(){ const at = Object.values(S.essays).flatMap(r => r.attempts || []), sc = at.filter(a => typeof a.score === 'number');
+  return {attempts: at.length, avg: sc.length ? Math.round(sc.reduce((x, a) => x + a.score, 0) / sc.length) : null}; }
+function suggestEssay(){ const list = allEssays().filter(e => !e.custom); if (!list.length) return null;
+  const cnt = s => list.filter(e => e.s === s).reduce((x, e) => x + ((S.essays[e.id] || {}).attempts || []).length, 0);
+  return list.slice().sort((a, b) => ((S.essays[a.id] || {}).attempts || []).length - ((S.essays[b.id] || {}).attempts || []).length || cnt(a.s) - cnt(b.s) || a.s.localeCompare(b.s))[0]; }
+function renderEssayList(){ const f = $('essayFilter').value; const subs = JURIS[J()].essaySubjects;
+  if ($('essayFilter').options.length <= 1) $('essayFilter').innerHTML = '<option value="all">All subjects</option>' + subs.map(s => `<option>${esc(s)}</option>`).join('') + '<option value="own">My own questions</option>';
+  const list = allEssays().filter(e => f === 'all' || (f === 'own' ? e.custom : e.s === f));
+  $('elist').innerHTML = list.map(e => { const r = S.essays[e.id] || {}, at = r.attempts || [], best = at.filter(a => typeof a.score === 'number').reduce((m, a) => Math.max(m, a.score), -1);
+    const st = at.length ? `✔ Written ${at.length}× · best score ${best >= 0 ? best : '–'}` : r.draft ? '✎ Draft started' : 'Not tried yet';
+    return `<div class="ecard" tabindex="0" data-id="${esc(e.id)}"><span class="s">${esc(e.s)}${e.custom ? ' · my question' : ''}</span><b>${esc(e.title)}</b><span class="st ${at.length ? 'good' : 'muted'}">${st}</span></div>`; }).join('') || '<p class="muted">No questions yet for this filter.</p>';
+  $('elist').querySelectorAll('.ecard').forEach(c => { c.addEventListener('click', () => openEssay(c.dataset.id)); c.addEventListener('keydown', ev => { if (ev.key === 'Enter') openEssay(c.dataset.id); }); }); }
+$('essayFilter').addEventListener('change', renderEssayList);
+
+let E = null, eTick = null, eRunning = false, eSaveT = null;
+function openEssay(id){ const e = findEssay(id); if (!e) return; stopTimer(); E = e; const r = erec(id);
+  $('essayHome').classList.add('hidden'); $('essayWork').classList.remove('hidden'); $('gradeBox').classList.add('hidden');
+  $('eSubj').textContent = e.s; $('eTitle').textContent = e.title; $('eNote').textContent = e.custom ? 'Your own question' : 'Original practice question';
+  $('eFacts').innerHTML = e.custom ? `<p style="white-space:pre-wrap">${esc(e.text)}</p>` : e.facts.map(p => `<p>${esc(p)}</p>`).join('');
+  $('eCalls').innerHTML = e.custom ? '' : e.calls.map(c => `<p>${esc(c)}</p>`).join(''); $('eCalls').classList.toggle('hidden', !!e.custom);
+  $('answer').value = r.draft || ''; $('eMinutes').value = String(r.minutes || JURIS[J()].essayMinutes); words(); drawClock();
+  $('eStart').textContent = r.elapsed ? '▶ Resume timer' : '▶ Start timer'; $('essaySaved').textContent = r.draftAt ? 'Draft saved ' + new Date(r.draftAt).toLocaleString() : '';
+  renderAttempts(); ls.set('sb_openEssay', id); window.scrollTo(0, 0); }
+$('essayBack').onclick = () => { saveDraft(); stopTimer(); E = null; ls.del('sb_openEssay'); $('essayWork').classList.add('hidden'); $('essayHome').classList.remove('hidden'); renderEssayList(); };
+function words(){ const n = ($('answer').value.match(/\S+/g) || []).length; $('eWords').textContent = n + ' word' + (n === 1 ? '' : 's'); return n; }
+function saveDraft(){ if (!E) return; const r = erec(E.id); r.draft = $('answer').value; r.draftAt = now(); r.minutes = +$('eMinutes').value; save(); $('essaySaved').textContent = 'Saved ' + new Date().toLocaleTimeString(); }
+$('answer').addEventListener('input', () => { words(); clearTimeout(eSaveT); eSaveT = setTimeout(saveDraft, 800); if (!eRunning && E && !erec(E.id).elapsed && $('answer').value.length === 1) {} });
+$('eMinutes').addEventListener('change', () => { if (E) { erec(E.id).minutes = +$('eMinutes').value; save(); drawClock(); } });
+function drawClock(){ if (!E) return; const r = erec(E.id), total = (+$('eMinutes').value) * 60, left = total - (r.elapsed || 0), a = Math.abs(left);
+  $('eClock').textContent = (left < 0 ? '+' : '') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0');
+  $('eClock').classList.toggle('low', left <= 300); $('eClock').classList.toggle('warn', left > 300 && left <= 900);
+  $('eClock').title = left < 0 ? 'Over time: on the real exam you would have to stop' : 'Time left'; }
+function stopTimer(){ clearInterval(eTick); eRunning = false; $('eStart').textContent = '▶ Resume timer'; }
+$('eStart').onclick = () => { if (!E) return; if (eRunning) { stopTimer(); saveDraft(); return; }
+  eRunning = true; $('eStart').textContent = '⏸ Pause'; $('answer').focus();
+  eTick = setInterval(() => { const r = erec(E.id); r.elapsed = (r.elapsed || 0) + 1; drawClock(); if (r.elapsed % 10 === 0) save();
+    const left = (+$('eMinutes').value) * 60 - r.elapsed; if (left === 900) flash('15 minutes left'); if (left === 300) flash('5 minutes left: start wrapping up'); if (left === 0) flash('Time! On the real exam, pens down.'); }, 1000); };
+$('eReset').onclick = () => { if (!E) return; stopTimer(); erec(E.id).elapsed = 0; save(); drawClock(); $('eStart').textContent = '▶ Start timer'; };
+function flash(t){ $('eTip').textContent = '⏰ ' + t; $('eTip').style.color = 'var(--bad)'; $('eTip').style.fontWeight = '700'; setTimeout(() => { $('eTip').style.color = ''; $('eTip').style.fontWeight = ''; }, 30000); }
+let clearArm = false;
+$('eClear').onclick = () => { if (!clearArm) { clearArm = true; $('eClear').textContent = 'Press again to clear'; setTimeout(() => { clearArm = false; $('eClear').textContent = 'Clear answer'; }, 4000); return; }
+  clearArm = false; $('eClear').textContent = 'Clear answer'; $('answer').value = ''; erec(E.id).elapsed = 0; saveDraft(); words(); drawClock(); };
+
+function checklistText(e){ return e.issues.map((x, k) => `${k + 1}. ${x.issue}${x.weight === 'major' ? ' [major]' : ' [minor]'}\n   Key points: ${x.points}`).join('\n'); }
+function gradingPrompt(e, ans, mins){ const ji = JURIS[J()];
+  const q = e.custom ? e.text : e.facts.join('\n\n') + '\n\n' + e.calls.join('\n');
+  return `You are an experienced grader for the ${ji.exam} essay section. Grade my practice essay exactly the way a ${ji.name} bar grader would, and then coach me.
+
+HOW TO SCORE
+- Give one overall score from 0 to 100, in 5-point steps, like real ${ji.name} graders (they use 40 to 100; 0 only if the answer does not identify the subject or apply any law to the facts). Treat about 65 as a passing-level answer, 70–75 as strong, 80+ as excellent, and 55–60 as below passing.
+- Grade only the content. Do not take off points for spelling, grammar or typing errors.
+- Weigh these the way bar graders do:
+  • Issue spotting (about 40%): did I find the major issues the call asks about, and the important minor ones?
+  • Rules (about 20%): are my rule statements accurate, complete and stated before the analysis?
+  • Analysis (about 30%): did I use the specific facts, explain WHY ("because…"), and argue both sides where the facts allow?
+  • Conclusions and organization (about 10%): clear conclusion for each issue, IRAC headings, answered every call of the question?
+- Be honest. Do not inflate the score to be nice; I need to know where I really stand.
+${e.custom ? '- No checklist is provided for this question. Before grading, make your own list of the issues a model answer would cover (major and minor), then grade against it.\n' : '- A grader\'s checklist is included below. Use it as your guide, but give credit for other reasonable issues and arguments that are legally sound.\n'}${/answer according to california|under california law/i.test(q) ? '- The question asks for California law: check that I stated California rules where they differ from the majority rule.\n' : '- Unless the question says otherwise, the answer should use general (majority) law, noting California differences where useful.\n'}
+WHAT TO SEND BACK (in this order)
+1. The first line exactly like this: SCORE: [number]/100
+2. A short table with the four parts above, a score out of 10 for each, and one sentence why.
+3. Issues I spotted, and issues I MISSED (name each missed issue and how much it cost me).
+4. Rule corrections: any rule I stated wrong or incompletely, with the correct rule written out.
+5. Analysis: two places where I used the facts well, and two places where I was conclusory, with an example of a stronger sentence.
+6. The 3 most important things to do differently on my next essay.
+7. A brief model answer outline (headings and one-line conclusions), so I can compare.
+Keep the tone encouraging but direct.
+
+SUBJECT: ${e.s}
+TIME: I wrote this in ${mins} minutes (the real exam allows ${ji.essayMinutes}).
+
+===== THE QUESTION =====
+${e.title}
+
+${q}
+${e.custom ? '' : `
+===== GRADER'S CHECKLIST (for the grader only) =====
+${checklistText(e)}
+`}
+===== MY ANSWER =====
+${ans}
+===== END OF MY ANSWER =====`; }
+$('eDone').onclick = () => { if (!E) return; if (eRunning) stopTimer(); saveDraft(); const r = erec(E.id), ans = $('answer').value.trim();
+  if (words() < 30) { $('eTip').textContent = 'Write your answer first (at least a few paragraphs), then press “I\'m done.”'; return; }
+  const mins = Math.max(1, Math.round((r.elapsed || 0) / 60));
+  $('promptText').value = gradingPrompt(E, ans, mins); $('copyMsg').textContent = ''; $('scoreMsg').textContent = ''; $('scoreIn').value = ''; $('notesIn').value = '';
+  $('checklist').innerHTML = E.custom ? '<p class="muted">Your own question has no built-in checklist. The chatbot builds one when it grades you.</p>'
+    : '<ol class="issues">' + E.issues.map(x => `<li><b>${esc(x.issue)}</b><span class="w">${x.weight}</span><br><span class="small">${esc(x.points)}</span></li>`).join('') + '</ol>';
+  $('gradeBox').classList.remove('hidden'); $('gradeBox').scrollIntoView({behavior: 'smooth'}); };
+function copyText(t){ if (navigator.clipboard && window.isSecureContext !== false) return navigator.clipboard.writeText(t).then(() => true, () => legacyCopy(t)); return Promise.resolve(legacyCopy(t)); }
+function legacyCopy(t){ const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch(e) {} ta.remove(); return ok; }
+$('copyPrompt').onclick = () => copyText($('promptText').value).then(ok => { $('copyMsg').textContent = ok ? '✔ Copied. Now paste it into ChatGPT or Gemini (Ctrl+V, or long-press › Paste on a phone).' : 'Could not copy automatically: open “Show the prompt text”, select all and copy.'; if (!ok) $('promptText').closest('details').open = true; });
+$('saveScore').onclick = () => { if (!E) return; const r = erec(E.id); const v = $('scoreIn').value === '' ? null : Math.max(0, Math.min(100, Math.round(+$('scoreIn').value)));
+  r.attempts.push({when: now(), minutes: Math.max(1, Math.round((r.elapsed || 0) / 60)), words: words(), score: v, notes: $('notesIn').value.trim(), answer: $('answer').value});
+  r.elapsed = 0; r.draft = ''; save(); act('essays'); $('answer').value = ''; words(); drawClock(); $('eStart').textContent = '▶ Start timer';
+  $('scoreMsg').textContent = '✔ Saved' + (v !== null ? ` (score ${v})` : '') + '. Your answer is kept under “Your past attempts.”' + (v !== null && v >= 65 ? ' Passing-level work! 🎉' : ''); renderAttempts(); };
+function renderAttempts(){ const at = E ? (erec(E.id).attempts || []) : []; $('attemptsBox').classList.toggle('hidden', !at.length);
+  $('attempts').innerHTML = '<table class="res"><tr><th>Date</th><th>Score</th><th>Time</th><th>Words</th><th>Notes and answer</th></tr>' + at.map((a, k) => `<tr><td>${esc(new Date(a.when).toLocaleDateString())}</td><td class="${a.score >= 65 ? 'good' : a.score !== null ? 'badc' : ''}">${a.score ?? '–'}</td><td>${a.minutes} min</td><td>${a.words}</td><td>${a.notes ? `<div class="small" style="white-space:pre-wrap">${esc(a.notes)}</div>` : ''}<details><summary class="small">My answer</summary><div class="small" style="white-space:pre-wrap">${esc(a.answer)}</div></details></td></tr>`).reverse().join('') + '</table>'; }
+$('eWord').onclick = () => { if (!E) return; const t = (S.profile.name || 'Paulina') + ' – ' + E.s + ' – ' + E.title + ' – ' + today();
+  const q = E.custom ? `<p style="white-space:pre-wrap">${esc(E.text)}</p>` : E.facts.map(p => `<p>${esc(p)}</p>`).join('') + E.calls.map(c => `<p><b>${esc(c)}</b></p>`).join('');
+  const html = `<html><head><meta charset="utf-8"><title>${esc(t)}</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:12pt}h1{font-size:16pt;color:#47296f}h2{font-size:13pt;color:#47296f}</style></head><body><h1>${esc(t)}</h1><h2>Question</h2>${q}<h2>My answer</h2><p style="white-space:pre-wrap">${esc($('answer').value || (erec(E.id).attempts.slice(-1)[0] || {}).answer || '')}</p></body></html>`;
+  download(new Blob(['﻿' + html], {type: 'application/msword'}), t.replace(/[\\/:*?"<>|]/g, '-') + '.doc'); };
+// own questions
+$('addOwn').onclick = () => { $('ownSubj').innerHTML = JURIS[J()].essaySubjects.map(s => `<option>${esc(s)}</option>`).join('') + '<option>Crossover / other</option>'; $('ownTitle').value = ''; $('ownText').value = ''; $('ownModal').classList.remove('hidden'); $('ownTitle').focus(); };
+$('ownCancel').onclick = () => $('ownModal').classList.add('hidden');
+$('ownSave').onclick = () => { const text = $('ownText').value.trim(); if (text.length < 40) { $('ownText').focus(); return; }
+  const e = {id: 'own-' + Date.now(), j: J(), custom: true, s: $('ownSubj').value, title: $('ownTitle').value.trim() || 'My question ' + (S.custom.length + 1), text, added: now()};
+  S.custom.push(e); save(); $('ownModal').classList.add('hidden'); renderEssayList(); openEssay(e.id); };
+
+// ===================== SUBJECT STRENGTH =====================
+const norm = x => String(x).replace(/&/g, 'and').replace(/\s+/g, ' ').trim().toLowerCase();
+function subjectStats(){ const fc = fcProgress(), t = today(), out = [];
+  for (const s of JURIS[J()].essaySubjects) { const n = norm(s);
+    const ids = Object.entries(FC_SUBJ).filter(([, v]) => norm(v) === n).map(([k]) => k);
+    const learned = ids.filter(id => fc.P[id] && fc.P[id].box >= 4).length, studied = ids.filter(id => fc.P[id]).length, due = ids.filter(id => fc.P[id] && fc.P[id].due <= t).length;
+    const qs = mbeQs().filter(q => norm(q.subject) === n), tried = qs.filter(q => S.mbe[q.id]), right = tried.filter(q => S.mbe[q.id].last === 'ok').length;
+    const sc = allEssays().filter(e => norm(e.s) === n).flatMap(e => ((S.essays[e.id] || {}).attempts || []).map(a => a.score)).filter(v => typeof v === 'number');
+    const parts = [];
+    if (ids.length) parts.push([ids.length ? (learned + studied * .35) / ids.length * 100 : 0, 1]);
+    if (qs.length) parts.push([tried.length >= 3 ? right / tried.length * 100 : tried.length ? right / tried.length * 60 : 0, 1]);
+    parts.push([sc.length ? Math.max(0, Math.min(100, (sc.reduce((a, b) => a + b, 0) / sc.length - 40) * 2.5)) : 0, 1.5]);
+    const started = studied || tried.length || sc.length;
+    const strength = Math.round(parts.reduce((a, [v, w]) => a + v * w, 0) / parts.reduce((a, [, w]) => a + w, 0));
+    out.push({s, n, cards: ids.length, learned, studied, due, mbeN: qs.length, tried: tried.length, mbePct: tried.length ? Math.round(right / tried.length * 100) : null,
+      essays: sc.length, essayAvg: sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / sc.length) : null, strength: started ? strength : 0, started}); }
+  return out.sort((a, b) => a.strength - b.strength || b.cards - a.cards); }
+function level(x){ return !x.started ? ['none', 'Not started'] : x.strength < 35 ? ['weak', 'Weak'] : x.strength < 65 ? ['mid', 'Getting there'] : ['strong', 'Strong']; }
+function studyCards(subject){ const fcName = Object.values(FC_SUBJ).find(v => norm(v) === norm(subject)); if (fcName) { ls.set('bar_subj|' + J(), JSON.stringify([fcName])); ls.set('bar_which', 'all'); }
+  cardsLoaded = false; showTab('cards'); }
+function studyMbe(subject){ const m = mbeSubjects().find(v => norm(v) === norm(subject)); if (m) { ls.set('sb_mbeSubj', JSON.stringify([m])); document.querySelectorAll('[data-ms]').forEach(e => e.checked = e.dataset.ms === m); }
+  showTab('mbe'); mbeRefresh(); }
+function studyEssay(subject){ const list = allEssays().filter(e => norm(e.s) === norm(subject)); showTab('essays'); if (list.length) openEssay(list.sort((a, b) => ((S.essays[a.id] || {}).attempts || []).length - ((S.essays[b.id] || {}).attempts || []).length)[0].id); }
+window.studyCards = studyCards; window.studyMbe = studyMbe; window.studyEssay = studyEssay;
+
+// ===================== STUDY PLAN =====================
+const DAYN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function addDays(d, n){ const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function buildPlan(){ const p = S.profile, start = new Date(today() + 'T12:00:00'), exam = new Date(p.examDate + 'T12:00:00'); if (isNaN(exam) || exam <= start) return [];
+  const rest = +(p.restDay ?? -1), ptDay = +(p.ptDay ?? 6), total = Math.round((exam - start) / 86400000);
+  const order = subjectStats().map(x => x.s), weakest = order.slice(0, 5), mbeOrder = order.filter(s => MBE_SUBJECTS.some(m => norm(m) === norm(s)));
+  const essayDays = {1: [3], 2: [2, 5], 3: [1, 3, 5], 4: [1, 2, 4, 5], 5: [1, 2, 3, 4, 5], 6: [1, 2, 3, 4, 5, 0], 7: [0, 1, 2, 3, 4, 5, 6]}[Math.min(7, Math.max(1, p.weeklyEssays || 3))];
+  const days = []; let k = 0, mk = 0;
+  for (let i = 0; i <= total + 1; i++) { const d = addDays(start, i), ds = dstr(d), left = total - i, dow = d.getDay();
+    if (left < 0) { days.push({ds, d, kind: 'exam', title: 'Exam Day 2: MBE', tasks: []}); continue; }
+    if (left === 0) { days.push({ds, d, kind: 'exam', title: 'Exam Day 1: essays + PT', tasks: []}); continue; }
+    if (left === 1) { days.push({ds, d, kind: 'rest', phase: 'Rest', title: 'Rest day', tasks: [{t: 'Light flashcard review only (20 minutes)', f: 'cards'}, {t: 'Pack: ID, admission ticket, laptop + charger, snacks', f: null}, {t: 'Sleep early. You are ready.', f: null}]}); continue; }
+    if (dow === rest && left > 2) { days.push({ds, d, kind: 'rest', phase: 'Day off', title: 'Day off', tasks: [{t: 'Rest. A short walk helps memory.', f: null}]}); continue; }
+    const phase = left <= 14 ? 'Final review' : i < total * .55 ? 'Learn and practice' : 'Timed practice';
+    const pool = phase === 'Final review' ? weakest : order, subj = pool[k++ % pool.length], msub = mbeOrder.length ? mbeOrder[mk++ % mbeOrder.length] : null;
+    const tasks = [{t: `Flashcards: due cards + ${subj} (${p.dailyCards} cards)`, f: 'cards', subj}];
+    if (MBE.length) tasks.push(phase === 'Learn and practice' ? {t: `MBE: ${p.dailyMbe} ${msub} questions (Learn mode)`, f: 'mbe', subj: msub}
+      : phase === 'Timed practice' ? {t: `MBE: ${p.dailyMbe} mixed questions (Timed)`, f: 'mbe'} : {t: `MBE: ${Math.max(p.dailyMbe, 33)} mixed questions, timed (missed ones first)`, f: 'mbe'});
+    if (dow === ptDay && left > 3) tasks.push({t: PTS.length ? 'Performance Test: one 90-minute PT' : 'Performance Test practice: 90 minutes (use a past CA PT)', f: 'pt'});
+    else if (essayDays.includes(dow)) tasks.push({t: `Timed essay: ${subj} (60 min), then grade it`, f: 'essay', subj});
+    if (phase === 'Final review' && left <= 7 && left > 2) tasks.push({t: 'Read your graded essays\' top 3 fixes again', f: null});
+    days.push({ds, d, kind: 'study', phase, title: subj, mbeSubj: msub, tasks}); }
+  return days; }
+function doneFor(ds, f){ const a = S.activity[ds] || {}; return f === 'cards' ? (a.cards || 0) >= 10 : f === 'mbe' ? (a.mbe || 0) >= 10 : f === 'essay' ? (a.essays || 0) >= 1 : f === 'pt' ? (a.pt || 0) >= 1 : false; }
+function renderPlan(){ const p = S.profile; $('restDay').value = String(p.restDay ?? -1); $('ptDay').value = String(p.ptDay ?? 6);
+  const days = buildPlan(), dl = daysLeft();
+  if (!days.length) { $('planIntro').textContent = 'Set a future exam date in Setup to build your plan.'; $('planWeeks').innerHTML = ''; return; }
+  const study = days.filter(d => d.kind === 'study').length;
+  $('planIntro').innerHTML = `<b>${dl} days</b> until ${esc(JURIS[J()].exam)} (${esc(new Date(p.examDate + 'T12:00:00').toDateString())}): ${study} study days. Phases: <b>Learn and practice</b> (go through every subject), <b>Timed practice</b> (exam-pace MBE sets and essays), and <b>Final review</b> (the last two weeks, on your weakest subjects).`;
+  const weeks = []; days.forEach(d => { const wk = dstr(addDays(d.d, -d.d.getDay())); (weeks.find(w => w.k === wk) || (weeks.push({k: wk, days: []}), weeks[weeks.length - 1])).days.push(d); });
+  const t = today();
+  $('planWeeks').innerHTML = weeks.map((w, wi) => `<div class="card week"><h3>${wi === 0 ? 'This week' : 'Week of ' + esc(new Date(w.k + 'T12:00:00').toLocaleDateString(undefined, {month: 'short', day: 'numeric'}))}</h3><div class="days">${w.days.map(d => {
+      const cls = ['day', d.kind, d.ds === t ? 'today' : '', d.ds < t ? 'past' : ''].join(' ');
+      return `<div class="${cls}"><div class="dh"><span>${DAYN[d.d.getDay()]} ${d.d.getMonth() + 1}/${d.d.getDate()}${d.ds === t ? ' · Today' : ''}</span></div>${d.phase ? `<div class="ph">${esc(d.phase)}</div>` : ''}<div><b>${esc(d.title)}</b></div>${d.tasks.length ? `<ul>${d.tasks.map(x => `<li class="${d.ds === t && doneFor(d.ds, x.f) ? 'done' : ''}">${esc(x.t)}</li>`).join('')}</ul>` : ''}</div>`; }).join('')}</div></div>`).join(''); }
+$('restDay').addEventListener('change', () => { S.profile.restDay = +$('restDay').value; save(); renderPlan(); });
+$('ptDay').addEventListener('change', () => { S.profile.ptDay = +$('ptDay').value; save(); renderPlan(); });
+
+// ===================== PROGRESS =====================
+function renderProgress(){ const fc = fcProgress(), m = mbeSummary(), e = essaySummary();
+  const totalMin = Object.values(S.essays).flatMap(r => r.attempts || []).reduce((x, a) => x + (a.minutes || 0), 0);
+  const days = Object.values(S.activity).filter(v => v.cards || v.mbe || v.essays).length;
+  $('pTiles').innerHTML = [[fc.seen + ' / ' + FC_TOTAL, 'flashcards studied'], [fc.learned, 'flashcards learned (box 4+)'], [m.tried, 'MBE questions tried'], [MBE.length && m.tried ? m.pct + '%' : '–', 'MBE correct'],
+    [e.attempts, 'essays written'], [e.avg ?? '–', 'average essay score'], [Math.round(totalMin / 60 * 10) / 10 + ' h', 'timed essay writing'], [days, 'study days']]
+    .map(([b, s]) => `<div class="tile"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const rows = allEssays().map(x => { const at = (S.essays[x.id] || {}).attempts || []; if (!at.length) return null; const sc = at.map(a => a.score).filter(v => typeof v === 'number');
+    return `<tr><td><b>${esc(x.s)}</b><br><span class="small">${esc(x.title)}</span></td><td>${at.length}</td><td>${sc.length ? sc.join(' → ') : '–'}</td><td class="${Math.max(...sc, 0) >= 65 ? 'good' : 'badc'}">${sc.length ? Math.max(...sc) : '–'}</td></tr>`; }).filter(Boolean);
+  const notTried = JURIS[J()].essaySubjects.filter(s => !allEssays().some(x => x.s === s && ((S.essays[x.id] || {}).attempts || []).length));
+  $('pEssays').innerHTML = (rows.length ? `<table class="res"><tr><th>Question</th><th>Tries</th><th>Scores</th><th>Best</th></tr>${rows.join('')}</table>` : '<p class="muted">No essays graded yet.</p>')
+    + (notTried.length ? `<p class="small"><b>Subjects not practiced yet:</b> ${notTried.map(esc).join(', ')}</p>` : '<p class="good small">You have practiced every essay subject. 🎉</p>');
+  $('pWeak').innerHTML = `<div style="overflow-x:auto"><table class="res"><tr><th>Subject</th><th>Level</th><th>Flashcards learned</th><th>MBE</th><th>Essays</th><th>Practice</th></tr>${subjectStats().map(x => { const [c, l] = level(x);
+    return `<tr><td><b>${esc(x.s)}</b><div class="meter" style="margin-top:.3rem"><i style="width:${x.strength}%;background:${c === 'weak' ? 'var(--bad)' : c === 'mid' ? 'var(--warn)' : 'var(--ok)'}"></i></div></td><td><span class="chipw ${c}">${l}</span></td><td>${x.learned} / ${x.cards}</td><td>${x.mbeN ? (x.mbePct === null ? '–' : x.mbePct + '%') + ` <span class="small muted">(${x.tried}/${x.mbeN})</span>` : '<span class="small muted">not on MBE</span>'}</td><td>${x.essayAvg === null ? '–' : 'avg ' + x.essayAvg} <span class="small muted">(${x.essays})</span></td>
+      <td><div class="row small"><button onclick="studyCards('${esc(x.s)}')">Cards</button>${x.mbeN ? `<button onclick="studyMbe('${esc(x.s)}')">MBE</button>` : ''}<button onclick="studyEssay('${esc(x.s)}')">Essay</button></div></td></tr>`; }).join('')}</table></div>`;
+  $('pMbe').innerHTML = MBE.length ? mbeTable() : '<p class="muted">MBE questions are coming soon.</p>';
+  const subs = {}; for (const [id, s] of Object.entries(FC_SUBJ)) { const o = subs[s] || (subs[s] = {n: 0, seen: 0, learned: 0, due: 0}); o.n++; const r = fc.P[id]; if (r) { o.seen++; if (r.box >= 4) o.learned++; if (r.due <= today()) o.due++; } }
+  $('pCards').innerHTML = `<div style="overflow-x:auto"><table class="res"><tr><th>Subject</th><th>Cards</th><th>Studied</th><th>Learned</th><th>Due today</th><th style="width:30%">Progress</th></tr>${Object.entries(subs).map(([s, o]) =>
+    `<tr><td>${esc(s)}</td><td>${o.n}</td><td>${o.seen}</td><td>${o.learned}</td><td>${o.due}</td><td><div class="bar"><i style="width:${Math.round(o.learned / o.n * 100)}%"></i></div></td></tr>`).join('')}</table></div>`; }
+
+// ===================== SETUP: profile, backup, restore =====================
+function setupInit(){ const p = S.profile; $('setName').value = p.name; $('setDate').value = p.examDate; $('setCards').value = p.dailyCards; $('setMbe').value = p.dailyMbe; $('setEssays').value = p.weeklyEssays; setEasy(!!p.easy);
+  const upd = () => { p.name = $('setName').value.trim() || 'Paulina'; p.examDate = $('setDate').value || p.examDate; p.dailyCards = +$('setCards').value || 30; p.dailyMbe = +$('setMbe').value || 20; p.weeklyEssays = +$('setEssays').value || 3;
+    save(); header(); $('setMsg').textContent = '✔ Saved'; setTimeout(() => $('setMsg').textContent = '', 2000); };
+  ['setName','setDate','setCards','setMbe','setEssays'].forEach(id => $(id).addEventListener('change', upd));
+  $('setEasy').addEventListener('change', () => { setEasy($('setEasy').checked); save(); if (cardsLoaded) { cardsLoaded = false; loadCards(); } });
+  $('aboutCounts').textContent = `This copy holds ${FC_TOTAL} flashcards, ${MBE.length} MBE questions and ${ESSAYS.length} essay questions.`; showLastBackup(); updatesInit(); }
+let swReg = null;
+function updatesInit(){ const v = APP_VERSION + ' (content ' + CONTENT_DATE + ')'; $('verTxt').textContent = v; $('verFoot').textContent = APP_VERSION;
+  $('homeLink').href = HOME_URL; $('homeLink').textContent = HOME_URL.replace('https://', '');
+  $('updBtn').onclick = () => { $('updMsg').textContent = 'Checking…';
+    fetch(UPDATE_URL + '?t=' + Date.now(), {cache: 'no-store'}).then(r => r.json()).then(d => { const newer = String(d.version).localeCompare(APP_VERSION, undefined, {numeric: true}) > 0;
+      if (!newer) { $('updMsg').textContent = '✔ You have the latest version (' + APP_VERSION + ').'; return; }
+      if (HOSTED) { $('updMsg').textContent = 'Version ' + d.version + ' found. Updating…'; (swReg ? swReg.update() : Promise.resolve()).then(() => setTimeout(() => location.reload(), 1200)); }
+      else $('updMsg').innerHTML = `Version ${esc(d.version)} is ready. ${esc(d.notes || '')} Open <a href="${esc(HOME_URL)}" target="_blank" rel="noopener">the online Study Buddy</a> to use it (back up here first, then Restore there).`; })
+    .catch(() => { $('updMsg').textContent = 'Could not check (are you online?).'; }); };
+  if (HOSTED) { const add = (rel, href, extra) => { const l = document.createElement('link'); l.rel = rel; l.href = href; Object.assign(l, extra || {}); document.head.appendChild(l); };
+    add('manifest', 'manifest.webmanifest'); add('apple-touch-icon', 'icon-192.png');
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => { swReg = r;
+      r.addEventListener('updatefound', () => { const w = r.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) showUpdateBar(); }); }); }).catch(() => {}); } }
+function showUpdateBar(){ if ($('updBar')) return; const d = document.createElement('div'); d.id = 'updBar'; d.className = 'notice';
+  d.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;box-shadow:0 4px 20px rgba(0,0,0,.2);display:flex;gap:.6rem;align-items:center';
+  d.innerHTML = '✨ A new version of your Study Buddy is ready. <button class="primary">Reload</button>'; d.querySelector('button').onclick = () => { if (E) saveDraft(); location.reload(); }; document.body.appendChild(d); }
+function showLastBackup(){ $('lastBackup').textContent = S.lastBackup ? 'Last backup: ' + new Date(S.lastBackup).toLocaleString() : 'No backup yet.'; }
+const OURS = k => /^(sb_|bar_|fc_)/.test(k);
+function download(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+function backup(){ S.lastBackup = now(); save(); const data = {app: 'study-buddy', version: 1, saved: now(), keys: {}};
+  for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (OURS(key)) data.keys[key] = localStorage.getItem(key); }
+  download(new Blob([JSON.stringify(data)], {type: 'application/json'}), `${(S.profile.name || 'Paulina').replace(/\W+/g, '')}-study-buddy-backup-${today()}.json`);
+  $('bkMsg').textContent = '✔ Backup saved to your Downloads folder.'; showLastBackup(); if (current === 'today') renderToday(); }
+$('backupBtn').onclick = backup;
+$('restoreBtn').onclick = () => $('restoreFile').click();
+function mergeState(a, b){ // combine two sb_state objects, keeping the newest of each item
+  const out = JSON.parse(JSON.stringify(a)); out.profile = new Date(b.updated || 0) > new Date(a.updated || 0) ? b.profile : a.profile;
+  for (const [id, r] of Object.entries(b.mbe || {})) if (!out.mbe[id] || (r.at || '') > (out.mbe[id].at || '')) out.mbe[id] = r;
+  const ses = new Map((out.mbeSessions || []).map(s => [s.when, s])); (b.mbeSessions || []).forEach(s => ses.set(s.when, s)); out.mbeSessions = [...ses.values()].sort((x, y) => x.when < y.when ? -1 : 1);
+  for (const [id, r] of Object.entries(b.essays || {})) { const o = out.essays[id] || (out.essays[id] = {draft: '', elapsed: 0, attempts: []});
+    const seen = new Set((o.attempts || []).map(x => x.when)); (r.attempts || []).forEach(x => { if (!seen.has(x.when)) o.attempts.push(x); }); o.attempts.sort((x, y) => x.when < y.when ? -1 : 1);
+    if ((r.draftAt || '') > (o.draftAt || '')) { o.draft = r.draft; o.draftAt = r.draftAt; o.elapsed = r.elapsed; } }
+  const cid = new Set((out.custom || []).map(c => c.id)); (b.custom || []).forEach(c => { if (!cid.has(c.id)) out.custom.push(c); });
+  for (const [d, v] of Object.entries(b.activity || {})) { const o = out.activity[d]; if (!o) out.activity[d] = v; else for (const f of ['cards','mbe','essays','minutes']) o[f] = Math.max(o[f] || 0, v[f] || 0); }
+  out.lastBackup = [a.lastBackup, b.lastBackup].filter(Boolean).sort().pop() || null; return out; }
+function mergeSrs(a, b){ const out = Object.assign({}, a); for (const [id, r] of Object.entries(b)) { const o = out[id]; if (!o || (r.seen || 0) > (o.seen || 0)) out[id] = r; } return out; }
+$('restoreFile').addEventListener('change', ev => { const f = ev.target.files[0]; if (!f) return; const rd = new FileReader();
+  rd.onload = () => { try { const d = JSON.parse(rd.result); let keys;
+      if (d.app === 'study-buddy' && d.keys) keys = d.keys;
+      else if (d.app === 'bar-flashcards' && d.srs) keys = {['bar_srs|' + (d.juris || 'CA')]: JSON.stringify(d.srs), ['fc_missed|' + (d.juris || 'CA')]: JSON.stringify(d.missed || {})};
+      else throw 0;
+      const merge = $('mergeRestore').checked;
+      if (!merge) { const del = []; for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (OURS(key)) del.push(key); } del.forEach(k => ls.del(k)); }
+      for (const [k, v] of Object.entries(keys)) {
+        if (merge && k === KEY && ls.get(KEY)) { ls.set(KEY, JSON.stringify(mergeState(JSON.parse(ls.get(KEY)), JSON.parse(v)))); }
+        else if (merge && k.startsWith('bar_srs') && ls.get(k)) { ls.set(k, JSON.stringify(mergeSrs(JSON.parse(ls.get(k)), JSON.parse(v)))); }
+        else if (merge && ls.get(k) !== null && !k.startsWith('fc_missed')) { /* keep this device's setting */ }
+        else ls.set(k, v); }
+      $('bkMsg').textContent = '✔ Restored from ' + f.name + '. Reloading…'; setTimeout(() => location.reload(), 900); }
+    catch(e) { $('bkMsg').textContent = '✗ That file is not a Study Buddy backup.'; $('bkMsg').style.color = 'var(--bad)'; } };
+  rd.readAsText(f); ev.target.value = ''; });
+let resetArm = false;
+$('resetBtn').onclick = () => { if (!resetArm) { resetArm = true; $('resetBtn').textContent = 'Press again within 5 seconds to erase everything'; setTimeout(() => { resetArm = false; $('resetBtn').textContent = 'Erase all progress on this device'; }, 5000); return; }
+  const del = []; for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (OURS(key)) del.push(key); } del.forEach(k => ls.del(k)); location.reload(); };
+
+// ===================== START =====================
+(function start(){ if (!ls.get('bar_juris')) ls.set('bar_juris', J()); setEasy(!!S.profile.easy); header(); setupInit(); mbeInit(); renderEssayList();
+  lastSeen = fcSeenTotal();
+  const t = ls.get('sb_tab'); showTab(['today','plan','cards','mbe','essays','progress','setup'].includes(t) ? t : 'today');
+  const oe = ls.get('sb_openEssay'); if (t === 'essays' && oe && findEssay(oe)) openEssay(oe);
+  window.addEventListener('beforeunload', () => { if (E) saveDraft(); });
+  if (!S.profile.welcomed) { S.profile.welcomed = true; save(); }
+})();
+</script>
+</body>
+</html>
