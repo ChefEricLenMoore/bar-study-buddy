@@ -113,6 +113,12 @@ html.easy #answer{font-size:19px}
 .steplist{counter-reset:s;list-style:none;padding:0;margin:0}.steplist>li{counter-increment:s;position:relative;padding-left:2.4rem;margin-bottom:1rem}
 .steplist>li:before{content:counter(s);position:absolute;left:0;top:0;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700}
 .msg{min-height:1.2em;color:var(--ok);font-weight:600}
+.sched-group{margin:.4rem 0 .2rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.sched-row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;padding:.45rem .6rem;border:1px solid var(--line);border-radius:10px;margin:.3rem 0;cursor:pointer;background:var(--card)}
+.sched-row:hover{border-color:var(--brand)}.sched-row b.time{font:700 1.05rem ui-monospace,Consolas,monospace;min-width:5.5rem}
+.sched-row .days{color:var(--muted);font-size:.85rem}.sched-row .x{margin-left:auto;min-height:0;padding:.1rem .55rem}
+.sched-off{opacity:.55}.overlap{background:var(--bad-bg);color:var(--bad);border-radius:99px;padding:.05rem .5rem;font-size:.72rem;font-weight:700;letter-spacing:.04em}
+.sched-banner{position:fixed;left:50%;transform:translateX(-50%);bottom:max(1rem,env(safe-area-inset-bottom));z-index:60;background:var(--card);border:2px solid var(--brand);border-radius:14px;box-shadow:var(--shadow);padding:.7rem 1rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;max-width:94vw;font-weight:600}
 .invite-box{border:2px solid var(--brand);border-radius:14px;padding:1rem;text-align:center}.invite-box .row{justify-content:center}
 .invite-qr svg{width:210px;height:210px;max-width:70vw;background:#fff;border-radius:8px;display:inline-block}
 .invite-code{font:700 2.2rem ui-monospace,Consolas,monospace;letter-spacing:.14em;margin:.2rem 0}
@@ -203,6 +209,24 @@ body.cardsmode main{padding:.5rem;max-width:none}body.cardsmode footer{display:n
         <span class="muted">Exam date, daily goals and essays per week are in Setup.</span>
       </div>
       <p class="small muted" style="margin-top:.6rem">The plan rebuilds itself every day from your progress: subjects you are weakest in come up first and more often. Past days show what you actually did.</p>
+    </div>
+    <div class="card stack" id="schedCard">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">⏰ My study schedule</h2>
+        <label class="chk" title="Turn the whole schedule on or off"><input type="checkbox" id="schedOn" checked> <span>Reminders on</span></label></div>
+      <p class="small">Pick a time and days for each thing you study. At that time your Study Buddy reminds you and opens it for you (if you are in the middle of something, it asks first). Works while the Study Buddy is open, even in the background. Your schedule is the same on all your synced devices.</p>
+      <div id="schedList"></div>
+      <details id="schedFormBox"><summary><b id="schedFormTitle">+ Add a time</b></summary>
+        <div class="stack" style="margin-top:.6rem">
+          <div class="row">
+            <label>What <select id="schedWhat"><option value="cards">🗂️ Flashcards</option><option value="mbe">✅ MBE practice</option><option value="mpre">⚖️ MPRE practice</option><option value="essays">✍️ Timed essay</option><option value="pt">📄 Performance Test</option><option value="plan">📅 Look at my plan</option></select></label>
+            <label>Time <input type="time" id="schedTime" value="09:00" required></label>
+          </div>
+          <div class="row" id="schedDays"></div>
+          <div class="row small"><button type="button" data-days="0123456">Every day</button><button type="button" data-days="12345">Weekdays</button><button type="button" data-days="06">Weekends</button></div>
+          <div class="row"><button class="primary" id="schedSave">Save</button><button id="schedCancel" class="hidden">Cancel</button><button class="danger hidden" id="schedDel">Take off my schedule</button></div>
+          <span class="msg" id="schedMsg"></span>
+        </div>
+      </details>
     </div>
     <div id="planWeeks"></div>
   </div>
@@ -497,6 +521,7 @@ body.cardsmode main{padding:.5rem;max-width:none}body.cardsmode footer{display:n
   </div>
 </div>
 
+<div id="schedBanner" class="sched-banner hidden" role="alert"><span id="schedBannerText"></span> <button class="primary" id="schedGo">Go</button> <button id="schedLater">Later</button></div>
 <div class="modal hidden" id="newsModal" role="dialog" aria-modal="true" aria-labelledby="newsH">
   <div class="card stack" style="max-height:90vh;overflow:auto">
     <h2 id="newsH">📰 What's new</h2>
@@ -526,6 +551,11 @@ const LAW_UPDATES = [
 // ===================== APP CHANGES (add new ones at the top) =====================
 // Shown once in the same "What's new" box after an update (not law changes: those go in LAW_UPDATES).
 const APP_NEWS = [
+  {v: '1.6.0', title: 'My study schedule', items: [
+    'New on the <b>Plan</b> tab: <b>⏰ My study schedule</b>. Pick a time and days for flashcards, MBE, MPRE, essays or a Performance Test (for example Flashcards, 8:00 AM, weekdays).',
+    'At that time your Study Buddy reminds you and opens it for you. If you are in the middle of something, it asks first. It works while the Study Buddy is open, even in the background.',
+    'Times are grouped Every day, Weekdays, Weekends. Tap a time to change it. A red <b>OVERLAPS</b> tag means two times are less than 10 minutes apart on the same day.',
+    'Your schedule is the same on all your synced devices. And sync is quieter now: a short internet hiccup no longer shows a red warning. It just tries again.']},
   {v: '1.5.0', title: 'Adding a device is easier now', items: [
     'To sync your phone or tablet, go to <b>Setup › Sync my devices</b> on a device that already syncs and tap <b>+ Add a device</b>. It shows a <b>6-digit code</b> and a <b>QR code</b>.',
     'On the new device, type the 6 digits (or scan the QR code with its camera), then tap <b>Allow</b> on your first device. No more typing the long 16-letter code. A code works for 10 minutes, one time only.',
@@ -542,7 +572,7 @@ const JURIS = {
     glance: 'Day 1: five 1-hour essays + one 90-minute Performance Test. Day 2: 200 MBE questions. Written and MBE count 50% each. Passing: 1390 of 2000. Graders score each essay 40–100 in 5-point steps.',
     essaySubjects: ['Business Associations','Civil Procedure','Community Property','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Professional Responsibility','Real Property','Remedies','Torts','Trusts','Wills & Succession']}
 };
-const APP_VERSION = '1.5.0', CONTENT_DATE = '/*__BUILD_DATE__*/';
+const APP_VERSION = '1.6.0', CONTENT_DATE = '/*__BUILD_DATE__*/';
 const HOME_URL = 'https://chefericlenmoore.github.io/bar-study-buddy/';
 const UPDATE_URL = HOME_URL + 'version.json';   // {version, date, notes}
 const HOSTED = /^https?:/.test(location.protocol);
@@ -1051,8 +1081,8 @@ $('resetBtn').onclick = () => { if (!resetArm) { resetArm = true; $('resetBtn').
 // (2) an AES-GCM key (PBKDF2). Firestore only ever stores ciphertext. Merging reuses the Restore logic.
 const SYNC_CFG = /*__SYNC__*/null;   // {projectId, apiKey}, filled in by build.py from firebase.json
 const SYNC_KEY = 'sb_sync', B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-const NO_SYNC = k => /^(sb_sync|sb_tab|sb_open)/.test(k);   // per-device keys that never sync
-let syncBusy = false, syncTimer = null, syncCrypto = null, syncLastSent = null;
+const NO_SYNC = k => /^(sb_sync|sb_tab|sb_open|sb_schedFired)/.test(k);   // per-device keys that never sync
+let syncFails = 0, syncRetry = null, syncBusy = false, syncTimer = null, syncCrypto = null, syncLastSent = null;
 const syncCfg = () => { try { return JSON.parse(ls.get(SYNC_KEY) || 'null') } catch(e) { return null } };
 const syncReady = () => !!(SYNC_CFG && SYNC_CFG.projectId && SYNC_CFG.apiKey && window.crypto && crypto.subtle);
 function syncNorm(c){ return String(c || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/[IL]/g, '1').replace(/O/g, '0').replace(/U/g, 'V'); }
@@ -1091,6 +1121,7 @@ function syncMergeKeys(local, remote){ const out = Object.assign({}, remote, loc
     const a = J2(lv), b = J2(rv); if (!a || !b) continue;
     if (k === KEY) out[k] = JSON.stringify(mergeState(Object.assign(DEFAULT(), a), Object.assign(DEFAULT(), b)));
     else if (k.startsWith('bar_srs')) out[k] = JSON.stringify(mergeSrs(a, b));
+    else if (k === 'sb_schedule') out[k] = String(b.at || '') > String(a.at || '') ? rv : lv;
     else if (k.startsWith('fc_missed') && typeof a === 'object' && typeof b === 'object') out[k] = JSON.stringify(Object.assign({}, b, a)); }
   return out; }
 // ----- "Add a device" (like ELM Computer View) -----
@@ -1184,15 +1215,21 @@ async function syncRun(why){ const cfg = syncCfg(); if (!cfg || !syncReady() || 
       if (!ok) continue;   // someone else wrote first: read again and merge again
       syncLastSent = JSON.stringify(syncLocal()); cfg.last = now(); ls.set(SYNC_KEY, JSON.stringify(cfg));
       if (changedHere) syncApply(srsChanged);
-      syncDrawDevices(devices); syncSetStatus('✔ Synced ' + new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) + (changedHere ? ' · got updates from your other devices' : ''));
+      syncFails = 0; syncDrawDevices(devices); syncSetStatus('✔ Synced ' + new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) + (changedHere ? ' · got updates from your other devices' : ''));
       return; }
     syncSetStatus('Busy, will try again shortly.'); }
-  catch(e) { console.warn('sync', e); syncSetStatus(navigator.onLine ? 'Could not sync right now (' + (e.message || e) + '). Your progress is safe on this device.' : 'Offline. Will sync when you are back online.', true); }
+  catch(e) { console.warn('sync', e); syncFails++;
+    // Like Crosslink's quiet reconnect: a short hiccup just tries again in the background. Only say something is wrong
+    // when she pressed Sync now, or after 3 failed tries in a row.
+    if (!navigator.onLine) syncSetStatus('Offline. Will sync when you are back online.');
+    else if (why === 'devices' || syncFails >= 3) syncSetStatus('Could not sync right now (' + (e.message || e) + '). Your progress is safe on this device. Trying again by itself.', true);
+    else syncSetStatus('Syncing…');
+    clearTimeout(syncRetry); if (navigator.onLine) syncRetry = setTimeout(() => syncRun('retry'), Math.min(30e3 * syncFails, 5 * 60e3)); }
   finally { syncBusy = false; } }
 function syncApply(srsChanged){ // bring merged data into the running app without disturbing what she is doing
   try { const n = JSON.parse(ls.get(KEY) || '{}'); S = Object.assign(DEFAULT(), n); S.profile = Object.assign(DEFAULT().profile, n.profile || {}); } catch(e) {}
   if (srsChanged && cardsLoaded && current !== 'cards') { cardsLoaded = false; $('fcFrame').srcdoc = ''; }
-  header(); if (['today', 'plan', 'progress'].includes(current)) showTab(current); }
+  header(); if (['today', 'plan', 'progress'].includes(current)) showTab(current); if (typeof schedDraw === 'function') schedDraw(); }
 function syncDrawDevices(devs){ const e = $('syncDevices'); if (!e) return; const me = (syncCfg() || {}).device;
   const list = Object.entries(devs || {}).sort((a, b) => (b[1].at || '') < (a[1].at || '') ? -1 : 1);
   e.innerHTML = '<div class="small"><b>Linked devices</b></div>' + list.map(([id, d]) => `<div class="small">• ${esc(d.name || 'Device')}${id === me ? ' <span class="muted">(this one)</span>' : ''} <span class="muted">· last synced ${esc(new Date(d.at).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}))}</span></div>`).join(''); }
@@ -1231,6 +1268,66 @@ function syncInit(){ syncDraw();
   document.addEventListener('visibilitychange', () => { if (!syncCfg()) return; if (document.hidden) { if (JSON.stringify(syncLocal()) !== syncLastSent) syncRun('hide'); } else syncRun('show'); });
   window.addEventListener('online', () => syncRun('online')); }
 
+// ===================== MY STUDY SCHEDULE (like ELM Computer View's "My schedule", Dec 2026) =====================
+// sb_schedule = {on, list: [{id, what, time 'HH:MM', days '0123456'}], at}; syncs to her other devices (newest wins).
+// sb_schedFired (this device only) remembers which reminders already went off today.
+const SCHED_KEY = 'sb_schedule', SCHED_FIRED = 'sb_schedFired';   // day names: DAYN (Plan)
+const SCHED_WHAT = {cards: ['🗂️', 'Flashcards'], mbe: ['✅', 'MBE practice'], mpre: ['⚖️', 'MPRE practice'], essays: ['✍️', 'Timed essay'], pt: ['📄', 'Performance Test'], plan: ['📅', 'Look at my plan']};
+let schedEdit = null, schedDue = null;
+function schedGet(){ try { const s = JSON.parse(ls.get(SCHED_KEY) || 'null'); if (s && Array.isArray(s.list)) return s; } catch(e) {} return {on: true, list: [], at: null}; }
+function schedPut(s){ s.at = now(); ls.set(SCHED_KEY, JSON.stringify(s)); schedDraw(); if (typeof syncRun === 'function' && syncCfg()) syncRun('timer'); }
+const schedMin = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
+const schedTimeText = t => { const [h, m] = String(t).split(':').map(Number); return new Date(2000, 0, 1, h, m).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}); };
+function schedDaysText(d){ const s = [...new Set(String(d))].sort().join(''); if (s === '0123456') return 'Every day'; if (s === '12345') return 'Mon – Fri'; if (s === '06') return 'Sat, Sun'; return s.split('').map(i => DAYN[i]).join(', '); }
+function schedGroup(d){ const s = [...new Set(String(d))].sort().join(''); return s === '0123456' ? 'Every day' : s === '12345' ? 'Weekdays' : s === '06' ? 'Weekends' : 'Other days'; }
+// Times within 10 minutes of each other on a shared day (like Crosslink's red OVERLAPS tag).
+function schedOverlaps(list){ const out = new Set();
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) { const a = list[i], b = list[j];
+    if (![...String(a.days)].some(d => String(b.days).includes(d))) continue;
+    const diff = Math.abs(schedMin(a.time) - schedMin(b.time)); if (diff < 10 || diff > 1430) { out.add(a.id); out.add(b.id); } }
+  return out; }
+function schedDraw(){ const box = $('schedList'); if (!box) return; const s = schedGet(), ov = schedOverlaps(s.list);
+  $('schedOn').checked = s.on !== false;
+  if (!s.list.length) { box.innerHTML = '<p class="small muted">Nothing on your schedule yet. Tap <b>+ Add a time</b>.</p>'; return; }
+  const groups = ['Every day', 'Weekdays', 'Weekends', 'Other days'];
+  box.innerHTML = groups.map(g => { const items = s.list.filter(x => schedGroup(x.days) === g).sort((a, b) => schedMin(a.time) - schedMin(b.time)); if (!items.length) return '';
+    return `<div class="sched-group">${g}</div>` + items.map(x => { const w = SCHED_WHAT[x.what] || ['⏰', x.what];
+      return `<div class="sched-row${s.on === false ? ' sched-off' : ''}" data-sid="${esc(x.id)}" title="Tap to change"><b class="time">${esc(schedTimeText(x.time))}</b><span>${w[0]} ${esc(w[1])}</span><span class="days">${esc(schedDaysText(x.days))}</span>${ov.has(x.id) ? '<span class="overlap" title="Within 10 minutes of another time on the same day">OVERLAPS</span>' : ''}<button class="x" data-sdel="${esc(x.id)}" aria-label="Take off">✕</button></div>`; }).join(''); }).join('');
+  box.querySelectorAll('[data-sid]').forEach(r => r.onclick = ev => { if (ev.target.dataset.sdel) return; schedOpen(r.dataset.sid); });
+  box.querySelectorAll('[data-sdel]').forEach(b => b.onclick = () => { const s2 = schedGet(); s2.list = s2.list.filter(x => x.id !== b.dataset.sdel); schedPut(s2); }); }
+function schedSetDays(d){ document.querySelectorAll('#schedDays input').forEach(c => c.checked = String(d).includes(c.value)); }
+function schedOpen(id){ const x = id && schedGet().list.find(v => v.id === id); schedEdit = x ? x.id : null;
+  $('schedFormTitle').textContent = x ? 'Change this time' : '+ Add a time'; $('schedDel').classList.toggle('hidden', !x); $('schedCancel').classList.toggle('hidden', !x);
+  $('schedWhat').value = x ? x.what : 'cards'; $('schedTime').value = x ? x.time : '09:00'; schedSetDays(x ? x.days : '12345'); $('schedMsg').textContent = '';
+  $('schedFormBox').open = true; if (x) $('schedFormBox').scrollIntoView({behavior: 'smooth', block: 'center'}); }
+// What a reminder opens.
+function schedRun(what){ if (what === 'mpre') { setBank('mpre'); showTab('mbe'); } else if (what === 'mbe') { setBank('mbe'); showTab('mbe'); } else showTab(what); }
+function schedBanner(x){ const w = SCHED_WHAT[x.what] || ['⏰', x.what]; schedDue = x;
+  $('schedBannerText').textContent = `⏰ ${schedTimeText(x.time)}: time for ${w[1]}.`; $('schedBanner').classList.remove('hidden'); }
+// Every 20 seconds (and when she comes back to the app): anything due in the last 15 minutes that hasn't gone off today?
+function schedCheck(){ const s = schedGet(); if (s.on === false || !s.list.length) return;
+  const d = new Date(), day = String(d.getDay()), nowMin = d.getHours() * 60 + d.getMinutes(), key = today();
+  let fired = {}; try { fired = JSON.parse(ls.get(SCHED_FIRED) || '{}'); } catch(e) {} if (fired.day !== key) fired = {day: key, ids: []};
+  const due = s.list.filter(x => String(x.days).includes(day) && !fired.ids.includes(x.id + '@' + x.time) && nowMin >= schedMin(x.time) && nowMin - schedMin(x.time) <= 15).sort((a, b) => schedMin(b.time) - schedMin(a.time))[0];
+  if (!due) return; fired.ids.push(due.id + '@' + due.time); ls.set(SCHED_FIRED, JSON.stringify(fired));
+  const w = SCHED_WHAT[due.what] || ['⏰', due.what], busy = ['cards', 'mbe', 'essays', 'pt'].includes(current) && current !== (due.what === 'mpre' ? 'mbe' : due.what);
+  if (document.hidden && window.Notification && Notification.permission === 'granted') { try { const n = new Notification("Paulina's Study Buddy", {body: `${schedTimeText(due.time)}: time for ${w[1]}.`, icon: 'icon-192.png', tag: 'sb-sched'}); n.onclick = () => { window.focus(); schedRun(due.what); n.close(); }; } catch(e) {} }
+  if (busy || document.hidden) schedBanner(due); else { schedRun(due.what); schedBanner(Object.assign({}, due)); $('schedGo').classList.add('hidden'); $('schedLater').textContent = 'OK'; } }
+function schedInit(){ const dbox = $('schedDays'); dbox.innerHTML = [1, 2, 3, 4, 5, 6, 0].map(i => `<label class="chk"><input type="checkbox" value="${i}"> <span>${DAYN[i]}</span></label>`).join('');
+  document.querySelectorAll('[data-days]').forEach(b => b.onclick = () => schedSetDays(b.dataset.days));
+  $('schedSave').onclick = () => { const time = $('schedTime').value, days = [...document.querySelectorAll('#schedDays input:checked')].map(c => c.value).sort().join('');
+    if (!/^\d\d:\d\d$/.test(time)) { $('schedMsg').style.color = 'var(--bad)'; $('schedMsg').textContent = 'Pick a time.'; return; }
+    if (!days) { $('schedMsg').style.color = 'var(--bad)'; $('schedMsg').textContent = 'Pick at least one day.'; return; }
+    const s = schedGet(), item = {id: schedEdit || ('s' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)), what: $('schedWhat').value, time, days};
+    s.list = s.list.filter(x => x.id !== item.id).concat(item); schedPut(s); schedOpen(null); $('schedFormBox').open = false;
+    if (window.Notification && Notification.permission === 'default') try { Notification.requestPermission(); } catch(e) {} };
+  $('schedCancel').onclick = () => { schedOpen(null); $('schedFormBox').open = false; };
+  $('schedDel').onclick = () => { const s = schedGet(); s.list = s.list.filter(x => x.id !== schedEdit); schedPut(s); schedOpen(null); $('schedFormBox').open = false; };
+  $('schedOn').onchange = () => { const s = schedGet(); s.on = $('schedOn').checked; schedPut(s); };
+  $('schedGo').onclick = () => { $('schedBanner').classList.add('hidden'); if (schedDue) schedRun(schedDue.what); };
+  $('schedLater').onclick = () => { $('schedBanner').classList.add('hidden'); $('schedGo').classList.remove('hidden'); $('schedLater').textContent = 'Later'; };
+  schedOpen(null); schedDraw(); setInterval(schedCheck, 20e3); document.addEventListener('visibilitychange', () => { if (!document.hidden) schedCheck(); }); setTimeout(schedCheck, 1500); }
+
 // ===================== START =====================
 (function start(){ if (!ls.get('bar_juris')) ls.set('bar_juris', J()); setEasy(!!S.profile.easy); header(); setupInit(); mbeInit(); renderEssayList(); lawInit();
   lastSeen = fcSeenTotal();
@@ -1240,7 +1337,7 @@ function syncInit(){ syncDraw();
   window.addEventListener('beforeunload', () => { if (PT) ptSaveDraft(); });
   window.addEventListener('beforeunload', () => { if (E) saveDraft(); });
   if (!S.profile.welcomed) { S.profile.welcomed = true; save(); }
-  syncInit();
+  syncInit(); schedInit();
 })();
 </script>
 </body>
