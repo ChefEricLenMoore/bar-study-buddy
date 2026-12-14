@@ -113,6 +113,10 @@ html.easy #answer{font-size:19px}
 .steplist{counter-reset:s;list-style:none;padding:0;margin:0}.steplist>li{counter-increment:s;position:relative;padding-left:2.4rem;margin-bottom:1rem}
 .steplist>li:before{content:counter(s);position:absolute;left:0;top:0;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700}
 .msg{min-height:1.2em;color:var(--ok);font-weight:600}
+.invite-box{border:2px solid var(--brand);border-radius:14px;padding:1rem;text-align:center}.invite-box .row{justify-content:center}
+.invite-qr svg{width:210px;height:210px;max-width:70vw;background:#fff;border-radius:8px;display:inline-block}
+.invite-code{font:700 2.2rem ui-monospace,Consolas,monospace;letter-spacing:.14em;margin:.2rem 0}
+.invite-ask{margin-top:.6rem;padding:.8rem;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
 .notice{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:.6rem .8rem}
 .empty{text-align:center;padding:2rem 1rem;color:var(--muted)}
 .modal{position:fixed;inset:0;background:rgba(20,10,35,.55);display:grid;place-items:center;z-index:50;padding:1rem}
@@ -416,20 +420,40 @@ body.cardsmode main{padding:.5rem;max-width:none}body.cardsmode footer{display:n
     </div>
     <div class="card stack" id="syncCard">
       <h2>☁ Sync my devices</h2>
-      <p>Keep your laptop, phone and tablet up to date with each other. Turn sync on here, then type the same <b>sync code</b> on your other devices once. After that, your progress moves between them by itself whenever you're online.</p>
-      <p class="small muted">Your progress is locked (encrypted) on this device with your sync code before it leaves. The storage server only sees scrambled text, and nobody can read it without the code. No account or password needed.</p>
-      <div id="syncOff">
-        <div class="row"><button class="primary" id="syncNew">Turn on sync (make a code)</button><button id="syncHave">I have a code</button></div>
-        <div class="row hidden" id="syncJoinRow" style="margin-top:.6rem"><input type="text" id="syncCodeIn" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" style="font:600 1.05rem ui-monospace,Consolas,monospace;letter-spacing:.06em;width:17rem;max-width:100%"><button class="primary" id="syncJoin">Link this device</button></div>
+      <p>Keep your laptop, phone and tablet up to date with each other. Turn sync on once on your first device. To add another device, tap <b>+ Add a device</b> there and type its 6-digit code (or scan its QR code) on the new device. After that, your progress moves between them by itself whenever you're online.</p>
+      <p class="small muted">Your progress is locked (encrypted) on your devices before it leaves. The storage server only sees scrambled text. No email, no password, no Google sign-in.</p>
+      <div id="syncOff" class="stack">
+        <div id="joinCard">
+          <h3>Join your devices</h3>
+          <p class="small">On a device that already syncs, go to Setup › Sync my devices and tap <b>+ Add a device</b>. Then type its 6-digit code here (or scan its QR code with this device's camera app).</p>
+          <div class="row"><input type="text" id="joinCode" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="123 456" aria-label="Code from Add a device" style="font:700 1.3rem ui-monospace,Consolas,monospace;letter-spacing:.12em;width:9rem"><button class="primary" id="joinGo">Join</button></div>
+        </div>
+        <div><h3>Is this your first device?</h3><button id="syncNew">Turn on sync on this device</button></div>
+        <details><summary class="small">Have an old 16-letter sync code?</summary>
+          <div class="row" id="syncJoinRow" style="margin-top:.6rem"><input type="text" id="syncCodeIn" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" style="font:600 1.05rem ui-monospace,Consolas,monospace;letter-spacing:.06em;width:17rem;max-width:100%"><button id="syncJoin">Link this device</button></div>
+        </details>
       </div>
       <div id="syncOn" class="hidden stack">
-        <div>Your sync code: <b id="syncCodeShow" style="white-space:nowrap;font:700 1.15rem ui-monospace,Consolas,monospace;letter-spacing:.06em"></b> <button id="syncCopy">Copy</button> <button id="syncLink">Copy a link for my other device</button></div>
-        <div class="small muted">Keep this code private, like a password. On another device, open your Study Buddy, go to Setup › Sync my devices › "I have a code".</div>
+        <div class="row"><button class="primary" id="addDeviceBtn">+ Add a device</button></div>
+        <div id="inviteView" class="invite-box hidden" role="dialog" aria-label="Add a device">
+          <div class="row" style="justify-content:space-between"><h3 style="margin:0">Add a device</h3><button id="inviteClose" aria-label="Close">✕</button></div>
+          <p><b>Scan this with the new device</b></p>
+          <div id="inviteQr" class="invite-qr"></div>
+          <p class="small">Or open your Study Buddy on the new device, go to Setup › Sync my devices, and type this code:</p>
+          <p id="inviteCode" class="invite-code">…</p>
+          <p class="small muted">Works for 10 minutes, one time only.</p>
+          <span class="msg" id="inviteMsg" role="status"></span>
+          <div id="inviteAsk" class="invite-ask hidden">
+            <p><b id="inviteAskName">A device</b> wants to join your devices.</p>
+            <div class="row"><button class="primary" id="inviteAllow">Allow</button><button id="inviteDeny">Deny</button></div>
+          </div>
+        </div>
         <label>This device's name <input type="text" id="syncName" maxlength="30" style="width:12rem"></label>
-        <div class="row"><button class="primary" id="syncNow">🔄 Sync now</button><span id="syncStatus" class="small"></span></div>
+        <div class="row"><button id="syncNow">🔄 Sync now</button><span id="syncStatus" class="small"></span></div>
         <div id="syncDevices"></div>
         <details><summary class="small">More options</summary>
-          <div class="row" style="margin-top:.5rem"><button id="syncRekey">Make a new code (if the old one got out)</button><button class="danger" id="syncStop">Turn off sync on this device</button></div>
+          <div class="small" style="margin-top:.5rem">Long sync code (only for a device that still has an old version): <b id="syncCodeShow" style="white-space:nowrap;font:700 1rem ui-monospace,Consolas,monospace;letter-spacing:.06em"></b> <button id="syncCopy">Copy</button></div>
+          <div class="row" style="margin-top:.5rem"><button id="syncRekey">Lock out my other devices (start over)</button><button class="danger" id="syncStop">Turn off sync on this device</button></div>
         </details>
       </div>
       <span class="msg" id="syncMsg"></span>
@@ -484,6 +508,7 @@ body.cardsmode main{padding:.5rem;max-width:none}body.cardsmode footer{display:n
   </div>
 </div>
 
+<script>/*__QRCODE__*/</script>
 <script>
 // ===================== LAW CHANGES (add new ones at the top) =====================
 // Each entry shows once in the "What's new" box after the update, and stays listed under Setup > Law changes.
@@ -501,6 +526,10 @@ const LAW_UPDATES = [
 // ===================== APP CHANGES (add new ones at the top) =====================
 // Shown once in the same "What's new" box after an update (not law changes: those go in LAW_UPDATES).
 const APP_NEWS = [
+  {v: '1.5.0', title: 'Adding a device is easier now', items: [
+    'To sync your phone or tablet, go to <b>Setup › Sync my devices</b> on a device that already syncs and tap <b>+ Add a device</b>. It shows a <b>6-digit code</b> and a <b>QR code</b>.',
+    'On the new device, type the 6 digits (or scan the QR code with its camera), then tap <b>Allow</b> on your first device. No more typing the long 16-letter code. A code works for 10 minutes, one time only.',
+    'Devices that already sync keep syncing. Nothing to do on them.']},
   {v: '1.4.0', title: 'Flashcards got smarter', items: [
     'After every answer you now see a <b>Why:</b> line: which part of the rule decides the card, and the trap that usually trips people up. All 246 cards have one.',
     'Fixed: a round could end after just 1 card after you pressed <b>Clear</b> on the subjects. Now, whenever you change subjects, <b>How many</b> is set to every card in the subjects you checked.',
@@ -513,7 +542,7 @@ const JURIS = {
     glance: 'Day 1: five 1-hour essays + one 90-minute Performance Test. Day 2: 200 MBE questions. Written and MBE count 50% each. Passing: 1390 of 2000. Graders score each essay 40–100 in 5-point steps.',
     essaySubjects: ['Business Associations','Civil Procedure','Community Property','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Professional Responsibility','Real Property','Remedies','Torts','Trusts','Wills & Succession']}
 };
-const APP_VERSION = '1.4.0', CONTENT_DATE = '/*__BUILD_DATE__*/';
+const APP_VERSION = '1.5.0', CONTENT_DATE = '/*__BUILD_DATE__*/';
 const HOME_URL = 'https://chefericlenmoore.github.io/bar-study-buddy/';
 const UPDATE_URL = HOME_URL + 'version.json';   // {version, date, notes}
 const HOSTED = /^https?:/.test(location.protocol);
@@ -1015,7 +1044,9 @@ $('resetBtn').onclick = () => { if (!resetArm) { resetArm = true; $('resetBtn').
   const del = []; for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (OURS(key)) del.push(key); } del.forEach(k => ls.del(k)); location.reload(); };
 
 // ===================== SYNC: encrypted cloud sync between her devices =====================
-// Pairing works like ELM Computer View's device ID + PIN: one device makes a sync code, others type it once.
+// Pairing works like ELM Computer View's "Add a device" (Dec 2026): a synced device shows a 6-digit code + QR (10 minutes,
+// one time), the new device types or scans it, and the synced device taps Allow. The long sync code is then handed over
+// locked to the new device's one-time key (ECDH), so it never travels in the clear and she never types it.
 // The code never leaves the device. From it we derive (1) the storage slot name (a SHA-256 hash) and
 // (2) an AES-GCM key (PBKDF2). Firestore only ever stores ciphertext. Merging reuses the Restore logic.
 const SYNC_CFG = /*__SYNC__*/null;   // {projectId, apiKey}, filled in by build.py from firebase.json
@@ -1048,9 +1079,10 @@ async function syncPut(k, data, time, moved){ const fields = {v: {integerValue: 
   if (moved) { fields.d = {stringValue: ''}; fields.iv = {stringValue: ''}; fields.moved = {booleanValue: true}; }
   else { const iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, k.key, new TextEncoder().encode(JSON.stringify(data)));
     fields.d = {stringValue: b64(ct)}; fields.iv = {stringValue: b64(iv)}; fields.moved = {booleanValue: false}; }
-  // only write if nobody else wrote since we read (else re-read and merge again)
-  const pre = time ? '&currentDocument.updateTime=' + encodeURIComponent(time) : '&currentDocument.exists=false';
-  const r = await fetch(syncUrl(k.id) + pre, {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({fields})});
+  return syncPatch(k.id, fields, time); }
+// only write if nobody else wrote since we read (else re-read and merge again); false = someone else did
+async function syncPatch(id, fields, time){ const pre = time ? '&currentDocument.updateTime=' + encodeURIComponent(time) : '&currentDocument.exists=false';
+  const r = await fetch(syncUrl(id) + pre, {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({fields})});
   if (r.status === 400 || r.status === 409 || r.status === 412) { const t = await r.text(); if (/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND|ABORTED/.test(t)) return false; throw new Error('put ' + r.status + ' ' + t.slice(0, 200)); }
   if (!r.ok) throw new Error('put ' + r.status); return true; }
 function syncLocal(){ const keys = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (OURS(k) && !NO_SYNC(k)) keys[k] = localStorage.getItem(k); } return keys; }
@@ -1061,6 +1093,78 @@ function syncMergeKeys(local, remote){ const out = Object.assign({}, remote, loc
     else if (k.startsWith('bar_srs')) out[k] = JSON.stringify(mergeSrs(a, b));
     else if (k.startsWith('fc_missed') && typeof a === 'object' && typeof b === 'object') out[k] = JSON.stringify(Object.assign({}, b, a)); }
   return out; }
+// ----- "Add a device" (like ELM Computer View) -----
+// The invite is its own slot in "sync", named by a hash of the 6 digits; it holds small plain notes, never the sync code:
+// invite {exp, by} -> join {name, pub} -> ok {pub, iv, box} or no -> done -> emptied.
+const INVITE_MS = 10 * 60e3, sleep = ms => new Promise(r => setTimeout(r, ms));
+function inviteNewCode(){ return String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, '0'); }
+async function inviteSlot(c){ const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('study-buddy-invite:' + c)); return Array.from(new Uint8Array(h), x => x.toString(16).padStart(2, '0')).join(''); }
+async function invGet(id){ const r = await fetch(syncUrl(id), {cache: 'no-store'}); if (r.status === 404) return {msg: null, time: null}; if (!r.ok) throw new Error('get ' + r.status);
+  const doc = await r.json(), f = doc.fields || {}; let msg = null;
+  try { if (f.iv && f.iv.stringValue === 'invite' && f.d && f.d.stringValue) msg = JSON.parse(f.d.stringValue); } catch(e) {}
+  return {msg, time: doc.updateTime}; }
+function invPut(id, msg, time){ return syncPatch(id, {v: {integerValue: '1'}, at: {timestampValue: now()}, d: {stringValue: msg ? JSON.stringify(msg) : ''}, iv: {stringValue: msg ? 'invite' : ''}, moved: {booleanValue: !msg}}, time); }
+const ecdhPair = () => crypto.subtle.generateKey({name: 'ECDH', namedCurve: 'P-256'}, false, ['deriveKey']);
+const ecdhPub = async kp => b64(await crypto.subtle.exportKey('raw', kp.publicKey));
+async function ecdhKey(priv, pub){ const p = await crypto.subtle.importKey('raw', unb64(pub), {name: 'ECDH', namedCurve: 'P-256'}, false, []);
+  return crypto.subtle.deriveKey({name: 'ECDH', public: p}, priv, {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']); }
+function qrSvg(text){ const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({cellSize: 4, margin: 2, scalable: true, alt: 'Add a device code'}); }
+let invite = null;
+function inviteClose(){ const st = invite; invite = null; $('inviteView').classList.add('hidden'); $('inviteAsk').classList.add('hidden');
+  if (!st) return; st.closed = true; clearTimeout(st.timer); clearTimeout(st.poll);
+  if (st.id && !st.finished) invGet(st.id).then(c => c.msg && invPut(st.id, null, c.time)).catch(() => {}); }
+// On a device that already syncs: show a code + QR and wait for a new device to use it.
+async function inviteOpen(){ inviteClose(); const cfg = syncCfg(); if (!cfg || !syncReady()) return;
+  const st = invite = {closed: false}, say = (t, bad) => { $('inviteMsg').textContent = t; $('inviteMsg').style.color = bad ? 'var(--bad)' : ''; };
+  $('inviteView').classList.remove('hidden'); $('inviteCode').textContent = '…'; $('inviteQr').innerHTML = ''; say(''); $('inviteAsk').classList.add('hidden');
+  try { let ok = false;
+    for (let i = 0; i < 5 && !ok; i++) { st.code = inviteNewCode(); st.id = await inviteSlot(st.code); const cur = await invGet(st.id);
+      if (cur.msg && cur.msg.exp > Date.now()) continue;
+      ok = await invPut(st.id, {t: 'invite', exp: Date.now() + INVITE_MS, by: cfg.name || syncGuessName()}, cur.time); }
+    if (!ok) throw new Error('please try again');
+    if (st.closed) { st.closed = false; invite = st; inviteClose(); return; }
+    $('inviteCode').textContent = st.code.slice(0, 3) + ' ' + st.code.slice(3);
+    $('inviteQr').innerHTML = qrSvg(HOME_URL + '?join=' + st.code);
+    st.timer = setTimeout(() => { if (invite === st) { inviteClose(); $('syncMsg').textContent = 'The Add a device code ran out. Tap + Add a device for a new one.'; } }, INVITE_MS);
+    const tick = async () => { if (st.closed) return;
+      try { const cur = await invGet(st.id), m = cur.msg;
+        if (m && m.t === 'join' && !st.asked) { st.asked = true; const name = String(m.name || 'A new device').slice(0, 40);
+          $('inviteAskName').textContent = name; $('inviteAsk').classList.remove('hidden');
+          const answer = async allow => { $('inviteAsk').classList.add('hidden'); say(allow ? 'Adding ' + name + '…' : name + ' was turned away.');
+            try { const c2 = await invGet(st.id); if (!c2.msg || c2.msg.t !== 'join') return;
+              if (!allow) { st.finished = true; await invPut(st.id, {t: 'no', exp: m.exp}, c2.time); setTimeout(() => { if (invite === st) inviteClose(); }, 2500); return; }
+              const kp = await ecdhPair(), key = await ecdhKey(kp.privateKey, c2.msg.pub), iv = crypto.getRandomValues(new Uint8Array(12));
+              const box = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, key, new TextEncoder().encode(JSON.stringify({code: syncCfg().code})));
+              await invPut(st.id, {t: 'ok', pub: await ecdhPub(kp), iv: b64(iv), box: b64(box), exp: m.exp}, c2.time); }
+            catch(e) { say("Couldn't reach the cloud. Try again.", true); } };
+          $('inviteAllow').onclick = () => answer(true); $('inviteDeny').onclick = () => answer(false); }
+        if (m && m.t === 'done') { st.finished = true; say('✔ ' + (m.name || 'The new device') + ' is now one of your devices.');
+          invPut(st.id, null, cur.time).catch(() => {}); setTimeout(() => { if (invite === st) inviteClose(); syncRun('devices'); }, 2500); return; }
+        if (!m && st.asked) { st.finished = true; setTimeout(() => { if (invite === st) inviteClose(); }, 2500); return; }
+      } catch(e) {}
+      st.poll = setTimeout(tick, 2000); };
+    tick(); }
+  catch(e) { say("Couldn't make a code: " + (e.message || e) + (navigator.onLine ? '' : ' (you are offline)'), true); } }
+// On the new device: use the 6-digit code and wait for Allow on the other device.
+async function inviteUse(raw){ const c = String(raw || '').replace(/\D/g, ''), msg = $('syncMsg'), say = (t, bad) => { msg.textContent = t; msg.style.color = bad ? 'var(--bad)' : ''; };
+  if (c.length !== 6) { say('The code has 6 digits.', true); return; }
+  if (syncCfg()) { say('This device already syncs with your devices.'); return; }
+  say('Waiting for Allow on your other device…'); $('joinGo').disabled = true;
+  try { const id = await inviteSlot(c), cur = await invGet(id), m = cur.msg;
+    if (!m || m.t !== 'invite' || !(m.exp > Date.now())) throw new Error("That code didn't work. Check it, or make a new one.");
+    const kp = await ecdhPair(), name = syncGuessName();
+    if (!await invPut(id, {t: 'join', name, pub: await ecdhPub(kp), exp: m.exp}, cur.time)) throw new Error('That code was just used. Make a new one and try again.');
+    for (const end = Date.now() + INVITE_MS; Date.now() < end; ) { await sleep(2000); const r = await invGet(id), a = r.msg;
+      if (!a) throw new Error('Your other device closed the code. Make a new one and try again.');
+      if (a.t === 'no') { invPut(id, null, r.time).catch(() => {}); say('Your other device said no.', true); return; }
+      if (a.t === 'ok') { const key = await ecdhKey(kp.privateKey, a.pub);
+        const got = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(a.iv)}, key, unb64(a.box))));
+        const code = syncNorm(got.code); if (code.length !== 16) throw new Error('Something went wrong. Make a new code and try again.');
+        await invPut(id, {t: 'done', name, exp: a.exp}, r.time).catch(() => {}); $('joinCode').value = '';
+        syncStart(code, '✔ Done. This is now one of your devices. Your progress from your other devices is coming in.'); return; } }
+    throw new Error('No answer yet. Make a new code and try again.'); }
+  catch(e) { say(e.message || String(e), true); }
+  finally { $('joinGo').disabled = false; } }
 function syncSetStatus(t, bad){ const e = $('syncStatus'); if (e) { e.textContent = t; e.style.color = bad ? 'var(--bad)' : ''; } }
 // One sync round: read the cloud copy, merge it with this device, save the result on both sides.
 async function syncRun(why){ const cfg = syncCfg(); if (!cfg || !syncReady() || syncBusy) return; if (!navigator.onLine) { syncSetStatus('Offline. Will sync when you are back online.'); return; }
@@ -1069,7 +1173,7 @@ async function syncRun(why){ const cfg = syncCfg(); if (!cfg || !syncReady() || 
     const k = await syncKeys(cfg.code);
     for (let tries = 0; tries < 4; tries++) {
       const remote = await syncGet(k);
-      if (remote.moved) { syncSetStatus('This sync code was replaced by a new one. Turn sync off here and type the new code.', true); return; }
+      if (remote.moved) { syncSetStatus('Your other devices started over without this one. Open More options › Turn off sync here, then join again with + Add a device on your other device.', true); return; }
       const rdata = remote.data || {keys: {}, devices: {}}, local = syncLocal();
       const merged = syncMergeKeys(local, rdata.keys || {});
       const devices = Object.assign({}, rdata.devices || {}); devices[cfg.device] = {name: cfg.name || syncGuessName(), at: now()};
@@ -1093,31 +1197,36 @@ function syncDrawDevices(devs){ const e = $('syncDevices'); if (!e) return; cons
   const list = Object.entries(devs || {}).sort((a, b) => (b[1].at || '') < (a[1].at || '') ? -1 : 1);
   e.innerHTML = '<div class="small"><b>Linked devices</b></div>' + list.map(([id, d]) => `<div class="small">• ${esc(d.name || 'Device')}${id === me ? ' <span class="muted">(this one)</span>' : ''} <span class="muted">· last synced ${esc(new Date(d.at).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}))}</span></div>`).join(''); }
 function syncDraw(){ const cfg = syncCfg(); $('syncOff').classList.toggle('hidden', !!cfg); $('syncOn').classList.toggle('hidden', !cfg);
-  if (!syncReady()) { $('syncNew').disabled = $('syncHave').disabled = true; $('syncMsg').style.color = 'var(--muted)'; $('syncMsg').textContent = SYNC_CFG ? 'Sync needs a newer browser.' : 'Sync is not switched on in this version yet. Eric is setting it up.'; return; }
+  if (!syncReady()) { $('syncNew').disabled = $('joinGo').disabled = $('syncJoin').disabled = true; $('syncMsg').style.color = 'var(--muted)'; $('syncMsg').textContent = SYNC_CFG ? 'Sync needs a newer browser.' : 'Sync is not switched on in this version yet. Eric is setting it up.'; return; }
   if (cfg) { $('syncCodeShow').textContent = syncPretty(cfg.code); $('syncName').value = cfg.name || ''; syncSetStatus(cfg.last ? 'Last synced ' + new Date(cfg.last).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : 'Not synced yet.'); } }
 function syncStart(code, msg){ ls.set(SYNC_KEY, JSON.stringify({code, device: syncMakeCode().slice(0, 10), name: syncGuessName(), last: null})); syncDraw(); $('syncMsg').style.color = ''; $('syncMsg').textContent = msg; syncRun('devices'); syncSchedule(); }
 function syncSchedule(){ clearInterval(syncTimer); if (!syncCfg() || !syncReady()) return;
   syncTimer = setInterval(() => { if (document.hidden) return; const changed = JSON.stringify(syncLocal()) !== syncLastSent, stale = Date.now() - new Date((syncCfg() || {}).last || 0) > 5 * 60e3;
     if ((changed && current !== 'cards') || stale) syncRun('timer'); }, 60e3); }
 function syncInit(){ syncDraw();
-  $('syncNew').onclick = () => syncStart(syncMakeCode(), '✔ Sync is on. Now type this code on your other devices.');
-  $('syncHave').onclick = () => { $('syncJoinRow').classList.remove('hidden'); $('syncCodeIn').focus(); };
+  $('syncNew').onclick = () => syncStart(syncMakeCode(), '✔ Sync is on. To add your phone or tablet, tap + Add a device.');
+  $('joinGo').onclick = () => inviteUse($('joinCode').value);
+  $('joinCode').addEventListener('keydown', ev => { if (ev.key === 'Enter') $('joinGo').click(); });
+  $('addDeviceBtn').onclick = () => inviteOpen(); $('inviteClose').onclick = inviteClose;
   $('syncJoin').onclick = () => { const c = syncNorm($('syncCodeIn').value); if (c.length !== 16) { $('syncMsg').style.color = 'var(--bad)'; $('syncMsg').textContent = 'A sync code has 16 letters and numbers. Check it and try again.'; return; }
     syncStart(c, '✔ Linked. Your progress from your other devices is coming in.'); };
   $('syncCodeIn').addEventListener('keydown', ev => { if (ev.key === 'Enter') $('syncJoin').click(); });
   $('syncNow').onclick = () => syncRun('devices');
   $('syncCopy').onclick = () => copyText(syncPretty(syncCfg().code)).then(() => { $('syncMsg').textContent = '✔ Code copied.'; });
-  $('syncLink').onclick = () => copyText(HOME_URL + '#sync=' + syncPretty(syncCfg().code)).then(() => { $('syncMsg').textContent = '✔ Link copied. Send it to yourself and open it on the other device. (It contains your code, so only send it to yourself.)'; });
   $('syncName').addEventListener('change', () => { const c = syncCfg(); c.name = $('syncName').value.trim() || syncGuessName(); ls.set(SYNC_KEY, JSON.stringify(c)); syncRun('devices'); });
-  $('syncStop').onclick = () => { ls.del(SYNC_KEY); clearInterval(syncTimer); syncCrypto = null; syncDraw(); $('syncMsg').textContent = 'Sync is off on this device. Your progress stays here.'; };
+  $('syncStop').onclick = () => { inviteClose(); ls.del(SYNC_KEY); clearInterval(syncTimer); syncCrypto = null; syncDraw(); $('syncMsg').textContent = 'Sync is off on this device. Your progress stays here.'; };
   $('syncRekey').onclick = async () => { const old = syncCfg(); if (!old || syncBusy) return; $('syncMsg').textContent = 'Making a new code…';
     try { await syncRun('devices'); const ok = await syncKeys(old.code), cur = await syncGet(ok); const code = syncMakeCode(), nk = await syncKeys(code);
       await syncPut(nk, {keys: syncLocal(), devices: {[old.device]: {name: old.name, at: now()}}}, null); await syncPut(ok, null, cur.time, true);   // old slot now just says "moved"
-      old.code = code; ls.set(SYNC_KEY, JSON.stringify(old)); syncDraw(); $('syncMsg').textContent = '✔ New code made. The old code no longer works. Type the new one on your other devices.'; }
+      old.code = code; ls.set(SYNC_KEY, JSON.stringify(old)); syncDraw(); $('syncMsg').textContent = '✔ Done. Your other devices no longer sync with this one. Add the ones you still use with + Add a device.'; }
     catch(e) { syncCrypto = null; $('syncMsg').style.color = 'var(--bad)'; $('syncMsg').textContent = 'Could not make a new code right now. Try again when online.'; } };
   const fromLink = () => { const m = location.hash.match(/sync=([0-9A-Za-z-]{16,24})/); if (!m || !syncReady()) return; history.replaceState(null, '', location.pathname + location.search);
-    if (!syncCfg()) { showTab('setup'); $('syncJoinRow').classList.remove('hidden'); $('syncCodeIn').value = syncPretty(m[1]); $('syncMsg').textContent = 'Press "Link this device" to sync with your other devices.'; setTimeout(() => $('syncCard').scrollIntoView({behavior: 'smooth'}), 200); } };
+    if (!syncCfg()) { showTab('setup'); $('syncJoinRow').closest('details').open = true; $('syncCodeIn').value = syncPretty(m[1]); $('syncMsg').textContent = 'Press "Link this device" to sync with your other devices.'; setTimeout(() => $('syncCard').scrollIntoView({behavior: 'smooth'}), 200); } };
   fromLink(); window.addEventListener('hashchange', fromLink);
+  // A scanned "Add a device" QR opens ...?join=123456: fill in the code and ask the other device right away.
+  const joinQ = new URLSearchParams(location.search).get('join');
+  if (joinQ && syncReady()) { history.replaceState(null, '', location.pathname); showTab('setup'); setTimeout(() => $('syncCard').scrollIntoView({behavior: 'smooth'}), 200);
+    if (!syncCfg()) { $('joinCode').value = joinQ.replace(/\D/g, '').slice(0, 6); inviteUse(joinQ); } else $('syncMsg').textContent = 'This device already syncs with your devices.'; }
   if (syncCfg() && syncReady()) { syncRun('open'); syncSchedule(); }
   document.addEventListener('visibilitychange', () => { if (!syncCfg()) return; if (document.hidden) { if (JSON.stringify(syncLocal()) !== syncLastSent) syncRun('hide'); } else syncRun('show'); });
   window.addEventListener('online', () => syncRun('online')); }

@@ -40,6 +40,8 @@ fb = os.path.join(HERE, 'firebase.json')   # {"projectId": "...", "apiKey": "...
 sync = json.load(open(fb)) if os.path.exists(fb) else None
 if sync: sync = {'projectId': sync['projectId'], 'apiKey': sync['apiKey']}
 t = t.replace("/*__SYNC__*/null", js(sync))
+# QR codes for "Add a device" (qrcode-generator 2.0.4, MIT, Kazuhiko Arase)
+t = t.replace('/*__QRCODE__*/', open(os.path.join(HERE, 'qrcode.js'), encoding='utf-8').read().replace('</', '<\\/'))
 t = t.replace("/*__ESSAYS__*/[]", js(essays)).replace("/*__MBE__*/[]", js(mbe)).replace("/*__FLASHCARDS__*/''", js(fc))
 open(out, 'w', encoding='utf-8').write(t)
 print(out, len(t)//1024, 'KB', len(essays), 'essays', len(mbe), 'mbe')
