@@ -86,6 +86,7 @@ body.hm #tab-health .parts > .card{scroll-margin-top:calc(var(--topbar-h,60px) +
 details.hm-fold{border:1px solid var(--line);border-radius:10px;padding:.5rem .8rem}details.hm-fold > summary{font-weight:700;font-size:1.05rem;cursor:pointer;padding:.2rem 0}
 details.hm-fold[open] > summary{margin-bottom:.5rem}
 /* Roll up / roll down bars: the whole bar is the button, with a big arrow and a Hide/Show word (Eric 2026-12-16) */
+.medEdit{flex-basis:100%;border:1px solid var(--line);border-radius:10px;padding:.6rem;margin-top:.4rem}.medrow{flex-wrap:wrap}
 details.hm-fold > summary{list-style:none;display:flex;align-items:center;gap:.5rem;min-height:44px;border-radius:8px;user-select:none}
 details.hm-fold > summary::-webkit-details-marker{display:none}
 details.hm-fold > summary::before{content:'▸';display:inline-block;font-size:1.3rem;line-height:1;transition:transform .15s;color:var(--brand)}
@@ -510,8 +511,14 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
       <label>My doctors (name and phone)<br><textarea id="hcDocs" rows="2"></textarea></label>
       <label>Insurance and other notes<br><textarea id="hcNotes" rows="2"></textarea></label>
       <div class="row"><button class="primary" id="hcSave">💾 Save</button><button id="hcPrint">🖨 Print my card</button><span class="msg" id="hcMsg"></span></div>
+      <div data-trk="dx" class="stack"><h3 id="hmDx">🩺 My diagnoses</h3>
+      <p class="small muted">Health problems a doctor has named. Add them from a photo of your paperwork, by saying them, or by typing.</p>
+      <div class="row mp-big"><button class="primary" data-ix="dx">📷 🎤 Add from a photo, by speaking, or paste</button></div>
+      <div class="row"><input type="text" id="dxName" placeholder="Diagnosis (e.g. Type 2 diabetes)" style="flex:2;min-width:11rem"><input type="text" id="dxSince" placeholder="Since (e.g. 2019)" style="width:8rem"><input type="text" id="dxNote" placeholder="Note (optional)" style="flex:1;min-width:8rem"><button id="dxAdd">Add</button></div>
+      <div id="dxList"></div></div>
       <h3 id="hmLabs">🧪 Lab results</h3>
-      <div class="row"><input type="text" id="labName" placeholder="Test (e.g. A1C)" style="width:10rem"><input type="text" id="labVal" placeholder="Result (e.g. 6.8%)" style="width:9rem"><input type="date" id="labAt"><button id="labAdd">Add</button></div>
+      <div class="row mp-big"><button class="primary" data-ix="labs">📷 🎤 Add from a photo of the results, by speaking, or paste</button></div>
+      <div class="row"><input type="text" id="labName" placeholder="Test (e.g. A1C)" style="width:10rem"><input type="text" id="labVal" placeholder="Result (e.g. 6.8%)" style="width:9rem"><input type="text" id="labRange" placeholder="Normal range (optional)" style="width:10rem"><input type="date" id="labAt"><button id="labAdd">Add</button></div>
       <div id="labList"></div>
       <h3 id="hmSym">📝 Symptoms and notes</h3>
       <div class="row"><input type="text" id="symText" placeholder="How do you feel? (e.g. dizzy after lunch)" style="flex:1;min-width:12rem"><button id="symAdd">Add</button></div>
@@ -737,6 +744,28 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     <div class="row"><button class="primary hidden" id="mpSave">✔ Add these</button><button id="mpCancel">Cancel</button></div>
   </div>
 </div>
+<div class="modal hidden" id="ixModal" role="dialog" aria-modal="true" aria-labelledby="ixH">
+  <div class="card stack">
+    <h2 id="ixH">Add</h2>
+    <p class="small muted" id="ixIntro"></p>
+    <h3 style="margin:0">1. Take a photo or scan, or say it</h3>
+    <div class="row mp-big"><label class="btn primary" for="ixCam" style="cursor:pointer">📷 Take a photo</label><input type="file" id="ixCam" accept="image/*" capture="environment" class="hidden">
+      <label class="btn" for="ixFiles" style="cursor:pointer">🖼 Pick a photo or scan</label><input type="file" id="ixFiles" accept="image/*" multiple class="hidden"></div>
+    <div class="row hidden" id="ixReading" role="status"><progress id="ixProg" max="100" value="0" style="flex:1;min-width:8rem"></progress><span class="small" id="ixReadMsg">Reading…</span></div>
+    <div class="row mp-big"><button id="ixSpeak" aria-pressed="false">🎤 Say it out loud</button><span class="small muted" id="ixSpeakMsg"></span></div>
+    <details><summary><b>Handwriting or a hard-to-read page?</b> <span class="small muted">Google Lens or your Claude app</span></summary><div class="stack small">
+      <p><b>Android:</b> open the photo in Google Photos, tap <b>Lens</b>, then <b>Text</b>, <b>Select all</b>, and <b>Share</b> to Study Buddy (or <b>Copy</b> and tap 📋 Paste below).</p>
+      <p><b>iPhone:</b> open the photo, press and hold on the words, <b>Select All</b>, <b>Copy</b>. <b>Windows 11:</b> Windows + Shift + S, then <b>Text actions</b>, <b>Copy all text</b>.</p>
+      <div class="row"><button id="ixCopy">📋 Copy the words for Claude</button><span class="msg" id="ixCopyMsg"></span></div></div></details>
+    <h3 style="margin:0">2. Or type or paste it</h3>
+    <textarea id="ixText" rows="6" data-mic="own" aria-label="Text to add"></textarea>
+    <div class="row mp-big"><button id="ixPaste">📋 Paste</button><button class="primary" id="ixReview">Next: check the lines</button></div><span class="msg" id="ixMsg"></span>
+    <label class="hidden" id="ixDateRow">Date of these results <input type="date" id="ixDate"></label>
+    <div id="ixRows" class="stack"></div>
+    <p class="small plannote hidden" id="ixNote" role="note"></p>
+    <div class="row"><button class="primary hidden" id="ixSave">✔ Add these</button><button id="ixCancel">Cancel</button></div>
+  </div>
+</div>
 <div class="modal hidden" id="picModal" role="dialog" aria-modal="true" aria-label="Photo"><div class="card stack" style="max-width:900px"><img id="picBig" alt="List photo" style="width:100%;height:auto"><div class="row"><button class="primary" id="picClose">Close</button></div></div></div>
 <div class="modal hidden" id="pasteModal" role="dialog" aria-modal="true" aria-labelledby="pasteH">
   <div class="card stack">
@@ -757,7 +786,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
   <div class="card stack" style="max-width:560px"><h2 id="shH">📥 Words shared into Study Buddy</h2>
     <p class="small muted">Where should these go? You'll see every line and can fix it before anything is added.</p>
     <pre class="small" id="shPeek" style="white-space:pre-wrap;max-height:9rem;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:.5rem;margin:0"></pre>
-    <div class="row mp-big"><button class="primary" id="shMeds">💊 My medicines and supplements</button><button class="primary" id="shTodo">📋 My to-do lists</button><button id="shNo">Cancel</button></div>
+    <div class="row mp-big"><button class="primary" id="shMeds">💊 My medicines and supplements</button><button class="primary" id="shTodo">📋 My to-do lists</button><button class="primary" id="shLabs">🧪 Lab results</button><button class="primary" id="shDx">🩺 Diagnoses</button><button id="shNo">Cancel</button></div>
   </div>
 </div>
 <div class="modal hidden" id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsH" data-locked="1">
@@ -3084,6 +3113,8 @@ var qrcode = function() {
 'use strict';
 // ===================== APP CHANGES (add new ones at the top) =====================
 const APP_NEWS = [
+  {v: '1.4.1', title: 'Edit any medicine', items: ['✎ Edit on every medicine and supplement, including its schedule.', 'The same medicine at a different strength (300 mg and 150 mg) stays two lines instead of being called a duplicate.']},
+  {v: '1.4.0', title: 'Diagnoses and lab results', items: ['New Diagnoses list, with its own menu item, health card line and doctor report section.', 'Add diagnoses or lab results from a photo or scan, by speaking, typing or pasting, or shared from Google Lens. A check step lets you fix anything first.', 'Lab lines are split into test, result, normal range and High/Low flag, and the date is picked up. Ones already on your list are left unticked.']},
   {v: '1.3.1', title: 'No double entries', items: ['Adding medicines from a photo, voice or paste skips any already on your list (Lipitor counts as atorvastatin), with a choice to update the one on your list if the dose differs.', 'To-dos from a photo skip lines already on the list.']},
   {v: '1.3.0', title: 'Supplements and medicine schedules', items: ['Supplements have their own list, menu item and report table.', 'Every medicine is kept the same way: name (generic name), strength, pills each time, how often and when. 🖨 Print my list for the doctor.', 'Schedules: every day, certain days of the week, every few days, or only when needed. “Took all of today’s” ticks only what is due today.']},
   {v: '1.2.1', title: 'Speak instead of typing', items: ['🎤 next to every text, number and notes box: tap it and say it instead of typing (Chrome, Edge, Safari and Android).', 'Meals: say what you ate, and the calories and carbs fill in.']},
@@ -3091,7 +3122,7 @@ const APP_NEWS = [
   {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];
-const APP_VERSION = '1.3.1', BUILD_DATE = '2026-12-16';
+const APP_VERSION = '1.4.1', BUILD_DATE = '2026-12-16';
 const HOME_URL = 'https://chefericlenmoore.github.io/bar-study-buddy/health/';
 const UPDATE_URL = HOME_URL + 'version.json';
 const HOSTED = /^https?:/.test(location.protocol);
@@ -3127,7 +3158,7 @@ const fmtMin = m => { m = Math.round(m); return m < 60 ? m + ' min' : Math.floor
 const fmtWhen = iso => new Date(iso).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', hour12: HOUR12(), minute: '2-digit'});
 const KEY = PFX + 'state';
 // Lists are arrays of objects with an id and an "at" time, so two devices can be combined item by item.
-const LISTS = ['projects', 'classes', 'dues', 'cards', 'sessions', 'bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms', 'ideas', 'people'];
+const LISTS = ['projects', 'classes', 'dues', 'cards', 'sessions', 'bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms', 'ideas', 'people', 'dx'];
 const DEFAULT = () => { const o = {v: 1, profile: {name: HMP_NAME, easy: false, welcomed: false, at: null}, gone: {}, updated: null}; LISTS.forEach(k => o[k] = []); return o; };
 function fill(n){ const d = DEFAULT(), o = Object.assign(d, n || {}); o.profile = Object.assign(DEFAULT().profile, (n || {}).profile || {}); LISTS.forEach(k => { if (!Array.isArray(o[k])) o[k] = []; }); o.gone = o.gone || {}; return o; }
 let S; try { S = fill(JSON.parse(ls.get(KEY) || '{}')); } catch(e) { S = DEFAULT(); }
@@ -3173,7 +3204,7 @@ let LOOK = (() => { try { return Object.assign({}, LOOK_STD, JSON.parse(ls.get(L
 // How it works: every health item carries `who` (empty = the main user). While someone else is shown in the Health
 // Monitor, S holds only that person's items and S.profile is that person's record; the rest wait in WHO_HID and
 // save() puts them all back together, so sync and backups always see everything.
-const HM_LISTS = ['bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms'];
+const HM_LISTS = ['bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms', 'dx'];
 let WHO = ls.get(PFX + 'who') || '', WHO_SPLIT = false, WHO_ACTIVE = '', WHO_ME = null, WHO_HID = {};
 // What to track, per person (Eric 2026-12-16: not everyone tracks blood sugar). Kept in that person's profile, so it syncs.
 // Every topic can be turned on or off for each person (Eric 2026-12-16). Off only hides it; saved data is kept.
@@ -3181,10 +3212,10 @@ let WHO = ls.get(PFX + 'who') || '', WHO_SPLIT = false, WHO_ACTIVE = '', WHO_ME 
 const TRK = [['week', '📊', 'Trends'], ['bp', '❤', 'Blood pressure and heart rate'], ['sysdia', '🩺', 'Top and bottom numbers', 'bp'], ['pulse', '♥', 'Heart rate (pulse)', 'bp'], ['cuff', '📡', 'Blood pressure cuff hookup', 'bp'], ['glu', '🩸', 'Blood sugar'], ['ins', '💉', 'Insulin', 'glu'], ['cgm', '📡', 'Sensor hookup (Dexcom and others)', 'glu'],
   ['meds', '💊', 'Medicines'], ['supp', '🌿', 'Supplements', 'meds'], ['meals', '🍽', 'Meals'], ['photo', '📷', 'Meal photos', 'meals'], ['est', '🔢', 'Calorie and carb estimates', 'meals'], ['ai', '🤖', 'Break it down with Claude', 'meals'], ['mealplan', '📅', 'Meal plan', 'meals'], ['wt', '⚖', 'Weight'], ['wtplan', '🎯', 'Weight plan', 'wt'],
   ['move', '🏃', 'Exercise'], ['chair', '🪑', 'Chair routine', 'move'], ['appts', '📅', 'Appointments'], ['team', '👩‍⚕️', 'Physicians'], ['questions', '❓', 'Doctor questions', 'team'],
-  ['card', '🚑', 'Health card'], ['labs', '🧪', 'Labs and A1C'], ['sym', '📝', 'Symptoms and notes']];
+  ['card', '🚑', 'Health card'], ['dx', '🩺', 'Diagnoses'], ['labs', '🧪', 'Labs and A1C'], ['sym', '📝', 'Symptoms and notes']];
 // which topic each page part, section heading and menu item belongs to
 const TRK_PART = {week: 'week', bp: 'bp', glu: 'glu', meds: 'meds', meals: 'meals', wt: 'wt', move: 'move', appts: 'appts', team: 'team'};
-const TRK_ANCHOR = {hmSuppList: 'supp', hmIns: 'ins', hmMealPlan: 'mealplan', hmWtPlan: 'wtplan', hmChair: 'chair', hmQH: 'questions', hmLabs: 'labs', hmSym: 'sym'};
+const TRK_ANCHOR = {hmDx: 'dx', hmSuppList: 'supp', hmIns: 'ins', hmMealPlan: 'mealplan', hmWtPlan: 'wtplan', hmChair: 'chair', hmQH: 'questions', hmLabs: 'labs', hmSym: 'sym'};
 const TRK_VIEW = {appointments: 'appts', doctors: 'team'};
 function trkSet(k){ return ((S.profile || {}).track || {})[k] !== false; }
 function trk(k){ const d = TRK.find(x => x[0] === k); return trkSet(k) && (!d || !d[3] || trkSet(d[3])); }
@@ -3201,7 +3232,7 @@ function trkApply(){ trkMark(); const off = TRK.filter(([k]) => !trk(k)).map(([k
   if (!st) { st = document.createElement('style'); st.id = 'trkStyle'; document.head.appendChild(st); }
   st.textContent = off.map(k => `#tab-health [data-trk="${k}"],.trk-${k},#tab-health .subnav [data-part="${k}"]`).join(',') + (off.length ? '{display:none!important}' : '') + (off.includes('cgm') ? '[data-fold=cgm]{display:none!important}' : '') + (off.includes('cuff') ? '[data-fold=cuff]{display:none!important}' : '');
   document.body.classList.toggle('no-glu', off.includes('glu')); document.body.classList.toggle('no-bp', off.includes('bp')); }
-function trkReport(html){ const T = [['Blood pressure', 'bp'], ['Blood sugar', 'glu'], ['Insulin', 'ins'], ['Medicines', 'meds'], ['Supplements', 'supp'], ['Weight', 'wt'], ['Exercise', 'move'], ['Meals', 'meals'], ['Lab results', 'labs'], ['Symptoms', 'sym'], ['Health card', 'card']];
+function trkReport(html){ const T = [['Blood pressure', 'bp'], ['Blood sugar', 'glu'], ['Insulin', 'ins'], ['Medicines', 'meds'], ['Supplements', 'supp'], ['Weight', 'wt'], ['Exercise', 'move'], ['Meals', 'meals'], ['Diagnoses', 'dx'], ['Lab results', 'labs'], ['Symptoms', 'sym'], ['Health card', 'card']];
   return html.split(/(?=<h3>)/).filter(s => { const m = T.find(([lbl]) => s.startsWith('<h3>' + lbl)); return !m || trk(m[1]); }).join(''); }
 function whoMe(){ return WHO_ACTIVE ? WHO_ME : S.profile; }
 function whoJoin(){ if (!WHO_SPLIT) return;
@@ -3457,7 +3488,7 @@ const HM_NAV = () => [
     hmIt('weight', 'move', '🏃', 'Exercise Management', 'Exercise log and this week'), hmIt('weight', 'hmChair', '🪑', 'Chair routine', 'Gentle moves sitting down'),
     hmIt('weight', 'hmMealPlan', '🍽', 'Meal Planning', 'Your meal plan for the week')]),
   hmTab('health', '🩺', 'Health Management', [hmIt('health', 'meds', '💊', 'Medications', 'Your medicine list and dose times'), hmIt('health', 'hmMedList', '📋', 'Medicine list', 'Every medicine and what it is for'), hmIt('health', 'hmSuppList', '🌿', 'Supplements', 'Vitamins and supplements, kept apart'),
-    hmIt('health', 'me', '🚑', 'Emergency card', 'One page: conditions, allergies, contacts'), hmIt('health', 'hmLabs', '🧪', 'Labs and A1C', 'Lab results you have entered'),
+    hmIt('health', 'me', '🚑', 'Emergency card', 'One page: conditions, allergies, contacts'), hmIt('health', 'hmDx', '🩺', 'Diagnoses', 'Health problems your doctor has named'), hmIt('health', 'hmLabs', '🧪', 'Labs and A1C', 'Lab results you have entered'),
     hmIt('health', 'hmSym', '📝', 'Symptoms and notes', 'How you feel, in your own words')]),
 ];
 function hmPossessive(){ const n = (S.profile.name || HMP_NAME).trim(); return n + (/s$/i.test(n) ? "'" : "'s"); }
@@ -3832,7 +3863,7 @@ function medGeneric(name){ const k = String(name || '').toLowerCase().replace(/\
 function medTidy(m){ m.name = String(m.name || '').trim(); const br = m.name.match(/^(.+?)\s*[(\[]\s*([^)\]]+)\s*[)\]]\s*$/); if (br) { m.name = br[1].trim(); if (!m.generic) m.generic = br[2].trim(); }
   if (!m.generic) { const g = medGeneric(m.name); if (g && g.toLowerCase() !== m.name.toLowerCase()) m.generic = g; }
   if (m.generic && m.generic.toLowerCase() === m.name.toLowerCase()) m.generic = '';
-  m.dose = String(m.dose || '').replace(/\s+/g, ' ').replace(/(\d)\s*(mg|mcg|g|iu|ml|units?)\b/i, (x, a, u) => a + ' ' + u.toLowerCase().replace('iu', 'IU')).trim();
+  m.dose = String(m.dose || '').replace(/\s+/g, ' ').replace(/milligrams?/i, 'mg').replace(/micrograms?/i, 'mcg').replace(/international units/i, 'IU').replace(/grams?/i, 'g').replace(/(\d)\s*(mg|mcg|g|iu|ml|units?)\b/i, (x, a, u) => a + ' ' + u.toLowerCase().replace('iu', 'IU')).trim();
   const c = parseFloat(m.count); m.count = isFinite(c) && c > 0 ? c : ''; m.freq = String(m.freq || '').trim(); m.when = String(m.when || '').trim();
   if ((!m.times || !m.times.length) && m.freq !== 'as needed') { const w = m.when.toLowerCase(), f = m.freq, ts = [];   // a starting guess at dose times, so the check-offs work; change them any time
     if (/morning|breakfast/.test(w)) ts.push('08:00'); if (/noon|lunch/.test(w)) ts.push('12:00'); if (/evening|dinner|supper/.test(w)) ts.push('18:00'); if (/night|bed|qhs/.test(w)) ts.push('21:00');
@@ -3892,7 +3923,7 @@ function mpParse(text){ let kind = null; const out = [];
       for (const [re, v] of FREQ_RE) { const m = s.match(re); if (m) { r.freq = typeof v === 'function' ? v(m) : v; s = s.replace(m[0], ' '); break; } }
       const ws = [...s.matchAll(WHEN_RE)].map(m => m[0].replace(/^(?:in the|every)\s+/i, '').replace(/^at bedtime$/i, 'bedtime').replace(/^qhs$/i, 'bedtime').toLowerCase()); if (ws.length) { r.when = [...new Set(ws)].join(', '); s = s.replace(WHEN_RE, ' '); }
       const cm = s.match(/\b(?:take\s+)?(\d+(?:\.\d+)?|half|a half)\s*(?:pills?|tabs?|tablets?|caps?|capsules?|softgels?|gummies|drops?|puffs?)\b/i); if (cm) { r.count = /half/i.test(cm[1]) ? 0.5 : +cm[1]; s = s.replace(cm[0], ' '); }
-      const dm = s.match(/(\d+(?:[.,]\d+)?\s*(?:mg|mcg|µg|ug|g|iu|ml|units?|u)\b(?:\s*\/\s*\d*\s*\w+)?)/i); if (dm) { r.dose = dm[1].trim(); s = s.replace(dm[1], ' '); }
+      const dm = s.match(/(\d+(?:[.,]\d+)?\s*(?:milligrams?|micrograms?|grams?|international units|mg|mcg|µg|ug|g|iu|ml|units?|u)\b(?:\s*\/\s*\d*\s*\w+)?)/i); if (dm) { r.dose = dm[1].trim(); s = s.replace(dm[1], ' '); }
       if (!r.count) { const tk = s.match(/\btake\s+(\d+(?:\.\d+)?)\b/i); if (tk) { r.count = +tk[1]; s = s.replace(tk[0], ' '); } }
       r.name = s.replace(/\b(?:take|takes|by mouth|orally|po|tablet|tablets|capsule|capsules|and|a|at|with|per|of)\b(?=\s*$)/ig, ' ').replace(/\s*[,;:\-–]+\s*$/, '').replace(/^\s*[,;:\-–]+\s*/, '').replace(/\s{2,}/g, ' ').trim(); }
     if (!r.name) return;
@@ -3906,7 +3937,10 @@ function mpDraw(){ $('mpCount').textContent = mpPics.length ? mpPics.length + ' 
 // either way round (Lipitor = atorvastatin). It is skipped unless the person picks "Update" or "Add anyway".
 const medKey = s => String(s || '').toLowerCase().replace(/\b(?:xl|er|sr|xr|cr|la|hct|tablets?|caps?|capsules?)\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 function medKeys(m){ return [m.name, m.generic, medGeneric(m.name)].map(medKey).filter(Boolean); }
-function medMatch(r, list){ const k = medKeys(r); return list.find(m => medKeys(m).some(x => k.includes(x))); }
+// Same medicine at a different strength (300 mg and 150 mg pills) is two lines, never a repeat (Eric 2026-12-16).
+const strengthKey = s => String(s || '').toLowerCase().replace(/,/g, '.').replace(/\s+/g, '').replace(/micrograms?|µg|ug/g, 'mcg').replace(/milligrams?/g, 'mg').replace(/(\d)\.0+(?=\D|$)/g, '$1');
+function medMatch(r, list){ const k = medKeys(r), s = strengthKey(r.dose);
+  return list.find(m => medKeys(m).some(x => k.includes(x)) && !(s && strengthKey(m.dose) && s !== strengthKey(m.dose))); }
 function mpMarkDups(){ const seen = []; mpDraft.forEach(r => { const old = medMatch(r, S.meds), twin = medMatch(r, seen);
     r.dup = old ? old.id : ''; r.twin = !old && !!twin; if (r.act == null) r.act = old || twin ? 'skip' : 'add'; seen.push(r); }); }
 const mpDiff = (r, m) => ['dose', 'count', 'freq', 'when'].filter(k => String(r[k] || '').trim() && String(r[k] || '').trim().toLowerCase() !== String(m[k] || '').trim().toLowerCase());
@@ -3935,13 +3969,13 @@ function medPicsDraw(){ const keys = (S.profile.medPhotos || []).filter(k => ls.
 
 // Free reader that runs on this device (Tesseract, in ocr/): good on printed lists and printer scans, weaker on handwriting.
 // Nothing is sent anywhere. Loaded only the first time it's needed (about 7 MB, then kept for offline use).
-let OCR = null;
+let OCR = null, OCR_UI = ['mpProg', 'mpReadMsg'];
 function ocrLoad(){ if (OCR) return OCR; OCR = new Promise((ok, bad) => { if (location.protocol === 'file:') return bad(new Error('The photo reader works on the web address, not a saved file.'));
     const s = document.createElement('script'); s.src = 'ocr/tesseract.min.js'; s.onload = () => ok(window.Tesseract); s.onerror = () => bad(new Error('The photo reader could not load. Are you online?')); document.head.appendChild(s); })
     .then(T => T.createWorker('eng', 1, {workerPath: 'ocr/worker.min.js', corePath: 'ocr/', langPath: 'ocr/', gzip: true, workerBlobURL: false,
-      logger: m => { if (m && typeof m.progress === 'number') { $('mpProg').value = Math.round(m.progress * 100); $('mpReadMsg').textContent = /recogniz/i.test(m.status || '') ? 'Reading the list… ' + Math.round(m.progress * 100) + '%' : 'Getting the reader ready (only the first time)…'; } } }));
+      logger: m => { if (m && typeof m.progress === 'number') { $(OCR_UI[0]).value = Math.round(m.progress * 100); $(OCR_UI[1]).textContent = /recogniz/i.test(m.status || '') ? 'Reading the list… ' + Math.round(m.progress * 100) + '%' : 'Getting the reader ready (only the first time)…'; } } }));
   OCR.catch(() => { OCR = null; }); return OCR; }
-async function mpRead(files){ if (!files.length) return; $('mpReading').classList.remove('hidden'); $('mpProg').value = 0; let got = '';
+async function mpRead(files){ OCR_UI = ['mpProg', 'mpReadMsg']; if (!files.length) return; $('mpReading').classList.remove('hidden'); $('mpProg').value = 0; let got = '';
   try { const w = await ocrLoad(); for (const f of files) { const r = await w.recognize(f); got += (r && r.data && r.data.text || '').trim() + '\n'; } }
   catch(e) { $('mpReading').classList.add('hidden'); flashMsg('mpMsg', (e && e.message) || 'The photo could not be read.', true); return; }
   $('mpReading').classList.add('hidden'); got = got.split('\n').map(l => l.trim()).filter(l => l.length > 1).join('\n');
@@ -3981,6 +4015,105 @@ $('mpSave').onclick = () => { mpSpeakStop(); let n = 0;
   const keys = mpPics.map(src => { const k = PFX + 'photo_med_' + uid(); try { ls.set(k, src); return k; } catch(e) { return null; } }).filter(Boolean);
   if (keys.length) { S.profile.medPhotos = [...(S.profile.medPhotos || []), ...keys]; touch(S.profile); }
   save(); $('mpModal').classList.add('hidden'); renderHealth(); toast('✔ Added ' + n + (n === 1 ? ' item' : ' items') + (up ? ', updated ' + up : '') + (sk ? ', left out ' + sk + ' already on your list' : '') + '.', 8000); };
+
+
+// ---- Lab results and diagnoses from a photo, a scan, the voice or a paste (Eric for the person, 2026-12-16). Same free route as
+// medicines: the on-device reader for printed pages, Google Lens or Claude for the rest, speech for saying it. No portal sign-in.
+let ixMode = 'labs', ixDraft = [], ixRec = null;
+const IX = {
+  labs: {h: '🧪 Add lab results', intro: 'Take a photo of the printed results or a printer scan. The app reads them on this phone or computer; nothing is sent anywhere. Or say them, like "A1C 6.8 percent".',
+    ph: 'One test on each line, for example:\nHemoglobin A1c 6.8 % 4.0-5.6 H\nLDL cholesterol 128 mg/dL 0-99 High\nGlucose, fasting 112 mg/dL',
+    q: 'Please type out the lab results in my photo for my Health Monitor app. Use exactly this format, one test per line, and nothing else:\nDate: (the collection date, like 12/01/2026)\nTest | result with units | normal range | flag (High, Low or blank)\nDon\'t add advice.',
+    note: 'Check each number against the paper. Your doctor will explain what the results mean for you.'},
+  dx: {h: '🩺 Add diagnoses', intro: 'Take a photo of a visit summary or problem list, or say them, like "type 2 diabetes since 2019".',
+    ph: 'One diagnosis on each line, for example:\nType 2 diabetes (E11.9) since 2019\nHigh blood pressure\nHigh cholesterol',
+    q: 'Please type out the diagnoses (problem list) in my photo for my Health Monitor app. Use exactly this format, one per line, and nothing else:\nDiagnosis | code if shown | since (year or date) | active or past\nDon\'t add advice.',
+    note: 'Only add what a doctor has told you. Ask your doctor if a word on the paper is unclear.'}};
+const LAB_UNIT = /(%|percent|mg\/dl|mmol\/l|g\/dl|ng\/ml|pg\/ml|m[il1]u\/l|[uµμ][il1]u\/ml|u\/l|iu\/l|k\/ul|m\/ul|x10e3\/ul|x10e6\/ul|10\^3\/ul|fl|pg|meq\/l|ml\/min\/1\.73m2|ml\/min|mg\/l|ug\/dl|mcg\/dl|nmol\/l|ratio|sec|seconds|cells\/ul)/i;
+const LAB_SKIP = /^(test|tests|result|results|reference|ref\.? range|units?|flag|page|patient|name|dob|date of birth|collected|received|reported|ordered|specimen|account|physician|provider|lab|laboratory|final|comment|note)s?\b/i;
+const usDate = s => { const m = String(s).match(/\b(\d{1,2})\/(\d{1,2})\/(\d{2,4})\b/); if (!m) return ''; const y = m[3].length === 2 ? '20' + m[3] : m[3]; return y + '-' + m[1].padStart(2, '0') + '-' + m[2].padStart(2, '0'); };
+function labTidy(r){ r.name = String(r.name || '').replace(/\s{2,}/g, ' ').trim(); r.val = String(r.val || '').replace(/\bpercent\b/i, '%').replace(/\s+%/, '%').replace(/[uµμ][il1]u\/ml/i, 'uIU/mL').replace(/m[il1]u\/l/i, 'mIU/L').trim(); r.range = String(r.range || '').trim();
+  if (!r.flag && r.range) { const v = parseFloat(r.val.replace(/[<>]/g, '')), m = r.range.match(/(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)/), lt = r.range.match(/^<\s*=?\s*(\d+(?:\.\d+)?)/), gt = r.range.match(/^>\s*=?\s*(\d+(?:\.\d+)?)/);
+    if (isFinite(v)) { if (m) r.flag = v < +m[1] ? 'Low' : v > +m[2] ? 'High' : ''; else if (lt) r.flag = v > +lt[1] ? 'High' : ''; else if (gt) r.flag = v < +gt[1] ? 'Low' : ''; } }
+  r.flag = String(r.flag || '').replace(/^h+$/i, 'High').replace(/^l+$/i, 'Low').replace(/^a$/i, 'Abnormal'); return r; }
+// Spoken numbers ("six point eight") and the reader's usual slips (A1c read as Alc) before splitting a lab line.
+const DIGIT_W = {zero: 0, oh: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90};
+function labWords(s){ const spoken = !/\d/.test(s); s = labWords0(s); return spoken ? s.replace(/\b([1-9])\s+([1-9]\d)\b/g, '$1$2') : s; }
+function labWords0(s){ return String(s).replace(/\b(A[l1I]c|AIC|A one C)\b/gi, 'A1c').replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[\s-](one|two|three|four|five|six|seven|eight|nine)\b/gi, (x, a, b) => DIGIT_W[a.toLowerCase()] + DIGIT_W[b.toLowerCase()])
+  .replace(/\b(zero|oh|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b/gi, w => DIGIT_W[w.toLowerCase()])
+  .replace(/(\d+)\s+hundred(?:\s+and)?\s+(\d+)/gi, (x, a, b) => +a * 100 + +b).replace(/(\d+)\s+hundred\b/gi, (x, a) => +a * 100).replace(/(\d+)\s*point\s*(\d+)/gi, '$1.$2'); }
+function labParse(text){ const out = []; let date = '';
+  String(text).replace(/\r/g, '').split('\n').forEach(raw => { let l = labWords(raw.trim().replace(/^[-*•·]+\s*/, '').replace(/\*\*/g, '')); if (!l) return;
+    const dm = l.match(/^(?:date|collected|collection date|drawn)\s*[:\-]?\s*(.+)$/i); if (dm) { date = usDate(dm[1]) || date; return; }
+    if (!/\d/.test(l) || LAB_SKIP.test(l) && !/\|/.test(l)) { if (!date) date = usDate(l); return; }
+    if (/^\d{1,2}\/\d{1,2}\/\d{2,4}\b/.test(l) && l.replace(/[\d\/\s:apm.,-]/gi, '').length < 4) { date = usDate(l); return; }
+    let r = {name: '', val: '', range: '', flag: '', when: ''};
+    if (l.includes('|')) { const p = l.split('|').map(s => s.trim()); r.name = p[0]; r.val = p[1] || ''; r.range = p[2] || ''; r.flag = p[3] || ''; }
+    else { const vm = l.match(/(^|\s)([<>]=?\s*)?(\d+(?:\.\d+)?)\s*/); if (!vm) return; r.name = l.slice(0, vm.index).replace(/[\s,:;\-–]+$/, '').trim(); let rest = l.slice(vm.index + vm[0].length);
+      const um = rest.match(new RegExp('^' + LAB_UNIT.source, 'i')); r.val = (vm[2] || '').replace(/\s+/g, '') + vm[3] + (um ? (um[1].toLowerCase() === 'percent' || um[1] === '%' ? '%' : ' ' + um[1]) : ''); if (um) rest = rest.slice(um[0].length);
+      const rg = rest.match(/([<>]=?\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*[-–]\s*\d+(?:\.\d+)?)/); if (rg) { r.range = rg[1].replace(/\s+/g, ' '); rest = rest.replace(rg[0], ' '); }
+      if (!um) { const u2 = rest.match(LAB_UNIT); if (u2) r.val += ' ' + u2[1]; }
+      const fl = rest.match(/\b(HH|LL|H|L|High|Low|Abnormal|A|Critical)\b\s*$/i); if (fl) r.flag = fl[1]; }
+    if (!r.name || r.name.length < 2) return; out.push(labTidy(r)); });
+  out.forEach(r => r.when = date || ''); return {rows: out, date}; }
+function dxParse(text){ const out = [];
+  String(text).replace(/\r/g, '').split('\n').forEach(raw => { let l = raw.trim().replace(/^[-*•·]+\s*|^\d+[.)]\s+/, '').replace(/\*\*/g, '').trim(); if (!l) return;
+    if (/^(diagnos[ie]s|problem list|problems|active problems|conditions|medical history|past medical history|assessment)\s*:?$/i.test(l)) return;
+    let r = {name: '', code: '', since: '', status: 'active', note: ''};
+    if (l.includes('|')) { const p = l.split('|').map(s => s.trim()); r.name = p[0]; r.code = p[1] || ''; r.since = p[2] || ''; r.status = /past|resolved|history/i.test(p[3] || '') ? 'past' : 'active'; }
+    else { const cm = l.match(/\(?\b([A-TV-Z]\d{2}(?:\.\d{1,4}[A-Z]?)?)\b\)?/); if (cm) { r.code = cm[1]; l = l.replace(cm[0], ' '); }
+      const sm = l.match(/\b(?:since|diagnosed(?: in)?|dx(?:'d)?|onset)\s*:?\s*([a-z]{3,9}\.?\s+\d{4}|\d{1,2}\/\d{1,2}\/\d{2,4}|\d{4})\b/i) || l.match(/\(\s*(\d{4})\s*\)/); if (sm) { r.since = sm[1]; l = l.replace(sm[0], ' '); }
+      if (/\b(resolved|history of|past)\b/i.test(l)) { r.status = 'past'; l = l.replace(/\b(resolved|history of)\b/ig, ' '); }
+      r.name = l.replace(/\s*[,;:\-–]+\s*$/, '').replace(/^\s*[,;:\-–]+\s*/, '').replace(/\s{2,}/g, ' ').trim(); }
+    r.name = r.name.replace(/^./, c => c.toUpperCase());
+    if (r.name.length > 1) out.push(r); });
+  return {rows: out}; }
+function ixOpen(mode){ ixMode = mode; const c = IX[mode]; ixDraft = []; $('ixH').textContent = c.h; $('ixIntro').textContent = c.intro; $('ixText').value = ''; $('ixText').placeholder = c.ph;
+  $('ixRows').innerHTML = ''; $('ixSave').classList.add('hidden'); $('ixNote').classList.add('hidden'); $('ixDateRow').classList.toggle('hidden', mode !== 'labs'); $('ixDate').value = today(); $('ixMsg').textContent = '';
+  $('ixSpeakMsg').textContent = mode === 'labs' ? 'Say each test and its number, then pause, like "LDL 128".' : 'Say each diagnosis, then pause.'; $('ixModal').classList.remove('hidden'); }
+function ixDup(r){ return ixMode === 'labs' ? S.labs.some(x => x.name.toLowerCase() === r.name.toLowerCase() && x.when === (r.when || $('ixDate').value) && String(x.val).toLowerCase() === String(r.val).toLowerCase())
+  : S.dx.some(x => x.name.toLowerCase() === r.name.toLowerCase()); }
+function ixDraw(){ const F = ixMode === 'labs' ? [['name', 'Test', '9rem', 2], ['val', 'Result', '7rem'], ['range', 'Normal range', '7rem'], ['flag', 'Flag', '5rem']] : [['name', 'Diagnosis', '11rem', 2], ['code', 'Code', '5rem'], ['since', 'Since', '6rem'], ['note', 'Note', '7rem', 1]];
+  ixDraft.forEach(r => { if (r.keep == null) r.keep = !ixDup(r); });
+  $('ixRows').innerHTML = ixDraft.map((r, i) => `<div class="row mp-row" style="gap:.3rem;align-items:center"><label class="chk small"><input type="checkbox" data-ixk="${i}" ${r.keep ? 'checked' : ''}> add</label>
+      ${F.map(([k, lbl, w, fl]) => `<input type="text" data-ixf="${k}:${i}" value="${esc(r[k] || '')}" aria-label="${lbl}, line ${i + 1}" placeholder="${lbl}" style="${fl ? 'flex:' + fl + ';min-width:' + w : 'width:' + w}">`).join('')}
+      ${ixMode === 'dx' ? `<select data-ixf="status:${i}" aria-label="Active or past, line ${i + 1}"><option value="active" ${r.status !== 'past' ? 'selected' : ''}>Active</option><option value="past" ${r.status === 'past' ? 'selected' : ''}>Past</option></select>` : ''}
+      <button class="link" data-ixdel="${i}" aria-label="Remove line ${i + 1}">✕</button>${ixDup(r) ? '<span class="dupnote small" style="flex-basis:auto">⚠ already on your list</span>' : ''}</div>`).join('');
+  $('ixRows').querySelectorAll('[data-ixf]').forEach(el => el.oninput = el.onchange = () => { const [k, i] = el.dataset.ixf.split(':'); ixDraft[+i][k] = el.value; });
+  $('ixRows').querySelectorAll('[data-ixk]').forEach(el => el.onchange = () => ixDraft[+el.dataset.ixk].keep = el.checked);
+  $('ixRows').querySelectorAll('[data-ixdel]').forEach(b => b.onclick = () => { ixDraft.splice(+b.dataset.ixdel, 1); ixDraw(); });
+  $('ixSave').classList.toggle('hidden', !ixDraft.length); $('ixNote').textContent = IX[ixMode].note; $('ixNote').classList.toggle('hidden', !ixDraft.length); }
+function ixReviewText(){ const r = (ixMode === 'labs' ? labParse : dxParse)($('ixText').value); if (r.date) $('ixDate').value = r.date;
+  ixDraft = r.rows; if (!ixDraft.length) { flashMsg('ixMsg', ixMode === 'labs' ? 'No tests with numbers found. Put one test on each line, like "A1C 6.8%".' : 'Nothing found. Put one diagnosis on each line.', true); return; }
+  flashMsg('ixMsg', ixDraft.length + ' found. Check each line against the paper, then press Add.'); ixDraw(); }
+async function ixRead(files){ if (!files.length) return; OCR_UI = ['ixProg', 'ixReadMsg']; $('ixReading').classList.remove('hidden'); $('ixProg').value = 0; let got = '';
+  try { const w = await ocrLoad(); for (const f of files) { const r = await w.recognize(f); got += (r && r.data && r.data.text || '').trim() + '\n'; } }
+  catch(e) { $('ixReading').classList.add('hidden'); flashMsg('ixMsg', (e && e.message) || 'The photo could not be read.', true); return; }
+  $('ixReading').classList.add('hidden'); got = got.split('\n').map(l => l.trim()).filter(l => l.length > 1).join('\n');
+  if (!got) { flashMsg('ixMsg', "Couldn't find words in that photo. Try Google Lens or your Claude app, or say it out loud.", true); return; }
+  $('ixText').value = ($('ixText').value ? $('ixText').value.trim() + '\n' : '') + got; ixReviewText(); }
+function ixSpeakStop(){ if (ixRec) { const r = ixRec; ixRec = null; try { r.stop(); } catch(e) {} } $('ixSpeak').textContent = '🎤 Say it out loud'; $('ixSpeak').setAttribute('aria-pressed', 'false'); }
+$('ixSpeak').onclick = () => { if (ixRec) { ixSpeakStop(); if ($('ixText').value.trim()) ixReviewText(); return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { $('ixText').focus(); flashMsg('ixSpeakMsg', "This browser can't listen. Tap in the box and use the 🎤 on your phone keyboard, or press Windows + H on a computer.", true); return; }
+  const r = new SR(); ixRec = r; r.lang = navigator.language || 'en-US'; r.continuous = true; r.interimResults = false;
+  r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) { const said = e.results[i][0].transcript.trim(); if (!said) continue;
+      const lines = said.split(/\s*\b(?:new line|next line|next one|next)\b[.,]?\s*/i).map(s => s.trim()).filter(Boolean); $('ixText').value = ($('ixText').value.trim() ? $('ixText').value.trim() + '\n' : '') + lines.join('\n'); } };
+  r.onerror = e => flashMsg('ixSpeakMsg', e.error === 'not-allowed' ? 'Allow the microphone for this app, then try again.' : "Didn't catch that. Tap the button and try again.", true);
+  r.onend = () => { if (ixRec === r) { try { r.start(); } catch(e) { ixSpeakStop(); } } };
+  try { r.start(); } catch(e) { ixRec = null; return; }
+  $('ixSpeak').textContent = '⏹ Stop, I\'m done'; $('ixSpeak').setAttribute('aria-pressed', 'true'); flashMsg('ixSpeakMsg', 'Listening… say each one, then pause. Tap Stop when you\'re done.'); };
+document.querySelectorAll('[data-ix]').forEach(b => b.onclick = () => ixOpen(b.dataset.ix));
+$('ixCancel').onclick = () => { ixSpeakStop(); $('ixModal').classList.add('hidden'); };
+$('ixFiles').onchange = e => { const fs = [...e.target.files]; e.target.value = ''; ixRead(fs); }; $('ixCam').onchange = e => $('ixFiles').onchange(e);
+$('ixCopy').onclick = () => copyText(IX[ixMode].q).then(() => flashMsg('ixCopyMsg', '✔ Copied. Paste it in Claude with your photo, then paste the answer here.'));
+$('ixPaste').onclick = async () => { try { const s = await navigator.clipboard.readText(); if (s) { $('ixText').value = ($('ixText').value ? $('ixText').value + '\n' : '') + s; ixReviewText(); return; } } catch(e) {} $('ixText').focus(); flashMsg('ixMsg', 'Press and hold in the box, then tap Paste.'); };
+$('ixReview').onclick = ixReviewText;
+$('ixSave').onclick = () => { ixSpeakStop(); let n = 0, sk = 0; const day = $('ixDate').value || today();
+  ixDraft.forEach(r => { if (!String(r.name || '').trim()) return; if (!r.keep) { sk++; return; } n++;
+    if (ixMode === 'labs') S.labs.push(touch(labTidy({id: uid(), when: r.when || day, name: r.name.trim(), val: String(r.val || '').trim(), range: r.range, flag: r.flag})));
+    else S.dx.push(touch({id: uid(), name: r.name.trim(), code: String(r.code || '').trim(), since: String(r.since || '').trim(), status: r.status === 'past' ? 'past' : 'active', note: String(r.note || '').trim(), added: now()})); });
+  save(); $('ixModal').classList.add('hidden'); renderHealth(); toast('✔ Added ' + n + (sk ? ', left out ' + sk : '') + '.', 8000); };
 
 // ===================== HEALTH (every part of Eric's Health Monitor, fresh and simple) =====================
 // Ranges follow the American Heart Association BP chart and common glucose targets. Not medical advice.
@@ -4055,14 +4188,26 @@ function renderHealth(){ ['bpAt', 'gluAt', 'insAt', 'mealAt', 'apAt'].forEach(i 
   $('medToday').querySelectorAll('[data-prn]').forEach(b => b.onclick = () => { S.medsTaken.push(touch({id: uid(), med: b.dataset.prn, time: 'prn', status: 'taken', when: now()})); save(); renderHealth(); toast('✔ Saved. If you needed an emergency medicine, call your doctor or 911.', 8000); });
   $('medToday').querySelectorAll('[data-take],[data-skip]').forEach(b => b.onclick = () => { S.medsTaken.push(touch({id: uid(), med: b.dataset.take || b.dataset.skip, time: b.dataset.t, status: b.dataset.skip ? 'skipped' : 'taken', when: now()})); save(); renderHealth(); });
   $('medToday').querySelectorAll('[data-undo]').forEach(b => b.onclick = () => { remove('medsTaken', b.dataset.undo); renderHealth(); });
-  medPicsDraw(); const medRow = m => `<div class="item"><span class="t"><b>${esc(m.name)}</b>${m.generic ? ' <span class="small">(' + esc(m.generic) + ')</span>' : ''} <span class="small muted">${esc(medFmt(m))}${m.times && m.times.length ? ' · ' + m.times.map(timeText).join(', ') : ''}${m.why ? ' · for ' + esc(m.why) : ''}${medSched(m).type === 'daily' ? ' · 📅 every day' : ''}${medSched(m).type !== 'daily' && medSched(m).type !== 'asneeded' ? (medDue(m) ? ' (today)' : ' (next: ' + esc(medNext(m)) + ')') : ''}</span><div class="stack hidden" data-schedbox="${esc(m.id)}">${SCHED_UI}<div class="row"><button class="primary small" data-schsave="${esc(m.id)}">Save schedule</button></div></div></span><button class="link small" data-schedit="${esc(m.id)}">📅 Schedule</button>${xBtn(m.id)}</div>`;
+  medPicsDraw(); const medRow = m => `<div class="item medrow"><span class="t"><b>${esc(m.name)}</b>${m.generic ? ' <span class="small">(' + esc(m.generic) + ')</span>' : ''} <span class="small muted">${esc(medFmt(m))}${m.times && m.times.length ? ' · ' + m.times.map(timeText).join(', ') : ''}${m.why ? ' · for ' + esc(m.why) : ''}${medSched(m).type === 'daily' ? ' · 📅 every day' : ''}${medSched(m).type !== 'daily' && medSched(m).type !== 'asneeded' ? (medDue(m) ? ' (today)' : ' (next: ' + esc(medNext(m)) + ')') : ''}</span>
+    <div class="stack hidden medEdit" data-schedbox="${esc(m.id)}">
+      <div class="row"><input type="text" data-me="name" aria-label="Name" placeholder="Name on the bottle" style="flex:2;min-width:9rem"><input type="text" data-me="generic" aria-label="Generic name" placeholder="Generic name" style="flex:1;min-width:8rem"></div>
+      <div class="row"><input type="text" data-me="dose" aria-label="Strength" placeholder="Strength (e.g. 10 mg)" style="width:9rem"><label>Pills each time <input type="number" data-me="count" min="0" step="0.5" style="width:5rem"></label><input type="text" data-me="when" aria-label="When" placeholder="When (e.g. morning, with food)" style="flex:1;min-width:9rem"></div>
+      <div class="row"><label>Times <input type="text" data-me="times" placeholder="8:00 AM, 8:00 PM" style="width:11rem"></label><input type="text" data-me="why" aria-label="What it's for" placeholder="What it's for" style="flex:1;min-width:8rem"><select data-me="kind" aria-label="Medicine or supplement"><option value="med">💊 Medicine</option><option value="supp">🌿 Supplement</option></select></div>
+      ${SCHED_UI}<div class="row"><button class="primary small" data-schsave="${esc(m.id)}">💾 Save changes</button><button class="small" data-schcancel="${esc(m.id)}">Cancel</button></div></div></span><button class="link small" data-schedit="${esc(m.id)}" aria-label="Edit ${esc(m.name)}">✎ Edit</button>${xBtn(m.id)}</div>`;
   const ml = S.meds.filter(m => m.kind !== 'supp'), sl = S.meds.filter(m => m.kind === 'supp');
   $('medList').innerHTML = ml.length ? ml.map(medRow).join('') : '<p class="small muted">No medicines yet.</p>';
   $('suppList').innerHTML = sl.length ? sl.map(medRow).join('') : '<p class="small muted">No supplements yet. Add one above and pick 🌿 Supplement.</p>';
   ['medList', 'suppList'].forEach(id => { const L = $(id);
-    L.querySelectorAll('[data-schedit]').forEach(btn => btn.onclick = () => { const box = L.querySelector(`[data-schedbox="${btn.dataset.schedit}"]`), m = S.meds.find(x => x.id === btn.dataset.schedit); if (!box || !m) return; box.classList.toggle('hidden'); schedFill(box.querySelector('[data-schedui]'), medSched(m)); });
+    L.querySelectorAll('[data-schedit]').forEach(btn => btn.onclick = () => { const box = L.querySelector(`[data-schedbox="${btn.dataset.schedit}"]`), m = S.meds.find(x => x.id === btn.dataset.schedit); if (!box || !m) return;
+      box.classList.toggle('hidden'); const f = k => box.querySelector(`[data-me="${k}"]`);
+      ['name', 'generic', 'dose', 'when', 'why'].forEach(k => f(k).value = m[k] || ''); f('count').value = m.count || ''; f('times').value = (m.times || []).map(timeText).join(', '); f('kind').value = m.kind === 'supp' ? 'supp' : 'med';
+      schedFill(box.querySelector('[data-schedui]'), medSched(m)); if (!box.classList.contains('hidden')) f('name').focus(); });
+    L.querySelectorAll('[data-schcancel]').forEach(btn => btn.onclick = () => { const box = L.querySelector(`[data-schedbox="${btn.dataset.schcancel}"]`); if (box) box.classList.add('hidden'); });
     L.querySelectorAll('[data-schsave]').forEach(btn => btn.onclick = () => { const m = S.meds.find(x => x.id === btn.dataset.schsave), box = L.querySelector(`[data-schedbox="${btn.dataset.schsave}"]`); if (!m || !box) return;
-      m.sched = schedRead(box.querySelector('[data-schedui]')); if (m.sched.type === 'asneeded') m.freq = 'as needed'; else if (m.freq === 'as needed') m.freq = ''; touch(m); save(); renderHealth(); toast('✔ Schedule saved: ' + schedText(m) + '.', 8000); }); });
+      const f = k => box.querySelector(`[data-me="${k}"]`), name = f('name').value.trim(); if (!name) { f('name').focus(); toast('The name can\'t be empty.', 8000); return; }
+      m.name = name; ['generic', 'dose', 'when', 'why'].forEach(k => m[k] = f(k).value.trim()); m.count = f('count').value ? +f('count').value : ''; m.times = parseTimes(f('times').value); m.kind = f('kind').value === 'supp' ? 'supp' : 'med';
+      m.sched = schedRead(box.querySelector('[data-schedui]')); m.freq = m.sched.type === 'asneeded' ? 'as needed' : m.sched.type === 'daily' ? (m.freq === 'as needed' || m.freq === 'once a week' || m.freq === 'every other day' ? '' : m.freq) : '';
+      medTidy(m); touch(m); save(); renderHealth(); toast('✔ Saved: ' + medName(m) + '.', 8000); }); });
   wireDeletes($('medList'), 'meds');
   const d30 = sinceDays(S.medsTaken, 30); $('medAdh').textContent = d30.length ? 'Last 30 days: ' + d30.filter(d => d.status !== 'skipped').length + ' doses taken, ' + d30.filter(d => d.status === 'skipped').length + ' skipped.' : '';
   // Meals
@@ -4100,7 +4245,8 @@ function renderHealth(){ ['bpAt', 'gluAt', 'insAt', 'mealAt', 'apAt'].forEach(i 
   $('apList').querySelectorAll('[data-apbp]').forEach(b => b.onclick = () => { const a = S.appts.find(x => x.id === b.dataset.apbp); subShow('health', 'bp'); $('bpWhere').value = 'At the doctor'; $('bpAt').value = localDT(new Date(Math.min(Date.now(), tOf(a.when)))); $('bpNote').value = a.doc; $('bpSys').focus(); });
   // Health card, labs, symptoms
   const hc = S.profile.card || {}; [['hcCond', 'cond'], ['hcAll', 'all'], ['hcCont', 'cont'], ['hcDocs', 'docs'], ['hcNotes', 'notes']].forEach(([i, k]) => { if (document.activeElement !== $(i)) $(i).value = hc[k] || ''; });
-  healthTable('labList', newest(S.labs), r => `<td>${esc(new Date(r.when + 'T12:00').toLocaleDateString())}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.val)}</td>`, 'labs', 8);
+  healthTable('labList', newest(S.labs), r => `<td>${esc(new Date(r.when + 'T12:00').toLocaleDateString())}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.val)}${r.flag ? ' <span class="chip small bad">⚠ ' + esc(r.flag) + '</span>' : ''}${r.range ? '<br><span class="small muted">normal: ' + esc(r.range) + '</span>' : ''}</td>`, 'labs', 12);
+  $('dxList').innerHTML = S.dx.length ? S.dx.slice().sort((a, b) => (a.status === 'past') - (b.status === 'past') || a.name.localeCompare(b.name)).map(d => `<div class="item"><span class="t"><b>${esc(d.name)}</b>${d.code ? ' <span class="small muted">' + esc(d.code) + '</span>' : ''} <span class="small muted">${esc([d.since ? 'since ' + d.since : '', d.status === 'past' ? 'past, resolved' : '', d.note].filter(Boolean).join(' · '))}</span></span>${xBtn(d.id)}</div>`).join('') : '<p class="empty">None yet.</p>';
   healthTable('symList', newest(S.symptoms), r => `<td>${esc(fmtWhen(r.when))}</td><td colspan="2">${esc(r.text)}</td>`, 'symptoms', 8); }
 // ---- saving ----
 $('bpAdd').onclick = () => { const nums = trk('sysdia'), s = nums ? +$('bpSys').value : 0, d = nums ? +$('bpDia').value : 0, p = trk('pulse') ? +$('bpPulse').value : 0;
@@ -4322,13 +4468,14 @@ $('wtAdd').onclick = () => { const v = +$('wtVal').value; if (!(v >= 50 && v <= 
 ['wtGoal', 'wtPace'].forEach(i => $(i).addEventListener('change', () => { S.profile.wtGoal = +$('wtGoal').value || null; S.profile.wtPace = +$('wtPace').value || 0; touch(S.profile); save(); renderHealth(); }));
 $('apAdd').onclick = () => { const d = $('apDoc').value.trim(); if (!d) return; S.appts.push(touch({id: uid(), doc: d, when: new Date($('apAt').value || Date.now()).toISOString(), ask: $('apAsk').value.trim(), fast: $('apFast').checked, notes: ''})); save(); $('apDoc').value = $('apAsk').value = ''; $('apFast').checked = false; $('apAt').value = ''; renderHealth(); };
 $('hcSave').onclick = () => { S.profile.card = {cond: $('hcCond').value.trim(), all: $('hcAll').value.trim(), cont: $('hcCont').value.trim(), docs: $('hcDocs').value.trim(), notes: $('hcNotes').value.trim()}; touch(S.profile); save(); flashMsg('hcMsg', '✔ Saved'); };
-$('labAdd').onclick = () => { const n = $('labName').value.trim(), v = $('labVal').value.trim(); if (!n || !v) return; S.labs.push(touch({id: uid(), when: $('labAt').value || today(), name: n, val: v})); save(); $('labName').value = $('labVal').value = ''; renderHealth(); };
+$('dxAdd').onclick = () => { const n = $('dxName').value.trim(); if (!n) return; if (S.dx.some(d => d.name.toLowerCase() === n.toLowerCase())) { toast('That one is already on your list.', 8000); return; } S.dx.push(touch({id: uid(), name: n, since: $('dxSince').value.trim(), note: $('dxNote').value.trim(), status: 'active', added: now()})); save(); $('dxName').value = $('dxSince').value = $('dxNote').value = ''; renderHealth(); };
+$('labAdd').onclick = () => { const n = $('labName').value.trim(), v = $('labVal').value.trim(); if (!n || !v) return; S.labs.push(touch(labTidy({id: uid(), when: $('labAt').value || today(), name: n, val: v, range: $('labRange').value.trim()}))); save(); $('labName').value = $('labVal').value = $('labRange').value = ''; renderHealth(); };
 $('symAdd').onclick = () => { const t = $('symText').value.trim(); if (!t) return; S.symptoms.push(touch({id: uid(), when: now(), text: t})); save(); $('symText').value = ''; renderHealth(); };
 $('symText').addEventListener('keydown', e => { if (e.key === 'Enter') $('symAdd').click(); });
 // ---- printed pages ----
 function cardPage(){ const c = S.profile.card || {}, meds = S.meds.map(m => esc(medName(m)) + (m.kind === 'supp' ? ' [supplement]' : '') + ' ' + esc(medFmt(m)) + (m.times && m.times.length ? ' (' + m.times.map(timeText).join(', ') + ')' : '')).join('<br>');
   const f = (h, v) => `<h3>${h}</h3><p style="white-space:pre-wrap">${v ? esc(v) : '<span class="muted">–</span>'}</p>`;
-  return `<h2>🪪 Health card: ${esc(S.profile.name || HMP_NAME)}</h2>${f('Health problems', c.cond)}${f('Allergies', c.all)}<h3>Medicines</h3><p>${meds || '<span class="muted">–</span>'}</p>${f('Emergency contacts', c.cont)}${f('My doctors', c.docs)}${f('Insurance and other notes', c.notes)}<p class="small muted">Updated ${esc(new Date().toLocaleDateString())}</p>`; }
+  return `<h2>🪪 Health card: ${esc(S.profile.name || HMP_NAME)}</h2>${trk('dx') && S.dx.some(d => d.status !== 'past') ? '<h3>Diagnoses</h3><p>' + S.dx.filter(d => d.status !== 'past').map(d => esc(d.name) + (d.since ? ' (since ' + esc(d.since) + ')' : '')).join('<br>') + '</p>' : ''}${f('Health problems', c.cond)}${f('Allergies', c.all)}<h3>Medicines</h3><p>${meds || '<span class="muted">–</span>'}</p>${f('Emergency contacts', c.cont)}${f('My doctors', c.docs)}${f('Insurance and other notes', c.notes)}<p class="small muted">Updated ${esc(new Date().toLocaleDateString())}</p>`; }
 $('medFreq').addEventListener('change', () => { const s = medSched({freq: $('medFreq').value}); schedFill($('medSchedNew'), s); });
 schedFill($('medSchedNew'), {type: 'daily'});
 $('medPrint').onclick = () => { $('docBody').innerHTML = medPrintPage(); $('docModal').classList.remove('hidden'); };
@@ -4345,7 +4492,7 @@ function doctorPage(){ const r30 = l => sinceDays(l, 30).sort((a, b) => tOf(a.wh
   <h3>Weight</h3>${wt.length ? '<p>' + wt.map(x => esc(x.when) + ': ' + esc(x.lb) + ' lb').join(' · ') + (S.profile.wtGoal ? ' · Goal: ' + esc(S.profile.wtGoal) + ' lb' : '') + '</p>' : '<p class="muted">None</p>'}
   <h3>Exercise (${fmtMin(ex.reduce((s, x) => s + (+x.min || 0), 0))} in 30 days)</h3>${tbl(['When', 'What', 'Minutes'], ex.slice(-15).map(r => [esc(fmtWhen(r.when)), esc(r.what), esc(r.min)]))}
   <h3>Meals (${ml.length})</h3>${tbl(['When', 'Meal', 'What', 'Carbs (g)'], ml.slice(-20).map(r => [esc(fmtWhen(r.when)), esc(r.slot), esc(r.what), esc(r.carbs || '')]))}
-  <h3>Lab results</h3>${tbl(['Date', 'Test', 'Result'], newest(S.labs).slice(0, 10).map(r => [esc(r.when), esc(r.name), esc(r.val)]))}
+  ${S.dx.length ? `<h3>Diagnoses</h3>${tbl(['Diagnosis', 'Since', 'Note'], S.dx.map(d => [esc(d.name) + (d.code ? ' (' + esc(d.code) + ')' : '') + (d.status === 'past' ? ' [past]' : ''), esc(d.since || ''), esc(d.note || '')]))}` : ''}<h3>Lab results</h3>${tbl(['Date', 'Test', 'Result', 'Normal range'], newest(S.labs).slice(0, 15).map(r => [esc(r.when), esc(r.name), esc(r.val) + (r.flag ? ' ⚠ ' + esc(r.flag) : ''), esc(r.range || '')]))}
   <h3>Symptoms and notes</h3>${tbl(['When', 'Note'], r30(S.symptoms).map(r => [esc(fmtWhen(r.when)), esc(r.text)]))}
   <h3>Health card</h3>${cardPage().replace(/<h2>.*?<\/h2>/, '')}`; }
 $('docPrint').onclick = () => { $('docBody').innerHTML = trkReport(doctorPage()); $('docModal').classList.remove('hidden'); };
@@ -4799,7 +4946,7 @@ function micStart(el, btn){ if (micRec) { const same = micBtnOn === btn; micStop
   btn.textContent = '⏹'; btn.setAttribute('aria-pressed', 'true'); btn.classList.add('on'); }
 function micScan(root){ if (!MIC_SR) return;
   (root || document).querySelectorAll('input[type=text]:not([data-mic]),input:not([type]):not([data-mic]),input[type=number]:not([data-mic]),textarea:not([data-mic])').forEach(el => {
-    el.dataset.mic = '1'; if (MIC_SKIP.test(el.id || '') || el.readOnly || el.closest('#mpRows,#phLists,#termsModal,[data-nomic]') || el.classList.contains('hidden')) return;
+    el.dataset.mic = '1'; if (MIC_SKIP.test(el.id || '') || el.readOnly || el.closest('#mpRows,#phLists,#ixRows,#termsModal,[data-nomic]') || el.classList.contains('hidden')) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'mic'; b.textContent = '🎤'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', micLabel(el)); b.title = 'Speak instead of typing';
     b.onclick = e => { e.preventDefault(); micStart(el, b); }; el.insertAdjacentElement('afterend', b); }); }
 function a11yScan(root){ (root || document).querySelectorAll('input:not([type=hidden]),select,textarea').forEach(a11yName); micScan(root);
@@ -4830,6 +4977,7 @@ function shareInit(){ const q = new URLSearchParams(location.search); const txt 
   $('shPeek').textContent = txt.length > 600 ? txt.slice(0, 600) + '…' : txt; $('shModal').classList.remove('hidden');
   $('shNo').onclick = () => $('shModal').classList.add('hidden');
   $('shMeds').onclick = () => { $('shModal').classList.add('hidden'); go('health', 'meds'); mpOpen(); $('mpText').value = txt; $('mpReview').click(); };
+  [['shLabs', 'labs'], ['shDx', 'dx']].forEach(([b, m]) => $(b).onclick = () => { $('shModal').classList.add('hidden'); go('health', 'me'); ixOpen(m); $('ixText').value = txt; ixReviewText(); });
   $('shTodo').onclick = () => { $('shModal').classList.add('hidden'); go('projects'); phOpen(); $('phText').value = txt; $('phReview').click(); }; }
 // ===================== START =====================
 header(); setupInit(); syncInit(); remoteDrawTargets(); ctlPoll();
