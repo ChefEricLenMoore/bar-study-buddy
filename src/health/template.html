@@ -117,6 +117,8 @@ html.calm details.hm-fold > summary::before{transition:none}
 body.solo .tabs,body.paged .tabs{display:none}
 .navarrows{display:inline-flex;gap:4px;align-self:center}.navarrows button{min-width:40px;padding:.35rem .5rem;font-size:1rem;line-height:1}.navarrows button:disabled{opacity:.35;cursor:default}
 .listpic{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer}.phw{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
+.mp-big .btn,.mp-big button{min-height:48px;font-size:1.05rem;padding:.6rem 1rem}
+@media (max-width:600px){.mp-big .btn,.mp-big button{flex:1 1 100%;justify-content:center;text-align:center}#mpRows .row input,#mpRows .row select{flex:1 1 100%!important;width:auto!important;min-height:44px}#mpRows .row{border:1px solid var(--line);border-radius:10px;padding:.5rem}#mpText{min-height:9rem;font-size:16px}}
 .plannote{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:.35rem .7rem;margin:.4rem 0}
 .draft{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:.4rem .7rem}
 .app-h1{margin:0;position:relative}.app-h1 button{font:inherit;border:0;background:none;padding:0;color:inherit;cursor:pointer;text-align:left}.app-h1 button:hover,.app-h1 button[aria-expanded=true]{color:var(--brand)}
@@ -426,6 +428,8 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     <div class="card stack" data-part="meds">
       <h2>💊 My pills</h2>
       <p class="small muted">Add each medicine with the times you take it. Then tap ✓ Took it (or Skipped) each time.</p>
+      <div class="row"><button class="primary" id="mpOpen">📷 Add medicines and supplements from a photo</button><span class="small muted">Have them written down? Add them all at once instead of typing each one.</span></div>
+      <div class="row" id="medPicRow"></div>
       <div class="row"><input type="text" id="medName" placeholder="Medicine" style="flex:1;min-width:9rem"><input type="text" id="medDose" placeholder="Dose (e.g. 10 mg)" style="width:9rem"></div>
       <div class="row"><label>Times <input type="text" id="medTimes" placeholder="8:00 AM, 8:00 PM" style="width:12rem"></label><input type="text" id="medWhy" placeholder="What it's for (optional)" style="flex:1;min-width:9rem"><button class="primary" id="medAdd">Add</button></div>
       <h3>Today</h3><div id="medToday"></div>
@@ -693,6 +697,36 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     <div class="row"><button class="primary hidden" id="phSave">✔ Add these to-dos</button><button id="phCancel">Cancel</button></div>
   </div>
 </div>
+<div class="modal hidden" id="mpModal" role="dialog" aria-modal="true" aria-labelledby="mpH">
+  <div class="card stack">
+    <h2 id="mpH">📷 Add medicines and supplements from a photo</h2>
+    <p class="small muted">Handwritten lists work. Each line becomes a medicine or supplement you can check off. It's free: nothing here costs money.</p>
+    <h3 style="margin:0">1. Add a photo or scan, or say the list</h3>
+    <div class="row mp-big"><label class="btn primary" for="mpCam" style="cursor:pointer">📷 Take a photo</label><input type="file" id="mpCam" accept="image/*" capture="environment" class="hidden">
+      <label class="btn" for="mpFiles" style="cursor:pointer">🖼 Pick from my photos</label><input type="file" id="mpFiles" accept="image/*" multiple class="hidden"></div>
+    <span class="small muted" id="mpCount">No photos yet. A printed list or a printer scan is read for you straight away.</span>
+    <div class="row hidden" id="mpReading" role="status"><progress id="mpProg" max="100" value="0" style="flex:1;min-width:8rem"></progress><span class="small" id="mpReadMsg">Reading the list…</span></div>
+    <div class="row mp-big"><button id="mpSpeak" aria-pressed="false">🎤 Say the list out loud</button><span class="small muted" id="mpSpeakMsg">Say one medicine or supplement, pause, then the next. Each one goes on its own line.</span></div>
+    <div class="row" id="mpThumbs"></div>
+    <h3 style="margin:0">2. If the words didn't come out right (handwriting), use one of these</h3>
+    <details open><summary><b>🔍 With Google Lens or your computer</b> <span class="small muted">(free, no app needed)</span></summary><div class="stack small">
+      <p><b>Android phone, quickest:</b></p>
+      <ol style="margin:0;padding-left:1.2rem"><li>Open the <b>Google</b> app and tap the <b>camera icon</b> in the search bar (that's Lens). Or open your photo in <b>Google Photos</b> and tap <b>Lens</b>.</li>
+        <li>Point it at the list and tap <b>Text</b> at the bottom.</li><li>Tap <b>Select all</b>, then <b>Share</b> and pick <b>Study Buddy</b>. The words come straight here. (Or tap <b>Copy</b>, come back and tap <b>📋 Paste</b> under box 3.)</li></ol>
+      <p><b>iPhone:</b> open the photo in Photos, press and hold on the words, tap <b>Select All</b>, then <b>Copy</b>.</p>
+      <p><b>Windows 11:</b> open the photo, press <b>Windows + Shift + S</b>, take the snip, then in the Snipping Tool press <b>Text actions</b> and <b>Copy all text</b>.</p>
+      <p class="muted">Lens can misread messy handwriting and drug names, so check every line in step 4.</p></div></details>
+    <details><summary><b>🤖 With your Claude app</b> <span class="small muted">(often better for handwriting)</span></summary><div class="stack small">
+      <ol style="margin:0;padding-left:1.2rem"><li>Tap <b>Copy the words for Claude</b>.</li><li>Open your Claude app, add the same photo (📎), paste, and send.</li><li>Copy Claude's whole answer and paste it in box 3.</li></ol>
+      <div class="row"><button id="mpCopy">📋 Copy the words for Claude</button><span class="msg" id="mpCopyMsg"></span></div></div></details>
+    <h3 style="margin:0">3. Paste the text</h3>
+    <textarea id="mpText" rows="7" aria-label="Pasted list of medicines and supplements" placeholder="Paste here. One medicine or supplement on each line, for example:&#10;Metformin 500 mg 8 AM, 8 PM&#10;Vitamin D3 2000 IU 8 AM&#10;A line that says  Supplements:  marks the lines under it as supplements."></textarea>
+    <div class="row mp-big"><button id="mpPaste">📋 Paste</button><button class="primary" id="mpReview">Next: check the lines</button></div><span class="msg" id="mpMsg"></span>
+    <div id="mpRows" class="stack"></div>
+    <p class="small plannote hidden" id="mpNote" role="note">Check the names and doses against your bottles or your pharmacy list. Ask your pharmacist if anything is unclear.</p>
+    <div class="row"><button class="primary hidden" id="mpSave">✔ Add these</button><button id="mpCancel">Cancel</button></div>
+  </div>
+</div>
 <div class="modal hidden" id="picModal" role="dialog" aria-modal="true" aria-label="Photo"><div class="card stack" style="max-width:900px"><img id="picBig" alt="List photo" style="width:100%;height:auto"><div class="row"><button class="primary" id="picClose">Close</button></div></div></div>
 <div class="modal hidden" id="pasteModal" role="dialog" aria-modal="true" aria-labelledby="pasteH">
   <div class="card stack">
@@ -707,6 +741,13 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     <label><b>Paste Claude's answer here</b><br><textarea id="pasteText" rows="9" placeholder="Paste here"></textarea></label>
     <div id="pastePreview" class="small"></div>
     <div class="row"><button class="primary" id="pasteSave">Add it</button><button id="pasteCancel">Cancel</button></div>
+  </div>
+</div>
+<div class="modal hidden" id="shModal" role="dialog" aria-modal="true" aria-labelledby="shH">
+  <div class="card stack" style="max-width:560px"><h2 id="shH">📥 Words shared into Study Buddy</h2>
+    <p class="small muted">Where should these go? You'll see every line and can fix it before anything is added.</p>
+    <pre class="small" id="shPeek" style="white-space:pre-wrap;max-height:9rem;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:.5rem;margin:0"></pre>
+    <div class="row mp-big"><button class="primary" id="shMeds">💊 My medicines and supplements</button><button class="primary" id="shTodo">📋 My to-do lists</button><button id="shNo">Cancel</button></div>
   </div>
 </div>
 <div class="modal hidden" id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsH" data-locked="1">
@@ -736,10 +777,11 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 'use strict';
 // ===================== APP CHANGES (add new ones at the top) =====================
 const APP_NEWS = [
+  {v: '1.2.0', title: 'Medicines from a photo', items: ['Pills › add medicines and supplements from a photo of a list or a bottle: the free reader on this device reads printed lists, or paste text from Google Lens or your Claude app, then check each line.', '🔊 Speak reads your medicine list out loud.', 'On Android with the app installed: Share from Google Lens straight into a Health Monitor (pick the person), for medicines or to-dos.', 'Roll-up bars: tap anywhere on the bar, with a big arrow and a Show or Hide button.']},
   {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];
-const APP_VERSION = '1.1.1', BUILD_DATE = '/*__BUILD_DATE__*/';
+const APP_VERSION = '1.2.0', BUILD_DATE = '/*__BUILD_DATE__*/';
 const HOME_URL = '/*__HOME_URL__*/';
 const UPDATE_URL = HOME_URL + 'version.json';
 const HOSTED = /^https?:/.test(location.protocol);
@@ -751,13 +793,15 @@ const HMP_PEOPLE = Object.assign({paulina: 'Paulina', noah: 'Noah', jacen: 'Jace
   for (const [k, v] of Object.entries(o || {})) if (/^[a-z0-9]{1,24}$/.test(k) && typeof v === 'string' && v.trim()) out[k] = v.trim().slice(0, 40); } catch(e) {} return out; })());
 const HMP = (() => { const w = String(new URLSearchParams(location.search).get('who') || '').toLowerCase(); return HMP_PEOPLE[w] ? w : ''; })();
 const HMP_NAME = HMP_PEOPLE[HMP] || '', PFX = 'hm_' + HMP + '_';
+// Shared words (Share from Google Lens, installed app's share_target -> health/) go along to the chosen person.
+const SHARE_Q = (() => { const q = new URLSearchParams(location.search), o = new URLSearchParams(); ['share_title', 'share_text', 'share_url'].forEach(k => { if (q.has(k)) o.set(k, q.get(k)); }); const x = o.toString(); return x ? '&' + x.replace(/&/g, '&amp;') : ''; })();
 if (!HMP) { document.title = 'Health Monitor'; document.body.innerHTML = '<main style="max-width:560px;margin:3rem auto;padding:1rem;font:18px system-ui,sans-serif"><h1>Health Monitor</h1><p>Whose Health Monitor?</p>'
-  + Object.entries(HMP_PEOPLE).map(([k, n]) => `<p><a href="?who=${k}" style="display:block;padding:.9rem 1rem;border:2px solid #1d5f7a;border-radius:12px;color:#1d5f7a;font-weight:600;text-decoration:none">❤️ Health Monitor for ${n}</a></p>`).join('')
+  + Object.entries(HMP_PEOPLE).map(([k, n]) => `<p><a href="?who=${k}${SHARE_Q}" style="display:block;padding:.9rem 1rem;border:2px solid #1d5f7a;border-radius:12px;color:#1d5f7a;font-weight:600;text-decoration:none">❤️ Health Monitor for ${n}</a></p>`).join('')
   + '<form id="hmAddP" style="display:flex;gap:.5rem;flex-wrap:wrap;margin:1.2rem 0"><input id="hmAddName" placeholder="Their first name" maxlength="40" style="flex:1;font:inherit;padding:.6rem;border:1px solid #93a9b8;border-radius:10px"><button style="font:inherit;padding:.6rem 1rem;border-radius:10px;border:1px solid #1d5f7a;background:#1d5f7a;color:#fff">+ Add a person</button></form>'
   + '<p><a href="../">← Back to Paulina\'s Study Buddy</a></p></main>';
   document.getElementById('hmAddP').onsubmit = ev => { ev.preventDefault(); const n = document.getElementById('hmAddName').value.trim().slice(0, 40); if (!n) return;
     let k = n.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20) || 'person', i = 2; const base = k; while (HMP_PEOPLE[k] || k === 'people') k = base + i++;
-    let o = {}; try { o = JSON.parse(localStorage.getItem('hm_people') || '{}') || {}; } catch(e) {} o[k] = n; localStorage.setItem('hm_people', JSON.stringify(o)); location.search = '?who=' + k; };
+    let o = {}; try { o = JSON.parse(localStorage.getItem('hm_people') || '{}') || {}; } catch(e) {} o[k] = n; localStorage.setItem('hm_people', JSON.stringify(o)); location.search = '?who=' + k + SHARE_Q.replace(/&amp;/g, '&'); };
   throw new Error('Choose a person first'); }   // where "Send a review or suggestion" goes (filled in by build.py)
 
 // ===================== STORAGE =====================
@@ -1416,7 +1460,7 @@ $('phCopy').onclick = () => copyText(PH_Q).then(() => flashMsg('phCopyMsg', '✔
 function phSplit(text){ const blocks = []; let cur = null;
   String(text).replace(/\r/g, '').split('\n').forEach(l => { const m = l.trim().replace(/^\*\*(.*)\*\*$/, '$1').match(/^(?:#+\s*)?(?:title|list)\s*[:\-]\s*(.+)$/i);
     if (m) { cur = {title: m[1].replace(/\*\*/g, '').trim(), text: ''}; blocks.push(cur); } else { if (!cur) { cur = {title: '', text: ''}; blocks.push(cur); } cur.text += l + '\n'; } });
-  return blocks.map(b => { const r = parseList(b.text); return {title: b.title || r.title, items: r.items}; }).filter(b => b.items.length); }
+  return blocks.map(b => { const r = parseList((b.title ? 'Title: ' + b.title + '\n' : '') + b.text); return {title: b.title || r.title, items: r.items}; }).filter(b => b.items.length); }
 function phDrawLists(){ const opts = S.projects.map(p => `<option value="${esc(p.id)}">Add to: ${esc(p.title)}</option>`).join('');
   $('phLists').innerHTML = phDraft.map((b, bi) => `<div class="card stack" style="padding:.6rem"><div class="row"><select data-phto="${bi}"><option value="">New list</option>${opts}</select><input type="text" data-phtitle="${bi}" value="${esc(b.title)}" placeholder="List name" style="flex:1;min-width:10rem" ${b.to ? 'disabled' : ''}></div>
     ${b.items.map((it, ii) => `<div class="row" style="gap:.3rem"><input type="text" data-phit="${bi}:${ii}" value="${esc(it.text)}" style="flex:1;min-width:10rem;${it.sect ? 'font-weight:700' : ''}">${it.sect ? '<span class="small muted">heading</span>' : `<label class="chk small" title="Already done"><input type="checkbox" data-phdone="${bi}:${ii}" ${it.done ? 'checked' : ''}> done</label>`}<button class="link" data-phdel="${bi}:${ii}" aria-label="Remove this line">✕</button></div>`).join('')}
@@ -1446,6 +1490,90 @@ $('itemNew').addEventListener('keydown', e => { if (e.key === 'Enter') $('itemAd
 $('projClearDone').onclick = () => { const p = S.projects.find(x => x.id === openProj); if (!p) return; p.items = p.items.filter(i => i.sect || !i.done); touch(p); save(); projShow(p.id); };
 function todoSpeech(p){ const list = p ? p.items.filter(i => !i.sect && !i.done).map(i => i.text) : openTodos().map(x => x.i.text); return list.length ? (p ? p.title + '. ' : 'Your to do list. ') + list.slice(0, 15).join('. ') + '.' : 'Nothing left to do.'; }
 $('projRead').onclick = () => { if (!speak(todoSpeech(S.projects.find(x => x.id === openProj)))) toast('This browser cannot read out loud.', 4000); };
+
+
+// ---- Medicines and supplements from a photo (Eric 2026-12-16: the person's written list). Same free route as photo to-dos:
+// Google Lens, the iPhone's Live Text, Windows or the person's own Claude turns the photo into text; the app splits it.
+let mpPics = [], mpDraft = [];
+const MP_Q = "Please type out the medicines and supplements in my photo for my Health Monitor app. Use exactly this format, one per line, and nothing else:\nName | dose | times | medicine or supplement\nFor example:\nMetformin | 500 mg | 8 AM, 8 PM | medicine\nVitamin D3 | 2000 IU | 8 AM | supplement\nLeave a part empty if it isn't written. Don't add advice.";
+const MP_SUPP = /\b(vitamin|vit\.?\s?[a-k]\d*|multi ?vitamin|d3|b12|b-?complex|fish oil|omega|krill|magnesium|calcium|zinc|iron|potassium|probiotic|turmeric|curcumin|coq10|co-?q-?10|melatonin|biotin|collagen|fiber|psyllium|glucosamine|chondroitin|elderberry|echinacea|ginseng|ashwagandha|garlic|cinnamon|berberine|folic|folate|lutein|saw palmetto|supplement)\b/i;
+function mpParse(text){ let kind = null; const out = [];
+  String(text).replace(/\r/g, '').split('\n').forEach(raw => { let l = raw.trim().replace(/^[-*•·▪◦]+\s*|^\d+[.)]\s+|^\[[ x]\]\s*/i, '').replace(/\*\*/g, '').trim(); if (!l) return;
+    const h = l.match(/^(?:#+\s*)?(?:my\s+|daily\s+|current\s+)?(medications?|medicines?|meds|prescriptions?|pills|supplements?|vitamins?(?: and supplements)?)(?:\s+(?:and\s+supplements|list))?\s*:?$/i);
+    if (h) { kind = /^supp|^vit/i.test(h[1]) ? 'supp' : 'med'; return; }
+    if (/^name\s*\|/i.test(l)) return;
+    let name = l, dose = '', times = [], k = '';
+    if (l.includes('|')) { const p = l.split('|').map(s => s.trim()); name = p[0]; dose = p[1] || ''; times = parseTimes(p[2] || ''); k = /supp/i.test(p[3] || '') ? 'supp' : /med/i.test(p[3] || '') ? 'med' : ''; }
+    else { const tm = [...l.matchAll(/\b(\d{1,2}(?::\d{2})?\s*(?:am|pm|a\.m\.|p\.m\.))/ig)].map(m => m[1].replace(/\./g, ''));
+      if (tm.length) { times = parseTimes(tm.join(',')); tm.forEach(x => name = name.replace(new RegExp(x.replace(/\s+/g, '\\s*'), 'i'), ' ')); }
+      const dm = name.match(/(\d+(?:[.,]\d+)?\s*(?:mg|mcg|µg|ug|g|iu|ml|units?|u)\b(?:\s*\/\s*\d*\s*\w+)?(?:\s*(?:x|×)\s*\d+)?|\d+\s*(?:tabs?|tablets?|caps?|capsules?|pills?|drops?|puffs?)\b)/i);
+      if (dm) { dose = dm[1].trim(); name = name.replace(dm[1], ' '); }
+      name = name.replace(/\s*[,;:\-–]+\s*$/, '').replace(/^\s*[,;:\-–]+\s*/, '').replace(/\s{2,}/g, ' ').trim(); }
+    if (!name) return;
+    out.push({name, dose, times, kind: k || kind || (MP_SUPP.test(name) ? 'supp' : 'med'), why: ''}); });
+  return out; }
+function mpDraw(){ $('mpCount').textContent = mpPics.length ? mpPics.length + ' photo' + (mpPics.length === 1 ? '' : 's') + ' added.' : 'No photos yet.';
+  $('mpThumbs').innerHTML = mpPics.map((s, i) => `<span class="phw"><img src="${s}" alt="Photo ${i + 1}" class="listpic"><button class="link small" data-mpx="${i}">Remove</button></span>`).join('');
+  $('mpThumbs').querySelectorAll('[data-mpx]').forEach(b => b.onclick = () => { mpPics.splice(+b.dataset.mpx, 1); mpDraw(); }); }
+function mpDrawRows(){ const have = new Set(S.meds.map(m => m.name.trim().toLowerCase()));
+  $('mpRows').innerHTML = mpDraft.map((r, i) => `<div class="row" style="gap:.3rem;align-items:center">
+      <input type="text" data-mpf="name:${i}" value="${esc(r.name)}" aria-label="Name, line ${i + 1}" style="flex:2;min-width:9rem">
+      <input type="text" data-mpf="dose:${i}" value="${esc(r.dose)}" aria-label="Dose, line ${i + 1}" placeholder="Dose" style="width:7rem">
+      <input type="text" data-mpf="times:${i}" value="${esc(r.times.map(timeText).join(', '))}" aria-label="Times, line ${i + 1}" placeholder="Times (8 AM, 8 PM)" style="width:10rem">
+      <select data-mpf="kind:${i}" aria-label="Medicine or supplement, line ${i + 1}"><option value="med" ${r.kind === 'med' ? 'selected' : ''}>💊 Medicine</option><option value="supp" ${r.kind === 'supp' ? 'selected' : ''}>🌿 Supplement</option></select>
+      <button class="link" data-mpdel="${i}" aria-label="Remove line ${i + 1}">✕</button>${have.has(r.name.trim().toLowerCase()) ? '<span class="small muted">already in your list</span>' : ''}</div>`).join('')
+    + (mpDraft.length ? `<div class="small muted">${mpDraft.filter(r => r.kind === 'med').length} medicine${mpDraft.filter(r => r.kind === 'med').length === 1 ? '' : 's'}, ${mpDraft.filter(r => r.kind === 'supp').length} supplement${mpDraft.filter(r => r.kind === 'supp').length === 1 ? '' : 's'}</div>` : '');
+  $('mpRows').querySelectorAll('[data-mpf]').forEach(el => el.onchange = el.oninput = () => { const [f, i] = el.dataset.mpf.split(':'); const r = mpDraft[+i]; if (!r) return;
+    if (f === 'times') r.timesText = el.value; else r[f] = el.value; if (f === 'kind') mpDrawRows(); });
+  $('mpRows').querySelectorAll('[data-mpdel]').forEach(b => b.onclick = () => { mpDraft.splice(+b.dataset.mpdel, 1); mpDrawRows(); });
+  $('mpSave').classList.toggle('hidden', !mpDraft.length); $('mpNote').classList.toggle('hidden', !mpDraft.length); }
+function mpOpen(){ mpPics = []; mpDraft = []; $('mpText').value = ''; $('mpRows').innerHTML = ''; $('mpSave').classList.add('hidden'); $('mpNote').classList.add('hidden'); mpDraw(); $('mpModal').classList.remove('hidden'); }
+function medPicsDraw(){ const keys = (S.profile.medPhotos || []).filter(k => ls.get(k));
+  $('medPicRow').innerHTML = keys.map((k, i) => `<img src="${ls.get(k)}" alt="Photo of my medicine list ${i + 1}" class="listpic" tabindex="0" data-mpic>`).join('');
+  $('medPicRow').querySelectorAll('[data-mpic]').forEach(im => im.onclick = im.onkeydown = e => { if (e.type === 'keydown' && e.key !== 'Enter') return; $('picBig').src = im.src; $('picModal').classList.remove('hidden'); }); }
+
+// Free reader that runs on this device (Tesseract, in ocr/): good on printed lists and printer scans, weaker on handwriting.
+// Nothing is sent anywhere. Loaded only the first time it's needed (about 7 MB, then kept for offline use).
+let OCR = null;
+function ocrLoad(){ if (OCR) return OCR; OCR = new Promise((ok, bad) => { if (location.protocol === 'file:') return bad(new Error('The photo reader works on the web address, not a saved file.'));
+    const s = document.createElement('script'); s.src = 'ocr/tesseract.min.js'; s.onload = () => ok(window.Tesseract); s.onerror = () => bad(new Error('The photo reader could not load. Are you online?')); document.head.appendChild(s); })
+    .then(T => T.createWorker('eng', 1, {workerPath: 'ocr/worker.min.js', corePath: 'ocr/', langPath: 'ocr/', gzip: true, workerBlobURL: false,
+      logger: m => { if (m && typeof m.progress === 'number') { $('mpProg').value = Math.round(m.progress * 100); $('mpReadMsg').textContent = /recogniz/i.test(m.status || '') ? 'Reading the list… ' + Math.round(m.progress * 100) + '%' : 'Getting the reader ready (only the first time)…'; } } }));
+  OCR.catch(() => { OCR = null; }); return OCR; }
+async function mpRead(files){ if (!files.length) return; $('mpReading').classList.remove('hidden'); $('mpProg').value = 0; let got = '';
+  try { const w = await ocrLoad(); for (const f of files) { const r = await w.recognize(f); got += (r && r.data && r.data.text || '').trim() + '\n'; } }
+  catch(e) { $('mpReading').classList.add('hidden'); flashMsg('mpMsg', (e && e.message) || 'The photo could not be read.', true); return; }
+  $('mpReading').classList.add('hidden'); got = got.split('\n').map(l => l.trim()).filter(l => l.length > 1).join('\n');
+  if (!got) { flashMsg('mpMsg', "Couldn't find words in that photo. For handwriting, try Google Lens or your Claude app below, or say the list out loud.", true); return; }
+  $('mpText').value = ($('mpText').value ? $('mpText').value.trim() + '\n' : '') + got; $('mpReview').click();
+  flashMsg('mpMsg', mpDraft.length + ' found. Check each line against your list: the reader can misread words.'); $('mpRows').scrollIntoView({block: 'nearest'}); }
+// Say the list: the browser's own speech-to-text (free; Chrome and Edge send the sound to their speech service to turn it into words).
+let mpRec = null;
+function mpSpeakStop(){ if (mpRec) { const r = mpRec; mpRec = null; try { r.stop(); } catch(e) {} } $('mpSpeak').textContent = '🎤 Say the list out loud'; $('mpSpeak').setAttribute('aria-pressed', 'false'); }
+$('mpSpeak').onclick = () => { if (mpRec) { mpSpeakStop(); if ($('mpText').value.trim()) $('mpReview').click(); return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { $('mpText').focus(); flashMsg('mpSpeakMsg', 'This browser can\'t listen. Tap in box 3 and use the 🎤 on your phone keyboard, or press Windows + H on a computer. Say "new line" between items.', true); return; }
+  const r = new SR(); mpRec = r; r.lang = navigator.language || 'en-US'; r.continuous = true; r.interimResults = false;
+  r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) { const said = e.results[i][0].transcript.trim(); if (!said) continue;
+      const lines = said.split(/\s*\b(?:new line|next line|next one|next)\b[.,]?\s*/i).map(s => s.trim()).filter(Boolean);
+      $('mpText').value = ($('mpText').value.trim() ? $('mpText').value.trim() + '\n' : '') + lines.join('\n'); } };
+  r.onerror = e => { flashMsg('mpSpeakMsg', e.error === 'not-allowed' ? 'Allow the microphone for this app, then try again.' : "Didn't catch that. Tap the button and try again.", true); };
+  r.onend = () => { if (mpRec === r) { try { r.start(); } catch(e) { mpSpeakStop(); } } };   // keep listening through pauses until he taps Stop
+  try { r.start(); } catch(e) { mpRec = null; return; }
+  $('mpSpeak').textContent = '⏹ Stop, I\'m done'; $('mpSpeak').setAttribute('aria-pressed', 'true'); flashMsg('mpSpeakMsg', 'Listening… say each one, then pause. Tap Stop when you\'re done.'); };
+$('mpOpen').onclick = mpOpen; $('mpCancel').onclick = () => { mpSpeakStop(); $('mpModal').classList.add('hidden'); };
+$('mpPaste').onclick = async () => { try { const s = await navigator.clipboard.readText(); if (s) { $('mpText').value = ($('mpText').value ? $('mpText').value + '\n' : '') + s; $('mpReview').click(); return; } } catch(e) {} $('mpText').focus(); flashMsg('mpMsg', 'Press and hold in the box, then tap Paste.'); };
+$('mpCam').onchange = e => $('mpFiles').onchange(e);
+$('mpFiles').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; for (const f of fs) { try { mpPics.push(await shrinkPhoto(f, 1100, .6)); } catch(x) { flashMsg('mpMsg', x.message, true); } } mpDraw(); mpRead(fs); };
+$('mpCopy').onclick = () => copyText(MP_Q).then(() => flashMsg('mpCopyMsg', '✔ Copied. Now paste it in Claude with your photo.'));
+$('mpReview').onclick = () => { mpDraft = mpParse($('mpText').value); if (!mpDraft.length) { flashMsg('mpMsg', 'Paste the text first. Put one medicine or supplement on each line.', true); return; }
+  flashMsg('mpMsg', mpDraft.length + ' found. Fix or remove any line, then press Add.'); mpDrawRows(); };
+$('mpSave').onclick = () => { mpSpeakStop(); let n = 0;
+  mpDraft.forEach(r => { const name = (r.name || '').trim(); if (!name) return; n++;
+    S.meds.push(touch({id: uid(), name, dose: (r.dose || '').trim(), times: r.timesText != null ? parseTimes(r.timesText) : r.times, why: '', kind: r.kind === 'supp' ? 'supp' : 'med'})); });
+  const keys = mpPics.map(src => { const k = PFX + 'photo_med_' + uid(); try { ls.set(k, src); return k; } catch(e) { return null; } }).filter(Boolean);
+  if (keys.length) { S.profile.medPhotos = [...(S.profile.medPhotos || []), ...keys]; touch(S.profile); }
+  save(); $('mpModal').classList.add('hidden'); renderHealth(); toast('✔ Added ' + n + (n === 1 ? ' item' : ' items') + ' to your medicines.', 8000); };
 
 // ===================== HEALTH (every part of Eric's Health Monitor, fresh and simple) =====================
 // Ranges follow the American Heart Association BP chart and common glucose targets. Not medical advice.
@@ -1512,7 +1640,7 @@ function renderHealth(){ ['bpAt', 'gluAt', 'insAt', 'mealAt', 'apAt'].forEach(i 
   $('medToday').innerHTML = doses.length ? doses.map(({m, t, rec}) => `<div class="item ${rec ? 'done' : ''}"><span class="t"><b>${t ? esc(timeText(t)) : 'Any time'}</b> · ${esc(m.name)} <span class="small muted">${esc(m.dose || '')}</span>${rec ? ` <span class="small">${rec.status === 'skipped' ? '· skipped' : '· ✓ taken ' + esc(new Date(rec.when).toLocaleTimeString([], {hour: 'numeric', hour12: HOUR12(), minute: '2-digit'}))}</span>` : ''}</span>${rec ? `<button class="link small" data-undo="${esc(rec.id)}">undo</button>` : `<button class="ok" data-take="${esc(m.id)}" data-t="${esc(t)}">✓ Took it</button><button data-skip="${esc(m.id)}" data-t="${esc(t)}">Skipped</button>`}</div>`).join('') : '<p class="empty">No pills yet. Add one above.</p>';
   $('medToday').querySelectorAll('[data-take],[data-skip]').forEach(b => b.onclick = () => { S.medsTaken.push(touch({id: uid(), med: b.dataset.take || b.dataset.skip, time: b.dataset.t, status: b.dataset.skip ? 'skipped' : 'taken', when: now()})); save(); renderHealth(); });
   $('medToday').querySelectorAll('[data-undo]').forEach(b => b.onclick = () => { remove('medsTaken', b.dataset.undo); renderHealth(); });
-  $('medList').innerHTML = S.meds.length ? S.meds.map(m => `<div class="item"><span class="t"><b>${esc(m.name)}</b> <span class="small muted">${esc(m.dose || '')}${m.times && m.times.length ? ' · ' + m.times.map(timeText).join(', ') : ''}${m.why ? ' · for ' + esc(m.why) : ''}</span></span>${xBtn(m.id)}</div>`).join('') : '';
+  medPicsDraw(); $('medList').innerHTML = S.meds.length ? S.meds.map(m => `<div class="item"><span class="t"><b>${esc(m.name)}</b>${m.kind === 'supp' ? ' <span class="chip small">Supplement</span>' : ''} <span class="small muted">${esc(m.dose || '')}${m.times && m.times.length ? ' · ' + m.times.map(timeText).join(', ') : ''}${m.why ? ' · for ' + esc(m.why) : ''}</span></span>${xBtn(m.id)}</div>`).join('') : '';
   wireDeletes($('medList'), 'meds');
   const d30 = sinceDays(S.medsTaken, 30); $('medAdh').textContent = d30.length ? 'Last 30 days: ' + d30.filter(d => d.status !== 'skipped').length + ' doses taken, ' + d30.filter(d => d.status === 'skipped').length + ' skipped.' : '';
   // Meals
@@ -1758,7 +1886,7 @@ $('labAdd').onclick = () => { const n = $('labName').value.trim(), v = $('labVal
 $('symAdd').onclick = () => { const t = $('symText').value.trim(); if (!t) return; S.symptoms.push(touch({id: uid(), when: now(), text: t})); save(); $('symText').value = ''; renderHealth(); };
 $('symText').addEventListener('keydown', e => { if (e.key === 'Enter') $('symAdd').click(); });
 // ---- printed pages ----
-function cardPage(){ const c = S.profile.card || {}, meds = S.meds.map(m => esc(m.name) + ' ' + esc(m.dose || '') + (m.times && m.times.length ? ' (' + m.times.map(timeText).join(', ') + ')' : '')).join('<br>');
+function cardPage(){ const c = S.profile.card || {}, meds = S.meds.map(m => esc(m.name) + (m.kind === 'supp' ? ' (supplement)' : '') + ' ' + esc(m.dose || '') + (m.times && m.times.length ? ' (' + m.times.map(timeText).join(', ') + ')' : '')).join('<br>');
   const f = (h, v) => `<h3>${h}</h3><p style="white-space:pre-wrap">${v ? esc(v) : '<span class="muted">–</span>'}</p>`;
   return `<h2>🪪 Health card: ${esc(S.profile.name || HMP_NAME)}</h2>${f('Health problems', c.cond)}${f('Allergies', c.all)}<h3>Medicines</h3><p>${meds || '<span class="muted">–</span>'}</p>${f('Emergency contacts', c.cont)}${f('My doctors', c.docs)}${f('Insurance and other notes', c.notes)}<p class="small muted">Updated ${esc(new Date().toLocaleDateString())}</p>`; }
 $('hcPrint').onclick = () => { $('hcSave').click(); $('docBody').innerHTML = cardPage(); $('docModal').classList.remove('hidden'); };
@@ -2033,6 +2161,16 @@ document.querySelectorAll('.modal').forEach(m => { let back = null;
 // section tabs: arrow keys move between them (the usual way for tabs)
 document.querySelectorAll('[role=tablist]').forEach(tl => tl.addEventListener('keydown', e => { if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return; const bs = [...tl.querySelectorAll('[role=tab]')], i = bs.indexOf(document.activeElement); if (i < 0) return;
   e.preventDefault(); const j = e.key === 'Home' ? 0 : e.key === 'End' ? bs.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + bs.length) % bs.length; bs[j].focus(); }));
+
+// Share into the app (Eric 2026-12-16): after Google Lens reads a list, Share -> Study Buddy sends the words here
+// (manifest share_target, installed app on Android). Nothing is added until the person checks the lines.
+function shareInit(){ const q = new URLSearchParams(location.search); const txt = ['share_title', 'share_text', 'share_url'].map(k => (q.get(k) || '').trim()).filter(Boolean).join('\n');
+  if (!q.has('share_text') && !q.has('share_title') && !q.has('share_url')) return;
+  history.replaceState(history.state, '', location.pathname + '?who=' + HMP + location.hash); if (!txt) return;
+  $('shPeek').textContent = txt.length > 600 ? txt.slice(0, 600) + '…' : txt; $('shModal').classList.remove('hidden');
+  $('shNo').onclick = () => $('shModal').classList.add('hidden');
+  $('shMeds').onclick = () => { $('shModal').classList.add('hidden'); go('health', 'meds'); mpOpen(); $('mpText').value = txt; $('mpReview').click(); };
+  $('shTodo').onclick = () => { $('shModal').classList.add('hidden'); go('projects'); phOpen(); $('phText').value = txt; $('phReview').click(); }; }
 // ===================== START =====================
 header(); setupInit(); syncInit(); remoteDrawTargets(); ctlPoll();
 // Always open on Today, for every person (Eric 2026-12-16: "should always open to today"), in every app.
@@ -2044,6 +2182,7 @@ header(); setupInit(); syncInit(); remoteDrawTargets(); ctlPoll();
   else showTab('today'); }
 if (!syncReady()) { $('remoteWrap').classList.add('hidden'); }
 navReset();
+if (!SOLO) shareInit();
 setTimeout(dueAlert, 1500);
 </script>
 </body>
