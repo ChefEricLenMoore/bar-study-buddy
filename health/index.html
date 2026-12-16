@@ -85,6 +85,15 @@ body.hm .hm-side{display:block;position:fixed;top:0;left:0;bottom:0;width:270px;
 body.hm #tab-health .parts > .card{scroll-margin-top:calc(var(--topbar-h,60px) + 30px)}
 details.hm-fold{border:1px solid var(--line);border-radius:10px;padding:.5rem .8rem}details.hm-fold > summary{font-weight:700;font-size:1.05rem;cursor:pointer;padding:.2rem 0}
 details.hm-fold[open] > summary{margin-bottom:.5rem}
+/* Roll up / roll down bars: the whole bar is the button, with a big arrow and a Hide/Show word (Eric 2026-12-16) */
+details.hm-fold > summary{list-style:none;display:flex;align-items:center;gap:.5rem;min-height:44px;border-radius:8px;user-select:none}
+details.hm-fold > summary::-webkit-details-marker{display:none}
+details.hm-fold > summary::before{content:'▸';display:inline-block;font-size:1.3rem;line-height:1;transition:transform .15s;color:var(--brand)}
+details.hm-fold[open] > summary::before{transform:rotate(90deg)}
+details.hm-fold > summary::after{content:'Show';margin-left:auto;font-size:.85rem;font-weight:600;color:var(--brand);border:1px solid var(--line);border-radius:999px;padding:.15rem .7rem}
+details.hm-fold[open] > summary::after{content:'Hide'}
+details.hm-fold > summary:hover{background:var(--soft,rgba(0,0,0,.04))}
+html.calm details.hm-fold > summary::before{transition:none}
 @media screen and (max-width:800px){
   body.hm .hm-side{transform:translateX(-105%);transition:transform .2s;width:min(300px,86vw);box-shadow:4px 0 18px rgba(0,0,0,.35);z-index:62}
   body.hm.hm-open .hm-side{transform:none}
@@ -3027,7 +3036,7 @@ const APP_NEWS = [
   {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];
-const APP_VERSION = '1.1.0', BUILD_DATE = '2026-12-16';
+const APP_VERSION = '1.1.1', BUILD_DATE = '2026-12-16';
 const HOME_URL = 'https://chefericlenmoore.github.io/bar-study-buddy/health/';
 const UPDATE_URL = HOME_URL + 'version.json';
 const HOSTED = /^https?:/.test(location.protocol);

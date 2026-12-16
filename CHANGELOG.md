@@ -1,5 +1,8 @@
 # Changelog
 
+## Health Monitor 1.1.1 — 2026-12-16
+- Roll-up bars (Settings and other folding sections): the whole bar is the button, with a big arrow and a Show/Hide pill (from Greg's 10957ce).
+
 ## 1.8.0 — 2026-12-16 — Easier to see and use (from Greg's 1.3.0)
 - Setup › ♿ Easier to see and use: colour-blind friendly colours (red-green, blue-yellow, no colour), reduce motion
   (also follows the device), underline links. Skip link, clear focus outline, Esc closes a window, 24px minimum targets.
