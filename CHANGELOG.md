@@ -1,5 +1,8 @@
 # Changelog
 
+## Health Monitor 1.4.2 — 2026-12-16 (from Greg's 9d1402f)
+- Under each medicine and supplement: "My doctor's reason" (typed or spoken, or via ✎ Edit), "Commonly used for" from a built-in list of about 120 common medicines and supplements (general information, not medical advice, works offline), and 🔎 Look it up, which opens MedlinePlus search for the generic name. Both lines are on the printout.
+
 ## Health Monitor 1.4.1 — 2026-12-16 (from Greg's 8a50f1c)
 - ✎ Edit on every medicine and supplement (name, generic, strength, pills, when, times, what for, medicine/supplement, schedule). The duplicate check now needs the same strength too, so 300 mg and 150 mg of one drug stay two lines. Spoken "milligrams" is read as mg.
 
