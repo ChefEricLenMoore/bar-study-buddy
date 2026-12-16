@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.7.0 — 2026-12-16 — Health Monitor
+- New on **Today**: **❤️ Health Monitor for Paulina**, **for Noah** and **for Jacen**, plus **+ Add a person** for anyone else
+  (a ✕ takes an added person's button away; their data stays on the device). Each opens that person's own Health Monitor
+  (`health/?who=...`): in a window of its own on a computer with the app installed, otherwise a new tab.
+- Each person's Health Monitor is completely separate: their own data, settings, meal photos and device link
+  (saved under `hm_<who>_` keys), and none of it mixes with Paulina's study progress (`sb_`, `bar_`, `fc_`).
+- The Health Monitor is the same code as the Study Buddy Health Monitor 1.2.0: three-frame layout (top bar, side bar,
+  page with the person's name), Settings with colour pickers, alert levels and glucose source (type in, Dexcom, Nightscout,
+  Libre), meal photo and own description, calories and carbs from the built-in food list, Break it down with Claude,
+  all my to-dos in one list, a tickable to-do report, blue borders by default, and each part in its own window when installed.
+- Also from Greg's 1.2.0 (2026-12-16): section windows tile side by side when installed on a computer; the name at the top
+  opens a menu (What's new, to-do report, settings and more); ◀ Back and ▶ Forward arrows; always opens on Today;
+  Settings › 🗂 What to track turns each topic and sub-item on or off for that person (blood pressure, heart rate, cuff
+  hookup, blood sugar, Dexcom, meals, photos and more).
+- My projects › Add to-dos from photos (handwritten pages): attach the photos, paste the text (Google Lens, free), and each line
+  becomes a to-do to tick off; the photos stay with the list on that device.
+- `tools/port_from_greg.py` re-ports later Health Monitor changes from Greg's Study Buddy.
+- Send a review or suggestion opens the person's own email with the To line left blank.
+- The study app's service worker leaves the `health/` folder to the Health Monitor's own service worker.
+
 ## 1.6.0 — 2026-12-14 — My study schedule
 
 - **⏰ My study schedule** on the Plan tab (same idea as ELM Computer View's "My schedule"): pick a time
