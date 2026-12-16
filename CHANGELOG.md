@@ -1,5 +1,8 @@
 # Changelog
 
+## Health Monitor 1.2.1 — 2026-12-16 (from Greg's ec2350e)
+- 🎤 Speak instead of typing on every text, number and notes box (the browser's own speech recognition); Meals › say what you ate.
+
 ## Health Monitor 1.2.0 — 2026-12-16 (from Greg's a092c86 and c1f6063)
 - Pills › 📷 Add medicines and supplements from a photo: the free on-device reader (Tesseract, in `health/ocr/`, Apache-2.0,
   nothing leaves the device) for printed lists and scans, or paste from Google Lens or your Claude app; check each line first.
