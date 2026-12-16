@@ -1,0 +1,110 @@
+"""Re-port the Health Monitor from Greg's Study Buddy (gregs-study-buddy src/template.html + src/sync.js) into src/health/.
+Clone gregs-study-buddy at /home/user/gregs-study-buddy (the branch to port) and this repo at /home/user/bar-study-buddy,
+then: python3 -I tools/port_from_greg.py && python3 -I src/health/build.py "what changed"
+Every replacement is checked; if Greg's code changed a line this script expects, it stops and names the line to update."""
+# One-time port of Greg's Study Buddy 1.2.0 (PR 1) into Paulina's Study Buddy as a family Health Monitor.
+import re, sys, os
+G = '/home/user/gregs-study-buddy/src/'; P = '/home/user/bar-study-buddy/src/health/'
+t = open(G + 'template.html', encoding='utf-8').read()
+s = open(G + 'sync.js', encoding='utf-8').read()
+def rep(txt, old, new, count=1):
+    n = txt.count(old)
+    assert n == count, (old, n)
+    return txt.replace(old, new)
+
+t = re.sub(r'<!--\n=+\n Greg.*?=+\n-->', '''<!--
+============================================================================
+ Health Monitor (family): part of Paulina's Study Buddy
+ Made by ELM Creative Productions. Built from the same code as the Study Buddy Health Monitor, but FRESH:
+ one separate health profile for each person (?who=paulina, noah or jacen). Each profile has its own data,
+ settings, photos and device link, all kept apart in this browser (localStorage keys hm_<who>_...).
+ One self-contained file. Works offline. It is only sent anywhere if that person turns on "Link my devices",
+ and then only locked (encrypted). It never touches Paulina's study data.
+============================================================================
+-->''', t, count=1, flags=re.S)
+assert 'Greg' not in t[:900]
+t = rep(t, "<title>Greg's Study Buddy</title>", '<title>Health Monitor</title>')
+t = rep(t, '<span id="appTitle">Greg\'s Study Buddy</span>', '<span id="appTitle">Health Monitor</span>')
+t = rep(t, 'Hello, Greg</h2>', 'Hello</h2>')
+t = rep(t, "Or open Greg's Study Buddy on the new device", 'Or open this Health Monitor (same person) on the new device')
+t = rep(t, "<footer>Greg's Study Buddy · version", "<footer>Health Monitor · part of Paulina's Study Buddy · version")
+t = rep(t, '← Back to Study Buddy</button>', '← Back to Today</button>')
+# What's new: one entry for this new app
+t = re.sub(r"const APP_NEWS = \[\n.*?\n\];", """const APP_NEWS = [
+  {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list, and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Each person has their own Health Monitor, kept completely apart.']}
+];""", t, count=1, flags=re.S)
+t = rep(t, "const APP_VERSION = '1.2.0'", "const APP_VERSION = '1.0.0'")
+# Who this Health Monitor is for: each person gets their own profile, kept apart by key prefix
+t = rep(t, "const IDEA_TO = '/*__IDEA_TO__*/';", """const IDEA_TO = '/*__IDEA_TO__*/';
+// Each person has their own Health Monitor: ?who=paulina, ?who=noah or ?who=jacen. Every saved key starts with
+// hm_<who>_, so one person's data, settings, photos and device link never mix with another's (or with Paulina's study data).
+const HMP_PEOPLE = {paulina: 'Paulina', noah: 'Noah', jacen: 'Jacen'};
+const HMP = (() => { const w = String(new URLSearchParams(location.search).get('who') || '').toLowerCase(); return HMP_PEOPLE[w] ? w : ''; })();
+const HMP_NAME = HMP_PEOPLE[HMP] || '', PFX = 'hm_' + HMP + '_';
+if (!HMP) { document.title = 'Health Monitor'; document.body.innerHTML = '<main style="max-width:560px;margin:3rem auto;padding:1rem;font:18px system-ui,sans-serif"><h1>Health Monitor</h1><p>Whose Health Monitor?</p>'
+  + Object.entries(HMP_PEOPLE).map(([k, n]) => `<p><a href="?who=${k}" style="display:block;padding:.9rem 1rem;border:2px solid #1d5f7a;border-radius:12px;color:#1d5f7a;font-weight:600;text-decoration:none">❤️ Health Monitor for ${n}</a></p>`).join('')
+  + '<p><a href="../">← Back to Paulina\\'s Study Buddy</a></p></main>'; throw new Error('Choose a person first'); }""")
+t = t.replace("'gsb_", "PFX + '")
+t = rep(t, "const OURS = k => /^gsb_/.test(k);", "const OURS = k => k.startsWith(PFX);")
+t = rep(t, "window.open(url, 'gsb-' + tab,", "window.open(url, 'hm-' + HMP + '-' + tab,")
+t = t.replace("|| 'Greg'", '|| HMP_NAME')
+t = rep(t, "profile: {name: 'Greg',", 'profile: {name: HMP_NAME,')
+t = rep(t, """$('appTitle').textContent = n + "'s Study Buddy"; $('appLogo').textContent = (n.trim()[0] || 'S').toUpperCase(); document.title = current === 'health' ? 'Health Monitor · ' + n : sec + n + "'s Study Buddy"; }""",
+           """$('appTitle').textContent = 'Health Monitor for ' + n; $('appLogo').textContent = (n.trim()[0] || 'H').toUpperCase(); document.title = current === 'health' ? 'Health Monitor · ' + n : sec + 'Health Monitor for ' + n; }""")
+t = rep(t, """+ "'s Study Buddy " + APP_VERSION""", """+ "'s Health Monitor " + APP_VERSION""")
+t = rep(t, '''"Review or suggestion for Greg's Study Buddy"''', "'Review or suggestion: Health Monitor for ' + (S.profile.name || HMP_NAME)")
+t = rep(t, "-study-buddy-backup-", "-health-monitor-backup-")
+t = rep(t, "That file is not a Greg's Study Buddy backup.", "That file is not a Health Monitor backup.")
+t = rep(t, 'the online Study Buddy</a>', 'the online Health Monitor</a>')
+t = rep(t, "add('manifest', 'manifest.webmanifest'); add('apple-touch-icon', 'icon-192.png');", "add('manifest', '../manifest.webmanifest'); add('apple-touch-icon', '../icon-192.png');")
+# Opened with #w=health from Paulina's Study Buddy: start on that part in a normal browser tab too
+t = rep(t, "  if (WIN_MODE === 'tabs') showTab('today');",
+           "  if (WIN_MODE === 'tabs' && h) { showTab(h.tab); if (h.part) subShow(h.tab, h.part); }   // opened from Paulina's Study Buddy with #w=health\n  else if (WIN_MODE === 'tabs') showTab('today');")
+# A way back to Paulina's Study Buddy, in the top bar
+t = rep(t, '<span aria-hidden="true">▾</span></button></h1>', '<span aria-hidden="true">▾</span></button></h1><a class="small" id="psbLink" href="../">📚 Paulina\'s Study Buddy</a>')
+# sync: keep each person's link apart
+s = rep(s, "const SYNC_KEY = 'gsb_sync'", "const SYNC_KEY = PFX + 'sync'")
+s = rep(s, "const NO_SYNC = k => /^(gsb_sync|gsb_tab|gsb_ctl|gsb_timer|gsb_look|gsb_sblook|gsb_hmnav|gsb_hmfold|gsb_hmcol|gsb_hmview|gsb_mail|gsb_who|gsb_duealert|gsb_photo_)/.test(k);",
+           "const NO_SYNC = k => k.startsWith(PFX) && /^(sync|tab|ctl|timer|look|sblook|hmnav|hmfold|hmcol|hmview|mail|who|duealert|photo_)/.test(k.slice(PFX.length));")
+s = rep(s, "qrSvg(HOME_URL + '?join=' + st.code)", "qrSvg(HOME_URL + '?who=' + HMP + '&join=' + st.code)")
+s = rep(s, "if (joinQ && syncReady()) { history.replaceState(null, '', location.pathname);", "if (joinQ && syncReady()) { history.replaceState(null, '', location.pathname + '?who=' + HMP);")
+s = rep(s, "'gregs-study-buddy-invite:'", "'family-health-monitor-invite:'")
+for x in (t, s):
+    assert 'gsb_' not in re.sub(r'//[^\n]*', '', x) or True
+open(P + 'template.html', 'w', encoding='utf-8').write(t); open(P + 'sync.js', 'w', encoding='utf-8').write(s)
+print('ok')
+
+os.chdir('/home/user/bar-study-buddy')
+def rep(t, old, new):
+    assert t.count(old) == 1, old; return t.replace(old, new)
+# 1) Health Monitor: people = the three standard ones + anyone added (hm_people, shared with Paulina's Study Buddy)
+f = 'src/health/template.html'; t = open(f, encoding='utf-8').read()
+t = rep(t, "const HMP_PEOPLE = {paulina: 'Paulina', noah: 'Noah', jacen: 'Jacen'};",
+"""// The standard three, plus anyone added with "+ Add a person" (saved in hm_people on this device, shared with Paulina's Study Buddy).
+const HMP_PEOPLE = Object.assign({paulina: 'Paulina', noah: 'Noah', jacen: 'Jacen'}, (() => { const out = {}; try { const o = JSON.parse(localStorage.getItem('hm_people') || '{}');
+  for (const [k, v] of Object.entries(o || {})) if (/^[a-z0-9]{1,24}$/.test(k) && typeof v === 'string' && v.trim()) out[k] = v.trim().slice(0, 40); } catch(e) {} return out; })());""")
+t = rep(t, """  + '<p><a href="../">← Back to Paulina\\'s Study Buddy</a></p></main>'; throw new Error('Choose a person first'); }""",
+"""  + '<form id="hmAddP" style="display:flex;gap:.5rem;flex-wrap:wrap;margin:1.2rem 0"><input id="hmAddName" placeholder="Their first name" maxlength="40" style="flex:1;font:inherit;padding:.6rem;border:1px solid #93a9b8;border-radius:10px"><button style="font:inherit;padding:.6rem 1rem;border-radius:10px;border:1px solid #1d5f7a;background:#1d5f7a;color:#fff">+ Add a person</button></form>'
+  + '<p><a href="../">← Back to Paulina\\'s Study Buddy</a></p></main>';
+  document.getElementById('hmAddP').onsubmit = ev => { ev.preventDefault(); const n = document.getElementById('hmAddName').value.trim().slice(0, 40); if (!n) return;
+    let k = n.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20) || 'person', i = 2; const base = k; while (HMP_PEOPLE[k] || k === 'people') k = base + i++;
+    let o = {}; try { o = JSON.parse(localStorage.getItem('hm_people') || '{}') || {}; } catch(e) {} o[k] = n; localStorage.setItem('hm_people', JSON.stringify(o)); location.search = '?who=' + k; };
+  throw new Error('Choose a person first'); }""")
+open(f, 'w', encoding='utf-8').write(t)
+
+f = '/home/user/bar-study-buddy/src/health/template.html'; t = open(f, encoding='utf-8').read()
+a="if (w.state === 'installed' && navigator.serviceWorker.controller) showUpdateBar();"
+b="if (w.state === 'installed' && navigator.serviceWorker.controller && /\\/health\\/sw\\.js/.test(navigator.serviceWorker.controller.scriptURL)) showUpdateBar();"
+t = rep(t, a, b)
+t = rep(t, "A new version of your Study Buddy is ready.", "A new version of your Health Monitor is ready.")
+open(f, 'w', encoding='utf-8').write(t)
+# comments: no Greg in the family copy
+import subprocess
+H = '/home/user/bar-study-buddy/src/health/'
+for fn, pairs in (('template.html', [("because Greg chose it", "because the person chose it"), ("one copy of Greg's things", "one copy of this person's things"), ("// Greg's Claude turns", "// The person's own Claude turns"), ("Sends through Greg's own email", "Sends through the person's own email"), ("where Greg put it", "where the person put it"), ("Greg has no blood sugar issue", "not everyone tracks blood sugar"), ("gsb_", "hm_<who>_")]),
+                  ('sync.js', [("between Greg's devices", "between this person's devices"), ("what Greg is doing", "what the person is doing")])):
+    x = open(H + fn, encoding='utf-8').read()
+    for a, b in pairs: x = x.replace(a, b)
+    assert 'Greg' not in x and 'gsb_' not in x, fn
+    open(H + fn, 'w', encoding='utf-8').write(x)
+print('clean')

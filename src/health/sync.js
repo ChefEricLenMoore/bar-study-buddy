@@ -6,7 +6,7 @@
 // (2) an AES-GCM key (PBKDF2). Firestore only ever stores ciphertext. Merging reuses the Restore logic.
 const SYNC_CFG = /*__SYNC__*/null;   // {projectId, apiKey}, filled in by build.py from firebase.json
 const SYNC_KEY = PFX + 'sync', B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-const NO_SYNC = k => k.startsWith(PFX) && /^(sync|tab|ctl|timer|look|sblook|hmnav|hmfold|hmcol|hmview|mail|duealert|photo_)/.test(k.slice(PFX.length));   // per-device keys that never sync
+const NO_SYNC = k => k.startsWith(PFX) && /^(sync|tab|ctl|timer|look|sblook|hmnav|hmfold|hmcol|hmview|mail|who|duealert|photo_)/.test(k.slice(PFX.length));   // per-device keys that never sync
 let syncDevicesSeen = {}, syncFails = 0, syncRetry = null, syncBusy = false, syncTimer = null, syncCrypto = null, syncLastSent = null;
 const syncCfg = () => { try { return JSON.parse(ls.get(SYNC_KEY) || 'null') } catch(e) { return null } };
 const syncReady = () => !!(SYNC_CFG && SYNC_CFG.projectId && SYNC_CFG.apiKey && window.crypto && crypto.subtle);
@@ -78,7 +78,7 @@ async function inviteOpen(){ inviteClose(); const cfg = syncCfg(); if (!cfg || !
     if (!ok) throw new Error('please try again');
     if (st.closed) { st.closed = false; invite = st; inviteClose(); return; }
     $('inviteCode').textContent = st.code.slice(0, 3) + ' ' + st.code.slice(3);
-    $('inviteQr').innerHTML = qrSvg(HOME_URL + '?who=' + WHO + '&join=' + st.code);
+    $('inviteQr').innerHTML = qrSvg(HOME_URL + '?who=' + HMP + '&join=' + st.code);
     st.timer = setTimeout(() => { if (invite === st) { inviteClose(); $('syncMsg').textContent = 'The Add a device code ran out. Tap + Add a device for a new one.'; } }, INVITE_MS);
     const tick = async () => { if (st.closed) return;
       try { const cur = await invGet(st.id), m = cur.msg;
@@ -150,7 +150,7 @@ async function syncRun(why){ const cfg = syncCfg(); if (!cfg || !syncReady() || 
     clearTimeout(syncRetry); if (navigator.onLine) syncRetry = setTimeout(() => syncRun('retry'), Math.min(30e3 * syncFails, 5 * 60e3)); }
   finally { syncBusy = false; } }
 function syncApply(){ // bring merged data into the running app without disturbing what the person is doing
-  try { const n = JSON.parse(ls.get(KEY) || '{}'); S = fill(n); } catch(e) {}
+  try { const n = JSON.parse(ls.get(KEY) || '{}'); S = fill(n); WHO_SPLIT = false; WHO_ACTIVE = ''; WHO_HID = {}; whoSplit(); } catch(e) {}
   header(); if (['today', 'study', 'projects', 'health'].includes(current)) render(current); remoteDrawTargets(); }
 function syncDrawDevices(devs){ const e = $('syncDevices'); if (!e) return; const me = (syncCfg() || {}).device;
   const list = Object.entries(devs || {}).sort((a, b) => (b[1].at || '') < (a[1].at || '') ? -1 : 1);
@@ -184,7 +184,7 @@ function syncInit(){ syncDraw();
   fromLink(); window.addEventListener('hashchange', fromLink);
   // A scanned "Add a device" QR opens ...?join=123456: fill in the code and ask the other device right away.
   const joinQ = new URLSearchParams(location.search).get('join');
-  if (joinQ && syncReady()) { history.replaceState(null, '', location.pathname + '?who=' + WHO); showTab('devices'); subShow('devices', 'link'); setTimeout(() => $('syncCard').scrollIntoView({behavior: 'smooth'}), 200);
+  if (joinQ && syncReady()) { history.replaceState(null, '', location.pathname + '?who=' + HMP); showTab('devices'); subShow('devices', 'link'); setTimeout(() => $('syncCard').scrollIntoView({behavior: 'smooth'}), 200);
     if (!syncCfg()) { $('joinCode').value = joinQ.replace(/\D/g, '').slice(0, 6); inviteUse(joinQ); } else $('syncMsg').textContent = 'This device already syncs with your devices.'; }
   if (syncCfg() && syncReady()) { syncRun('open'); syncSchedule(); }
   document.addEventListener('visibilitychange', () => { if (!syncCfg()) return; if (document.hidden) { if (JSON.stringify(syncLocal()) !== syncLastSent) syncRun('hide'); } else syncRun('show'); });

@@ -10,6 +10,11 @@
   page with the person's name), Settings with colour pickers, alert levels and glucose source (type in, Dexcom, Nightscout,
   Libre), meal photo and own description, calories and carbs from the built-in food list, Break it down with Claude,
   all my to-dos in one list, a tickable to-do report, blue borders by default, and each part in its own window when installed.
+- Also from Greg's 1.2.0 (2026-12-16): section windows tile side by side when installed on a computer; the name at the top
+  opens a menu (What's new, to-do report, settings and more); ◀ Back and ▶ Forward arrows; always opens on Today;
+  Settings › 🗂 What to track turns each topic and sub-item on or off for that person (blood pressure, heart rate, cuff
+  hookup, blood sugar, Dexcom, meals, photos and more).
+- `tools/port_from_greg.py` re-ports later Health Monitor changes from Greg's Study Buddy.
 - Send a review or suggestion opens the person's own email with the To line left blank.
 - The study app's service worker leaves the `health/` folder to the Health Monitor's own service worker.
 

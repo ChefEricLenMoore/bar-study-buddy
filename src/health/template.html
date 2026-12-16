@@ -18,7 +18,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Study Buddy">
 <title>Health Monitor</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d5f7a'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='white' font-family='Georgia' font-weight='bold'%3E%E2%9D%A4%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d5f7a'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='white' font-family='Georgia' font-weight='bold'%3EG%3C/text%3E%3C/svg%3E">
 <style>
 :root{--bg:#f3f7f9;--card:#fff;--text:#14232b;--muted:#53646d;--line:#b9d3e1;--brand:#1d5f7a;--brand-dark:#134a60;--brand-soft:#e3f0f5;
 --ok:#1e7a46;--ok-bg:#e5f4ea;--warn:#8a5a00;--warn-bg:#fff4dc;--bad:#b3261e;--bad-bg:#fde7e5;--radius:12px;--shadow:0 1px 3px rgba(10,40,60,.08);color-scheme:light}
@@ -49,6 +49,8 @@ body.hm .hm-bar{display:flex;align-items:flex-start;gap:8px;padding:8px 6px;back
 .hm-stack{display:flex;flex-direction:column;gap:3px}
 .hm-bar button.active{background:var(--brand);color:var(--on-brand,#fff);border-color:var(--brand)}
 html:not(.easy) .hm-bar button.active{color:#fff}@media (prefers-color-scheme:dark){html:not(.easy) .hm-bar button.active{color:#0b1a20}}
+.trk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 12px;align-items:start}.trk-group{border:1px solid var(--line);border-radius:8px;padding:2px 6px}.trk-sub{margin-left:1.4rem}.trk-sub input:disabled+span{opacity:.5}@media (max-width:800px){.trk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hm-people{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.hm-person{padding:4px 10px;font-size:.9em}.hm-person[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
 .hm-acct{position:relative}.hm-acct-menu{position:absolute;right:0;top:calc(100% + 4px);background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.2);padding:4px;z-index:60;min-width:240px;display:flex;flex-direction:column}
 .hm-acct-menu button{border:0;border-radius:6px;text-align:left;background:none;white-space:normal;font-weight:500}
 .hm-acct-menu button:hover{background:var(--brand-soft)}
@@ -94,9 +96,12 @@ details.hm-fold[open] > summary{margin-bottom:.5rem}
 @media print{body.hm .hm-bar,body.hm .hm-side,body.hm .hm-range{display:none!important}body.hm::after{display:none}body.hm main{margin:0!important;padding:0!important}}
 .winbar{display:flex;gap:.6rem;align-items:center;margin-top:.45rem;padding:.35rem 0 .55rem}.winbar b{flex:1;font-size:1.1rem;color:var(--brand)}
 body.solo .tabs,body.paged .tabs{display:none}
+.navarrows{display:inline-flex;gap:4px;align-self:center}.navarrows button{min-width:40px;padding:.35rem .5rem;font-size:1rem;line-height:1}.navarrows button:disabled{opacity:.35;cursor:default}
+.app-h1{margin:0;position:relative}.app-h1 button{font:inherit;border:0;background:none;padding:0;color:inherit;cursor:pointer;text-align:left}.app-h1 button:hover,.app-h1 button[aria-expanded=true]{color:var(--brand)}
+.brand .grow{position:relative}.app-menu{position:absolute;left:0;top:100%;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.2);padding:4px;min-width:260px;display:flex;flex-direction:column}.app-menu.hidden{display:none}.app-menu button{border:0;border-radius:6px;text-align:left;background:none;font-weight:500}.app-menu button:hover{background:var(--brand-soft)}
 .top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:.6rem 1.1rem 0;box-shadow:var(--shadow);padding-top:max(.6rem,env(safe-area-inset-top))}
 .brand{display:flex;gap:.75rem;align-items:center}
-.logo{width:42px;height:42px;border-radius:11px;background:var(--brand);color:#fff;display:grid;place-items:center;font:700 24px Georgia,serif;flex:none}
+.logo{width:42px;height:42px;border-radius:11px;background:var(--brand);color:#fff;display:grid;place-items:center;font:700 24px Georgia,serif;flex:none;border:0;padding:0;cursor:pointer}
 .brand p{margin:0;font-size:.85rem}.brand .grow{flex:1;min-width:0}
 .pill{border:1px solid var(--line);border-radius:99px;padding:.2rem .7rem;font-size:.85rem;background:var(--brand-soft);color:var(--brand-dark);font-weight:600;white-space:nowrap}
 .tabs{display:flex;gap:.15rem;margin-top:.45rem;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}
@@ -178,9 +183,21 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 <body>
 <header class="top">
   <div class="brand">
-    <div class="logo" aria-hidden="true">❤</div>
+    <span class="navarrows"><button type="button" data-nav="back" aria-label="Back">◀</button><button type="button" data-nav="fwd" aria-label="Forward">▶</button></span>
+    <button type="button" class="logo" id="appLogo" aria-label="Study Buddy menu">G</button>
     <div class="grow">
-      <h1 id="appTitle">Health Monitor</h1><a class="small" id="psbLink" href="../">📚 Paulina's Study Buddy</a>
+      <h1 class="app-h1"><button type="button" id="appMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="appMenu"><span id="appTitle">Health Monitor</span> <span aria-hidden="true">▾</span></button></h1><a class="small" id="psbLink" href="../">📚 Paulina's Study Buddy</a>
+      <div class="app-menu hidden" id="appMenu" role="menu">
+        <button type="button" role="menuitem" data-am="news">📰 What's new</button>
+        <button type="button" role="menuitem" data-am="today:report">🗓 My to-do report</button>
+        <button type="button" role="menuitem" data-am="projects:todos">✅ All my to-dos</button>
+        <button type="button" role="menuitem" data-am="study">📖 Study</button>
+        <button type="button" role="menuitem" data-am="health">🩺 Health Monitor</button>
+        <button type="button" role="menuitem" data-am="setup:look">⚙ Settings</button>
+        <button type="button" role="menuitem" data-am="setup:idea">💡 Send a review or suggestion</button>
+        <button type="button" role="menuitem" data-am="setup:backup">💾 Back up</button>
+        <button type="button" role="menuitem" data-am="setup:about">ℹ️ About and updates</button>
+      </div>
       <p class="muted" id="appSub">Study, projects, health and your devices, all in one place</p>
     </div>
     <span class="pill" id="hdrTimer" title="Study timer">⏱ Not studying</span>
@@ -346,6 +363,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
       <div class="row" style="justify-content:space-between"><h2 style="margin:0">⚙ Settings</h2><span class="msg" id="lookMsg"></span></div>
       <p class="small muted">Changes show right away and save by themselves. They are for the Health Monitor on <b>this device only</b>.</p>
       <div id="lookBox" class="stack"></div>
+      <div id="hmPeopleBox" class="stack"></div>
       <div class="row"><button id="lookReset">↺ Put the look back to the standard (blue)</button></div>
     </div>
     <!-- My week -->
@@ -356,9 +374,10 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     </div>
     <!-- Blood pressure -->
     <div class="card stack" data-part="bp">
-      <h2>🩺 Blood pressure</h2>
+      <h2 id="bpH">🩺 Blood pressure</h2>
       <p class="small muted">No machine at home? Ask for your numbers at the doctor's office and save them here.</p>
-      <div class="row"><input type="number" id="bpSys" placeholder="Top number" min="50" max="260" style="width:9rem" inputmode="numeric"><span>/</span><input type="number" id="bpDia" placeholder="Bottom number" min="30" max="180" style="width:9rem" inputmode="numeric"><input type="number" id="bpPulse" placeholder="Pulse" min="30" max="220" style="width:6rem" inputmode="numeric"></div>
+      <div class="row small trk-cuff hidden" id="cuffRow"><button id="cuffGet">📡 Get readings from my cuff</button><button id="cuffFileBtn2">📂 Bring in a file from my cuff's app</button><span class="msg" id="cuffMsg2"></span></div>
+      <div class="row"><span class="trk-sysdia row" style="gap:.4rem"><input type="number" id="bpSys" placeholder="Top number" min="50" max="260" style="width:9rem" inputmode="numeric"><span>/</span><input type="number" id="bpDia" placeholder="Bottom number" min="30" max="180" style="width:9rem" inputmode="numeric"></span><input type="number" id="bpPulse" class="trk-pulse" placeholder="Pulse" min="30" max="220" style="width:6rem" inputmode="numeric"></div>
       <div class="row"><label>Where? <select id="bpWhere"><option>At the doctor</option><option>At home</option><option>At a pharmacy</option><option>Other</option></select></label><input type="datetime-local" id="bpAt"></div>
       <div class="row"><input type="text" id="bpNote" placeholder="Note (optional)" style="flex:1;min-width:8rem"><button class="primary" id="bpAdd">Save</button></div>
       <span class="msg" id="bpMsg"></span>
@@ -393,11 +412,11 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     <div class="card stack" data-part="meals">
       <h2>🍽️ Meals</h2>
       <div class="row"><select id="mealSlot"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option><option>Drink</option></select><input type="text" id="mealWhat" placeholder="What did you eat?" style="flex:1;min-width:12rem"></div>
-      <div class="row"><label class="btn" for="mealPhoto" style="cursor:pointer">📷 Take or add a photo</label><input type="file" id="mealPhoto" accept="image/*" capture="environment" class="hidden">
+      <div class="row"><label class="btn trk-photo" for="mealPhoto" style="cursor:pointer">📷 Take or add a photo</label><input type="file" id="mealPhoto" accept="image/*" capture="environment" class="hidden">
         <span id="mealPhotoShow" class="hidden"><img id="mealPhotoImg" alt="Meal photo" class="mealpic"> <button class="link" id="mealPhotoX">Remove photo</button></span></div>
       <textarea id="mealDesc" rows="2" placeholder="Describe it in your own words (for example: a big plate of spaghetti with meat sauce and garlic bread)"></textarea>
-      <div id="mealEst" class="small"></div>
-      <details id="mealAi"><summary><b>🤖 Break it down with Claude</b> <span class="small muted">(free: your own Claude app)</span></summary>
+      <div id="mealEst" class="small trk-est"></div>
+      <details id="mealAi" class="trk-ai"><summary><b>🤖 Break it down with Claude</b> <span class="small muted">(free: your own Claude app)</span></summary>
         <ol class="small"><li>Press <b>📋 Copy the question</b>.</li><li>Open your Claude app, add the meal photo, paste the question and send it.</li><li>Copy Claude's whole answer and paste it below. The foods, carbs and calories fill in by themselves.</li></ol>
         <div class="row"><button id="mealAiCopy">📋 Copy the question</button><span class="msg" id="mealAiMsg"></span></div>
         <textarea id="mealAiText" rows="4" placeholder="Paste Claude's answer here"></textarea>
@@ -648,16 +667,16 @@ const IDEA_TO = '/*__IDEA_TO__*/';
 // Each person has their own Health Monitor: ?who=paulina, ?who=noah or ?who=jacen. Every saved key starts with
 // hm_<who>_, so one person's data, settings, photos and device link never mix with another's (or with Paulina's study data).
 // The standard three, plus anyone added with "+ Add a person" (saved in hm_people on this device, shared with Paulina's Study Buddy).
-const PEOPLE = Object.assign({paulina: 'Paulina', noah: 'Noah', jacen: 'Jacen'}, (() => { const out = {}; try { const o = JSON.parse(localStorage.getItem('hm_people') || '{}');
+const HMP_PEOPLE = Object.assign({paulina: 'Paulina', noah: 'Noah', jacen: 'Jacen'}, (() => { const out = {}; try { const o = JSON.parse(localStorage.getItem('hm_people') || '{}');
   for (const [k, v] of Object.entries(o || {})) if (/^[a-z0-9]{1,24}$/.test(k) && typeof v === 'string' && v.trim()) out[k] = v.trim().slice(0, 40); } catch(e) {} return out; })());
-const WHO = (() => { const w = String(new URLSearchParams(location.search).get('who') || '').toLowerCase(); return PEOPLE[w] ? w : ''; })();
-const WHO_NAME = PEOPLE[WHO] || '', PFX = 'hm_' + WHO + '_';
-if (!WHO) { document.title = 'Health Monitor'; document.body.innerHTML = '<main style="max-width:560px;margin:3rem auto;padding:1rem;font:18px system-ui,sans-serif"><h1>Health Monitor</h1><p>Whose Health Monitor?</p>'
-  + Object.entries(PEOPLE).map(([k, n]) => `<p><a href="?who=${k}" style="display:block;padding:.9rem 1rem;border:2px solid #1d5f7a;border-radius:12px;color:#1d5f7a;font-weight:600;text-decoration:none">❤️ Health Monitor for ${n}</a></p>`).join('')
+const HMP = (() => { const w = String(new URLSearchParams(location.search).get('who') || '').toLowerCase(); return HMP_PEOPLE[w] ? w : ''; })();
+const HMP_NAME = HMP_PEOPLE[HMP] || '', PFX = 'hm_' + HMP + '_';
+if (!HMP) { document.title = 'Health Monitor'; document.body.innerHTML = '<main style="max-width:560px;margin:3rem auto;padding:1rem;font:18px system-ui,sans-serif"><h1>Health Monitor</h1><p>Whose Health Monitor?</p>'
+  + Object.entries(HMP_PEOPLE).map(([k, n]) => `<p><a href="?who=${k}" style="display:block;padding:.9rem 1rem;border:2px solid #1d5f7a;border-radius:12px;color:#1d5f7a;font-weight:600;text-decoration:none">❤️ Health Monitor for ${n}</a></p>`).join('')
   + '<form id="hmAddP" style="display:flex;gap:.5rem;flex-wrap:wrap;margin:1.2rem 0"><input id="hmAddName" placeholder="Their first name" maxlength="40" style="flex:1;font:inherit;padding:.6rem;border:1px solid #93a9b8;border-radius:10px"><button style="font:inherit;padding:.6rem 1rem;border-radius:10px;border:1px solid #1d5f7a;background:#1d5f7a;color:#fff">+ Add a person</button></form>'
   + '<p><a href="../">← Back to Paulina\'s Study Buddy</a></p></main>';
   document.getElementById('hmAddP').onsubmit = ev => { ev.preventDefault(); const n = document.getElementById('hmAddName').value.trim().slice(0, 40); if (!n) return;
-    let k = n.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20) || 'person', i = 2; const base = k; while (PEOPLE[k] || k === 'people') k = base + i++;
+    let k = n.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20) || 'person', i = 2; const base = k; while (HMP_PEOPLE[k] || k === 'people') k = base + i++;
     let o = {}; try { o = JSON.parse(localStorage.getItem('hm_people') || '{}') || {}; } catch(e) {} o[k] = n; localStorage.setItem('hm_people', JSON.stringify(o)); location.search = '?who=' + k; };
   throw new Error('Choose a person first'); }   // where "Send a review or suggestion" goes (filled in by build.py)
 
@@ -674,11 +693,11 @@ const fmtMin = m => { m = Math.round(m); return m < 60 ? m + ' min' : Math.floor
 const fmtWhen = iso => new Date(iso).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', hour12: HOUR12(), minute: '2-digit'});
 const KEY = PFX + 'state';
 // Lists are arrays of objects with an id and an "at" time, so two devices can be combined item by item.
-const LISTS = ['projects', 'classes', 'dues', 'cards', 'sessions', 'bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms', 'ideas'];
-const DEFAULT = () => { const o = {v: 1, profile: {name: WHO_NAME, easy: false, welcomed: false, at: null}, gone: {}, updated: null}; LISTS.forEach(k => o[k] = []); return o; };
+const LISTS = ['projects', 'classes', 'dues', 'cards', 'sessions', 'bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms', 'ideas', 'people'];
+const DEFAULT = () => { const o = {v: 1, profile: {name: HMP_NAME, easy: false, welcomed: false, at: null}, gone: {}, updated: null}; LISTS.forEach(k => o[k] = []); return o; };
 function fill(n){ const d = DEFAULT(), o = Object.assign(d, n || {}); o.profile = Object.assign(DEFAULT().profile, (n || {}).profile || {}); LISTS.forEach(k => { if (!Array.isArray(o[k])) o[k] = []; }); o.gone = o.gone || {}; return o; }
 let S; try { S = fill(JSON.parse(ls.get(KEY) || '{}')); } catch(e) { S = DEFAULT(); }
-function save(){ S.updated = now(); ls.set(KEY, JSON.stringify(S)); }
+function save(){ S.updated = now(); ls.set(KEY, stateJSON()); }
 function touch(o){ o.at = now(); return o; }
 function remove(list, id){ if (list === 'meals') ls.del(PFX + 'photo_' + id); S[list] = S[list].filter(x => x.id !== id); S.gone[id] = now(); save(); }
 // Combine two copies: newest version of each item wins; deleted items stay deleted.
@@ -693,10 +712,10 @@ function mergeState(a, b){ a = fill(a); b = fill(b); const out = fill(JSON.parse
 // Like Health Monitor's Settings › Look and feel: mode, colour pickers for buttons, borders, boxes, page and top bar,
 // box style, page width, text size, font, colour-blind friendly, plus time format, start page and alert levels.
 // Saved in hm_<who>_look on this device only (never synced). Blue is the standard look for every fresh install.
-const LOOK_KEY = PFX + 'look';
+let LOOK_KEY = PFX + 'look'; // PFX + 'look:<id>' while someone else is shown in the Health Monitor
 const LOOK_STD = {theme: 'system', accent: '', border: '', box: '', page: '', top: '', boxBorder: 'thin', shadow: 'soft', corners: 'rounded', density: 'roomy',
   side: '', width: 'normal', textSize: 'normal', font: 'system', cb: false, time: '12h', start: 'last', gluLow: 70, gluHigh: 180, bpSys: 140, bpDia: 90,
-  range: 30, hmStart: 'main', cgm: 'none', nsUrl: '', nsToken: ''};
+  range: 30, hmStart: 'main', cgm: 'none', cuff: 'none', nsUrl: '', nsToken: ''};
 const ACCENTS = [['#1d5f7a', 'Study Buddy blue (standard)'], ['#2563eb', 'Bright blue'], ['#047857', 'Green'], ['#6d28d9', 'Purple'], ['#c2410c', 'Orange'], ['#be185d', 'Pink'], ['#0f766e', 'Teal'], ['#b91c1c', 'Red'], ['#475569', 'Gray']];
 // The same colour families as Health Monitor: Light, Pastel and Dark of each.
 const FAMILIES = [['Red', '#fee2e2', '#fca5a5', '#b91c1c'], ['Orange', '#ffedd5', '#fdba74', '#c2410c'], ['Yellow', '#fef9c3', '#fde047', '#b8860b'], ['Cream', '#fdf8ec', '#f3e5c0', '#6b5a3a'],
@@ -705,6 +724,78 @@ const FAMILIES = [['Red', '#fee2e2', '#fca5a5', '#b91c1c'], ['Orange', '#ffedd5'
 const BG_COLOURS = [['#ffffff', 'White'], ...FAMILIES.flatMap(([n, l, p, d]) => [[l, 'Light ' + n.toLowerCase()], [p, 'Pastel ' + n.toLowerCase()], [d, 'Dark ' + n.toLowerCase()]]), ['#262626', 'Charcoal'], ['#000000', 'Black']];
 const BORDER_COLOURS = [['#b9d3e1', 'Soft blue'], ['#1d5f7a', 'Study Buddy blue'], ['#2563eb', 'Bright blue'], ['#93c5fd', 'Pastel blue'], ...FAMILIES.filter(f => f[0] !== 'Blue').map(([n, , p, d]) => [d, n]), ['#000000', 'Black']];
 let LOOK = (() => { try { return Object.assign({}, LOOK_STD, JSON.parse(ls.get(LOOK_KEY) || '{}')); } catch(e) { return Object.assign({}, LOOK_STD); } })();
+// ===================== PEOPLE IN THE HEALTH MONITOR (Eric 2026-12-16: "maybe an add a user") =====================
+// The Health Monitor can keep health logs for more than one person (a brother, a parent...). Each person has their own
+// button, name, date of birth, levels and look, and their own readings. Study Buddy itself stays the main user's.
+// How it works: every health item carries `who` (empty = the main user). While someone else is shown in the Health
+// Monitor, S holds only that person's items and S.profile is that person's record; the rest wait in WHO_HID and
+// save() puts them all back together, so sync and backups always see everything.
+const HM_LISTS = ['bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms'];
+let WHO = ls.get(PFX + 'who') || '', WHO_SPLIT = false, WHO_ACTIVE = '', WHO_ME = null, WHO_HID = {};
+// What to track, per person (Eric 2026-12-16: not everyone tracks blood sugar). Kept in that person's profile, so it syncs.
+// Every topic can be turned on or off for each person (Eric 2026-12-16). Off only hides it; saved data is kept.
+// [key, icon, label, parent]: a sub-item is off whenever its main topic is off
+const TRK = [['week', '📊', 'Trends'], ['bp', '❤', 'Blood pressure and heart rate'], ['sysdia', '🩺', 'Top and bottom numbers', 'bp'], ['pulse', '♥', 'Heart rate (pulse)', 'bp'], ['cuff', '📡', 'Blood pressure cuff hookup', 'bp'], ['glu', '🩸', 'Blood sugar'], ['ins', '💉', 'Insulin', 'glu'], ['cgm', '📡', 'Sensor hookup (Dexcom and others)', 'glu'],
+  ['meds', '💊', 'Medicines'], ['meals', '🍽', 'Meals'], ['photo', '📷', 'Meal photos', 'meals'], ['est', '🔢', 'Calorie and carb estimates', 'meals'], ['ai', '🤖', 'Break it down with Claude', 'meals'], ['mealplan', '📅', 'Meal plan', 'meals'], ['wt', '⚖', 'Weight'], ['wtplan', '🎯', 'Weight plan', 'wt'],
+  ['move', '🏃', 'Exercise'], ['chair', '🪑', 'Chair routine', 'move'], ['appts', '📅', 'Appointments'], ['team', '👩‍⚕️', 'Physicians'], ['questions', '❓', 'Doctor questions', 'team'],
+  ['card', '🚑', 'Health card'], ['labs', '🧪', 'Labs and A1C'], ['sym', '📝', 'Symptoms and notes']];
+// which topic each page part, section heading and menu item belongs to
+const TRK_PART = {week: 'week', bp: 'bp', glu: 'glu', meds: 'meds', meals: 'meals', wt: 'wt', move: 'move', appts: 'appts', team: 'team'};
+const TRK_ANCHOR = {hmIns: 'ins', hmMealPlan: 'mealplan', hmWtPlan: 'wtplan', hmChair: 'chair', hmQH: 'questions', hmLabs: 'labs', hmSym: 'sym'};
+const TRK_VIEW = {appointments: 'appts', doctors: 'team'};
+function trkSet(k){ return ((S.profile || {}).track || {})[k] !== false; }
+function trk(k){ const d = TRK.find(x => x[0] === k); return trkSet(k) && (!d || !d[3] || trkSet(d[3])); }
+function trkOk(x){ const k = x.a ? (TRK_PART[x.a] || TRK_ANCHOR[x.a] || (x.a === 'me' ? 'card' : '')) : TRK_VIEW[x.v];
+  return !k || trk(k); }
+let trkMarked = false;
+function trkMark(){ if (trkMarked) return; trkMarked = true; const box = $('tab-health');
+  Object.entries(TRK_PART).forEach(([pt, k]) => { const c = box.querySelector(`.parts > [data-part="${pt}"]`); if (c) c.dataset.trk = k; });
+  const chunk = (el, k) => { if (!el) return; if (el.tagName === 'DETAILS') { el.dataset.trk = k; return; } el.dataset.trk = k;
+    for (let n = el.nextElementSibling; n && !/^(H2|H3|DETAILS)$/.test(n.tagName); n = n.nextElementSibling) n.dataset.trk = k; };
+  Object.entries(TRK_ANCHOR).forEach(([id, k]) => chunk($(id), k));
+  const me = box.querySelector('.parts > [data-part="me"]'); if (me) for (const n of me.children) { if (n.id === 'hmLabs') break; n.dataset.trk = 'card'; } }
+function trkApply(){ trkMark(); const off = TRK.filter(([k]) => !trk(k)).map(([k]) => k); let st = $('trkStyle');
+  if (!st) { st = document.createElement('style'); st.id = 'trkStyle'; document.head.appendChild(st); }
+  st.textContent = off.map(k => `#tab-health [data-trk="${k}"],.trk-${k},#tab-health .subnav [data-part="${k}"]`).join(',') + (off.length ? '{display:none!important}' : '') + (off.includes('cgm') ? '[data-fold=cgm]{display:none!important}' : '') + (off.includes('cuff') ? '[data-fold=cuff]{display:none!important}' : '');
+  document.body.classList.toggle('no-glu', off.includes('glu')); document.body.classList.toggle('no-bp', off.includes('bp')); }
+function trkReport(html){ const T = [['Blood pressure', 'bp'], ['Blood sugar', 'glu'], ['Insulin', 'ins'], ['Medicines', 'meds'], ['Weight', 'wt'], ['Exercise', 'move'], ['Meals', 'meals'], ['Lab results', 'labs'], ['Symptoms', 'sym'], ['Health card', 'card']];
+  return html.split(/(?=<h3>)/).filter(s => { const m = T.find(([lbl]) => s.startsWith('<h3>' + lbl)); return !m || trk(m[1]); }).join(''); }
+function whoMe(){ return WHO_ACTIVE ? WHO_ME : S.profile; }
+function whoJoin(){ if (!WHO_SPLIT) return;
+  HM_LISTS.forEach(L => { if (WHO_ACTIVE) S[L].forEach(x => { if (!x.who) x.who = WHO_ACTIVE; }); S[L] = S[L].concat(WHO_HID[L] || []); });
+  if (WHO_ACTIVE) S.profile = WHO_ME; WHO_SPLIT = false; WHO_ACTIVE = ''; WHO_HID = {}; }
+function whoSplit(){ whoJoin();
+  const inHm = typeof current !== 'undefined' && current === 'health', id = inHm && S.people.some(p => p.id === WHO) ? WHO : '';
+  if (inHm && S.people.length) { WHO_SPLIT = true; HM_LISTS.forEach(L => { WHO_HID[L] = S[L].filter(x => (x.who || '') !== id); S[L] = S[L].filter(x => (x.who || '') === id); }); }
+  if (id) { WHO_ME = S.profile; S.profile = S.people.find(p => p.id === id); WHO_ACTIVE = id; }
+  const key = id ? PFX + 'look:' + id : PFX + 'look';
+  if (key !== LOOK_KEY) { LOOK_KEY = key; try { LOOK = Object.assign({}, LOOK_STD, JSON.parse(ls.get(LOOK_KEY) || '{}')); } catch(e) { LOOK = Object.assign({}, LOOK_STD); } applyLook(); } }
+function stateJSON(){ if (!WHO_SPLIT) return JSON.stringify(S);
+  const o = Object.assign({}, S, WHO_ACTIVE ? {profile: WHO_ME} : {});
+  HM_LISTS.forEach(L => { if (WHO_ACTIVE) S[L].forEach(x => { if (!x.who) x.who = WHO_ACTIVE; }); o[L] = S[L].concat(WHO_HID[L] || []); });
+  return JSON.stringify(o); }
+function whoPick(id){ WHO = id || ''; ls.set(PFX + 'who', WHO); whoSplit(); header(); render(current); if (current === 'health') hmGo('today'); }
+function whoAdd(name){ name = String(name || '').trim().slice(0, 40); if (!name) return;
+  const p = touch({id: uid(), name, dob: ''}); S.people.push(p); save(); whoPick(p.id); }
+function whoRemove(id){ const p = S.people.find(x => x.id === id); if (!p) return;
+  const was = WHO; whoJoin(); // work on everyone's items
+  HM_LISTS.forEach(L => { S[L].filter(x => x.who === id).forEach(x => { S.gone[x.id] = now(); if (L === 'meals') ls.del(PFX + 'photo_' + x.id); }); S[L] = S[L].filter(x => x.who !== id); });
+  S.people = S.people.filter(x => x.id !== id); S.gone[id] = now(); ls.del(PFX + 'look:' + id); save();
+  WHO = was === id ? '' : was; ls.set(PFX + 'who', WHO); whoSplit(); header(); render(current); }
+function whoButtons(){ const me = whoMe(), all = [{id: '', name: me.name || HMP_NAME}, ...S.people];
+  return all.map(p => `<button type="button" class="hm-person" data-who="${esc(p.id)}" aria-pressed="${(WHO_ACTIVE || '') === p.id}">👤 ${esc(p.name || 'Someone')}</button>`).join(''); }
+function renderPeople(){ const box = $('hmPeopleBox'); if (!box) return;
+  box.innerHTML = `<details class="hm-fold" open><summary>👥 People in this Health Monitor</summary><div class="stack">
+    <p class="small muted">Keep a separate health log for someone else, like a brother or a parent. Each person gets their own button at the top, their own readings, and their own settings. Their logs sync with your other devices like yours do.</p>
+    <div class="row">${whoButtons()}</div>
+    ${S.people.length ? `<ul style="list-style:none;padding:0;margin:0">${S.people.map(p => `<li class="row"><b>${esc(p.name)}</b><button type="button" data-whodel="${esc(p.id)}">🗑 Remove ${esc(p.name)} and their logs</button></li>`).join('')}</ul>` : ''}
+    <div class="row"><label>Add a person<br><input type="text" id="whoNew" maxlength="40" placeholder="Their name"></label><button type="button" class="primary" id="whoNewGo">➕ Add a person</button></div>
+    <p class="small muted">To change someone's name or date of birth, pick their button, then use "You, levels and display" above.</p></div></details>`;
+  box.querySelectorAll('[data-who]').forEach(b => b.onclick = () => whoPick(b.dataset.who));
+  box.querySelectorAll('[data-whodel]').forEach(b => b.onclick = () => { const p = S.people.find(x => x.id === b.dataset.whodel);
+    if (p && confirm('Remove ' + p.name + ' and all of their health logs from this Health Monitor? This also removes them from your linked devices.')) whoRemove(p.id); });
+  $('whoNewGo').onclick = () => whoAdd($('whoNew').value);
+  $('whoNew').onkeydown = e => { if (e.key === 'Enter') whoAdd($('whoNew').value); }; }
 const HOUR12 = () => LOOK.time !== '24h';
 const isHex = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
 const lumOf = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
@@ -749,7 +840,7 @@ let SBLOOK = (() => { try { return Object.assign({}, SB_STD, JSON.parse(ls.get(S
 function applyLook(){ let el = document.getElementById('lookCss'); if (!el) { el = document.createElement('style'); el.id = 'lookCss'; document.head.appendChild(el); }
   el.textContent = lookCss(LOOK, 'body.hm') + lookCss(SBLOOK, 'body:not(.hm)'); }
 applyLook(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyLook);
-function lookSet(k, v){ LOOK[k] = v; const keep = {}; for (const [kk, vv] of Object.entries(LOOK)) if (vv !== LOOK_STD[kk]) keep[kk] = vv; ls.set(LOOK_KEY, JSON.stringify(keep)); applyLook(); renderLook(); flashMsg('lookMsg', '✔ Saved on this device'); if (['time', 'gluLow', 'gluHigh', 'bpSys', 'bpDia', 'range'].includes(k)) render(current); else if (current === 'health') hmRender(); }
+function lookSet(k, v){ LOOK[k] = v; const keep = {}; for (const [kk, vv] of Object.entries(LOOK)) if (vv !== LOOK_STD[kk]) keep[kk] = vv; ls.set(LOOK_KEY, JSON.stringify(keep)); applyLook(); renderLook(); flashMsg('lookMsg', '✔ Saved on this device'); if (['time', 'gluLow', 'gluHigh', 'bpSys', 'bpDia', 'range', 'cuff'].includes(k)) render(current); else if (current === 'health') hmRender(); }
 function lookKit(L){ const same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
   const seg = (k, opts) => `<div class="seg" role="group">${opts.map(([v, n]) => `<button type="button" data-lk="${k}" data-v="${esc(v)}" aria-pressed="${String(L[k]) === String(v)}">${n}</button>`).join('')}</div>`;
   const grp = (title, inner) => `<div class="lookgrp"><b>${title}</b>${inner}</div>`;
@@ -788,15 +879,27 @@ function renderLook(){ const box = $('lookBox'); if (!box) return; const L = LOO
   const fold = (id, title, inner) => `<details class="hm-fold" data-fold="${id}" ${openF[id] === false ? '' : 'open'}><summary>${title}</summary><div class="stack">${inner}</div></details>`;
   const {seg, grp, picker, num} = lookKit(L);
   const p = S.profile;
-  box.innerHTML = fold('you', '👤 You, levels and display',
+  box.innerHTML = fold('topics', '🗂 What to track for ' + esc(p.name || HMP_NAME),
+      `<p class="small muted">Tick what this person uses. Anything unticked is hidden from the menus, Today, trends and the doctor report. Nothing saved is deleted, so you can turn it back on any time.</p>
+       <div class="trk-grid">${TRK.filter(x => !x[3]).map(([k, ic, lbl]) => `<div class="trk-group"><label class="chk"><input type="checkbox" data-trkk="${k}" ${trkSet(k) ? 'checked' : ''}> <span><b>${ic} ${esc(lbl)}</b></span></label>${TRK.filter(x => x[3] === k).map(([c, ci, cl]) => `<label class="chk trk-sub"><input type="checkbox" data-trkk="${c}" ${trk(c) ? 'checked' : ''} ${trkSet(k) ? '' : 'disabled'}> <span>${ci} ${esc(cl)}</span></label>`).join('')}</div>`).join('')}</div>`) +
+    fold('you', '👤 You, levels and display',
       `<div class="row"><label>Name shown at the top<br><input type="text" id="hmSetName" maxlength="40" value="${esc(p.name || '')}"></label>
        <label>Date of birth (shown under your name)<br><input type="date" id="hmSetDob" min="1900-01-01" max="${today()}" value="${esc(p.dob || '')}"></label></div>
-       ${grp('Blood sugar levels', `<div class="row">${num('gluLow', 'Low below', 'mg/dL')}${num('gluHigh', 'High above', 'mg/dL')}</div>`)}
-       ${grp('Blood pressure alert', `<div class="row">${num('bpSys', 'Top number at or above', '')}${num('bpDia', 'or bottom at or above', '')}</div><span class="small muted">Ask your doctor what your numbers should be.</span>`)}
+       <div class="trk-glu">${grp('Blood sugar levels', `<div class="row">${num('gluLow', 'Low below', 'mg/dL')}${num('gluHigh', 'High above', 'mg/dL')}</div>`)}</div>
+       <div class="trk-bp">${grp('Blood pressure alert', `<div class="row">${num('bpSys', 'Top number at or above', '')}${num('bpDia', 'or bottom at or above', '')}</div><span class="small muted">Ask your doctor what your numbers should be.</span>`)}</div>
        ${grp('Default date range', seg('range', [[7, '7 days'], [14, '14 days'], [30, '30 days'], [90, '90 days']]))}
-       ${grp('Open the Health Monitor on', seg('hmStart', [['main', '🏠 Home'], ['today', '☀ Today'], ['last', 'Where I left off']]))}
-       ${grp('Open Study Buddy on', seg('start', [['today', '🏠 Today'], ['last', 'Where I left off']]))}
        ${grp('Time format', seg('time', [['12h', '12-hour (2:30 PM)'], ['24h', '24-hour (14:30)']]))}`) +
+    fold('cuff', '📡 Blood pressure cuff',
+      `${grp('Where your blood pressure numbers come from', seg('cuff', [['none', '✍ I type them in'], ['bt', 'A Bluetooth cuff'], ['file', "A file from my cuff's app"]]))}
+       <div class="${L.cuff === 'bt' ? '' : 'hidden'} stack small">
+         <p><b>Bluetooth cuff:</b> many home cuffs (Omron, Withings, A&amp;D and others) can send readings straight here. Take your reading, then press <b>📡 Get readings from my cuff</b> on the Blood pressure page and pick your cuff from the list. The cuff sends the readings it has saved.</p>
+         <p class="muted">This works in Chrome or Edge on a computer or an Android phone. iPhones and iPads don't allow it, so use your cuff's app and bring in its file instead. If your cuff isn't in the list, it may only talk to its own app: use the file option.</p>
+         <div class="row"><button class="primary" id="cuffTest">📡 Get readings from my cuff now</button></div></div>
+       <div class="${L.cuff === 'file' ? '' : 'hidden'} stack small">
+         <p><b>File:</b> in your cuff's app (for example OMRON connect or Withings Health Mate), choose <b>Export</b> or <b>Share</b> and save the CSV file. Bring it in here. Readings are added without doubles.</p></div>
+       <div class="${L.cuff === 'none' ? 'hidden' : ''} row small"><button id="cuffFileBtn">📂 Bring in a file from my cuff's app</button><input type="file" id="cuffFile" accept=".csv,text/csv" class="hidden"></div>
+       <span class="msg" id="cuffMsg"></span>
+       <p class="small muted">Set up separately for each person and each device. Nothing here signs in to anyone else's account.</p>`) +
     fold('cgm', '🩸 Glucose source (Dexcom and other sensors)',
       `${grp('Where your blood sugar numbers come from', seg('cgm', [['none', '✍ I type them in'], ['dexcom', 'Dexcom'], ['nightscout', 'Nightscout'], ['file', 'A file (Dexcom Clarity or Libre)']]))}
        <div class="${L.cgm === 'dexcom' ? '' : 'hidden'} stack small">
@@ -816,9 +919,12 @@ function renderLook(){ const box = $('lookBox'); if (!box) return; const L = LOO
        <div class="row"><button id="hmEditGo">✎ Edit layout</button><button id="hmNavStd">↺ Put the menus back to the standard</button></div>`);
   box.querySelectorAll('details.hm-fold').forEach(d => d.addEventListener('toggle', () => { openF[d.dataset.fold] = d.open; ls.set(PFX + 'hmfold', JSON.stringify(openF)); }));
   bindLook(box, lookSet);
-  $('hmSetName').onchange = () => { S.profile.name = $('hmSetName').value.trim() || WHO_NAME; touch(S.profile); save(); header(); hmRender(); flashMsg('lookMsg', '✔ Saved'); };
+  $('hmSetName').onchange = () => { S.profile.name = $('hmSetName').value.trim() || HMP_NAME; touch(S.profile); save(); header(); hmRender(); flashMsg('lookMsg', '✔ Saved'); };
+  box.querySelectorAll('[data-trkk]').forEach(c => c.onchange = () => { S.profile.track = Object.assign({}, S.profile.track || {}, {[c.dataset.trkk]: c.checked}); touch(S.profile); save(); hmRender(); renderHealth(); renderLook(); flashMsg('lookMsg', '✔ Saved'); });
   $('hmSetDob').onchange = () => { S.profile.dob = $('hmSetDob').value; touch(S.profile); save(); hmRender(); flashMsg('lookMsg', '✔ Saved'); };
   $('cgmFileBtn').onclick = () => $('cgmFile').click();
+  $('cuffFileBtn').onclick = () => $('cuffFile').click(); $('cuffFile').onchange = e => cuffFromFile(e.target.files[0], 'cuffMsg');
+  $('cuffTest').onclick = () => cuffBluetooth('cuffMsg');
   $('cgmFile').onchange = e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { try { const n = cgmAdd(parseGlucoseCsv(rd.result), 'file'); flashMsg('cgmMsg', '✔ Added ' + n + ' new readings to Blood sugar.'); } catch(x) { flashMsg('cgmMsg', x.message, true); } }; rd.readAsText(f); e.target.value = ''; };
   if ($('cgmFetch')) $('cgmFetch').onclick = () => nsFetch(true);
   $('hmEditGo').onclick = () => { hmNav.edit = true; hmGo(hmView === 'settings' ? 'main' : hmView); };
@@ -829,6 +935,34 @@ function splitCsvLine(line){ const out = []; let cur = '', q = false; for (let i
   out.push(cur); return out.map(s => s.trim()); }
 function parseCgmTime(s){ if (!s) return null; const m = /^(\d{1,2})-(\d{1,2})-(\d{4})\s+(\d{1,2}):(\d{2})(?:\s*([AP]M))?/i.exec(s);
   if (m) { let h = +m[4]; if (m[6]) { h %= 12; if (/p/i.test(m[6])) h += 12; } return new Date(+m[3], +m[1] - 1, +m[2], h, +m[5]); } const d = new Date(s); return isNaN(d) ? null : d; }
+// ---- Blood pressure cuff: Bluetooth (standard Blood Pressure service) or a CSV file from the cuff's app ----
+function bpAddMany(rows, src){ const have = new Set(S.bp.map(r => String(r.when).slice(0, 16))); let n = 0;
+  rows.forEach(r => { const k = r.when.slice(0, 16); if (have.has(k)) return; have.add(k); S.bp.push(touch({id: uid(), when: r.when, sys: r.sys || null, dia: r.dia || null, pulse: r.pulse || null, where: 'At home', note: '', src})); n++; });
+  if (n) { save(); renderHealth(); } return n; }
+function parseBpCsv(text){ const lines = String(text).replace(/^﻿/, '').split(/\r?\n/).filter(l => l.trim());
+  const hi = lines.findIndex(l => /sys/i.test(l) && /dia/i.test(l)); if (hi < 0) throw new Error('Could not find the top and bottom number columns in this file.');
+  const head = splitCsvLine(lines[hi]).map(h => h.toLowerCase()), col = re => head.findIndex(h => re.test(h));
+  const cS = col(/sys/), cD = col(/dia/), cP = col(/pulse|heart|bpm/), cDT = col(/date.?time|timestamp|measured/), cDa = col(/^date|date$/), cT = col(/^time|time$/);
+  const out = []; for (const line of lines.slice(hi + 1)) { const c = splitCsvLine(line), s = parseFloat(c[cS]), d = parseFloat(c[cD]), p = cP >= 0 ? parseFloat(c[cP]) : 0;
+    const raw = cDT >= 0 ? c[cDT] : [c[cDa], cT >= 0 && cT !== cDa ? c[cT] : ''].filter(Boolean).join(' '), at = parseCgmTime(raw);
+    if (at && s >= 50 && s <= 260 && d >= 30 && d < s) out.push({when: at.toISOString(), sys: Math.round(s), dia: Math.round(d), pulse: p >= 30 && p <= 220 ? Math.round(p) : null}); }
+  if (!out.length) throw new Error('No readings found in this file.'); return out; }
+function cuffFromFile(f, msg){ if (!f) return; const rd = new FileReader(); rd.onload = () => { try { const n = bpAddMany(parseBpCsv(rd.result), 'file'); flashMsg(msg, '✔ Added ' + n + ' new reading' + (n === 1 ? '' : 's') + '.'); } catch(e) { flashMsg(msg, e.message, true); } }; rd.readAsText(f); }
+const sfloat = (dv, o) => { const v = dv.getUint16(o, true); let m = v & 0x0FFF; const e = v >> 12; if (m >= 0x0800) m -= 0x1000; return m * Math.pow(10, e >= 8 ? e - 16 : e); };
+function parseBpMeasure(dv){ const f = dv.getUint8(0); let o = 1; const kpa = f & 1, sys = sfloat(dv, o), dia = sfloat(dv, o + 2); o += 6; let when = new Date();
+  if (f & 2) { const y = dv.getUint16(o, true); if (y > 2000) when = new Date(y, dv.getUint8(o + 2) - 1, dv.getUint8(o + 3), dv.getUint8(o + 4), dv.getUint8(o + 5), dv.getUint8(o + 6)); o += 7; }
+  const pulse = f & 4 ? sfloat(dv, o) : null, k = kpa ? 7.50062 : 1;
+  return {when: when.toISOString(), sys: Math.round(sys * k), dia: Math.round(dia * k), pulse: pulse ? Math.round(pulse) : null}; }
+async function cuffBluetooth(msg){ if (!navigator.bluetooth) { flashMsg(msg, "This browser can't talk to Bluetooth cuffs. Use Chrome or Edge on a computer or Android, or bring in a file from your cuff's app.", true); return; }
+  try { const dev = await navigator.bluetooth.requestDevice({filters: [{services: [0x1810]}]}); flashMsg(msg, 'Connecting to ' + (dev.name || 'your cuff') + '…');
+    const srv = await (await dev.gatt.connect()).getPrimaryService(0x1810), ch = await srv.getCharacteristic(0x2A35), got = [];
+    ch.addEventListener('characteristicvaluechanged', e => { try { got.push(parseBpMeasure(e.target.value)); } catch(x) {} });
+    await ch.startNotifications(); flashMsg(msg, 'Connected. Getting the readings your cuff saved…');
+    await new Promise(r => setTimeout(r, 15000)); try { dev.gatt.disconnect(); } catch(e) {}
+    const n = bpAddMany(got.filter(r => r.sys >= 50 && r.sys <= 260), 'cuff'); flashMsg(msg, got.length ? '✔ Added ' + n + ' new reading' + (n === 1 ? '' : 's') + ' from your cuff.' : 'No readings came from the cuff. Take a reading, then try again while the cuff is on.', !got.length); }
+  catch(e) { flashMsg(msg, /cancel/i.test(e.message || '') ? 'No cuff was picked.' : 'Could not connect: ' + (e.message || e), true); } }
+$('cuffGet').onclick = () => cuffBluetooth('cuffMsg2');
+$('cuffFileBtn2').onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = '.csv,text/csv'; i.onchange = () => cuffFromFile(i.files[0], 'cuffMsg2'); i.click(); };
 function parseGlucoseCsv(text){ const lines = String(text).replace(/^﻿/, '').split(/\r?\n/).filter(l => l.trim());
   const hi = lines.findIndex(l => /time|date/i.test(l) && /glucose|sgv|mg\/dl/i.test(l)); if (hi < 0) throw new Error('Could not find the time and blood sugar columns in this file.');
   const head = splitCsvLine(lines[hi]).map(h => h.toLowerCase()), tCol = head.findIndex(h => /timestamp|device timestamp|date.?time|^time$|^date$/.test(h));
@@ -874,7 +1008,7 @@ const HM_NAV = () => [
     hmIt('health', 'me', '🚑', 'Emergency card', 'One page: conditions, allergies, contacts'), hmIt('health', 'hmLabs', '🧪', 'Labs and A1C', 'Lab results you have entered'),
     hmIt('health', 'hmSym', '📝', 'Symptoms and notes', 'How you feel, in your own words')]),
 ];
-function hmPossessive(){ const n = (S.profile.name || WHO_NAME).trim(); return n + (/s$/i.test(n) ? "'" : "'s"); }
+function hmPossessive(){ const n = (S.profile.name || HMP_NAME).trim(); return n + (/s$/i.test(n) ? "'" : "'s"); }
 // Edit layout (like Eric's ✎ menu): hide, show and move side bar items. Saved on this device only (hm_<who>_hmnav).
 const hmNav = {edit: false, order: {}, hidden: []};
 function hmNavLoad(){ try { const o = JSON.parse(ls.get(PFX + 'hmnav') || '{}'); hmNav.order = o.order || {}; hmNav.hidden = o.hidden || []; } catch(e) { hmNav.order = {}; hmNav.hidden = []; } }
@@ -898,25 +1032,27 @@ function hmGo(view, anchor, fromHome){ if (!HM_VIEWS[view]) view = 'main'; hmVie
 function hmShowPart(part){ const order = [hmView, 'today', 'health', 'weight', 'appointments', 'doctors', 'report', 'settings', 'main'];
   const v = order.find(x => HM_VIEWS[x] && HM_VIEWS[x].includes(part)) || 'main'; hmGo(v, HM_VIEWS[v][0] === part ? '' : part); }
 function hmRender(){ if (!$('hmBar')) return; const gs = hmGroups(), byId = id => gs.find(g => g.id === id), solo = typeof SOLO !== 'undefined' && SOLO === 'health';
-  const tb = (g) => `<button type="button" data-hmtab="${g.id}" class="${hmTabId === g.id && !['settings', 'report'].includes(hmView) ? 'active' : ''}">${g.icon} ${esc(g.heading)}</button>`;
-  $('hmBar').innerHTML = `<div class="hm-tabs">${solo ? '' : '<button type="button" id="hmBackSB" title="Back to Study Buddy">📚 Study Buddy</button>'}${tb(byId('home'))}${tb(byId('today'))}
+  const tb = (g) => !g || (!['home', 'today'].includes(g.id) && !g.items.some(trkOk)) ? '' : `<button type="button" data-hmtab="${g.id}" class="${hmTabId === g.id && !['settings', 'report'].includes(hmView) ? 'active' : ''}">${g.icon} ${esc(g.heading)}</button>`;
+  $('hmBar').innerHTML = `<div class="hm-tabs">${navArrows()}${solo ? '' : '<button type="button" id="hmBackSB" title="Back to Study Buddy">📚 Study Buddy</button>'}${tb(byId('home'))}${tb(byId('today'))}
       <span class="hm-pair">${tb(byId('appointments'))}${tb(byId('doctors'))}</span><span class="hm-pair">${tb(byId('weight'))}${tb(byId('health'))}</span></div>
     <div class="hm-right"><button type="button" data-hmgo="report" class="${hmView === 'report' ? 'active' : ''}">🩺 Doctor report</button>
       <span class="hm-stack"><button type="button" data-hmgo="settings" class="${hmView === 'settings' ? 'active' : ''}" aria-expanded="${hmView === 'settings'}">⚙ Settings</button>
       <button type="button" id="hmEdit" class="${hmNav.edit ? 'active' : ''}" aria-pressed="${hmNav.edit}">${hmNav.edit ? '✓ Done editing' : '✎ Edit layout'}</button></span>
-      <span class="hm-acct"><button type="button" id="hmAcct" aria-haspopup="menu" aria-expanded="false">👤 ${esc(S.profile.name || WHO_NAME)} ▾</button>
-        <span class="hm-acct-menu hidden" id="hmAcctMenu" role="menu"><button type="button" role="menuitem" id="hmLogout">🚪 Log out of the Health Monitor${solo ? ' (closes this window)' : ' (back to Study Buddy)'}</button>
+      <span class="hm-acct"><button type="button" id="hmAcct" aria-haspopup="menu" aria-expanded="false">👤 ${esc(S.profile.name || HMP_NAME)} ▾</button>
+        <span class="hm-acct-menu hidden" id="hmAcctMenu" role="menu">${[{id: '', name: whoMe().name || HMP_NAME}, ...S.people].map(p => `<button type="button" role="menuitem" data-whom="${esc(p.id)}">${(WHO_ACTIVE || '') === p.id ? '✔' : '👤'} ${esc(p.name || 'Someone')}</button>`).join('')}<button type="button" role="menuitem" id="hmAddPerson">➕ Add a person</button><button type="button" role="menuitem" id="hmLogout">🚪 Log out of the Health Monitor${solo ? ' (closes this window)' : ' (back to Study Buddy)'}</button>
         <button type="button" role="menuitem" id="hmUpd">🔄 Check for updates</button></span></span></div>`;
   $('hmBar').querySelectorAll('[data-hmtab]').forEach(b => b.onclick = () => { const g = byId(b.dataset.hmtab); hmTabId = g.id; const first = g.items.find(x => !hmNav.hidden.includes(x.k)) || g.items[0]; hmGo(first.v, first.a, true); });
   $('hmBar').querySelectorAll('[data-hmgo]').forEach(b => b.onclick = () => hmGo(hmView === b.dataset.hmgo && b.dataset.hmgo === 'settings' ? (ls.get(PFX + 'hmview') || 'main') : b.dataset.hmgo));
   $('hmEdit').onclick = () => { hmNav.edit = !hmNav.edit; if (hmNav.edit) document.body.classList.add('hm-open'); hmRender(); };
   if ($('hmBackSB')) $('hmBackSB').onclick = () => go('today');
   $('hmAcct').onclick = e => { e.stopPropagation(); const m = $('hmAcctMenu'), on = m.classList.toggle('hidden'); $('hmAcct').setAttribute('aria-expanded', String(!on)); };
+  $('hmBar').querySelectorAll('[data-whom]').forEach(b => b.onclick = () => whoPick(b.dataset.whom));
+  $('hmAddPerson').onclick = () => { $('hmAcctMenu').classList.add('hidden'); hmGo('settings'); setTimeout(() => { const i = $('whoNew'); if (i) { i.scrollIntoView({block: 'center'}); i.focus(); } }, 50); };
   $('hmLogout').onclick = () => { if (solo) window.close(); else go('today'); };
   $('hmUpd').onclick = () => { $('hmAcctMenu').classList.add('hidden'); go('setup', 'about'); };
   // side bar for the chosen tab
   const g = byId(hmTabId) || byId('home'), col = document.body.classList.contains('hm-col'), here = hmView + ':' + hmAt;
-  const items = g.items.filter(x => hmNav.edit || !hmNav.hidden.includes(x.k));
+  trkApply(); const items = g.items.filter(x => trkOk(x) && (hmNav.edit || !hmNav.hidden.includes(x.k)));
   $('hmSide').innerHTML = `<div class="hm-side-top"><span class="hm-side-title">${esc(g.heading)} menu</span><button type="button" id="hmCol" title="${col ? 'Show names' : 'Icons only'}" aria-pressed="${col}">${col ? '»' : '«'}</button><button type="button" id="hmSideX" class="hm-burger">✕<span class="sr-only"> Close menu</span></button></div>
     ${hmNav.edit ? '<p class="small" style="margin:0 8px">Move items with ▲ ▼. 👁 hides or shows one. Press ✓ Done editing at the top when you finish.</p>' : ''}
     <h2>${esc(g.heading)}</h2><ul>${items.map((x, i) => `<li class="${hmNav.hidden.includes(x.k) ? 'off' : ''}"><a data-hmk="${esc(x.k)}" class="${here === x.k || (!hmAt && x.v === hmView && !x.a) ? 'current' : ''}" title="${col ? esc(x.label + ' – ' + x.desc) : ''}"><span class="hm-ic" aria-hidden="true">${x.icon}</span><span class="hm-tx"><b>${esc(x.label)}</b><small>${esc(x.desc)}</small></span></a>
@@ -928,14 +1064,16 @@ function hmRender(){ if (!$('hmBar')) return; const gs = hmGroups(), byId = id =
   $('hmSide').querySelectorAll('[data-hide]').forEach(b => b.onclick = () => { const k = b.dataset.hide; hmNav.hidden = hmNav.hidden.includes(k) ? hmNav.hidden.filter(x => x !== k) : [...hmNav.hidden, k]; hmNavSave(); hmRender(); });
   $('hmCol').onclick = () => { document.body.classList.toggle('hm-col'); ls.set(PFX + 'hmcol', document.body.classList.contains('hm-col') ? '1' : '0'); $('hmSide').classList.toggle('collapsed', document.body.classList.contains('hm-col')); hmRender(); };
   $('hmSide').classList.toggle('collapsed', col); $('hmSideX').onclick = () => document.body.classList.remove('hm-open');
-  $('hmBurger').textContent = '☰ ' + g.heading + ' menu';
+  $('hmBurger').textContent = '☰ ' + g.heading + ' menu'; if (typeof navDraw === 'function' && typeof NAV !== 'undefined') navDraw();
   // middle header: Health Monitor, the patient's name and date of birth, and the date range
   const dob = S.profile.dob ? new Date(S.profile.dob + 'T12:00').toLocaleDateString([], {month: 'long', day: 'numeric', year: 'numeric'}) : '';
-  $('hmWho').innerHTML = `<span><strong>${esc(S.profile.name || WHO_NAME)}</strong> · <span class="muted">Blood pressure and glucose</span></span>${dob ? `<span>Date of birth: ${esc(dob)}</span>` : ''}`;
+  $('hmWho').innerHTML = `<span><strong>${esc(S.profile.name || HMP_NAME)}</strong> · <span class="muted">${esc([trk('bp') && 'Blood pressure', trk('glu') && 'blood sugar', 'medicines and meals'].filter(Boolean).join(', ').replace(/^b/, 'B'))}</span></span>${dob ? `<span>Date of birth: ${esc(dob)}</span>` : ''}${S.people.length ? `<span class="hm-people" role="group" aria-label="Whose Health Monitor">${whoButtons()}</span>` : ''}`;
+  $('hmWho').querySelectorAll('[data-who]').forEach(b => b.onclick = () => whoPick(b.dataset.who));
+  renderPeople();
   $('hmRange').innerHTML = [7, 14, 30, 90].map(d => `<button type="button" data-days="${d}" aria-pressed="${LOOK.range === d}">${d} days</button>`).join('');
   $('hmRange').querySelectorAll('[data-days]').forEach(b => b.onclick = () => lookSet('range', +b.dataset.days));
   // Home tiles and the care team
-  $('hmTiles').innerHTML = gs.filter(t => t.id !== 'home').map(t => `<button type="button" class="hm-tile" data-tile="${t.id}"><b>${t.icon} ${esc(t.heading)}</b>${t.items.filter(x => !hmNav.hidden.includes(x.k)).map(x => `<span class="small">${x.icon} ${esc(x.label)}</span>`).join('')}</button>`).join('');
+  $('hmTiles').innerHTML = gs.filter(t => t.id !== 'home' && t.items.some(trkOk)).map(t => `<button type="button" class="hm-tile" data-tile="${t.id}"><b>${t.icon} ${esc(t.heading)}</b>${t.items.filter(x => trkOk(x) && !hmNav.hidden.includes(x.k)).map(x => `<span class="small">${x.icon} ${esc(x.label)}</span>`).join('')}</button>`).join('');
   $('hmTiles').querySelectorAll('[data-tile]').forEach(b => b.onclick = () => { const t = byId(b.dataset.tile); hmTabId = t.id; hmGo(t.items[0].v, t.items[0].a, true); });
   const docs = String((S.profile.card || {}).docs || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
   $('hmTeamH').textContent = '👩‍⚕️ ' + hmPossessive() + ' care team';
@@ -951,7 +1089,7 @@ new ResizeObserver(() => document.body.style.setProperty('--topbar-h', $('hmBar'
 // ===================== TABS =====================
 let current = 'today';
 function render(t){ if (t === 'today') renderToday(); if (t === 'study') renderStudy(); if (t === 'projects') renderProjects(); if (t === 'health') { renderHealth(); hmRender(); nsFetch(false); } if (t === 'devices') remoteDrawTargets(); if (t === 'setup') renderIdeas(); }
-function showTab(t){ if (!$('tab-' + t)) t = 'today'; current = t; document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+function showTab(t){ if (!$('tab-' + t)) t = 'today'; current = t; whoSplit(); document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
   document.querySelectorAll('.tab').forEach(s => s.hidden = s.id !== 'tab-' + t); document.body.classList.toggle('hm', t === 'health'); render(t); if (WIN_MODE === 'tabs') ls.set(PFX + 'tab', t); winDraw(); window.scrollTo(0, 0); }
 // ===================== WINDOWS =====================
 // Installed app on a computer: Study Buddy stays in its own window and every other section opens in a new window.
@@ -977,14 +1115,29 @@ function go(tab, part){
   showTab(tab); if (part) subShow(tab, part); }
 function openSection(tab, part){ const url = location.pathname + location.search + '#w=' + tab + (part ? '&p=' + part : ''), w = sectionWins[tab];
   if (w && !w.closed) { try { w.location.hash = '#w=' + tab + (part ? '&p=' + part : ''); w.focus(); return true; } catch(e) {} }
-  const nw = window.open(url, 'hm-' + WHO + '-' + tab); if (!nw) return false;   // blocked: show it here instead
-  sectionWins[tab] = nw; try { nw.focus(); } catch(e) {} return true; }
+  const n = winOpenCount() + 1, r = winSlot(n - 1, n);
+  const nw = window.open(url, 'hm-' + HMP + '-' + tab, r ? `popup,left=${r.x},top=${r.y},width=${r.w},height=${r.h}` : ''); if (!nw) return false;   // blocked: show it here instead
+  sectionWins[tab] = nw; winTile(); try { nw.focus(); } catch(e) {} return true; }
+// Side by side, never on top of each other (Eric 2026-12-16): Study Buddy (what's due today) keeps the left part of the
+// screen and the section windows share the right part in a grid. Only windows this app opened can be moved, so the
+// browser may leave the main window where the person put it; the section windows always line up.
+function winOpenCount(){ return Object.values(sectionWins).filter(w => w && !w.closed).length; }
+function winArea(){ const s = window.screen || {}, x = s.availLeft || 0, y = s.availTop || 0, W = s.availWidth || 1280, H = s.availHeight || 800;
+  const left = Math.round(Math.max(380, Math.min(W * 0.36, 640))); return {x, y, W, H, left}; }
+function winSlot(i, n){ if (WIN_MODE !== 'windows') return null; const a = winArea(), cols = n > 1 ? 2 : 1, rows = Math.ceil(n / cols);
+  const w = Math.floor((a.W - a.left) / cols), h = Math.floor(a.H / rows);
+  return {x: a.x + a.left + (i % cols) * w, y: a.y + Math.floor(i / cols) * h, w, h}; }
+function winTile(){ if (WIN_MODE !== 'windows') return; const a = winArea();
+  try { window.moveTo(a.x, a.y); window.resizeTo(a.left, a.H); } catch(e) {}
+  const open = Object.values(sectionWins).filter(w => w && !w.closed);
+  open.forEach((w, i) => { const r = winSlot(i, open.length); try { w.moveTo(r.x, r.y); w.resizeTo(r.w, r.h); } catch(e) {} }); }
 $('winBack').onclick = () => go('today'); $('winClose').onclick = () => window.close();
 window.addEventListener('popstate', () => { if (WIN_MODE !== 'pages') return; const h = winHash(); showTab(h ? h.tab : 'today'); if (h && h.part) subShow(h.tab, h.part); });
 window.addEventListener('hashchange', () => { if (!SOLO) return; const h = winHash(); if (h && h.tab === SOLO && h.part) subShow(SOLO, h.part); });
 // Several windows share one copy of this person's things: when another window saves, bring the change into this one.
 window.addEventListener('storage', e => {
-  if (e.key === KEY && e.newValue) { syncApply(); setEasy(!!S.profile.easy); }
+  if (e.key === KEY && e.newValue) { syncApply(); setEasy(!!whoMe().easy); }
+  else if (e.key === PFX + 'who') { WHO = e.newValue || ''; if (current === 'health') { whoSplit(); header(); render(current); } }
   else if (e.key === PFX + 'timer') timerDraw();
   else if (e.key === SB_KEY) { try { SBLOOK = Object.assign({}, SB_STD, JSON.parse(e.newValue || '{}')); } catch(x) {} applyLook(); renderSbSettings(); render(current); }
   else if (e.key === LOOK_KEY) { try { LOOK = Object.assign({}, LOOK_STD, JSON.parse(e.newValue || '{}')); } catch(x) {} applyLook(); renderLook(); render(current); }
@@ -997,8 +1150,8 @@ function subShow(tab, part){ if (tab === 'health') { if (part) hmShowPart(part);
   if (!btns.some(b => b.dataset.part === part)) part = btns[0].dataset.part;
   btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.part === part)); $('tab-' + tab).querySelectorAll('.parts > [data-part]').forEach(c => c.classList.toggle('hidden', c.dataset.part !== part)); ls.set(PFX + 'tab_' + tab, part); }
 document.querySelectorAll('.subnav').forEach(nav => { nav.querySelectorAll('button').forEach(b => b.addEventListener('click', () => subShow(nav.dataset.sub, b.dataset.part))); if (nav.dataset.sub !== 'health') subShow(nav.dataset.sub, ls.get(PFX + 'tab_' + nav.dataset.sub)); });
-function header(){ const n = S.profile.name || WHO_NAME, sec = SOLO && TAB_NAMES[SOLO] ? TAB_NAMES[SOLO].replace(/^\S+\s/, '') + ' · ' : ''; $('appTitle').textContent = 'Health Monitor for ' + n; document.title = current === 'health' ? 'Health Monitor · ' + n : sec + 'Health Monitor for ' + n; }
-function setEasy(v){ S.profile.easy = v; document.documentElement.classList.toggle('easy', v); $('setEasy').checked = v; }
+function header(){ const n = S.profile.name || HMP_NAME, sec = SOLO && TAB_NAMES[SOLO] ? TAB_NAMES[SOLO].replace(/^\S+\s/, '') + ' · ' : ''; $('appTitle').textContent = 'Health Monitor for ' + n; $('appLogo').textContent = (n.trim()[0] || 'H').toUpperCase(); document.title = current === 'health' ? 'Health Monitor · ' + n : sec + 'Health Monitor for ' + n; }
+function setEasy(v){ whoMe().easy = v; document.documentElement.classList.toggle('easy', v); $('setEasy').checked = v; }
 function copyText(t){ if (navigator.clipboard && window.isSecureContext !== false) return navigator.clipboard.writeText(t).then(() => true, () => legacyCopy(t)); return Promise.resolve(legacyCopy(t)); }
 function legacyCopy(t){ const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch(e) {} ta.remove(); return ok; }
 function flashMsg(id, t, bad){ const e = $(id); e.textContent = t; e.style.color = bad ? 'var(--bad)' : ''; clearTimeout(e._t); e._t = setTimeout(() => { e.textContent = ''; }, 4000); }
@@ -1013,13 +1166,13 @@ function weekStart(){ const d = new Date(); const k = (d.getDay() + 6) % 7; d.se
 function openTodos(){ const out = []; S.projects.forEach(p => (p.items || []).forEach(i => { if (!i.done && !i.sect) out.push({p, i}); })); return out; }
 function dueClass(d){ const days = Math.round((new Date(d + 'T12:00') - new Date(today() + 'T12:00')) / 864e5); return days < 0 ? 'due-late' : days <= SBLOOK.dueSoon ? 'due-soon' : ''; }
 function dueText(d){ const days = Math.round((new Date(d + 'T12:00') - new Date(today() + 'T12:00')) / 864e5); return days < 0 ? (-days) + ' day' + (days === -1 ? '' : 's') + ' late' : days === 0 ? 'today' : days === 1 ? 'tomorrow' : 'in ' + days + ' days'; }
-function renderToday(){ header(); renderTT(); const n = S.profile.name || WHO_NAME, h = new Date().getHours();
+function renderToday(){ header(); renderTT(); const n = S.profile.name || HMP_NAME, h = new Date().getHours();
   $('helloText').textContent = (h < 12 ? 'Good morning, ' : h < 17 ? 'Good afternoon, ' : 'Good evening, ') + n;
   $('quote').textContent = QUOTES[new Date().getDate() % QUOTES.length];
   $('tStudy').textContent = fmtMin(minutesOn(today()));
   const todos = openTodos(); $('tTodo').textContent = todos.length;
   const soon = S.dues.filter(d => !d.done && d.date <= dstr(new Date(Date.now() + 7 * 864e5))).sort((a, b) => a.date < b.date ? -1 : 1); $('tDue').textContent = soon.length;
-  const bp = [...S.bp].sort((a, b) => a.when < b.when ? 1 : -1)[0]; $('tBp').textContent = bp ? bp.sys + '/' + bp.dia : '–';
+  const bp = [...S.bp].sort((a, b) => a.when < b.when ? 1 : -1)[0]; $('tBp').textContent = bp ? (bp.sys ? bp.sys + '/' + bp.dia : '♥ ' + bp.pulse) : '–';
   $('todayTodo').innerHTML = todos.length ? todos.slice(0, 8).map(({p, i}) => `<label class="item"><input type="checkbox" data-tp="${esc(p.id)}" data-ti="${esc(i.id)}"><span class="t">${esc(i.text)} <span class="small muted">· ${esc(p.title)}</span></span></label>`).join('') + (todos.length > 8 ? `<p class="small muted">and ${todos.length - 8} more in 📋 My projects</p>` : '') : '<p class="empty">Nothing to do. Add a list in 📋 My projects.</p>';
   $('todayTodo').querySelectorAll('[data-tp]').forEach(c => c.onchange = () => { const p = S.projects.find(x => x.id === c.dataset.tp), i = p && p.items.find(x => x.id === c.dataset.ti); if (!i) return; i.done = true; i.doneAt = now(); touch(p); save(); setTimeout(renderToday, 300); });
   $('todayDue').innerHTML = soon.length ? soon.map(d => `<div class="item"><span class="t">${esc(d.what)}</span><span class="small ${dueClass(d.date)}">${esc(dueText(d.date))}</span></div>`).join('') : '<p class="empty">Nothing due this week.</p>';
@@ -1069,7 +1222,7 @@ function renderStudy(){ timerDraw();
       ${c.topics.map(x => x.sect ? `<div class="sect">${esc(x.text)}</div>` : `<label class="item ${x.done ? 'done' : ''}"><input type="checkbox" data-top="${esc(x.id)}" ${x.done ? 'checked' : ''}><span class="t">${esc(x.text)}</span></label>`).join('')}
       <div class="row"><input type="text" placeholder="Add a topic" data-topnew style="flex:1;min-width:10rem"><button data-topadd>Add</button><button class="danger" data-clsdel>Delete class</button></div></details>`; }).join('') : '<p class="empty">No classes yet.</p>';
   $('classList').querySelectorAll('[data-cls]').forEach(box => { const c = S.classes.find(x => x.id === box.dataset.cls);
-    box.addEventListener('toggle', () => { c.open = box.open; ls.set(KEY, JSON.stringify(S)); });
+    box.addEventListener('toggle', () => { c.open = box.open; ls.set(KEY, stateJSON()); });
     box.querySelectorAll('[data-top]').forEach(cb => cb.onchange = () => { const x = c.topics.find(t => t.id === cb.dataset.top); x.done = cb.checked; x.doneAt = cb.checked ? now() : null; touch(c); save(); renderStudy(); });
     const inp = box.querySelector('[data-topnew]'), add = () => { const v = inp.value.trim(); if (!v) return; c.topics.push({id: uid(), text: v, done: false}); touch(c); save(); renderStudy(); };
     box.querySelector('[data-topadd]').onclick = add; inp.addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
@@ -1179,26 +1332,30 @@ const xBtn = id => `<button class="x" style="border:0;min-height:0;padding:.1rem
 function wireDeletes(box, list){ box.querySelectorAll('[data-del]').forEach(b => armDelete(b, () => { remove(list, b.dataset.del); renderHealth(); })); }
 function healthTable(id, rows, cells, listName, max = 12){ $(id).innerHTML = rows.length ? `<table class="res"><tbody>${rows.slice(0, max).map(r => `<tr>${cells(r)}<td style="text-align:right">${xBtn(r.id)}</td></tr>`).join('')}</tbody></table>${rows.length > max ? `<p class="small muted">${rows.length - max} older ones are in the doctor report.</p>` : ''}` : '<p class="empty">Nothing saved yet.</p>'; wireDeletes($(id), listName); }
 const CHAIR_MOVES = ['Seated marching: lift one knee, then the other (1 minute)', 'Arm circles: small circles forward, then back (10 each)', 'Seated twist: hands on knees, turn gently left and right (5 each)', 'Ankle pumps: toes up, then down (10 times)', 'Shoulder rolls: up, back and down (10 times)', 'Leg straightening: straighten one knee, hold 3 seconds (8 each)', 'Tai Chi arms: raise both arms slowly in front, lower slowly (6 times)', 'Heel and toe taps (20 taps)', 'Side bends: one hand reaches toward the floor (5 each side)', 'Deep breathing: in for 4, out for 6 (5 breaths)'];
-function weekNumbers(a, b){ const bp = between(S.bp, a, b), gl = between(S.glucose, a, b), ex = between(S.exercise, a, b), wt = newest(between(S.weight, a, b)), ml = between(S.meals, a, b);
+function weekNumbers(a, b){ const bp = between(S.bp, a, b).filter(x => x.sys), gl = between(S.glucose, a, b), ex = between(S.exercise, a, b), wt = newest(between(S.weight, a, b)), ml = between(S.meals, a, b);
   const doses = between(S.medsTaken, a, b); return {bp: bp.length ? avg(bp.map(x => +x.sys)) + '/' + avg(bp.map(x => +x.dia)) : null, gl: gl.length ? avg(gl.map(x => +x.mg)) : null, inRange: gl.length ? Math.round(gl.filter(x => x.mg >= 70 && x.mg <= 180).length / gl.length * 100) : null,
     lows: gl.filter(x => x.mg < 70).length, ex: ex.reduce((s, x) => s + (+x.min || 0), 0), wt: wt[0] ? +wt[0].lb : null, meals: ml.length, taken: doses.filter(d => d.status !== 'skipped').length, skipped: doses.filter(d => d.status === 'skipped').length}; }
 function renderWeek(){ const w = weekNumbers(7, 0), l = weekNumbers(14, 7), row = (label, now, last, unit = '') => `<tr><td>${label}</td><td><b>${now ?? '–'}${now != null ? unit : ''}</b></td><td class="muted">${last ?? '–'}${last != null ? unit : ''}</td></tr>`;
-  const said = []; if (w.bp) said.push('Your average blood pressure was ' + w.bp + '.'); if (w.gl) said.push('Your blood sugar averaged ' + w.gl + ' and was in range ' + w.inRange + '% of the time.'); if (w.lows) said.push('You had ' + w.lows + ' low blood sugar reading' + (w.lows === 1 ? '' : 's') + '. Tell your doctor.');
-  if (w.ex) said.push('You moved for ' + fmtMin(w.ex) + (l.ex ? (w.ex >= l.ex ? ', more than last week. Nice!' : ', less than last week.') : '.')); if (w.wt && l.wt) said.push('Your weight ' + (w.wt < l.wt ? 'went down ' + (l.wt - w.wt).toFixed(1) + ' lb.' : w.wt > l.wt ? 'went up ' + (w.wt - l.wt).toFixed(1) + ' lb.' : 'stayed the same.'));
-  if (w.skipped) said.push('You skipped ' + w.skipped + ' pill dose' + (w.skipped === 1 ? '' : 's') + '.');
+  const said = [], tb = trk('bp'), tg = trk('glu'), te = trk('move'), tw = trk('wt'); if (w.bp && tb) said.push('Your average blood pressure was ' + w.bp + '.'); if (w.gl && tg) said.push('Your blood sugar averaged ' + w.gl + ' and was in range ' + w.inRange + '% of the time.'); if (w.lows && tg) said.push('You had ' + w.lows + ' low blood sugar reading' + (w.lows === 1 ? '' : 's') + '. Tell your doctor.');
+  if (w.ex && te) said.push('You moved for ' + fmtMin(w.ex) + (l.ex ? (w.ex >= l.ex ? ', more than last week. Nice!' : ', less than last week.') : '.')); if (w.wt && l.wt && tw) said.push('Your weight ' + (w.wt < l.wt ? 'went down ' + (l.wt - w.wt).toFixed(1) + ' lb.' : w.wt > l.wt ? 'went up ' + (w.wt - l.wt).toFixed(1) + ' lb.' : 'stayed the same.'));
+  if (w.skipped && trk('meds')) said.push('You skipped ' + w.skipped + ' pill dose' + (w.skipped === 1 ? '' : 's') + '.');
   $('weekBox').innerHTML = `<p>${said.length ? said.map(esc).join(' ') : 'Nothing saved this week yet. Start with any part above.'}</p>
-    <table class="res"><tr><th></th><th>This week</th><th>Last week</th></tr>${row('Blood pressure (average)', w.bp, l.bp)}${row('Blood sugar (average)', w.gl, l.gl)}${row('Blood sugar in range', w.inRange, l.inRange, '%')}${row('Low sugars', w.lows, l.lows)}${row('Exercise', w.ex ? fmtMin(w.ex) : null, l.ex ? fmtMin(l.ex) : null)}${row('Weight', w.wt, l.wt, ' lb')}${row('Meals saved', w.meals, l.meals)}${row('Pill doses taken', w.taken, l.taken)}</table>`; }
+    <table class="res"><tr><th></th><th>This week</th><th>Last week</th></tr>${tb ? row('Blood pressure (average)', w.bp, l.bp) : ''}${tg ? row('Blood sugar (average)', w.gl, l.gl) + row('Blood sugar in range', w.inRange, l.inRange, '%') + row('Low sugars', w.lows, l.lows) : ''}${row('Exercise', w.ex ? fmtMin(w.ex) : null, l.ex ? fmtMin(l.ex) : null)}${row('Weight', w.wt, l.wt, ' lb')}${row('Meals saved', w.meals, l.meals)}${row('Pill doses taken', w.taken, l.taken)}</table>`; }
 // Pill times: "8:00 AM, 8 pm, 20:30" -> ['08:00', '20:00', '20:30']
 function parseTimes(t){ return String(t || '').split(/[,;]+/).map(s => s.trim().toLowerCase()).filter(Boolean).map(s => { const m = s.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm|a|p)?$/); if (!m) return null; let h = +m[1]; const mi = +(m[2] || 0); if (m[3] && m[3][0] === 'p' && h < 12) h += 12; if (m[3] && m[3][0] === 'a' && h === 12) h = 0; return h < 24 && mi < 60 ? String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0') : null; }).filter(Boolean); }
 const timeText = t => { const [h, m] = t.split(':').map(Number); return new Date(2000, 0, 1, h, m).toLocaleTimeString([], {hour: 'numeric', hour12: HOUR12(), minute: '2-digit'}); };
 function renderHealth(){ ['bpAt', 'gluAt', 'insAt', 'mealAt', 'apAt'].forEach(i => { if (!$(i).value) $(i).value = localDT(new Date()); }); ['wtAt', 'labAt'].forEach(i => { if (!$(i).value) $(i).value = today(); });
   renderWeek();
   // Blood pressure
-  const bp = newest(S.bp), b7 = sinceDays(bp, 7), b30 = sinceDays(bp, 30);
+  const bpAll = newest(S.bp), nums = trk('sysdia'), pul = trk('pulse'), bp = bpAll.filter(x => (nums && x.sys) || (pul && x.pulse)), bpN = bp.filter(x => x.sys), b7 = sinceDays(bpN, 7), b30 = sinceDays(bpN, 30);
+  $('bpH').textContent = nums ? (pul ? '🩺 Blood pressure and heart rate' : '🩺 Blood pressure') : '♥ Heart rate'; $('cuffRow').classList.toggle('hidden', !trk('cuff') || (LOOK.cuff || 'none') === 'none'); $('cuffGet').classList.toggle('hidden', LOOK.cuff !== 'bt');
+  const pAv = r => { const q = r.filter(x => x.pulse); return q.length ? avg(q.map(x => +x.pulse)) : null; };
   const bpAv = r => r.length ? (() => { const s = avg(r.map(x => +x.sys)), d = avg(r.map(x => +x.dia)), [c, t] = bpLevel(s, d); return `<b>${s}/${d}</b> <span class="chipw ${c}">${t}</span>`; })() : '<span class="muted">–</span>';
-  $('bpAvg').innerHTML = `<div class="row small"><span>Average, 7 days: ${bpAv(b7)}</span><span>30 days: ${bpAv(b30)}</span></div>`;
-  chart($('bpChart'), [...sinceDays(bp, LOOK.range)].reverse(), [['sys', '#c0392b'], ['dia', '#2471a3']], 40, 200, [[90, 120, '#1e7a46'], [60, 80, '#1e7a46']]);
-  healthTable('bpList', bp, r => { const [c, t] = bpLevel(+r.sys, +r.dia); return `<td>${esc(fmtWhen(r.when))}<br><span class="small muted">${esc(r.where || '')}</span></td><td><b>${r.sys}/${r.dia}</b>${r.pulse ? ' <span class="muted small">♥ ' + esc(r.pulse) + '</span>' : ''}</td><td><span class="chipw ${c}">${t}</span>${r.note ? '<br><span class="small muted">' + esc(r.note) + '</span>' : ''}</td>`; }, 'bp');
+  const p7 = pAv(sinceDays(bp, 7)), p30 = pAv(sinceDays(bp, 30)), ph = v => v ? `<b>♥ ${v}</b>` : '<span class="muted">–</span>';
+  $('bpAvg').innerHTML = `<div class="row small"><span>Average, 7 days: ${nums ? bpAv(b7) : ''} ${pul ? ph(p7) : ''}</span><span>30 days: ${nums ? bpAv(b30) : ''} ${pul ? ph(p30) : ''}</span></div>`;
+  if (nums) chart($('bpChart'), [...sinceDays(bpN, LOOK.range)].reverse(), [['sys', '#c0392b'], ['dia', '#2471a3']], 40, 200, [[90, 120, '#1e7a46'], [60, 80, '#1e7a46']]);
+  else chart($('bpChart'), [...sinceDays(bp.filter(x => x.pulse), LOOK.range)].reverse(), [['pulse', '#c0392b']], 30, 160, [[60, 100, '#1e7a46']]);
+  healthTable('bpList', bp, r => { const [c, t] = r.sys && nums ? bpLevel(+r.sys, +r.dia) : ['', '']; return `<td>${esc(fmtWhen(r.when))}<br><span class="small muted">${esc(r.where || '')}</span></td><td>${r.sys && nums ? `<b>${r.sys}/${r.dia}</b>` : ''}${r.pulse && pul ? ' <span class="' + (nums && r.sys ? 'muted small' : '') + '">♥ <b>' + esc(r.pulse) + '</b></span>' : ''}</td><td>${t ? `<span class="chipw ${c}">${t}</span>` : ''}${r.note ? '<br><span class="small muted">' + esc(r.note) + '</span>' : ''}</td>`; }, 'bp');
   // Blood sugar + insulin
   const gl = newest(S.glucose), g7 = sinceDays(gl, 7), g30 = sinceDays(gl, 30);
   const gAv = r => r.length ? (() => { const v = avg(r.map(x => +x.mg)), [c, t] = gluLevel(v); return `<b>${v}</b> mg/dL <span class="chipw ${c}">${t}</span>`; })() : '<span class="muted">–</span>';
@@ -1254,10 +1411,13 @@ function renderHealth(){ ['bpAt', 'gluAt', 'insAt', 'mealAt', 'apAt'].forEach(i 
   healthTable('labList', newest(S.labs), r => `<td>${esc(new Date(r.when + 'T12:00').toLocaleDateString())}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.val)}</td>`, 'labs', 8);
   healthTable('symList', newest(S.symptoms), r => `<td>${esc(fmtWhen(r.when))}</td><td colspan="2">${esc(r.text)}</td>`, 'symptoms', 8); }
 // ---- saving ----
-$('bpAdd').onclick = () => { const s = +$('bpSys').value, d = +$('bpDia').value, p = +$('bpPulse').value;
-  if (!(s >= 50 && s <= 260 && d >= 30 && d <= 180) || d >= s) { flashMsg('bpMsg', 'Check the numbers: top (bigger) / bottom (smaller).', true); return; }
-  S.bp.push(touch({id: uid(), when: new Date($('bpAt').value || Date.now()).toISOString(), sys: s, dia: d, pulse: p || null, where: $('bpWhere').value, note: $('bpNote').value.trim()})); save();
-  const [c, t] = bpLevel(s, d); $('bpSys').value = $('bpDia').value = $('bpPulse').value = $('bpNote').value = ''; $('bpAt').value = ''; renderHealth(); flashMsg('bpMsg', '✔ Saved: ' + s + '/' + d + ' (' + t + ')', c === 'bad'); };
+$('bpAdd').onclick = () => { const nums = trk('sysdia'), s = nums ? +$('bpSys').value : 0, d = nums ? +$('bpDia').value : 0, p = trk('pulse') ? +$('bpPulse').value : 0;
+  if (nums && (!(s >= 50 && s <= 260 && d >= 30 && d <= 180) || d >= s)) { flashMsg('bpMsg', 'Check the numbers: top (bigger) / bottom (smaller).', true); return; }
+  if (!nums && !(p >= 30 && p <= 220)) { flashMsg('bpMsg', 'Type your heart rate (30–220 beats a minute).', true); return; }
+  if (p && !(p >= 30 && p <= 220)) { flashMsg('bpMsg', 'Check the heart rate (30–220 beats a minute).', true); return; }
+  S.bp.push(touch({id: uid(), when: new Date($('bpAt').value || Date.now()).toISOString(), sys: nums ? s : null, dia: nums ? d : null, pulse: p || null, where: $('bpWhere').value, note: $('bpNote').value.trim()})); save();
+  $('bpSys').value = $('bpDia').value = $('bpPulse').value = $('bpNote').value = ''; $('bpAt').value = ''; renderHealth();
+  if (nums) { const [c, t] = bpLevel(s, d); flashMsg('bpMsg', '✔ Saved: ' + s + '/' + d + (p ? ' ♥ ' + p : '') + ' (' + t + ')', c === 'bad'); } else flashMsg('bpMsg', '✔ Saved: heart rate ' + p); };
 $('gluAdd').onclick = () => { const v = +$('gluVal').value; if (!(v >= 20 && v <= 600)) { flashMsg('gluMsg', 'Type the number from your meter (20–600).', true); return; }
   S.glucose.push(touch({id: uid(), when: new Date($('gluAt').value || Date.now()).toISOString(), mg: v, tag: $('gluWhen').value, note: $('gluNote').value.trim()})); save();
   const [c, t] = gluLevel(v); $('gluVal').value = $('gluNote').value = ''; $('gluAt').value = ''; renderHealth(); flashMsg('gluMsg', '✔ Saved: ' + v + ' mg/dL (' + t + ')', c === 'bad'); };
@@ -1458,16 +1618,16 @@ $('symText').addEventListener('keydown', e => { if (e.key === 'Enter') $('symAdd
 // ---- printed pages ----
 function cardPage(){ const c = S.profile.card || {}, meds = S.meds.map(m => esc(m.name) + ' ' + esc(m.dose || '') + (m.times && m.times.length ? ' (' + m.times.map(timeText).join(', ') + ')' : '')).join('<br>');
   const f = (h, v) => `<h3>${h}</h3><p style="white-space:pre-wrap">${v ? esc(v) : '<span class="muted">–</span>'}</p>`;
-  return `<h2>🪪 Health card: ${esc(S.profile.name || WHO_NAME)}</h2>${f('Health problems', c.cond)}${f('Allergies', c.all)}<h3>Medicines</h3><p>${meds || '<span class="muted">–</span>'}</p>${f('Emergency contacts', c.cont)}${f('My doctors', c.docs)}${f('Insurance and other notes', c.notes)}<p class="small muted">Updated ${esc(new Date().toLocaleDateString())}</p>`; }
+  return `<h2>🪪 Health card: ${esc(S.profile.name || HMP_NAME)}</h2>${f('Health problems', c.cond)}${f('Allergies', c.all)}<h3>Medicines</h3><p>${meds || '<span class="muted">–</span>'}</p>${f('Emergency contacts', c.cont)}${f('My doctors', c.docs)}${f('Insurance and other notes', c.notes)}<p class="small muted">Updated ${esc(new Date().toLocaleDateString())}</p>`; }
 $('hcPrint').onclick = () => { $('hcSave').click(); $('docBody').innerHTML = cardPage(); $('docModal').classList.remove('hidden'); };
-function doctorPage(){ const r30 = l => sinceDays(l, 30).sort((a, b) => tOf(a.when) - tOf(b.when)), bp = r30(S.bp), gl = r30(S.glucose), wt = r30(S.weight), ins = r30(S.insulin), ml = r30(S.meals), ex = r30(S.exercise), d30 = sinceDays(S.medsTaken, 30), name = S.profile.name || WHO_NAME;
+function doctorPage(){ const r30 = l => sinceDays(l, 30).sort((a, b) => tOf(a.when) - tOf(b.when)), bp = r30(S.bp).filter(x => x.sys || x.pulse), gl = r30(S.glucose), wt = r30(S.weight), ins = r30(S.insulin), ml = r30(S.meals), ex = r30(S.exercise), d30 = sinceDays(S.medsTaken, 30), name = S.profile.name || HMP_NAME;
   const tbl = (head, rows) => rows.length ? `<table class="res"><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>` : '<p class="muted">None</p>';
   const w = weekNumbers(7, 0), l = weekNumbers(14, 7);
   return `<h2>Health report for ${esc(name)}</h2><p class="small muted">Last 30 days, made ${esc(new Date().toLocaleDateString())} with ${esc(name)}'s Study Buddy. Logged by the patient.</p>
-  <h3>This week vs last week</h3>${tbl(['', 'This week', 'Last week'], [['Blood pressure average', w.bp || '–', l.bp || '–'], ['Blood sugar average', w.gl ?? '–', l.gl ?? '–'], ['Low sugars', w.lows, l.lows], ['Exercise', fmtMin(w.ex), fmtMin(l.ex)], ['Weight', w.wt ?? '–', l.wt ?? '–']])}
-  <h3>Blood pressure (${bp.length}${bp.length ? ', average ' + avg(bp.map(x => +x.sys)) + '/' + avg(bp.map(x => +x.dia)) : ''})</h3>${tbl(['When', 'BP', 'Pulse', 'Where', 'Note'], bp.map(r => [esc(fmtWhen(r.when)), r.sys + '/' + r.dia, esc(r.pulse || ''), esc(r.where || ''), esc(r.note || '')]))}
-  <h3>Blood sugar (${gl.length}${gl.length ? ', average ' + avg(gl.map(x => +x.mg)) + ' mg/dL' : ''})</h3>${tbl(['When', 'mg/dL', 'Time', 'Note'], gl.map(r => [esc(fmtWhen(r.when)), r.mg, esc(r.tag || ''), esc(r.note || '')]))}
-  ${ins.length ? '<h3>Insulin</h3>' + tbl(['When', 'Units', 'Kind'], ins.map(r => [esc(fmtWhen(r.when)), esc(r.units), esc(r.kind || '')])) : ''}
+  <h3>This week vs last week</h3>${tbl(['', 'This week', 'Last week'], [...(trk('bp') ? [['Blood pressure average', w.bp || '–', l.bp || '–']] : []), ...(trk('glu') ? [['Blood sugar average', w.gl ?? '–', l.gl ?? '–'], ['Low sugars', w.lows, l.lows]] : []), ['Exercise', fmtMin(w.ex), fmtMin(l.ex)], ['Weight', w.wt ?? '–', l.wt ?? '–']])}
+  ${trk('bp') ? '' : '<!--'}<h3>Blood pressure (${bp.length}${bp.filter(x => x.sys).length ? ', average ' + avg(bp.filter(x => x.sys).map(x => +x.sys)) + '/' + avg(bp.filter(x => x.sys).map(x => +x.dia)) : ''})</h3>${tbl(['When', 'BP', 'Pulse', 'Where', 'Note'], bp.map(r => [esc(fmtWhen(r.when)), r.sys ? r.sys + '/' + r.dia : '–', esc(r.pulse || ''), esc(r.where || ''), esc(r.note || '')]))}
+  ${trk('bp') ? '' : '-->'}${trk('glu') ? '' : '<!--'}<h3>Blood sugar (${gl.length}${gl.length ? ', average ' + avg(gl.map(x => +x.mg)) + ' mg/dL' : ''})</h3>${tbl(['When', 'mg/dL', 'Time', 'Note'], gl.map(r => [esc(fmtWhen(r.when)), r.mg, esc(r.tag || ''), esc(r.note || '')]))}
+  ${trk('glu') ? '' : '-->'}${ins.length && trk('glu') ? '<h3>Insulin</h3>' + tbl(['When', 'Units', 'Kind'], ins.map(r => [esc(fmtWhen(r.when)), esc(r.units), esc(r.kind || '')])) : ''}
   <h3>Medicines</h3>${tbl(['Medicine', 'Dose', 'Times', 'Taken', 'Skipped'], S.meds.map(m => [esc(m.name), esc(m.dose || ''), (m.times || []).map(timeText).join(', '), d30.filter(x => x.med === m.id && x.status !== 'skipped').length, d30.filter(x => x.med === m.id && x.status === 'skipped').length]))}
   <h3>Weight</h3>${wt.length ? '<p>' + wt.map(x => esc(x.when) + ': ' + esc(x.lb) + ' lb').join(' · ') + (S.profile.wtGoal ? ' · Goal: ' + esc(S.profile.wtGoal) + ' lb' : '') + '</p>' : '<p class="muted">None</p>'}
   <h3>Exercise (${fmtMin(ex.reduce((s, x) => s + (+x.min || 0), 0))} in 30 days)</h3>${tbl(['When', 'What', 'Minutes'], ex.slice(-15).map(r => [esc(fmtWhen(r.when)), esc(r.what), esc(r.min)]))}
@@ -1475,11 +1635,11 @@ function doctorPage(){ const r30 = l => sinceDays(l, 30).sort((a, b) => tOf(a.wh
   <h3>Lab results</h3>${tbl(['Date', 'Test', 'Result'], newest(S.labs).slice(0, 10).map(r => [esc(r.when), esc(r.name), esc(r.val)]))}
   <h3>Symptoms and notes</h3>${tbl(['When', 'Note'], r30(S.symptoms).map(r => [esc(fmtWhen(r.when)), esc(r.text)]))}
   <h3>Health card</h3>${cardPage().replace(/<h2>.*?<\/h2>/, '')}`; }
-$('docPrint').onclick = () => { $('docBody').innerHTML = doctorPage(); $('docModal').classList.remove('hidden'); };
+$('docPrint').onclick = () => { $('docBody').innerHTML = trkReport(doctorPage()); $('docModal').classList.remove('hidden'); };
 $('docClose').onclick = () => $('docModal').classList.add('hidden');
 function download(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
 $('docCsv').onclick = () => { const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"', rows = [];
-  S.bp.forEach(r => rows.push(['Blood pressure', r.when, r.sys + '/' + r.dia, r.pulse || '', (r.where || '') + (r.note ? ' · ' + r.note : '')])); S.glucose.forEach(r => rows.push(['Blood sugar (mg/dL)', r.when, r.mg, r.tag || '', r.note || '']));
+  S.bp.forEach(r => rows.push(['Blood pressure', r.when, r.sys ? r.sys + '/' + r.dia : '', r.pulse || '', (r.where || '') + (r.note ? ' · ' + r.note : '')])); S.glucose.forEach(r => rows.push(['Blood sugar (mg/dL)', r.when, r.mg, r.tag || '', r.note || '']));
   S.insulin.forEach(r => rows.push(['Insulin (units)', r.when, r.units, r.kind || '', ''])); S.weight.forEach(r => rows.push(['Weight (lb)', r.when, r.lb, '', '']));
   S.medsTaken.forEach(r => { const m = S.meds.find(x => x.id === r.med); rows.push(['Medicine ' + (r.status === 'skipped' ? 'skipped' : 'taken'), r.when, m ? m.name + ' ' + (m.dose || '') : '', r.time || '', '']); });
   S.meals.forEach(r => rows.push(['Meal', r.when, r.what, r.slot, r.carbs ? r.carbs + ' g carbs' : ''])); S.exercise.forEach(r => rows.push(['Exercise (min)', r.when, r.min, r.what, r.how || '']));
@@ -1490,7 +1650,7 @@ $('docCsv').onclick = () => { const q = v => '"' + String(v ?? '').replace(/"/g,
 // ===================== IDEAS for Eric =====================
 function renderIdeas(){ const l = [...S.ideas].sort((a, b) => a.at < b.at ? 1 : -1).slice(0, 5);
   $('ideaList').innerHTML = l.length ? '<b>Ideas you sent</b>' + l.map(i => `<div>• ${esc(i.text)} <span class="muted">(${esc(new Date(i.at).toLocaleDateString())})</span></div>`).join('') : ''; }
-function ideaBody(t){ return t + '\n\n(From ' + (S.profile.name || WHO_NAME) + (MY_EMAIL ? ' <' + MY_EMAIL + '>' : '') + "'s Health Monitor " + APP_VERSION + ', ' + navigator.userAgent.replace(/\).*/, ')') + ')'; }
+function ideaBody(t){ return t + '\n\n(From ' + (S.profile.name || HMP_NAME) + (MY_EMAIL ? ' <' + MY_EMAIL + '>' : '') + "'s Health Monitor " + APP_VERSION + ', ' + navigator.userAgent.replace(/\).*/, ')') + ')'; }
 // Sends through the person's own email: the email app on this device, or Gmail, Outlook, Yahoo or AOL in the browser (Eric 2026-12-15).
 const MAIL_DEFAULT = '/*__MAIL_DEFAULT__*/', MY_EMAIL = '/*__MY_EMAIL__*/';   // this person's own email (src/settings.json my_email)   // this copy's preferred email (src/settings.json mail_default)
 const MAIL_WEB = {gmail: ['Gmail', (to, s, b) => `https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${s}&body=${b}`], outlook: ['Outlook', (to, s, b) => `https://outlook.live.com/mail/0/deeplink/compose?to=${to}&subject=${s}&body=${b}`],
@@ -1501,7 +1661,7 @@ function ideaMailDraw(){ const m = ls.get(PFX + 'mail') || MAIL_DEFAULT; $('idea
 $('ideaMail').onchange = () => { ls.set(PFX + 'mail', $('ideaMail').value); ideaMailDraw(); };
 $('ideaSend').onclick = () => { const t = $('ideaText').value.trim(); if (!t) { flashMsg('ideaMsg', 'Type your review or suggestion first.', true); return; }
   S.ideas.push(touch({id: uid(), text: t})); save(); renderIdeas();
-  const to = encodeURIComponent(IDEA_TO), s = encodeURIComponent('Review or suggestion: Health Monitor for ' + (S.profile.name || WHO_NAME)), b = encodeURIComponent(ideaBody(t)), web = MAIL_WEB[ls.get(PFX + 'mail') || MAIL_DEFAULT];
+  const to = encodeURIComponent(IDEA_TO), s = encodeURIComponent('Review or suggestion: Health Monitor for ' + (S.profile.name || HMP_NAME)), b = encodeURIComponent(ideaBody(t)), web = MAIL_WEB[ls.get(PFX + 'mail') || MAIL_DEFAULT];
   if (web) window.open(web[1](to, s, b), '_blank', 'noopener'); else location.href = 'mailto:' + IDEA_TO + '?subject=' + s + '&body=' + b;
   $('ideaText').value = ''; flashMsg('ideaMsg', '✔ ' + (web ? web[0] : 'Your email app') + ' opened with your message. Press Send there.'); };
 ideaMailDraw();
@@ -1519,7 +1679,7 @@ function renderSbSettings(){ const box = $('sbBox'); if (!box) return; const {se
     <details class="hm-fold" open><summary>🧭 Display</summary><div class="stack" id="sbBox2"></div></details>
     <details class="hm-fold" open><summary>🎨 Look and feel <span class="small muted">(changes show right away and save by themselves)</span></summary><div class="stack">${lookFeel(SBLOOK, false)}</div></details>`;
   bindLook(box, sbSet);
-  const L2 = lookKit(LOOK); $('sbBox2').innerHTML = L2.grp('Open Study Buddy on', L2.seg('start', [['today', '🏠 Today'], ['last', 'Where I left off']])) + L2.grp('Time format (the whole app)', L2.seg('time', [['12h', '12-hour (2:30 PM)'], ['24h', '24-hour (14:30)']]));
+  const L2 = lookKit(LOOK); $('sbBox2').innerHTML = L2.grp('Time format (the whole app)', L2.seg('time', [['12h', '12-hour (2:30 PM)'], ['24h', '24-hour (14:30)']]));
   bindLook($('sbBox2'), (k, v) => { lookSet(k, v); renderSbSettings(); }); }
 $('sbReset').onclick = () => { LOOK_ONLY.forEach(k => { if (k in SB_STD) SBLOOK[k] = SB_STD[k]; }); sbSet('theme', 'system'); flashMsg('sbMsg', '✔ Back to the standard look'); };
 // ===================== ALL MY TO-DOS: one master list (Eric 2026-12-16) =====================
@@ -1569,15 +1729,15 @@ function renderTT(){ const secs = ttSections(), nodate = allTodos().filter(x => 
   $('ttPick').querySelectorAll('[data-tt]').forEach(c => c.onchange = () => { const v = [...$('ttPick').querySelectorAll('[data-tt]:checked')].map(x => x.dataset.tt); SBLOOK.ttRanges = v; ls.set(SB_KEY, JSON.stringify(Object.assign(JSON.parse(ls.get(SB_KEY) || '{}'), {ttRanges: v}))); renderTT(); });
   $('ttBox').innerHTML = (secs.length ? secs.map(([h, xs]) => `<h3 class="todo-h">${h} <span class="small muted">(${xs.length})</span></h3>` + (xs.length ? xs.map(x => `<div class="item"><span class="t">${esc(x.text)} <span class="small muted">· ${esc(x.list)}</span></span></div>`).join('') : `<p class="small muted">${h === '⚠ Late' ? 'Nothing late. 👍' : 'Nothing due.'}</p>`)).join('') : '<p class="small muted">Tick what to show above.</p>')
     + (nodate ? `<p class="small muted">${nodate} more to-do${nodate === 1 ? '' : 's'} with no due date. Give them a date in 📋 My projects › ✅ All my to-dos.</p>` : ''); }
-function ttText(){ const n = S.profile.name || WHO_NAME; return n + "'s to-dos for " + new Date().toLocaleDateString([], {weekday: 'long', month: 'long', day: 'numeric'}) + '\n'
+function ttText(){ const n = S.profile.name || HMP_NAME; return n + "'s to-dos for " + new Date().toLocaleDateString([], {weekday: 'long', month: 'long', day: 'numeric'}) + '\n'
   + ttSections().map(([h, xs]) => '\n' + h.replace('⚠ ', '') + ':\n' + (xs.length ? xs.map(x => '- ' + x.text.replace('👨‍⚕️ ', 'Doctor: ') + ' (' + x.list + ')').join('\n') : '- Nothing')).join('\n'); }
-$('ttPrint').onclick = () => { $('docBody').innerHTML = `<h2>${esc(S.profile.name || WHO_NAME)}'s to-do report</h2><p class="small">${esc(new Date().toLocaleDateString([], {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'}))}</p>` + $('ttBox').innerHTML; $('docModal').classList.remove('hidden'); };
+$('ttPrint').onclick = () => { $('docBody').innerHTML = `<h2>${esc(S.profile.name || HMP_NAME)}'s to-do report</h2><p class="small">${esc(new Date().toLocaleDateString([], {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'}))}</p>` + $('ttBox').innerHTML; $('docModal').classList.remove('hidden'); };
 $('ttCopy').onclick = () => copyText(ttText()).then(() => flashMsg('ttMsg', '✔ Copied. Paste it in a text or an email.'));
 $('ttSay').onclick = () => { const s = ttSections(); speak(s.map(([h, xs]) => h.replace('⚠ ', '') + ': ' + (xs.length ? xs.map(x => x.text.replace('👨‍⚕️ ', 'Doctor visit with ')).join('. ') : 'nothing')).join('. ') + '.'); };
 
 // ===================== SETUP: profile, backup, restore, updates =====================
 function setupInit(){ $('setName').value = S.profile.name; setEasy(!!S.profile.easy);
-  $('setName').addEventListener('change', () => { S.profile.name = $('setName').value.trim() || WHO_NAME; touch(S.profile); save(); header(); flashMsg('setMsg', '✔ Saved'); });
+  $('setName').addEventListener('change', () => { S.profile.name = $('setName').value.trim() || HMP_NAME; touch(S.profile); save(); header(); flashMsg('setMsg', '✔ Saved'); });
   $('setEasy').addEventListener('change', () => { setEasy($('setEasy').checked); touch(S.profile); save(); }); showLastBackup(); updatesInit(); newsInit(); renderLook(); renderSbSettings();
   $('lookReset').onclick = () => { LOOK_ONLY.forEach(k => LOOK[k] = LOOK_STD[k]); const keep = {}; for (const [kk, vv] of Object.entries(LOOK)) if (vv !== LOOK_STD[kk]) keep[kk] = vv; ls.set(LOOK_KEY, JSON.stringify(keep)); applyLook(); renderLook(); render(current); flashMsg('lookMsg', '✔ Back to the standard look'); }; }
 let swReg = null;
@@ -1597,13 +1757,24 @@ function showUpdateBar(){ if ($('updBar')) return; const d = toast('✨ A new ve
 function newsInit(){ const newer = (a, b) => String(a).localeCompare(String(b), undefined, {numeric: true}) > 0;
   const html = list => list.map(n => `<div class="card" style="margin:.5rem 0;padding:.8rem 1rem"><b>${esc(n.title)}</b> <span class="muted small">(version ${esc(n.v)})</span><ul class="small" style="margin:.4rem 0 0">${n.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('');
   const open = list => { $('newsBody').innerHTML = html(list); $('newsModal').classList.remove('hidden'); };
-  $('newsBtn').onclick = () => open(APP_NEWS); $('newsOk').onclick = () => { $('newsModal').classList.add('hidden'); ls.set(PFX + 'newsSeen', APP_VERSION); };
+  $('newsBtn').onclick = () => open(APP_NEWS);
+  // Study Buddy's name at the top opens a menu of its topics (Eric 2026-12-16), so What's new can be read again any time
+  const amClose = () => { $('appMenu').classList.add('hidden'); $('appMenuBtn').setAttribute('aria-expanded', 'false'); };
+  $('appLogo').onclick = e => { e.stopPropagation(); $('appMenuBtn').click(); };
+  $('appMenuBtn').onclick = e => { e.stopPropagation(); const hid = $('appMenu').classList.toggle('hidden'); $('appMenuBtn').setAttribute('aria-expanded', String(!hid)); };
+  document.addEventListener('click', e => { if (!e.target.closest('#appMenu')) amClose(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') amClose(); });
+  $('appMenu').querySelectorAll('[data-am]').forEach(b => b.onclick = () => { amClose(); const [tab, part] = b.dataset.am.split(':');
+    if (tab === 'news') return open(APP_NEWS);
+    if (part === 'report') { go('today'); setTimeout(() => $('ttCard').scrollIntoView({block: 'start'}), 50); return; }
+    if (part === 'todos') { go('projects'); setTimeout(() => $('todoAll').scrollIntoView({block: 'start'}), 50); return; }
+    go(tab, part); }); $('newsOk').onclick = () => { $('newsModal').classList.add('hidden'); ls.set(PFX + 'newsSeen', APP_VERSION); };
   const seen = ls.get(PFX + 'newsSeen'); if (SOLO) return; if (seen) { const fresh = APP_NEWS.filter(n => newer(n.v, seen)); if (fresh.length) open(fresh); } else ls.set(PFX + 'newsSeen', APP_VERSION); }
 function showLastBackup(){ $('lastBackup').textContent = S.lastBackup ? 'Last backup: ' + new Date(S.lastBackup).toLocaleString() : 'No backup yet.'; }
 const OURS = k => k.startsWith(PFX);
 function backup(){ S.lastBackup = now(); save(); const data = {app: 'gregs-study-buddy', version: 1, saved: now(), keys: {}};
   for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (OURS(key) && key !== SYNC_KEY && key !== PFX + 'timer') data.keys[key] = localStorage.getItem(key); }
-  download(new Blob([JSON.stringify(data)], {type: 'application/json'}), `${(S.profile.name || WHO_NAME).replace(/\W+/g, '')}-health-monitor-backup-${today()}.json`);
+  download(new Blob([JSON.stringify(data)], {type: 'application/json'}), `${(S.profile.name || HMP_NAME).replace(/\W+/g, '')}-health-monitor-backup-${today()}.json`);
   flashMsg('bkMsg', '✔ Backup saved to your Downloads folder.'); showLastBackup(); }
 $('backupBtn').onclick = backup;
 $('restoreBtn').onclick = () => $('restoreFile').click();
@@ -1664,15 +1835,40 @@ async function ctlPoll(){ clearTimeout(ctlTimer); if (SOLO || ls.get(PFX + 'ctl'
 $('ctlAllow').addEventListener('change', () => { ls.set(PFX + 'ctl', $('ctlAllow').checked ? '1' : '0'); remoteDrawTargets(); ctlPoll(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) ctlPoll(); });
 
+// ===================== BACK AND FORWARD (Eric 2026-12-16) =====================
+// An installed app has no browser arrows, so each window keeps its own list of screens. ◀ steps back through them and
+// ends up at Study Buddy (in a section window, the last ◀ closes the window, which leaves Study Buddy in front). ▶ goes forward again.
+var NAV = [], NAV_I = -1, NAV_BUSY = false, NAV_T = 0;
+function navNow(){ return current === 'health' ? {tab: 'health', v: hmView, a: hmAt} : {tab: current, p: ls.get(PFX + 'tab_' + current) || ''}; }
+function navSame(a, b){ return a && b && a.tab === b.tab && a.v === b.v && a.a === b.a && a.p === b.p; }
+function navNote(){ if (NAV_BUSY) return; clearTimeout(NAV_T); NAV_T = setTimeout(() => { if (NAV_BUSY) return; const s = navNow();
+  if (navSame(NAV[NAV_I], s)) return navDraw(); NAV = NAV.slice(0, NAV_I + 1); NAV.push(s); if (NAV.length > 60) NAV.shift(); NAV_I = NAV.length - 1; navDraw(); }, 0); }
+function navReset(){ clearTimeout(NAV_T); NAV = [navNow()]; NAV_I = 0; navDraw(); }
+function navShow(s){ NAV_BUSY = true; try { if (s.tab !== current) showTab(s.tab); if (s.tab === 'health') hmGo(s.v, s.a); else if (s.p) subShow(s.tab, s.p); } finally { NAV_BUSY = false; } navDraw(); }
+function navCanBack(){ return NAV_I > 0 || !!SOLO || current !== 'today'; }
+function navBack(){ if (NAV_I > 0) { NAV_I--; return navShow(NAV[NAV_I]); }
+  if (SOLO) { try { if (window.opener && !window.opener.closed) window.opener.focus(); } catch(e) {} window.close(); return; }
+  if (current !== 'today') go('today'); }
+function navFwd(){ if (NAV_I < NAV.length - 1) { NAV_I++; navShow(NAV[NAV_I]); } }
+function navDraw(){ document.querySelectorAll('[data-nav=back]').forEach(b => { b.disabled = !navCanBack(); b.title = NAV_I > 0 ? 'Back' : SOLO ? 'Back to Study Buddy (closes this window)' : 'Back to Study Buddy'; });
+  document.querySelectorAll('[data-nav=fwd]').forEach(b => b.disabled = NAV_I >= NAV.length - 1); }
+function navArrows(){ return '<span class="navarrows"><button type="button" data-nav="back" aria-label="Back">◀</button><button type="button" data-nav="fwd" aria-label="Forward">▶</button></span>'; }
+document.addEventListener('click', e => { const b = e.target.closest('[data-nav]'); if (!b || b.disabled) return; if (b.dataset.nav === 'back') navBack(); else navFwd(); });
+document.addEventListener('keydown', e => { if (!e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowLeft') { e.preventDefault(); navBack(); } else if (e.key === 'ArrowRight') { e.preventDefault(); navFwd(); } });
+showTab = (f => function(){ const r = f.apply(this, arguments); navNote(); return r; })(showTab);
+subShow = (f => function(){ const r = f.apply(this, arguments); navNote(); return r; })(subShow);
+hmGo = (f => function(){ const r = f.apply(this, arguments); navNote(); return r; })(hmGo);
 // ===================== START =====================
 header(); setupInit(); syncInit(); remoteDrawTargets(); ctlPoll();
-{ const h = winHash(); hmGo(LOOK.hmStart === 'last' ? ls.get(PFX + 'hmview') || 'main' : LOOK.hmStart);
-  if (WIN_MODE === 'tabs' && h) { showTab(h.tab); if (h.part) subShow(h.tab, h.part); }
-  else if (WIN_MODE === 'tabs') showTab(LOOK.start === 'today' ? 'today' : ls.get(PFX + 'tab') || 'today');
+// Always open on Today, for every person (Eric 2026-12-16: "should always open to today"), in every app.
+{ const h = winHash(); hmGo('today');
+  if (WIN_MODE === 'tabs' && h) { showTab(h.tab); if (h.part) subShow(h.tab, h.part); }   // opened from Paulina's Study Buddy with #w=health
+  else if (WIN_MODE === 'tabs') showTab('today');
   else if (SOLO) { showTab(SOLO); if (h.part) subShow(SOLO, h.part); }
   else if (WIN_MODE === 'pages' && h) { history.replaceState(null, '', location.pathname + location.search); history.pushState({w: h.tab}, '', '#w=' + h.tab); showTab(h.tab); if (h.part) subShow(h.tab, h.part); }
   else showTab('today'); }
 if (!syncReady()) { $('remoteWrap').classList.add('hidden'); }
+navReset();
 setTimeout(dueAlert, 1500);
 </script>
 </body>
