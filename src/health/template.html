@@ -97,6 +97,7 @@ details.hm-fold[open] > summary{margin-bottom:.5rem}
 .winbar{display:flex;gap:.6rem;align-items:center;margin-top:.45rem;padding:.35rem 0 .55rem}.winbar b{flex:1;font-size:1.1rem;color:var(--brand)}
 body.solo .tabs,body.paged .tabs{display:none}
 .navarrows{display:inline-flex;gap:4px;align-self:center}.navarrows button{min-width:40px;padding:.35rem .5rem;font-size:1rem;line-height:1}.navarrows button:disabled{opacity:.35;cursor:default}
+.listpic{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer}.phw{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
 .app-h1{margin:0;position:relative}.app-h1 button{font:inherit;border:0;background:none;padding:0;color:inherit;cursor:pointer;text-align:left}.app-h1 button:hover,.app-h1 button[aria-expanded=true]{color:var(--brand)}
 .brand .grow{position:relative}.app-menu{position:absolute;left:0;top:100%;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.2);padding:4px;min-width:260px;display:flex;flex-direction:column}.app-menu.hidden{display:none}.app-menu button{border:0;border-radius:6px;text-align:left;background:none;font-weight:500}.app-menu button:hover{background:var(--brand-soft)}
 .top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:.6rem 1.1rem 0;box-shadow:var(--shadow);padding-top:max(.6rem,env(safe-area-inset-top))}
@@ -297,7 +298,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     <div class="card stack">
       <h2>📋 My projects and to-do lists</h2>
       <p>A project is any list: a to-do list, a shopping list, steps for a job, goals. Add your own, as many as you like.</p>
-      <div class="row"><button class="primary big" id="projPaste">+ Add from Claude</button><button class="big" id="projNew">+ New empty list</button></div>
+      <div class="row"><button class="primary big" id="projPhotos">📷 Add to-dos from photos</button><button class="big" id="projPaste">+ Add from Claude</button><button class="big" id="projNew">+ New empty list</button></div>
       <p class="small muted">Tip: take a picture of a list, give it to Claude, and use <b>+ Add from Claude</b>. It shows you exactly what to ask.</p>
     </div>
     <div class="plist" id="projList" style="margin-top:1rem"></div>
@@ -317,6 +318,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
       <div class="bar"><i id="projBar"></i></div><p class="small muted" id="projCount"></p>
       <div class="row"><input type="text" id="itemNew" placeholder="Add something to this list" style="flex:1;min-width:12rem"><button class="primary" id="itemAdd">Add</button></div>
       <div id="projItems"></div>
+      <div id="projPics" class="hidden"><h3 style="margin:.5rem 0 .2rem">📷 The original photos</h3><div class="row" id="projPicRow"></div><p class="small muted">Tap a photo to see it full size. Photos stay on this device.</p></div>
       <div class="row"><button id="projClearDone">Remove finished items</button><button id="projMore">+ Add more from Claude</button><button id="projRead">🗣 Read it out loud</button></div>
     </div>
   </div>
@@ -630,6 +632,29 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 <footer>Health Monitor · part of Paulina's Study Buddy · version <span id="verFoot"></span> · works offline · your things stay on your devices</footer>
 
 <!-- Add from Claude (paste) -->
+<div class="modal hidden" id="phModal" role="dialog" aria-modal="true" aria-labelledby="phH">
+  <div class="card stack">
+    <h2 id="phH">📷 Add to-dos from photos</h2>
+    <p class="small muted">Handwritten pages work. Each line becomes a to-do you can tick off. It's free: nothing here costs money.</p>
+    <h3 style="margin:0">1. Add the photos</h3>
+    <div class="row"><label class="btn primary" for="phFiles" style="cursor:pointer">📷 Take or pick photos</label><input type="file" id="phFiles" accept="image/*" multiple class="hidden"><span class="small muted" id="phCount">No photos yet. You can pick several at once.</span></div>
+    <div class="row" id="phThumbs"></div>
+    <h3 style="margin:0">2. Turn the photos into text (pick one way)</h3>
+    <details open><summary><b>🤖 With your Claude app</b> <span class="small muted">(best for handwriting)</span></summary><div class="stack small">
+      <ol style="margin:0;padding-left:1.2rem"><li>Tap <b>Copy the words for Claude</b>.</li><li>Open your Claude app, add the same photos (📎), paste, and send.</li><li>Copy Claude's whole answer and paste it in box 3.</li></ol>
+      <div class="row"><button id="phCopy">📋 Copy the words for Claude</button><span class="msg" id="phCopyMsg"></span></div></div></details>
+    <details><summary><b>🔍 With Google Lens or your computer</b> <span class="small muted">(no app needed)</span></summary><div class="stack small">
+      <p><b>Android:</b> open the photo in Google Photos, tap <b>Lens</b>, then <b>Select all</b> and <b>Copy text</b>. Paste it in box 3. Do one page at a time and start each page with its list name on the first line.</p>
+      <p><b>Windows 11:</b> open the photo, press <b>Windows + Shift + S</b>, take the snip, then in the Snipping Tool press <b>Text actions</b> and <b>Copy all text</b>.</p>
+      <p class="muted">Lens can misread messy handwriting, so check the lines in step 4.</p></div></details>
+    <h3 style="margin:0">3. Paste the text</h3>
+    <textarea id="phText" rows="7" placeholder="Paste here. Each line is one to-do. A line that says  Title: Groceries  starts a new list."></textarea>
+    <div class="row"><button class="primary" id="phReview">Next: check the lines</button><span class="msg" id="phMsg"></span></div>
+    <div id="phLists" class="stack"></div>
+    <div class="row"><button class="primary hidden" id="phSave">✔ Add these to-dos</button><button id="phCancel">Cancel</button></div>
+  </div>
+</div>
+<div class="modal hidden" id="picModal" role="dialog" aria-modal="true" aria-label="Photo"><div class="card stack" style="max-width:900px"><img id="picBig" alt="List photo" style="width:100%;height:auto"><div class="row"><button class="primary" id="picClose">Close</button></div></div></div>
 <div class="modal hidden" id="pasteModal" role="dialog" aria-modal="true" aria-labelledby="pasteH">
   <div class="card stack">
     <h2 id="pasteH">+ Add from Claude</h2>
@@ -657,7 +682,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 'use strict';
 // ===================== APP CHANGES (add new ones at the top) =====================
 const APP_NEWS = [
-  {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list, and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Each person has their own Health Monitor, kept completely apart.']}
+  {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];
 const APP_VERSION = '1.0.0', BUILD_DATE = '/*__BUILD_DATE__*/';
 const HOME_URL = '/*__HOME_URL__*/';
@@ -1298,12 +1323,51 @@ function projShow(id){ const p = S.projects.find(x => x.id === id); if (!p) { op
   $('projItems').innerHTML = p.items.length ? p.items.map(i => i.sect ? `<div class="sect">${esc(i.text)} <button class="x link small" data-ix="${esc(i.id)}" aria-label="Delete heading">✕</button></div>` : `<div class="item ${i.done ? 'done' : ''}"><input type="checkbox" data-it="${esc(i.id)}" ${i.done ? 'checked' : ''} aria-label="Done"><span class="t">${esc(i.text)}${i.due ? ` <span class="small ${i.done ? 'muted' : dueClass(i.due)}">· due ${esc(dueText(i.due))}</span>` : ''}</span><input type="date" class="duepick" data-idue="${esc(i.id)}" value="${esc(i.due || '')}" aria-label="Due date" title="Due date"><button class="x" data-ix="${esc(i.id)}" aria-label="Delete">✕</button></div>`).join('') : '<p class="empty">This list is empty. Add something above.</p>';
   $('projItems').querySelectorAll('[data-it]').forEach(c => c.onchange = () => { const i = p.items.find(x => x.id === c.dataset.it); i.done = c.checked; i.doneAt = c.checked ? now() : null; touch(p); save(); projShow(id); });
   $('projItems').querySelectorAll('[data-idue]').forEach(d => d.onchange = () => { const i = p.items.find(x => x.id === d.dataset.idue); i.due = d.value || null; touch(p); save(); projShow(id); });
-  $('projItems').querySelectorAll('[data-ix]').forEach(b => b.onclick = () => { p.items = p.items.filter(x => x.id !== b.dataset.ix); touch(p); save(); projShow(id); }); window.scrollTo(0, 0); }
+  $('projItems').querySelectorAll('[data-ix]').forEach(b => b.onclick = () => { p.items = p.items.filter(x => x.id !== b.dataset.ix); touch(p); save(); projShow(id); });
+  const pics = (p.photos || []).map(k => ls.get(k)).filter(Boolean); $('projPics').classList.toggle('hidden', !pics.length);
+  $('projPicRow').innerHTML = pics.map((src, i) => `<img src="${src}" alt="Photo ${i + 1} of this list" class="listpic" data-pic="${i}" tabindex="0">`).join('');
+  $('projPicRow').querySelectorAll('[data-pic]').forEach(im => im.onclick = im.onkeydown = e => { if (e.type === 'keydown' && e.key !== 'Enter') return; $('picBig').src = im.src; $('picModal').classList.remove('hidden'); });
+  window.scrollTo(0, 0); }
+$('picClose').onclick = () => $('picModal').classList.add('hidden');
+// ---- To-dos from photos (Eric 2026-12-16: handwritten pages). The app reads no picture itself: the person's own Claude,
+// Google Lens or Windows turns the photo into text for free, and the app splits it into one to-do per line for a check first.
+let phPics = [], phDraft = [];
+const PH_Q = "Please type out the handwritten to-do lists in my photos for my Study Buddy app. Use exactly this format and nothing else:\nTitle: (the list's name, or a short name if it has none)\n- (one to-do per line, in the same order as the page)\nStart each photo or page with its own Title: line. If a line is crossed out or ticked, start it with [x]. If you can't read a word, write your best guess followed by (?).";
+function phOpen(){ phPics = []; phDraft = []; $('phText').value = ''; $('phLists').innerHTML = ''; $('phSave').classList.add('hidden'); phDraw(); $('phModal').classList.remove('hidden'); }
+function phDraw(){ $('phCount').textContent = phPics.length ? phPics.length + ' photo' + (phPics.length === 1 ? '' : 's') + ' added.' : 'No photos yet. You can pick several at once.';
+  $('phThumbs').innerHTML = phPics.map((s, i) => `<span class="phw"><img src="${s}" alt="Photo ${i + 1}" class="listpic"><button class="link small" data-phx="${i}">Remove</button></span>`).join('');
+  $('phThumbs').querySelectorAll('[data-phx]').forEach(b => b.onclick = () => { phPics.splice(+b.dataset.phx, 1); phDraw(); }); }
+$('projPhotos').onclick = phOpen; $('phCancel').onclick = () => $('phModal').classList.add('hidden');
+$('phFiles').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; for (const f of fs) { try { phPics.push(await shrinkPhoto(f, 1100, .6)); } catch(x) { flashMsg('phMsg', x.message, true); } } phDraw(); };
+$('phCopy').onclick = () => copyText(PH_Q).then(() => flashMsg('phCopyMsg', '✔ Copied. Now paste it in Claude with your photos.'));
+function phSplit(text){ const blocks = []; let cur = null;
+  String(text).replace(/\r/g, '').split('\n').forEach(l => { const m = l.trim().replace(/^\*\*(.*)\*\*$/, '$1').match(/^(?:#+\s*)?(?:title|list)\s*[:\-]\s*(.+)$/i);
+    if (m) { cur = {title: m[1].replace(/\*\*/g, '').trim(), text: ''}; blocks.push(cur); } else { if (!cur) { cur = {title: '', text: ''}; blocks.push(cur); } cur.text += l + '\n'; } });
+  return blocks.map(b => { const r = parseList(b.text); return {title: b.title || r.title, items: r.items}; }).filter(b => b.items.length); }
+function phDrawLists(){ const opts = S.projects.map(p => `<option value="${esc(p.id)}">Add to: ${esc(p.title)}</option>`).join('');
+  $('phLists').innerHTML = phDraft.map((b, bi) => `<div class="card stack" style="padding:.6rem"><div class="row"><select data-phto="${bi}"><option value="">New list</option>${opts}</select><input type="text" data-phtitle="${bi}" value="${esc(b.title)}" placeholder="List name" style="flex:1;min-width:10rem" ${b.to ? 'disabled' : ''}></div>
+    ${b.items.map((it, ii) => `<div class="row" style="gap:.3rem"><input type="text" data-phit="${bi}:${ii}" value="${esc(it.text)}" style="flex:1;min-width:10rem;${it.sect ? 'font-weight:700' : ''}">${it.sect ? '<span class="small muted">heading</span>' : `<label class="chk small" title="Already done"><input type="checkbox" data-phdone="${bi}:${ii}" ${it.done ? 'checked' : ''}> done</label>`}<button class="link" data-phdel="${bi}:${ii}" aria-label="Remove this line">✕</button></div>`).join('')}
+    <div class="small muted">${b.items.filter(i => !i.sect).length} to-dos</div></div>`).join('');
+  $('phLists').querySelectorAll('[data-phto]').forEach(s => { s.value = phDraft[+s.dataset.phto].to || ''; s.onchange = () => { phDraft[+s.dataset.phto].to = s.value; phDrawLists(); }; });
+  $('phLists').querySelectorAll('[data-phtitle]').forEach(i => i.oninput = () => phDraft[+i.dataset.phtitle].title = i.value);
+  const at = s => s.split(':').map(Number);
+  $('phLists').querySelectorAll('[data-phit]').forEach(i => i.oninput = () => { const [b, n] = at(i.dataset.phit); phDraft[b].items[n].text = i.value; });
+  $('phLists').querySelectorAll('[data-phdone]').forEach(i => i.onchange = () => { const [b, n] = at(i.dataset.phdone); phDraft[b].items[n].done = i.checked; });
+  $('phLists').querySelectorAll('[data-phdel]').forEach(x => x.onclick = () => { const [b, n] = at(x.dataset.phdel); phDraft[b].items.splice(n, 1); phDrawLists(); });
+  $('phSave').classList.toggle('hidden', !phDraft.length); }
+$('phReview').onclick = () => { phDraft = phSplit($('phText').value); if (!phDraft.length) { flashMsg('phMsg', 'Paste the text first. Put one to-do on each line.', true); return; }
+  flashMsg('phMsg', phDraft.length + ' list' + (phDraft.length === 1 ? '' : 's') + ' found. Fix or remove any line, then press Add.'); phDrawLists(); };
+$('phSave').onclick = () => { let n = 0, first = null; const per = phDraft.length === phPics.length;
+  phDraft.forEach((b, bi) => { const items = b.items.filter(i => i.text.trim()).map(i => ({id: uid(), text: i.text.trim(), sect: !!i.sect, done: !!i.done, added: now()})); n += items.filter(i => !i.sect).length;
+    const keys = (per ? [phPics[bi]] : phPics).map(src => { const k = PFX + 'photo_list_' + uid(); try { ls.set(k, src); return k; } catch(e) { return null; } }).filter(Boolean);
+    let p = b.to && S.projects.find(x => x.id === b.to); if (p) { p.items.push(...items); p.photos = [...(p.photos || []), ...keys]; touch(p); }
+    else { p = touch({id: uid(), title: (b.title || '').trim() || 'My list', items, created: now(), photos: keys}); S.projects.unshift(p); } first = first || p.id; });
+  save(); $('phModal').classList.add('hidden'); showTab('projects'); if (phDraft.length === 1) projShow(first); else { openProj = null; renderProjects(); } toast('✔ Added ' + n + ' to-do' + (n === 1 ? '' : 's') + '.', 4000); };
 $('projBack').onclick = () => { openProj = null; renderProjects(); };
 $('projNew').onclick = () => { const p = touch({id: uid(), title: 'New list', items: [], created: now()}); S.projects.unshift(p); save(); projShow(p.id); $('projRename').click(); };
 $('projRename').onclick = () => { const p = S.projects.find(x => x.id === openProj); if (!p) return; const h = $('projTitle'); h.innerHTML = `<input type="text" id="projNameIn" value="${esc(p.title)}" style="width:100%" maxlength="80">`; const inp = $('projNameIn'); inp.focus(); inp.select();
   const done = () => { p.title = inp.value.trim() || p.title; touch(p); save(); projShow(p.id); }; inp.addEventListener('keydown', e => { if (e.key === 'Enter') done(); }); inp.addEventListener('blur', done); };
-$('projDel').onclick = () => { const b = $('projDel'); if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Tap again to delete'; setTimeout(() => { delete b.dataset.arm; b.textContent = '🗑 Delete'; }, 4000); return; } delete b.dataset.arm; b.textContent = '🗑 Delete'; remove('projects', openProj); openProj = null; renderProjects(); };
+$('projDel').onclick = () => { const b = $('projDel'); if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Tap again to delete'; setTimeout(() => { delete b.dataset.arm; b.textContent = '🗑 Delete'; }, 4000); return; } delete b.dataset.arm; b.textContent = '🗑 Delete'; ((S.projects.find(x => x.id === openProj) || {}).photos || []).forEach(k => ls.del(k)); remove('projects', openProj); openProj = null; renderProjects(); };
 $('itemAdd').onclick = () => { const p = S.projects.find(x => x.id === openProj), v = $('itemNew').value.trim(); if (!p || !v) return; p.items.push({id: uid(), text: v, done: false, added: now()}); touch(p); save(); $('itemNew').value = ''; projShow(p.id); $('itemNew').focus(); };
 $('itemNew').addEventListener('keydown', e => { if (e.key === 'Enter') $('itemAdd').click(); });
 $('projClearDone').onclick = () => { const p = S.projects.find(x => x.id === openProj); if (!p) return; p.items = p.items.filter(i => i.sect || !i.done); touch(p); save(); projShow(p.id); };
@@ -1584,9 +1648,9 @@ function mealEstDraw(){ const e = mealAi.extra ? null : estimateMealText(mealEst
 // The photo is shrunk to a small picture and kept on this device (hm_<who>_photo_*); it never syncs. The breakdown comes from
 // the person's own Claude: copy the question, add the photo there, paste the answer back.
 const PHOTO = PFX + 'photo_'; let mealPhotoData = null; const mealAi = {extra: null};
-function shrinkPhoto(file){ return new Promise((ok, bad) => { const img = new Image(), url = URL.createObjectURL(file);
-  img.onload = () => { const max = 480, k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', .7)); };
+function shrinkPhoto(file, max = 480, q = .7){ return new Promise((ok, bad) => { const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', q)); };
   img.onerror = () => { URL.revokeObjectURL(url); bad(new Error('That file is not a picture.')); }; img.src = url; }); }
 $('mealPhoto').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try { mealPhotoData = await shrinkPhoto(f); $('mealPhotoImg').src = mealPhotoData; $('mealPhotoShow').classList.remove('hidden'); $('mealAi').open = true; } catch(x) { flashMsg('mealMsg', x.message, true); } };

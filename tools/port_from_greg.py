@@ -31,7 +31,7 @@ t = rep(t, "<footer>Greg's Study Buddy · version", "<footer>Health Monitor · p
 t = rep(t, '← Back to Study Buddy</button>', '← Back to Today</button>')
 # What's new: one entry for this new app
 t = re.sub(r"const APP_NEWS = \[\n.*?\n\];", """const APP_NEWS = [
-  {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list, and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Each person has their own Health Monitor, kept completely apart.']}
+  {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];""", t, count=1, flags=re.S)
 t = rep(t, "const APP_VERSION = '1.2.0'", "const APP_VERSION = '1.0.0'")
 # Who this Health Monitor is for: each person gets their own profile, kept apart by key prefix
@@ -101,7 +101,7 @@ open(f, 'w', encoding='utf-8').write(t)
 # comments: no Greg in the family copy
 import subprocess
 H = '/home/user/bar-study-buddy/src/health/'
-for fn, pairs in (('template.html', [("because Greg chose it", "because the person chose it"), ("one copy of Greg's things", "one copy of this person's things"), ("// Greg's Claude turns", "// The person's own Claude turns"), ("Sends through Greg's own email", "Sends through the person's own email"), ("where Greg put it", "where the person put it"), ("Greg has no blood sugar issue", "not everyone tracks blood sugar"), ("gsb_", "hm_<who>_")]),
+for fn, pairs in (('template.html', [("because Greg chose it", "because the person chose it"), ("one copy of Greg's things", "one copy of this person's things"), ("// Greg's Claude turns", "// The person's own Claude turns"), ("Sends through Greg's own email", "Sends through the person's own email"), ("where Greg put it", "where the person put it"), ("Greg's handwritten pages", "handwritten pages"), ("Greg has no blood sugar issue", "not everyone tracks blood sugar"), ("gsb_", "hm_<who>_")]),
                   ('sync.js', [("between Greg's devices", "between this person's devices"), ("what Greg is doing", "what the person is doing")])):
     x = open(H + fn, encoding='utf-8').read()
     for a, b in pairs: x = x.replace(a, b)

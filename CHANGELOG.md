@@ -14,6 +14,8 @@
   opens a menu (What's new, to-do report, settings and more); ◀ Back and ▶ Forward arrows; always opens on Today;
   Settings › 🗂 What to track turns each topic and sub-item on or off for that person (blood pressure, heart rate, cuff
   hookup, blood sugar, Dexcom, meals, photos and more).
+- My projects › Add to-dos from photos (handwritten pages): attach the photos, paste the text (Google Lens, free), and each line
+  becomes a to-do to tick off; the photos stay with the list on that device.
 - `tools/port_from_greg.py` re-ports later Health Monitor changes from Greg's Study Buddy.
 - Send a review or suggestion opens the person's own email with the To line left blank.
 - The study app's service worker leaves the `health/` folder to the Health Monitor's own service worker.
