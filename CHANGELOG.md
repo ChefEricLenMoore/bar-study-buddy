@@ -1,5 +1,8 @@
 # Changelog
 
+## Study app 1.9.1 — 2026-12-16 (Eric)
+- Install page at <address>/?install for the install email: one big Install button where the browser can install by itself (Chrome, Edge, Samsung Internet), otherwise that device's steps, big, with an arrow toward the menu (iPhone, iPad, Android, Firefox, Mac, Windows). Says when it's installed. tools/patch_study_install.py.
+
 ## Study app 1.9.0 and Health Monitor 1.5.0 — 2026-12-16 (Eric; from Greg's 4ff1176, 7f52336 and d77c1a0)
 - Before you start (study app and Health Monitor): the full terms are shown in a scroll box, with the tick box and Continue at the bottom, in the text colour on the box colour so it is always easy to read.
 - 📜 Terms and disclaimer: a Terms button at the top of the study app, and an item in the Health Monitor's name menu. Once agreed, the button reads Close and the agreed date is kept.
