@@ -121,6 +121,7 @@ body.solo .tabs,body.paged .tabs{display:none}
 .mp-big .btn,.mp-big button{min-height:48px;font-size:1.05rem;padding:.6rem 1rem}
 @media (max-width:600px){.mp-big .btn,.mp-big button{flex:1 1 100%;justify-content:center;text-align:center}#mpRows .row input,#mpRows .row select{flex:1 1 100%!important;width:auto!important;min-height:44px}#mpRows .row{border:1px solid var(--line);border-radius:10px;padding:.5rem}#mpText{min-height:9rem;font-size:16px}}
 button.mic{min-width:44px;min-height:44px;padding:.2rem .5rem;font-size:1.15rem;line-height:1;flex:none;vertical-align:middle}button.mic.on{background:var(--bad);color:#fff;border-color:var(--bad)}
+.dupnote{flex-basis:100%;background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:.35rem .6rem;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
 .plannote{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:.35rem .7rem;margin:.4rem 0}
 .draft{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:.4rem .7rem}
 .app-h1{margin:0;position:relative}.app-h1 button{font:inherit;border:0;background:none;padding:0;color:inherit;cursor:pointer;text-align:left}.app-h1 button:hover,.app-h1 button[aria-expanded=true]{color:var(--brand)}
@@ -3102,13 +3103,14 @@ var qrcode = function() {
 'use strict';
 // ===================== APP CHANGES (add new ones at the top) =====================
 const APP_NEWS = [
+  {v: '1.3.1', title: 'No double entries', items: ['Adding medicines from a photo, voice or paste skips any already on your list (Lipitor counts as atorvastatin), with a choice to update the one on your list if the dose differs.', 'To-dos from a photo skip lines already on the list.']},
   {v: '1.3.0', title: 'Supplements and medicine schedules', items: ['Supplements have their own list, menu item and report table.', 'Every medicine is kept the same way: name (generic name), strength, pills each time, how often and when. 🖨 Print my list for the doctor.', 'Schedules: every day, certain days of the week, every few days, or only when needed. “Took all of today’s” ticks only what is due today.']},
   {v: '1.2.1', title: 'Speak instead of typing', items: ['🎤 next to every text, number and notes box: tap it and say it instead of typing (Chrome, Edge, Safari and Android).', 'Meals: say what you ate, and the calories and carbs fill in.']},
   {v: '1.2.0', title: 'Medicines from a photo', items: ['Pills › add medicines and supplements from a photo of a list or a bottle: the free reader on this device reads printed lists, or paste text from Google Lens or your Claude app, then check each line.', '🔊 Speak reads your medicine list out loud.', 'On Android with the app installed: Share from Google Lens straight into a Health Monitor (pick the person), for medicines or to-dos.', 'Roll-up bars: tap anywhere on the bar, with a big arrow and a Show or Hide button.']},
   {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];
-const APP_VERSION = '1.3.0', BUILD_DATE = '2026-12-16';
+const APP_VERSION = '1.3.1', BUILD_DATE = '2026-12-16';
 const HOME_URL = 'https://chefericlenmoore.github.io/bar-study-buddy/health/';
 const UPDATE_URL = HOME_URL + 'version.json';
 const HOSTED = /^https?:/.test(location.protocol);
@@ -3775,7 +3777,7 @@ function projShow(id){ const p = S.projects.find(x => x.id === id); if (!p) { op
 $('picClose').onclick = () => $('picModal').classList.add('hidden');
 // ---- To-dos from photos (Eric 2026-12-16: handwritten pages). The app reads no picture itself: the person's own Claude,
 // Google Lens or Windows turns the photo into text for free, and the app splits it into one to-do per line for a check first.
-let phPics = [], phDraft = [];
+let phPics = [], phDraft = [], phSkip = 0;
 const PH_Q = "Please type out the handwritten to-do lists in my photos for my Study Buddy app. Use exactly this format and nothing else:\nTitle: (the list's name, or a short name if it has none)\n- (one to-do per line, in the same order as the page)\nStart each photo or page with its own Title: line. If a line is crossed out or ticked, start it with [x]. If you can't read a word, write your best guess followed by (?).";
 function phOpen(){ phPics = []; phDraft = []; $('phText').value = ''; $('phLists').innerHTML = ''; $('phSave').classList.add('hidden'); phDraw(); $('phModal').classList.remove('hidden'); }
 function phDraw(){ $('phCount').textContent = phPics.length ? phPics.length + ' photo' + (phPics.length === 1 ? '' : 's') + ' added.' : 'No photos yet. You can pick several at once.';
@@ -3788,9 +3790,11 @@ function phSplit(text){ const blocks = []; let cur = null;
   String(text).replace(/\r/g, '').split('\n').forEach(l => { const m = l.trim().replace(/^\*\*(.*)\*\*$/, '$1').match(/^(?:#+\s*)?(?:title|list)\s*[:\-]\s*(.+)$/i);
     if (m) { cur = {title: m[1].replace(/\*\*/g, '').trim(), text: ''}; blocks.push(cur); } else { if (!cur) { cur = {title: '', text: ''}; blocks.push(cur); } cur.text += l + '\n'; } });
   return blocks.map(b => { const r = parseList((b.title ? 'Title: ' + b.title + '\n' : '') + b.text); return {title: b.title || r.title, items: r.items}; }).filter(b => b.items.length); }
+const todoKey = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+function phOnList(b, it){ const p = b.to && S.projects.find(x => x.id === b.to); return !!(p && p.items.some(x => !x.sect && todoKey(x.text) === todoKey(it.text))); }
 function phDrawLists(){ const opts = S.projects.map(p => `<option value="${esc(p.id)}">Add to: ${esc(p.title)}</option>`).join('');
   $('phLists').innerHTML = phDraft.map((b, bi) => `<div class="card stack" style="padding:.6rem"><div class="row"><select data-phto="${bi}"><option value="">New list</option>${opts}</select><input type="text" data-phtitle="${bi}" value="${esc(b.title)}" placeholder="List name" style="flex:1;min-width:10rem" ${b.to ? 'disabled' : ''}></div>
-    ${b.items.map((it, ii) => `<div class="row" style="gap:.3rem"><input type="text" data-phit="${bi}:${ii}" value="${esc(it.text)}" style="flex:1;min-width:10rem;${it.sect ? 'font-weight:700' : ''}">${it.sect ? '<span class="small muted">heading</span>' : `<label class="chk small" title="Already done"><input type="checkbox" data-phdone="${bi}:${ii}" ${it.done ? 'checked' : ''}> done</label>`}<button class="link" data-phdel="${bi}:${ii}" aria-label="Remove this line">✕</button></div>`).join('')}
+    ${b.items.map((it, ii) => `<div class="row" style="gap:.3rem"><input type="text" data-phit="${bi}:${ii}" value="${esc(it.text)}" style="flex:1;min-width:10rem;${it.sect ? 'font-weight:700' : ''}">${it.sect ? '<span class="small muted">heading</span>' : `<label class="chk small" title="Already done"><input type="checkbox" data-phdone="${bi}:${ii}" ${it.done ? 'checked' : ''}> done</label>`}${!it.sect && phOnList(b, it) ? '<span class="small dupnote" style="flex-basis:auto">⚠ already on this list, won\'t be added twice</span>' : ''}<button class="link" data-phdel="${bi}:${ii}" aria-label="Remove this line">✕</button></div>`).join('')}
     <div class="small muted">${b.items.filter(i => !i.sect).length} to-dos</div></div>`).join('');
   $('phLists').querySelectorAll('[data-phto]').forEach(s => { s.value = phDraft[+s.dataset.phto].to || ''; s.onchange = () => { phDraft[+s.dataset.phto].to = s.value; phDrawLists(); }; });
   $('phLists').querySelectorAll('[data-phtitle]').forEach(i => i.oninput = () => phDraft[+i.dataset.phtitle].title = i.value);
@@ -3801,12 +3805,12 @@ function phDrawLists(){ const opts = S.projects.map(p => `<option value="${esc(p
   $('phSave').classList.toggle('hidden', !phDraft.length); }
 $('phReview').onclick = () => { phDraft = phSplit($('phText').value); if (!phDraft.length) { flashMsg('phMsg', 'Paste the text first. Put one to-do on each line.', true); return; }
   flashMsg('phMsg', phDraft.length + ' list' + (phDraft.length === 1 ? '' : 's') + ' found. Fix or remove any line, then press Add.'); phDrawLists(); };
-$('phSave').onclick = () => { let n = 0, first = null; const per = phDraft.length === phPics.length;
+$('phSave').onclick = () => { let n = 0, first = null; phSkip = 0; const per = phDraft.length === phPics.length;
   phDraft.forEach((b, bi) => { const items = b.items.filter(i => i.text.trim()).map(i => ({id: uid(), text: i.text.trim(), sect: !!i.sect, done: !!i.done, added: now()})); n += items.filter(i => !i.sect).length;
     const keys = (per ? [phPics[bi]] : phPics).map(src => { const k = PFX + 'photo_list_' + uid(); try { ls.set(k, src); return k; } catch(e) { return null; } }).filter(Boolean);
-    let p = b.to && S.projects.find(x => x.id === b.to); if (p) { p.items.push(...items); p.photos = [...(p.photos || []), ...keys]; touch(p); }
+    let p = b.to && S.projects.find(x => x.id === b.to); if (p) { const have = new Set(p.items.filter(x => !x.sect).map(x => todoKey(x.text))); const fresh = items.filter(i => i.sect || !have.has(todoKey(i.text))); phSkip += items.length - fresh.length; n -= items.length - fresh.length; p.items.push(...fresh); p.photos = [...(p.photos || []), ...keys]; touch(p); }
     else { p = touch({id: uid(), title: (b.title || '').trim() || 'My list', items, created: now(), photos: keys}); S.projects.unshift(p); } first = first || p.id; });
-  save(); $('phModal').classList.add('hidden'); showTab('projects'); if (phDraft.length === 1) projShow(first); else { openProj = null; renderProjects(); } toast('✔ Added ' + n + ' to-do' + (n === 1 ? '' : 's') + '.', 4000); };
+  save(); $('phModal').classList.add('hidden'); showTab('projects'); if (phDraft.length === 1) projShow(first); else { openProj = null; renderProjects(); } toast('✔ Added ' + n + ' to-do' + (n === 1 ? '' : 's') + (phSkip ? ', left out ' + phSkip + ' already on the list' : '') + '.', 8000); };
 $('projBack').onclick = () => { openProj = null; renderProjects(); };
 $('projNew').onclick = () => { const p = touch({id: uid(), title: 'New list', items: [], created: now()}); S.projects.unshift(p); save(); projShow(p.id); $('projRename').click(); };
 $('projRename').onclick = () => { const p = S.projects.find(x => x.id === openProj); if (!p) return; const h = $('projTitle'); h.innerHTML = `<input type="text" id="projNameIn" value="${esc(p.title)}" style="width:100%" maxlength="80">`; const inp = $('projNameIn'); inp.focus(); inp.select();
@@ -3916,7 +3920,16 @@ function mpParse(text){ let kind = null; const out = [];
 function mpDraw(){ $('mpCount').textContent = mpPics.length ? mpPics.length + ' photo' + (mpPics.length === 1 ? '' : 's') + ' added.' : 'No photos yet.';
   $('mpThumbs').innerHTML = mpPics.map((s, i) => `<span class="phw"><img src="${s}" alt="Photo ${i + 1}" class="listpic"><button class="link small" data-mpx="${i}">Remove</button></span>`).join('');
   $('mpThumbs').querySelectorAll('[data-mpx]').forEach(b => b.onclick = () => { mpPics.splice(+b.dataset.mpx, 1); mpDraw(); }); }
-function mpDrawRows(){ const have = new Set(S.meds.map(m => m.name.trim().toLowerCase()));
+
+// Don't add the same medicine twice (Eric 2026-12-16): a line matches one already on the list by name or generic name,
+// either way round (Lipitor = atorvastatin). It is skipped unless the person picks "Update" or "Add anyway".
+const medKey = s => String(s || '').toLowerCase().replace(/\b(?:xl|er|sr|xr|cr|la|hct|tablets?|caps?|capsules?)\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+function medKeys(m){ return [m.name, m.generic, medGeneric(m.name)].map(medKey).filter(Boolean); }
+function medMatch(r, list){ const k = medKeys(r); return list.find(m => medKeys(m).some(x => k.includes(x))); }
+function mpMarkDups(){ const seen = []; mpDraft.forEach(r => { const old = medMatch(r, S.meds), twin = medMatch(r, seen);
+    r.dup = old ? old.id : ''; r.twin = !old && !!twin; if (r.act == null) r.act = old || twin ? 'skip' : 'add'; seen.push(r); }); }
+const mpDiff = (r, m) => ['dose', 'count', 'freq', 'when'].filter(k => String(r[k] || '').trim() && String(r[k] || '').trim().toLowerCase() !== String(m[k] || '').trim().toLowerCase());
+function mpDrawRows(){ mpMarkDups();
   $('mpRows').innerHTML = mpDraft.map((r, i) => `<div class="row mp-row" style="gap:.3rem;align-items:center">
       <input type="text" data-mpf="name:${i}" value="${esc(r.name)}" aria-label="Name, line ${i + 1}" placeholder="Name" style="flex:2;min-width:8rem">
       <input type="text" data-mpf="generic:${i}" value="${esc(r.generic || '')}" aria-label="Generic name, line ${i + 1}" placeholder="(generic)" style="flex:1;min-width:7rem">
@@ -3926,10 +3939,12 @@ function mpDrawRows(){ const have = new Set(S.meds.map(m => m.name.trim().toLowe
       <input type="text" data-mpf="when:${i}" value="${esc(r.when || '')}" aria-label="When, line ${i + 1}" placeholder="When (morning, with food)" style="flex:1;min-width:8rem">
       <input type="text" data-mpf="times:${i}" value="${esc(r.times.map(timeText).join(', '))}" aria-label="Times, line ${i + 1}" placeholder="Times" style="width:8rem">
       <select data-mpf="kind:${i}" aria-label="Medicine or supplement, line ${i + 1}"><option value="med" ${r.kind === 'med' ? 'selected' : ''}>💊 Medicine</option><option value="supp" ${r.kind === 'supp' ? 'selected' : ''}>🌿 Supplement</option></select>
-      <button class="link" data-mpdel="${i}" aria-label="Remove line ${i + 1}">✕</button>${have.has(r.name.trim().toLowerCase()) ? '<span class="small muted">already in your list</span>' : ''}</div>`).join('')
+      <button class="link" data-mpdel="${i}" aria-label="Remove line ${i + 1}">✕</button>${(() => { const m = r.dup && S.meds.find(x => x.id === r.dup); if (!m && !r.twin) return '';
+        const d = m ? mpDiff(r, m) : []; return `<div class="dupnote small" role="note">⚠ ${m ? 'Already on your list: <b>' + esc(medName(m)) + '</b> ' + esc(medFmt(m)) + (d.length ? '. This line has a different ' + d.map(k => ({dose: 'strength', count: 'number of pills', freq: 'how often', when: 'when'})[k]).join(', ') : '. Same details') : 'This is on the list above twice'}.
+          <select data-mpf="act:${i}" aria-label="What to do with line ${i + 1}"><option value="skip" ${r.act === 'skip' ? 'selected' : ''}>Don't add it again</option>${m ? `<option value="update" ${r.act === 'update' ? 'selected' : ''}>Update the one on my list</option>` : ''}<option value="add" ${r.act === 'add' ? 'selected' : ''}>Add it anyway</option></select></div>`; })()}</div>`).join('')
     + (mpDraft.length ? `<div class="small muted">${mpDraft.filter(r => r.kind === 'med').length} medicine${mpDraft.filter(r => r.kind === 'med').length === 1 ? '' : 's'}, ${mpDraft.filter(r => r.kind === 'supp').length} supplement${mpDraft.filter(r => r.kind === 'supp').length === 1 ? '' : 's'}</div>` : '');
-  $('mpRows').querySelectorAll('[data-mpf]').forEach(el => el.onchange = el.oninput = () => { const [f, i] = el.dataset.mpf.split(':'); const r = mpDraft[+i]; if (!r) return;
-    if (f === 'times') r.timesText = el.value; else r[f] = el.value; if (f === 'kind') mpDrawRows(); });
+  $('mpRows').querySelectorAll('[data-mpf]').forEach(el => el.onchange = el.oninput = e => { const [f, i] = el.dataset.mpf.split(':'); const r = mpDraft[+i]; if (!r) return;
+    if (f === 'times') r.timesText = el.value; else r[f] = el.value; if (f === 'kind' || (e && e.type === 'change' && (f === 'name' || f === 'generic'))) { if (f !== 'kind') r.act = null; mpDrawRows(); } });
   $('mpRows').querySelectorAll('[data-mpdel]').forEach(b => b.onclick = () => { mpDraft.splice(+b.dataset.mpdel, 1); mpDrawRows(); });
   $('mpSave').classList.toggle('hidden', !mpDraft.length); $('mpNote').classList.toggle('hidden', !mpDraft.length); }
 function mpOpen(){ mpPics = []; mpDraft = []; $('mpText').value = ''; $('mpRows').innerHTML = ''; $('mpSave').classList.add('hidden'); $('mpNote').classList.add('hidden'); mpDraw(); $('mpModal').classList.remove('hidden'); }
@@ -3974,11 +3989,17 @@ $('mpCopy').onclick = () => copyText(MP_Q).then(() => flashMsg('mpCopyMsg', '✔
 $('mpReview').onclick = () => { mpDraft = mpParse($('mpText').value); if (!mpDraft.length) { flashMsg('mpMsg', 'Paste the text first. Put one medicine or supplement on each line.', true); return; }
   flashMsg('mpMsg', mpDraft.length + ' found. Fix or remove any line, then press Add.'); mpDrawRows(); };
 $('mpSave').onclick = () => { mpSpeakStop(); let n = 0;
-  mpDraft.forEach(r => { const name = (r.name || '').trim(); if (!name) return; n++;
+  let up = 0, sk = 0; mpMarkDups();
+  mpDraft.forEach(r => { const name = (r.name || '').trim(); if (!name) return;
+    if (r.act === 'skip') { sk++; return; }
+    const old = r.act === 'update' && S.meds.find(x => x.id === r.dup);
+    if (old) { ['dose', 'count', 'freq', 'when', 'generic'].forEach(k => { const v = String(r[k] == null ? '' : r[k]).trim(); if (v) old[k] = k === 'count' ? +v : v; });
+      const ts = r.timesText != null ? parseTimes(r.timesText) : r.times; if (ts && ts.length) old.times = ts; if (r.freq) old.sched = medSched({freq: r.freq}); touch(old); up++; return; }
+    n++;
     S.meds.push(touch(medTidy({id: uid(), name, generic: (r.generic || '').trim(), dose: (r.dose || '').trim(), count: r.count, freq: r.freq || '', when: (r.when || '').trim(), times: r.timesText != null ? parseTimes(r.timesText) : r.times, why: '', kind: r.kind === 'supp' ? 'supp' : 'med'}))); });
   const keys = mpPics.map(src => { const k = PFX + 'photo_med_' + uid(); try { ls.set(k, src); return k; } catch(e) { return null; } }).filter(Boolean);
   if (keys.length) { S.profile.medPhotos = [...(S.profile.medPhotos || []), ...keys]; touch(S.profile); }
-  save(); $('mpModal').classList.add('hidden'); renderHealth(); toast('✔ Added ' + n + (n === 1 ? ' item' : ' items') + ' to your medicines.', 8000); };
+  save(); $('mpModal').classList.add('hidden'); renderHealth(); toast('✔ Added ' + n + (n === 1 ? ' item' : ' items') + (up ? ', updated ' + up : '') + (sk ? ', left out ' + sk + ' already on your list' : '') + '.', 8000); };
 
 // ===================== HEALTH (every part of Eric's Health Monitor, fresh and simple) =====================
 // Ranges follow the American Heart Association BP chart and common glucose targets. Not medical advice.

@@ -1,5 +1,8 @@
 # Changelog
 
+## Health Monitor 1.3.1 — 2026-12-16 (from Greg's 4b607ae)
+- No double entries: the medicine check step matches lines to the list by name or generic name (Lipitor = atorvastatin), and repeats within the import too. Those default to "Don't add it again", with "Update the one on my list" (shows which details differ) or "Add it anyway". To-dos from photos skip lines already on the chosen list.
+
 ## Health Monitor 1.3.0 — 2026-12-16 (from Greg's f1e40f3 and 6a0b177)
 - Supplements are their own sub-item under Medicines, with their own list, menu item and report table.
 - One standard format for medicines and supplements: name (generic name), strength, pills each time, how often, when. Spoken, typed or photographed lists are read into it, and common brand names get their generic name. 🖨 Print my list for the doctor.
