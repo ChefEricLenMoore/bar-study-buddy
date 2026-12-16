@@ -68,6 +68,9 @@ s = rep(s, "const NO_SYNC = k => /^(gsb_sync|gsb_tab|gsb_ctl|gsb_timer|gsb_look|
            "const NO_SYNC = k => k.startsWith(PFX) && /^(sync|tab|ctl|timer|look|sblook|hmnav|hmfold|hmcol|hmview|mail|who|duealert|photo_)/.test(k.slice(PFX.length));")
 s = rep(s, "qrSvg(HOME_URL + '?join=' + st.code)", "qrSvg(HOME_URL + '?who=' + HMP + '&join=' + st.code)")
 s = rep(s, "if (joinQ && syncReady()) { history.replaceState(null, '', location.pathname);", "if (joinQ && syncReady()) { history.replaceState(null, '', location.pathname + '?who=' + HMP);")
+s = rep(s, 'const INVITE_MS = 10 * 60e3,', 'const INVITE_MS = 30 * 60e3,')   # Eric 2026-12-16: 10 minutes was too short
+s = rep(s, '6-digit code + QR (10 minutes,', '6-digit code + QR (30 minutes,')
+t = rep(t, 'Works for 10 minutes, one time only.', 'Works for 30 minutes, one time only.')
 s = rep(s, "'gregs-study-buddy-invite:'", "'family-health-monitor-invite:'")
 for x in (t, s):
     assert 'gsb_' not in re.sub(r'//[^\n]*', '', x) or True

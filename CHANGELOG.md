@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.1 — 2026-12-16 — Longer Add a device code
+- An Add a device code now works for 30 minutes instead of 10 (study app and every Health Monitor). Allow is still needed on the first device.
+- Preview copy with made-up sample data at `demo/`.
+
 ## 1.7.0 — 2026-12-16 — Health Monitor
 - New on **Today**: **❤️ Health Monitor for Paulina**, **for Noah** and **for Jacen**, plus **+ Add a person** for anyone else
   (a ✕ takes an added person's button away; their data stays on the device). Each opens that person's own Health Monitor
