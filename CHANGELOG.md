@@ -1,5 +1,10 @@
 # Changelog
 
+## Health Monitor 1.3.0 — 2026-12-16 (from Greg's f1e40f3 and 6a0b177)
+- Supplements are their own sub-item under Medicines, with their own list, menu item and report table.
+- One standard format for medicines and supplements: name (generic name), strength, pills each time, how often, when. Spoken, typed or photographed lists are read into it, and common brand names get their generic name. 🖨 Print my list for the doctor.
+- Medicine schedules: every day, certain days of the week, every few days, or only when needed. Today lists only what's due; "✓ Took all of today's" skips as-needed medicines, which sit apart with "✓ Took one now".
+
 ## Health Monitor 1.2.1 — 2026-12-16 (from Greg's ec2350e)
 - 🎤 Speak instead of typing on every text, number and notes box (the browser's own speech recognition); Meals › say what you ate.
 
