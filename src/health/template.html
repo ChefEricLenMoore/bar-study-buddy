@@ -470,6 +470,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
         <span id="mealPhotoShow" class="hidden"><img id="mealPhotoImg" alt="Meal photo" class="mealpic"> <button class="link" id="mealPhotoX">Remove photo</button></span></div>
       <textarea id="mealDesc" data-mic="own" rows="2" placeholder="Describe it in your own words (for example: a big plate of spaghetti with meat sauce and garlic bread)"></textarea>
       <div class="row mp-big"><button id="mealSpeak" aria-pressed="false">🎤 Say what you ate</button><span class="small muted" id="mealSpeakMsg">Tap, then say it, like "a big plate of spaghetti with meat sauce and two slices of garlic bread".</span></div>
+      <div id="mealAllergy" class="small trk-allergy" aria-live="polite"></div>
       <div id="mealEst" class="small trk-est"></div>
       <details id="mealAi" class="trk-ai"><summary><b>🤖 Break it down with Claude</b> <span class="small muted">(free: your own Claude app)</span></summary>
         <ol class="small"><li>Press <b>📋 Copy the question</b>.</li><li>Open your Claude app, add the meal photo, paste the question and send it.</li><li>Copy Claude's whole answer and paste it below. The foods, carbs and calories fill in by themselves.</li></ol>
@@ -532,12 +533,22 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
       <div class="row mp-big"><button class="primary" data-ix="dx">📷 🎤 Add from a photo, by speaking, or paste</button></div>
       <div class="row"><input type="text" id="dxName" placeholder="Diagnosis (e.g. Type 2 diabetes)" style="flex:2;min-width:11rem"><input type="text" id="dxSince" placeholder="Since (e.g. 2019)" style="width:8rem"><input type="text" id="dxNote" placeholder="Note (optional)" style="flex:1;min-width:8rem"><button id="dxAdd">Add</button></div>
       <div id="dxList"></div></div>
+      <h3 id="hmAllergy">⚠ My allergies and food reactions</h3>
+      <p class="small muted">Allergies and foods that upset your stomach, as a doctor told you or as you know them. Add them from a photo of your paperwork, by saying them, or by typing. When a meal you log mentions one of these, the app warns you. The app can't find or test for allergies; only a doctor can.</p>
+      <div class="row mp-big"><button class="primary" data-ix="allergy">📷 🎤 Add from a photo, by speaking, or paste</button></div>
+      <div class="row"><input type="text" id="alName" placeholder="Allergy (e.g. peanuts, penicillin)" aria-label="Allergy" style="flex:2;min-width:11rem"><select id="alKind" aria-label="Kind of allergy"><option value="food">Food</option><option value="medicine">Medicine</option><option value="other">Other (pollen, latex, bee stings…)</option></select>
+        <input type="text" id="alReact" placeholder="What happens (e.g. hives, stomach cramps)" aria-label="What happens" style="flex:2;min-width:10rem"><select id="alSev" aria-label="How bad"><option value="">How bad?</option><option value="mild">Mild</option><option value="moderate">Moderate</option><option value="severe">Severe</option><option value="intolerance">Upsets my stomach (not an allergy)</option></select><button id="alAdd">Add</button></div>
+      <div id="alList"></div>
       <h3 id="hmLabs">🧪 Lab results</h3>
       <div class="row mp-big"><button class="primary" data-ix="labs">📷 🎤 Add from a photo of the results, by speaking, or paste</button></div>
       <div class="row"><input type="text" id="labName" placeholder="Test (e.g. A1C)" style="width:10rem"><input type="text" id="labVal" placeholder="Result (e.g. 6.8%)" style="width:9rem"><input type="text" id="labRange" placeholder="Normal range (optional)" style="width:10rem"><input type="date" id="labAt"><button id="labAdd">Add</button></div>
       <div id="labList"></div>
       <h3 id="hmSym">📝 Symptoms and notes</h3>
-      <div class="row"><input type="text" id="symText" placeholder="How do you feel? (e.g. dizzy after lunch)" style="flex:1;min-width:12rem"><button id="symAdd">Add</button></div>
+      <div class="row"><select id="symKind" aria-label="Kind of symptom"><option value="">Note or other</option><optgroup label="Stomach and digestion"><option>Stomach pain or cramps</option><option>Bloating</option><option>Gas</option><option>Heartburn or reflux</option><option>Nausea</option><option>Throwing up</option><option>Diarrhea</option><option>Constipation</option></optgroup><optgroup label="Possible reaction"><option>Itching or hives</option><option>Rash</option><option>Swelling (lips, face, tongue)</option><option>Tingling mouth</option><option>Runny nose or sneezing</option><option>Trouble breathing</option></optgroup><optgroup label="Other"><option>Headache</option><option>Dizzy</option><option>Tired</option></optgroup></select>
+        <select id="symSev" aria-label="How bad"><option value="">How bad?</option><option value="mild">Mild</option><option value="moderate">Moderate</option><option value="bad">Bad</option></select><input type="datetime-local" id="symAt" aria-label="When it started (blank = now)"></div>
+      <div class="row"><input type="text" id="symText" placeholder="How do you feel? (e.g. dizzy after lunch)" aria-label="Symptom or note in your own words" style="flex:1;min-width:12rem"><button id="symAdd">Add</button></div>
+      <p class="small muted trk-allergy">Logging stomach trouble and reactions here lets your doctor report show which meals came before them.</p>
+      <p class="small plannote" role="note">🚑 Trouble breathing, or swelling of the lips, tongue or throat, can be an emergency. Call 911 (or your local emergency number) right away.</p>
       <div id="symList"></div>
     </div>
     <!-- Doctor report -->
@@ -642,6 +653,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 <section class="tab" id="tab-setup" role="tabpanel" hidden>
   <div class="subnav" data-sub="setup">
     <button data-part="idea"><span>💡</span>Send a review or suggestion</button>
+    <button data-part="claude"><span>🤝</span>Set up my Claude</button>
     <button data-part="me"><span>🙂</span>My name</button>
     <button data-part="look"><span>⚙</span>Settings</button>
     <button data-part="backup"><span>💾</span>Back up</button>
@@ -649,6 +661,32 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     <button data-part="about"><span>ℹ️</span>About and updates</button>
   </div>
   <div class="parts stack">
+    <div class="card stack" data-part="claude">
+      <h2>🤝 Set up my Claude</h2>
+      <p class="small muted" id="clStepNo">Step 1 of 3</p>
+      <div class="stack" id="clStep1">
+        <p>These are <b>suggested</b> rules for your Claude app: how to talk with you, and how to write things for Study Buddy. You can change them in the box before you copy them.</p>
+        <textarea id="clRules" rows="11" aria-label="Rules for Claude"></textarea>
+        <div class="row"><button class="primary big" id="clCopy">📋 Copy my rules</button><button id="clReset">↺ Put back the suggested rules</button></div>
+        <span class="msg" id="clMsg"></span>
+        <div class="row"><button class="primary" id="clNext1">Next ›</button></div>
+      </div>
+      <div class="stack hidden" id="clStep2">
+        <p><b>1.</b> Open your Claude app (or tap the button below to open Claude in your browser).</p>
+        <div class="row"><a class="btn primary" id="clOpen" href="https://claude.ai/settings" target="_blank" rel="noopener">Open Claude settings</a></div>
+        <p><b>2.</b> In Claude, tap your <b>name or initials</b>, then tap <b>Settings</b>.</p>
+        <p><b>3.</b> Find the box called <b>Instructions</b>. (Some versions call it <b>personal preferences</b>.)</p>
+        <div class="row"><button id="clBack2">‹ Back</button><button class="primary" id="clNext2">Next ›</button></div>
+      </div>
+      <div class="stack hidden" id="clStep3">
+        <p class="draft"><b>Keep what's already there.</b> If the box already has words in it, don't delete them. Your new rules go after them.</p>
+        <p><b>1.</b> Tap at the <b>very end</b> of anything already in the box, and start a new line.</p>
+        <p><b>2.</b> Press and hold, then tap <b>Paste</b>.</p>
+        <p><b>3.</b> Tap <b>Save</b>.</p>
+        <div class="row"><button id="clBack3">‹ Back</button><button class="primary" id="clDone">✓ I did it</button></div>
+        <span class="msg" id="clDoneMsg"></span>
+      </div>
+    </div>
     <div class="card stack" data-part="me">
       <h2>About you</h2>
       <label>Your first name<br><input type="text" id="setName" maxlength="40"></label>
@@ -855,6 +893,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 'use strict';
 // ===================== APP CHANGES (add new ones at the top) =====================
 const APP_NEWS = [
+  {v: '1.6.0', title: 'Allergies and food reactions', items: ['A list of your allergies (foods, medicines and other), added from a photo, by speaking, or by typing.', 'When a meal you log mentions a food on your list, the app warns you. It only checks the words, so it can miss things.', 'Symptoms now have quick choices for stomach trouble and reactions, how bad, and when it started.', 'Your doctor report shows your allergies and which meals came in the 8 hours before each symptom.', 'Turn it on or off in Settings, What to track. The app can\'t find or test for allergies; only a doctor can.']},
   {v: '1.5.0', title: 'Clearer terms, text colour, install', items: ['Before you start shows the full terms, with the tick box and Continue at the bottom, in clear text.', '📜 Terms and disclaimer in the name menu at the top right.', 'Settings: pick a text colour (black as standard, white in dark mode), with a warning if it is hard to read.', '📲 Install this app: a bar on Today, a button under My devices and in the name menu, with steps for each browser.']},
   {v: '1.4.2', title: 'Why you take each medicine', items: ['Under each medicine: “My doctor’s reason”, typed or spoken.', '“Commonly used for”, from a built-in list (general information, not medical advice).', '🔎 Look it up opens MedlinePlus for that medicine. Both lines are on the printout.']},
   {v: '1.4.1', title: 'Edit any medicine', items: ['✎ Edit on every medicine and supplement, including its schedule.', 'The same medicine at a different strength (300 mg and 150 mg) stays two lines instead of being called a duplicate.']},
@@ -866,7 +905,7 @@ const APP_NEWS = [
   {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];
-const APP_VERSION = '1.5.0', BUILD_DATE = '/*__BUILD_DATE__*/';
+const APP_VERSION = '1.6.0', BUILD_DATE = '/*__BUILD_DATE__*/';
 const HOME_URL = '/*__HOME_URL__*/';
 const UPDATE_URL = HOME_URL + 'version.json';
 const HOSTED = /^https?:/.test(location.protocol);
@@ -902,7 +941,7 @@ const fmtMin = m => { m = Math.round(m); return m < 60 ? m + ' min' : Math.floor
 const fmtWhen = iso => new Date(iso).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', hour12: HOUR12(), minute: '2-digit'});
 const KEY = PFX + 'state';
 // Lists are arrays of objects with an id and an "at" time, so two devices can be combined item by item.
-const LISTS = ['projects', 'classes', 'dues', 'cards', 'sessions', 'bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms', 'ideas', 'people', 'dx'];
+const LISTS = ['projects', 'classes', 'dues', 'cards', 'sessions', 'bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms', 'ideas', 'people', 'dx', 'allergies'];
 const DEFAULT = () => { const o = {v: 1, profile: {name: HMP_NAME, easy: false, welcomed: false, at: null}, gone: {}, updated: null}; LISTS.forEach(k => o[k] = []); return o; };
 function fill(n){ const d = DEFAULT(), o = Object.assign(d, n || {}); o.profile = Object.assign(DEFAULT().profile, (n || {}).profile || {}); LISTS.forEach(k => { if (!Array.isArray(o[k])) o[k] = []; }); o.gone = o.gone || {}; return o; }
 let S; try { S = fill(JSON.parse(ls.get(KEY) || '{}')); } catch(e) { S = DEFAULT(); }
@@ -952,7 +991,7 @@ let LOOK = (() => { try { return Object.assign({}, LOOK_STD, JSON.parse(ls.get(L
 // How it works: every health item carries `who` (empty = the main user). While someone else is shown in the Health
 // Monitor, S holds only that person's items and S.profile is that person's record; the rest wait in WHO_HID and
 // save() puts them all back together, so sync and backups always see everything.
-const HM_LISTS = ['bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms', 'dx'];
+const HM_LISTS = ['bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms', 'dx', 'allergies'];
 let WHO = ls.get(PFX + 'who') || '', WHO_SPLIT = false, WHO_ACTIVE = '', WHO_ME = null, WHO_HID = {};
 // What to track, per person (Eric 2026-12-16: not everyone tracks blood sugar). Kept in that person's profile, so it syncs.
 // Every topic can be turned on or off for each person (Eric 2026-12-16). Off only hides it; saved data is kept.
@@ -960,10 +999,10 @@ let WHO = ls.get(PFX + 'who') || '', WHO_SPLIT = false, WHO_ACTIVE = '', WHO_ME 
 const TRK = [['week', '📊', 'Trends'], ['bp', '❤', 'Blood pressure and heart rate'], ['sysdia', '🩺', 'Top and bottom numbers', 'bp'], ['pulse', '♥', 'Heart rate (pulse)', 'bp'], ['cuff', '📡', 'Blood pressure cuff hookup', 'bp'], ['glu', '🩸', 'Blood sugar'], ['ins', '💉', 'Insulin', 'glu'], ['cgm', '📡', 'Sensor hookup (Dexcom and others)', 'glu'],
   ['meds', '💊', 'Medicines'], ['supp', '🌿', 'Supplements', 'meds'], ['meals', '🍽', 'Meals'], ['photo', '📷', 'Meal photos', 'meals'], ['est', '🔢', 'Calorie and carb estimates', 'meals'], ['ai', '🤖', 'Break it down with Claude', 'meals'], ['mealplan', '📅', 'Meal plan', 'meals'], ['wt', '⚖', 'Weight'], ['wtplan', '🎯', 'Weight plan', 'wt'],
   ['move', '🏃', 'Exercise'], ['chair', '🪑', 'Chair routine', 'move'], ['appts', '📅', 'Appointments'], ['team', '👩‍⚕️', 'Physicians'], ['questions', '❓', 'Doctor questions', 'team'],
-  ['card', '🚑', 'Health card'], ['dx', '🩺', 'Diagnoses'], ['labs', '🧪', 'Labs and A1C'], ['sym', '📝', 'Symptoms and notes']];
+  ['card', '🚑', 'Health card'], ['allergy', '⚠', 'Allergies and food reactions'], ['dx', '🩺', 'Diagnoses'], ['labs', '🧪', 'Labs and A1C'], ['sym', '📝', 'Symptoms and notes']];
 // which topic each page part, section heading and menu item belongs to
 const TRK_PART = {week: 'week', bp: 'bp', glu: 'glu', meds: 'meds', meals: 'meals', wt: 'wt', move: 'move', appts: 'appts', team: 'team'};
-const TRK_ANCHOR = {hmDx: 'dx', hmSuppList: 'supp', hmIns: 'ins', hmMealPlan: 'mealplan', hmWtPlan: 'wtplan', hmChair: 'chair', hmQH: 'questions', hmLabs: 'labs', hmSym: 'sym'};
+const TRK_ANCHOR = {hmAllergy: 'allergy', hmDx: 'dx', hmSuppList: 'supp', hmIns: 'ins', hmMealPlan: 'mealplan', hmWtPlan: 'wtplan', hmChair: 'chair', hmQH: 'questions', hmLabs: 'labs', hmSym: 'sym'};
 const TRK_VIEW = {appointments: 'appts', doctors: 'team'};
 function trkSet(k){ return ((S.profile || {}).track || {})[k] !== false; }
 function trk(k){ const d = TRK.find(x => x[0] === k); return trkSet(k) && (!d || !d[3] || trkSet(d[3])); }
@@ -980,7 +1019,7 @@ function trkApply(){ trkMark(); const off = TRK.filter(([k]) => !trk(k)).map(([k
   if (!st) { st = document.createElement('style'); st.id = 'trkStyle'; document.head.appendChild(st); }
   st.textContent = off.map(k => `#tab-health [data-trk="${k}"],.trk-${k},#tab-health .subnav [data-part="${k}"]`).join(',') + (off.length ? '{display:none!important}' : '') + (off.includes('cgm') ? '[data-fold=cgm]{display:none!important}' : '') + (off.includes('cuff') ? '[data-fold=cuff]{display:none!important}' : '');
   document.body.classList.toggle('no-glu', off.includes('glu')); document.body.classList.toggle('no-bp', off.includes('bp')); }
-function trkReport(html){ const T = [['Blood pressure', 'bp'], ['Blood sugar', 'glu'], ['Insulin', 'ins'], ['Medicines', 'meds'], ['Supplements', 'supp'], ['Weight', 'wt'], ['Exercise', 'move'], ['Meals', 'meals'], ['Diagnoses', 'dx'], ['Lab results', 'labs'], ['Symptoms', 'sym'], ['Health card', 'card']];
+function trkReport(html){ const T = [['Blood pressure', 'bp'], ['Blood sugar', 'glu'], ['Insulin', 'ins'], ['Medicines', 'meds'], ['Supplements', 'supp'], ['Weight', 'wt'], ['Exercise', 'move'], ['Meals', 'meals'], ['Diagnoses', 'dx'], ['Allergies', 'allergy'], ['Meals before symptoms', 'sym'], ['Lab results', 'labs'], ['Symptoms', 'sym'], ['Health card', 'card']];
   return html.split(/(?=<h3>)/).filter(s => { const m = T.find(([lbl]) => s.startsWith('<h3>' + lbl)); return !m || trk(m[1]); }).join(''); }
 function whoMe(){ return WHO_ACTIVE ? WHO_ME : S.profile; }
 function whoJoin(){ if (!WHO_SPLIT) return;
@@ -1240,7 +1279,7 @@ const HM_NAV = () => [
     hmIt('weight', 'move', '🏃', 'Exercise Management', 'Exercise log and this week'), hmIt('weight', 'hmChair', '🪑', 'Chair routine', 'Gentle moves sitting down'),
     hmIt('weight', 'hmMealPlan', '🍽', 'Meal Planning', 'Your meal plan for the week')]),
   hmTab('health', '🩺', 'Health Management', [hmIt('health', 'meds', '💊', 'Medications', 'Your medicine list and dose times'), hmIt('health', 'hmMedList', '📋', 'Medicine list', 'Every medicine and what it is for'), hmIt('health', 'hmSuppList', '🌿', 'Supplements', 'Vitamins and supplements, kept apart'),
-    hmIt('health', 'me', '🚑', 'Emergency card', 'One page: conditions, allergies, contacts'), hmIt('health', 'hmDx', '🩺', 'Diagnoses', 'Health problems your doctor has named'), hmIt('health', 'hmLabs', '🧪', 'Labs and A1C', 'Lab results you have entered'),
+    hmIt('health', 'me', '🚑', 'Emergency card', 'One page: conditions, allergies, contacts'), hmIt('health', 'hmDx', '🩺', 'Diagnoses', 'Health problems your doctor has named'), hmIt('health', 'hmAllergy', '⚠', 'Allergies', 'Foods, medicines and other allergies'), hmIt('health', 'hmLabs', '🧪', 'Labs and A1C', 'Lab results you have entered'),
     hmIt('health', 'hmSym', '📝', 'Symptoms and notes', 'How you feel, in your own words')]),
 ];
 function hmPossessive(){ const n = (S.profile.name || HMP_NAME).trim(); return n + (/s$/i.test(n) ? "'" : "'s"); }
@@ -1666,7 +1705,7 @@ function medPrintPage(){ const who = S.profile.name || HMP_NAME, meds = S.meds.f
   const tb = (rows, first) => rows.length ? `<table class="res"><tr><th>${first}</th><th>Strength</th><th>Pills</th><th>How often</th><th>When</th><th>Times</th><th>Doctor's reason</th><th>Commonly used for</th></tr>${rows.map(m => `<tr><td><b>${esc(m.name)}</b>${m.generic ? '<br><span class="small">(' + esc(m.generic) + ')</span>' : ''}</td><td>${esc(m.dose || '')}</td><td>${m.count || ''}</td><td>${esc(m.freq || '')}</td><td>${esc(m.when || '')}</td><td>${(m.times || []).map(timeText).join(', ')}</td><td>${esc(m.why || '')}</td><td>${esc(medUse(m))}</td></tr>`).join('')}</table><p class="small muted">"Commonly used for" is general information, not medical advice.</p>` : '<p class="muted">None.</p>';
   return `<h2>💊 ${esc(who)}'s medicines and supplements</h2><p class="small">${esc(new Date().toLocaleDateString([], {month: 'long', day: 'numeric', year: 'numeric'}))}${S.profile.dob ? ' · Date of birth: ' + esc(new Date(S.profile.dob + 'T12:00').toLocaleDateString([], {month: 'long', day: 'numeric', year: 'numeric'})) : ''}</p>
     <h3>Medicines</h3>${tb(meds, 'Medicine (generic)')}${trk('supp') ? '<h3>Supplements</h3>' + tb(sup, 'Supplement') : ''}
-    <p class="small">Allergies: ${esc(((S.profile.card || {}).all) || '–')}</p><p class="small muted">Typed in by ${esc(who)}. Please check it against the pharmacy record.</p>`; }
+    <p class="small">Allergies: ${esc([...(trk('allergy') ? S.allergies.filter(a => a.kind === 'medicine').concat(S.allergies.filter(a => a.kind !== 'medicine')).map(allergyLine) : []), (S.profile.card || {}).all].filter(Boolean).join('; ') || '–')}</p><p class="small muted">Typed in by ${esc(who)}. Please check it against the pharmacy record.</p>`; }
 function mpParse(text){ let kind = null; const out = [];
   String(text).replace(/\r/g, '').split('\n').forEach(raw => { let l = raw.trim().replace(/^[-*•·▪◦]+\s*|^\d+[.)]\s+|^\[[ x]\]\s*/i, '').replace(/\*\*/g, '').trim(); if (!l) return;
     const h = l.match(/^(?:#+\s*)?(?:my\s+|daily\s+|current\s+)?(medications?|medicines?|meds|prescriptions?|pills|supplements?|vitamins?(?: and supplements)?)(?:\s+(?:and\s+supplements|list))?\s*:?$/i);
@@ -1788,7 +1827,11 @@ const IX = {
   dx: {h: '🩺 Add diagnoses', intro: 'Take a photo of a visit summary or problem list, or say them, like "type 2 diabetes since 2019".',
     ph: 'One diagnosis on each line, for example:\nType 2 diabetes (E11.9) since 2019\nHigh blood pressure\nHigh cholesterol',
     q: 'Please type out the diagnoses (problem list) in my photo for my Health Monitor app. Use exactly this format, one per line, and nothing else:\nDiagnosis | code if shown | since (year or date) | active or past\nDon\'t add advice.',
-    note: 'Only add what a doctor has told you. Ask your doctor if a word on the paper is unclear.'}};
+    note: 'Only add what a doctor has told you. Ask your doctor if a word on the paper is unclear.'},
+  allergy: {h: '⚠ Add allergies and food reactions', intro: 'Take a photo of your allergy list or paperwork, or say them, like "peanuts, hives, severe". The app reads the photo on this phone or computer; nothing is sent anywhere.',
+    ph: 'One allergy on each line, for example:\nPeanuts - hives - severe\nPenicillin - rash\nMilk - stomach cramps (intolerance)',
+    q: 'Please type out the allergies in my photo for my Health Monitor app. Use exactly this format, one per line, and nothing else:\nAllergy | food, medicine or other | reaction | mild, moderate, severe or intolerance\nDon\'t add advice.',
+    note: 'Only add allergies you know about or a doctor has told you. The app can\'t test for allergies.'}};
 const LAB_UNIT = /(%|percent|mg\/dl|mmol\/l|g\/dl|ng\/ml|pg\/ml|m[il1]u\/l|[uµμ][il1]u\/ml|u\/l|iu\/l|k\/ul|m\/ul|x10e3\/ul|x10e6\/ul|10\^3\/ul|fl|pg|meq\/l|ml\/min\/1\.73m2|ml\/min|mg\/l|ug\/dl|mcg\/dl|nmol\/l|ratio|sec|seconds|cells\/ul)/i;
 const LAB_SKIP = /^(test|tests|result|results|reference|ref\.? range|units?|flag|page|patient|name|dob|date of birth|collected|received|reported|ordered|specimen|account|physician|provider|lab|laboratory|final|comment|note)s?\b/i;
 const usDate = s => { const m = String(s).match(/\b(\d{1,2})\/(\d{1,2})\/(\d{2,4})\b/); if (!m) return ''; const y = m[3].length === 2 ? '20' + m[3] : m[3]; return y + '-' + m[1].padStart(2, '0') + '-' + m[2].padStart(2, '0'); };
@@ -1828,23 +1871,62 @@ function dxParse(text){ const out = [];
     r.name = r.name.replace(/^./, c => c.toUpperCase());
     if (r.name.length > 1) out.push(r); });
   return {rows: out}; }
+// ===================== ALLERGIES AND FOOD REACTIONS (Eric 2026-12-16) =====================
+// A list of the person's allergies (food, medicine, other), added by photo, voice or typing. A meal description that
+// mentions a food on the list shows a warning. The app never detects or diagnoses allergies; it only matches words.
+// Common groups, so "milk" also catches cheese and "shellfish" catches shrimp. General words only, from a short built-in list.
+const ALLERGY_GROUPS = [
+  [/peanut/, ['peanut', 'peanuts', 'peanut butter', 'satay', 'pad thai']],
+  [/tree nut|^nuts?$|almond|cashew|walnut|pecan|pistachio|hazelnut/, ['almond', 'cashew', 'walnut', 'pecan', 'pistachio', 'hazelnut', 'macadamia', 'brazil nut', 'pine nut', 'nuts', 'praline', 'marzipan', 'nutella', 'pesto', 'baklava']],
+  [/milk|dairy|lactose|casein|whey/, ['milk', 'cheese', 'butter', 'cream', 'yogurt', 'yoghurt', 'ice cream', 'whey', 'latte', 'cappuccino', 'milkshake', 'pizza', 'mac and cheese', 'alfredo', 'queso', 'cheeseburger', 'custard', 'dairy']],
+  [/^eggs?$|egg allergy/, ['egg', 'eggs', 'omelet', 'omelette', 'mayo', 'mayonnaise', 'meringue', 'quiche', 'custard', 'french toast', 'eggnog']],
+  [/wheat|gluten|celiac|coeliac/, ['wheat', 'gluten', 'bread', 'toast', 'pasta', 'spaghetti', 'noodles', 'flour', 'cracker', 'bagel', 'muffin', 'cake', 'cookie', 'pizza', 'sandwich', 'bun', 'cereal', 'beer', 'barley', 'rye', 'couscous', 'croissant', 'pancake', 'waffle', 'pretzel', 'biscuit', 'pie', 'burrito', 'flour tortilla', 'breaded', 'batter']],
+  [/^soy|soya/, ['soy', 'soya', 'tofu', 'edamame', 'soy sauce', 'miso', 'tempeh', 'teriyaki']],
+  [/shellfish|shrimp|prawn|crab|lobster|clam|mussel|oyster|scallop/, ['shellfish', 'shrimp', 'prawn', 'crab', 'lobster', 'clam', 'mussel', 'oyster', 'scallop', 'crawfish', 'crayfish', 'calamari', 'squid', 'scampi']],
+  [/^fish$|fish allergy|finned fish/, ['fish', 'salmon', 'tuna', 'cod', 'tilapia', 'halibut', 'trout', 'sardine', 'anchovy', 'catfish', 'mahi', 'sushi', 'fish sticks', 'caesar']],
+  [/sesame/, ['sesame', 'tahini', 'hummus', 'halva']],
+  [/penicillin|amoxicillin/, ['penicillin', 'amoxicillin', 'ampicillin', 'augmentin', 'dicloxacillin']],
+  [/sulfa/, ['sulfa', 'sulfamethoxazole', 'bactrim', 'septra', 'sulfasalazine']]];
+const ALLERGY_SEV = {mild: 'mild', moderate: 'moderate', severe: 'severe', intolerance: 'upsets stomach (not an allergy)'};
+function allergyWords(a){ const n = String(a.name || '').toLowerCase().replace(/\b(allerg(y|ies|ic)( to)?|intolerance|intolerant|sensitivity)\b/g, ' ').replace(/\s+/g, ' ').trim(); if (n.length < 2) return [];
+  const w = new Set([n, n.replace(/(es|s)$/, '')]); ALLERGY_GROUPS.forEach(([re, words]) => { if (re.test(n)) words.forEach(x => w.add(x)); }); return [...w].filter(x => x.length > 1); }
+// Which allergies a piece of text mentions: [{a, word}]. kinds: 'food' for meals, 'medicine' for medicines.
+function allergyHits(text, kinds){ const t = (' ' + String(text || '').toLowerCase() + ' ').replace(/\b(peanut|almond|apple|cashew|sunflower|cocoa|nut|seed) butter/g, '$1 nutbutter').replace(/\b(almond|soy|oat|coconut|rice|cashew) milk/g, '$1 plantmilk'), out = [];
+  if (!trk('allergy')) return out;
+  S.allergies.filter(a => !kinds || kinds.includes(a.kind || 'food')).forEach(a => { for (const w of allergyWords(a)) {
+    if (new RegExp('(^|[^a-z])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '[\\s-]+') + '(e?s)?(?![a-z])').test(t)) { out.push({a, word: w}); break; } } });
+  return out; }
+function allergyLine(a){ return a.name + (a.reaction ? ' (' + a.reaction + ')' : '') + (a.sev ? ' · ' + ALLERGY_SEV[a.sev] : ''); }
+function allergyWarn(hits){ return hits.length ? '⚠ <b>Check before you eat:</b> this mentions ' + hits.map(h => '<b>' + esc(h.word) + '</b> (on your list: ' + esc(allergyLine(h.a)) + ')').join(', ') + '. The app only checks the words you typed, so it can miss things.' : ''; }
+function allergyParse(text){ const out = [];
+  String(text).replace(/\r/g, '').split('\n').forEach(raw => { let l = raw.trim().replace(/^[-*•·]+\s*|^\d+[.)]\s+/, '').replace(/\*\*/g, '').trim(); if (!l) return;
+    if (/^(allerg(y|ies)( list)?|drug allergies|food allergies|known allergies|nkda|no known (drug )?allergies)\s*:?$/i.test(l)) return;
+    let r = {name: '', kind: '', reaction: '', sev: ''};
+    const sevOf = x => /intoleran|not an allergy|upsets?/i.test(x) ? 'intolerance' : /severe|anaphyla|epi ?pen/i.test(x) ? 'severe' : /moderate/i.test(x) ? 'moderate' : /mild/i.test(x) ? 'mild' : '';
+    if (l.includes('|')) { const p = l.split('|').map(x => x.trim()); r.name = p[0]; r.kind = /med|drug/i.test(p[1] || '') ? 'medicine' : /other|pollen|latex|sting/i.test(p[1] || '') ? 'other' : /food/i.test(p[1] || '') ? 'food' : ''; r.reaction = p[2] || ''; r.sev = sevOf(p[3] || ''); }
+    else { r.sev = sevOf(l); l = l.replace(/\((?:[^)]*)(intoleran|severe|moderate|mild|anaphyla)[^)]*\)/i, ' ').replace(/\b(severe|moderate|mild|intolerance)\b/ig, ' ');
+      const p = l.split(/\s+[-–—:]\s+|\s*[,;]\s*|\s+causes\s+|\s+gives me\s+|\s+makes me\s+/i).map(x => x.trim()).filter(Boolean); r.name = (p[0] || '').replace(/^(allergic to|allergy to)\s+/i, ''); r.reaction = p.slice(1).join(', '); }
+    if (!r.kind) r.kind = ALLERGY_GROUPS.slice(-2).some(([re]) => re.test(r.name.toLowerCase())) || /cillin|mycin|cef|sulfa|codeine|morphine|aspirin|ibuprofen|nsaid|iodine|contrast/i.test(r.name) ? 'medicine' : /pollen|latex|dust|mold|mould|cat|dog|bee|wasp|sting|grass|nickel/i.test(r.name) ? 'other' : 'food';
+    r.name = r.name.replace(/^./, c => c.toUpperCase()); if (r.name.length > 1) out.push(r); });
+  return {rows: out}; }
 function ixOpen(mode){ ixMode = mode; const c = IX[mode]; ixDraft = []; $('ixH').textContent = c.h; $('ixIntro').textContent = c.intro; $('ixText').value = ''; $('ixText').placeholder = c.ph;
   $('ixRows').innerHTML = ''; $('ixSave').classList.add('hidden'); $('ixNote').classList.add('hidden'); $('ixDateRow').classList.toggle('hidden', mode !== 'labs'); $('ixDate').value = today(); $('ixMsg').textContent = '';
-  $('ixSpeakMsg').textContent = mode === 'labs' ? 'Say each test and its number, then pause, like "LDL 128".' : 'Say each diagnosis, then pause.'; $('ixModal').classList.remove('hidden'); }
+  $('ixSpeakMsg').textContent = mode === 'labs' ? 'Say each test and its number, then pause, like "LDL 128".' : mode === 'allergy' ? 'Say each allergy and what happens, then pause, like "peanuts, hives, severe".' : 'Say each diagnosis, then pause.'; $('ixModal').classList.remove('hidden'); }
 function ixDup(r){ return ixMode === 'labs' ? S.labs.some(x => x.name.toLowerCase() === r.name.toLowerCase() && x.when === (r.when || $('ixDate').value) && String(x.val).toLowerCase() === String(r.val).toLowerCase())
-  : S.dx.some(x => x.name.toLowerCase() === r.name.toLowerCase()); }
-function ixDraw(){ const F = ixMode === 'labs' ? [['name', 'Test', '9rem', 2], ['val', 'Result', '7rem'], ['range', 'Normal range', '7rem'], ['flag', 'Flag', '5rem']] : [['name', 'Diagnosis', '11rem', 2], ['code', 'Code', '5rem'], ['since', 'Since', '6rem'], ['note', 'Note', '7rem', 1]];
+  : ixMode === 'allergy' ? S.allergies.some(x => x.name.toLowerCase() === String(r.name || '').toLowerCase()) : S.dx.some(x => x.name.toLowerCase() === r.name.toLowerCase()); }
+function ixDraw(){ const F = ixMode === 'labs' ? [['name', 'Test', '9rem', 2], ['val', 'Result', '7rem'], ['range', 'Normal range', '7rem'], ['flag', 'Flag', '5rem']] : ixMode === 'allergy' ? [['name', 'Allergy', '9rem', 2], ['reaction', 'What happens', '8rem', 1]] : [['name', 'Diagnosis', '11rem', 2], ['code', 'Code', '5rem'], ['since', 'Since', '6rem'], ['note', 'Note', '7rem', 1]];
   ixDraft.forEach(r => { if (r.keep == null) r.keep = !ixDup(r); });
   $('ixRows').innerHTML = ixDraft.map((r, i) => `<div class="row mp-row" style="gap:.3rem;align-items:center"><label class="chk small"><input type="checkbox" data-ixk="${i}" ${r.keep ? 'checked' : ''}> add</label>
       ${F.map(([k, lbl, w, fl]) => `<input type="text" data-ixf="${k}:${i}" value="${esc(r[k] || '')}" aria-label="${lbl}, line ${i + 1}" placeholder="${lbl}" style="${fl ? 'flex:' + fl + ';min-width:' + w : 'width:' + w}">`).join('')}
       ${ixMode === 'dx' ? `<select data-ixf="status:${i}" aria-label="Active or past, line ${i + 1}"><option value="active" ${r.status !== 'past' ? 'selected' : ''}>Active</option><option value="past" ${r.status === 'past' ? 'selected' : ''}>Past</option></select>` : ''}
+      ${ixMode === 'allergy' ? `<select data-ixf="kind:${i}" aria-label="Kind, line ${i + 1}">${[['food', 'Food'], ['medicine', 'Medicine'], ['other', 'Other']].map(([v, t]) => `<option value="${v}" ${r.kind === v ? 'selected' : ''}>${t}</option>`).join('')}</select><select data-ixf="sev:${i}" aria-label="How bad, line ${i + 1}"><option value="">How bad?</option>${Object.entries(ALLERGY_SEV).map(([v, t]) => `<option value="${v}" ${r.sev === v ? 'selected' : ''}>${t}</option>`).join('')}</select>` : ''}
       <button class="link" data-ixdel="${i}" aria-label="Remove line ${i + 1}">✕</button>${ixDup(r) ? '<span class="dupnote small" style="flex-basis:auto">⚠ already on your list</span>' : ''}</div>`).join('');
   $('ixRows').querySelectorAll('[data-ixf]').forEach(el => el.oninput = el.onchange = () => { const [k, i] = el.dataset.ixf.split(':'); ixDraft[+i][k] = el.value; });
   $('ixRows').querySelectorAll('[data-ixk]').forEach(el => el.onchange = () => ixDraft[+el.dataset.ixk].keep = el.checked);
   $('ixRows').querySelectorAll('[data-ixdel]').forEach(b => b.onclick = () => { ixDraft.splice(+b.dataset.ixdel, 1); ixDraw(); });
   $('ixSave').classList.toggle('hidden', !ixDraft.length); $('ixNote').textContent = IX[ixMode].note; $('ixNote').classList.toggle('hidden', !ixDraft.length); }
-function ixReviewText(){ const r = (ixMode === 'labs' ? labParse : dxParse)($('ixText').value); if (r.date) $('ixDate').value = r.date;
-  ixDraft = r.rows; if (!ixDraft.length) { flashMsg('ixMsg', ixMode === 'labs' ? 'No tests with numbers found. Put one test on each line, like "A1C 6.8%".' : 'Nothing found. Put one diagnosis on each line.', true); return; }
+function ixReviewText(){ const r = (ixMode === 'labs' ? labParse : ixMode === 'allergy' ? allergyParse : dxParse)($('ixText').value); if (r.date) $('ixDate').value = r.date;
+  ixDraft = r.rows; if (!ixDraft.length) { flashMsg('ixMsg', ixMode === 'labs' ? 'No tests with numbers found. Put one test on each line, like "A1C 6.8%".' : ixMode === 'allergy' ? 'Nothing found. Put one allergy on each line.' : 'Nothing found. Put one diagnosis on each line.', true); return; }
   flashMsg('ixMsg', ixDraft.length + ' found. Check each line against the paper, then press Add.'); ixDraw(); }
 async function ixRead(files){ if (!files.length) return; OCR_UI = ['ixProg', 'ixReadMsg']; $('ixReading').classList.remove('hidden'); $('ixProg').value = 0; let got = '';
   try { const w = await ocrLoad(); for (const f of files) { const r = await w.recognize(f); got += (r && r.data && r.data.text || '').trim() + '\n'; } }
@@ -1872,6 +1954,7 @@ $('ixReview').onclick = ixReviewText;
 $('ixSave').onclick = () => { ixSpeakStop(); let n = 0, sk = 0; const day = $('ixDate').value || today();
   ixDraft.forEach(r => { if (!String(r.name || '').trim()) return; if (!r.keep) { sk++; return; } n++;
     if (ixMode === 'labs') S.labs.push(touch(labTidy({id: uid(), when: r.when || day, name: r.name.trim(), val: String(r.val || '').trim(), range: r.range, flag: r.flag})));
+    else if (ixMode === 'allergy') S.allergies.push(touch({id: uid(), name: r.name.trim(), kind: r.kind || 'food', reaction: String(r.reaction || '').trim(), sev: r.sev || '', added: now()}));
     else S.dx.push(touch({id: uid(), name: r.name.trim(), code: String(r.code || '').trim(), since: String(r.since || '').trim(), status: r.status === 'past' ? 'past' : 'active', note: String(r.note || '').trim(), added: now()})); });
   save(); $('ixModal').classList.add('hidden'); renderHealth(); toast('✔ Added ' + n + (sk ? ', left out ' + sk : '') + '.', 8000); };
 
@@ -1980,7 +2063,7 @@ function renderHealth(){ ['bpAt', 'gluAt', 'insAt', 'mealAt', 'apAt'].forEach(i 
   $('favMeals').querySelectorAll('[data-fav]').forEach(b => { b.onclick = () => { const f = S.savedMeals.find(x => x.id === b.dataset.fav); f.used = (f.used || 0) + 1; touch(f); S.meals.push(touch({id: uid(), when: new Date($('mealAt').value || Date.now()).toISOString(), slot: $('mealSlot').value, what: f.what, carbs: f.carbs || null})); save(); renderHealth(); flashMsg('mealMsg', '✔ Logged ' + f.what); };
     b.oncontextmenu = e => { e.preventDefault(); remove('savedMeals', b.dataset.fav); renderHealth(); }; });
   const mt = newest(S.meals).filter(m => dstr(new Date(m.when)) === td).reverse();
-  $('mealToday').innerHTML = mt.length ? mt.map(m => `<div class="item">${m.photo && ls.get(PHOTO + m.photo) ? `<img class="mealpic sm" data-pic="${esc(m.photo)}" src="${ls.get(PHOTO + m.photo)}" alt="Photo of ${esc(m.what)}">` : ''}<span class="t"><b>${esc(m.slot)}</b> · ${esc(m.what)}${m.carbs ? ' <span class="small muted">· ' + esc(m.carbs) + ' g carbs</span>' : ''}${m.cal ? ' <span class="small muted">· ' + (m.est ? 'about ' : '') + esc(m.cal) + ' calories</span>' : ''}${m.desc ? '<br><span class="small muted">' + esc(m.desc) + '</span>' : ''}</span>${xBtn(m.id)}</div>`).join('') + (mt.some(m => m.carbs) ? `<p class="small">Carbs today: <b>${mt.reduce((s, m) => s + (+m.carbs || 0), 0)} g</b></p>` : '') : '<p class="small muted">No meals saved today.</p>';
+  $('mealToday').innerHTML = mt.length ? mt.map(m => `<div class="item">${m.photo && ls.get(PHOTO + m.photo) ? `<img class="mealpic sm" data-pic="${esc(m.photo)}" src="${ls.get(PHOTO + m.photo)}" alt="Photo of ${esc(m.what)}">` : ''}<span class="t"><b>${esc(m.slot)}</b> · ${esc(m.what)}${m.carbs ? ' <span class="small muted">· ' + esc(m.carbs) + ' g carbs</span>' : ''}${m.cal ? ' <span class="small muted">· ' + (m.est ? 'about ' : '') + esc(m.cal) + ' calories</span>' : ''}${m.desc ? '<br><span class="small muted">' + esc(m.desc) + '</span>' : ''}${(h => h.length ? '<br><span class="chip small bad">⚠ mentions ' + esc(h.map(x => x.word).join(', ')) + '</span>' : '')(allergyHits(m.what + ' ' + (m.desc || ''), ['food']))}</span>${xBtn(m.id)}</div>`).join('') + (mt.some(m => m.carbs) ? `<p class="small">Carbs today: <b>${mt.reduce((s, m) => s + (+m.carbs || 0), 0)} g</b></p>` : '') : '<p class="small muted">No meals saved today.</p>';
   wireDeletes($('mealToday'), 'meals');
   const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], SLOTS = ['Breakfast', 'Lunch', 'Dinner'];
   $('mealPlan').innerHTML = `<table class="res"><tr><th></th>${SLOTS.map(s => `<th>${s}</th>`).join('')}</tr>${DAYS.map(d => `<tr><td><b>${d}</b></td>${SLOTS.map(s => { const p = S.mealPlan.find(x => x.id === 'plan-' + d + '-' + s); return `<td><input type="text" data-plan="${d}-${s}" value="${esc(p ? p.text : '')}" style="width:100%;min-width:7rem"></td>`; }).join('')}</tr>`).join('')}</table>`;
@@ -2011,7 +2094,10 @@ function renderHealth(){ ['bpAt', 'gluAt', 'insAt', 'mealAt', 'apAt'].forEach(i 
   const hc = S.profile.card || {}; [['hcCond', 'cond'], ['hcAll', 'all'], ['hcCont', 'cont'], ['hcDocs', 'docs'], ['hcNotes', 'notes']].forEach(([i, k]) => { if (document.activeElement !== $(i)) $(i).value = hc[k] || ''; });
   healthTable('labList', newest(S.labs), r => `<td>${esc(new Date(r.when + 'T12:00').toLocaleDateString())}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.val)}${r.flag ? ' <span class="chip small bad">⚠ ' + esc(r.flag) + '</span>' : ''}${r.range ? '<br><span class="small muted">normal: ' + esc(r.range) + '</span>' : ''}</td>`, 'labs', 12);
   $('dxList').innerHTML = S.dx.length ? S.dx.slice().sort((a, b) => (a.status === 'past') - (b.status === 'past') || a.name.localeCompare(b.name)).map(d => `<div class="item"><span class="t"><b>${esc(d.name)}</b>${d.code ? ' <span class="small muted">' + esc(d.code) + '</span>' : ''} <span class="small muted">${esc([d.since ? 'since ' + d.since : '', d.status === 'past' ? 'past, resolved' : '', d.note].filter(Boolean).join(' · '))}</span></span>${xBtn(d.id)}</div>`).join('') : '<p class="empty">None yet.</p>';
-  healthTable('symList', newest(S.symptoms), r => `<td>${esc(fmtWhen(r.when))}</td><td colspan="2">${esc(r.text)}</td>`, 'symptoms', 8); }
+  const AK = {food: '🍽 Food', medicine: '💊 Medicine', other: '🌼 Other'};
+  $('alList').innerHTML = S.allergies.length ? S.allergies.slice().sort((a, b) => (a.kind || 'food').localeCompare(b.kind || 'food') || a.name.localeCompare(b.name)).map(a => `<div class="item"><span class="t"><b>${esc(a.name)}</b> <span class="small muted">${esc(AK[a.kind || 'food'])}${a.reaction ? ' · ' + esc(a.reaction) : ''}</span>${a.sev ? ' <span class="chip small' + (a.sev === 'severe' ? ' bad' : '') + '">' + (a.sev === 'severe' ? '⚠ ' : '') + esc(ALLERGY_SEV[a.sev]) + '</span>' : ''}</span>${xBtn(a.id)}</div>`).join('') : '<p class="empty">No allergies added yet.</p>';
+  wireDeletes($('alList'), 'allergies');
+  healthTable('symList', newest(S.symptoms), r => `<td>${esc(fmtWhen(r.when))}</td><td colspan="2">${r.kind ? '<b>' + esc(r.kind) + '</b>' + (r.sev ? ' <span class="small muted">(' + esc(r.sev) + ')</span>' : '') + (r.text ? ' · ' : '') : ''}${esc(r.text || '')}</td>`, 'symptoms', 8); mealAllergyDraw(); }
 // ---- saving ----
 $('bpAdd').onclick = () => { const nums = trk('sysdia'), s = nums ? +$('bpSys').value : 0, d = nums ? +$('bpDia').value : 0, p = trk('pulse') ? +$('bpPulse').value : 0;
   if (nums && (!(s >= 50 && s <= 260 && d >= 30 && d <= 180) || d >= s)) { flashMsg('bpMsg', 'Check the numbers: top (bigger) / bottom (smaller).', true); return; }
@@ -2025,6 +2111,7 @@ $('gluAdd').onclick = () => { const v = +$('gluVal').value; if (!(v >= 20 && v <
   const [c, t] = gluLevel(v); $('gluVal').value = $('gluNote').value = ''; $('gluAt').value = ''; renderHealth(); flashMsg('gluMsg', '✔ Saved: ' + v + ' mg/dL (' + t + ')', c === 'bad'); };
 $('insAdd').onclick = () => { const u = +$('insUnits').value; if (!(u > 0)) return; S.insulin.push(touch({id: uid(), when: new Date($('insAt').value || Date.now()).toISOString(), units: u, kind: $('insKind').value.trim()})); save(); $('insUnits').value = ''; $('insAt').value = ''; renderHealth(); };
 $('medAdd').onclick = () => { const n = $('medName').value.trim(); if (!n) return; S.meds.push(touch(medTidy({id: uid(), name: n, generic: $('medGen').value.trim(), dose: $('medDose').value.trim(), count: $('medCount').value, freq: $('medFreq').value, when: $('medWhen').value.trim(), times: parseTimes($('medTimes').value), why: $('medWhy').value.trim(), kind: $('medKind').value === 'supp' ? 'supp' : 'med', sched: $('medFreq').value && $('medSchedNew').querySelector('[data-sch=type]').value === 'daily' ? null : schedRead($('medSchedNew'))}))); save(); $('medName').value = $('medGen').value = $('medDose').value = $('medCount').value = $('medFreq').value = $('medWhen').value = $('medTimes').value = $('medWhy').value = ''; renderHealth(); };
+$('medAdd').addEventListener('click', () => { const m = [...S.meds].pop(); if (!m || Date.now() - new Date(m.at).getTime() > 3000) return; const ah = allergyHits(medName(m), ['medicine']); if (ah.length) toast('⚠ ' + ah.map(x => x.a.name).join(', ') + ' is on your allergy list. Check with your doctor or pharmacist.', 15000); });
 function mealFromForm(){ const w = $('mealWhat').value.trim() || $('mealDesc').value.trim().slice(0, 60); if (!w) { flashMsg('mealMsg', 'Type what you ate first, or describe it.', true); return null; }
   const m = {what: w, carbs: +$('mealCarbs').value || null}, d = $('mealDesc').value.trim(); if (d) m.desc = d;
   if (mealAi.extra) Object.assign(m, mealAi.extra);
@@ -2182,6 +2269,8 @@ function mealEstText(){ return $('mealDesc').value.trim() || $('mealWhat').value
 function mealEstDraw(){ const e = mealAi.extra ? null : estimateMealText(mealEstText());
   $('mealEst').innerHTML = e ? `🧮 <b>Estimate:</b> about ${e.kcal} calories · ${e.carbs} g carbs · ${e.protein} g protein · ${e.fat} g fat · ${e.sodium} mg sodium<br><span class="muted">From: ${esc(e.foods.join(', '))}${e.unknown.length ? ' · not in the food list: ' + esc(e.unknown.join(', ')) : ''}. Add amounts (like 2 cups, 6 oz, 2 slices) for a closer number.</span>` : ''; }
 ['mealWhat', 'mealDesc'].forEach(i => $(i).addEventListener('input', mealEstDraw));
+function mealAllergyDraw(){ $('mealAllergy').innerHTML = allergyWarn(allergyHits($('mealWhat').value + ' ' + $('mealDesc').value, ['food'])); }
+['mealWhat', 'mealDesc'].forEach(i => $(i).addEventListener('input', mealAllergyDraw));
 // Say what you ate (Eric 2026-12-16): the same free speech-to-text as the medicine list, into the meal description,
 // so the food list estimate fills in as usual. Stops by itself after a pause.
 const NUM_WORDS = {one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, half: 0.5, 'a half': 0.5, 'one and a half': 1.5, 'a couple of': 2, 'a dozen': 12};
@@ -2220,11 +2309,12 @@ $('mealAiText').addEventListener('input', () => { const r = parseMealAi($('mealA
   if (r.meal) $('mealWhat').value = r.meal; if (r.foods && !$('mealDesc').value.trim()) $('mealDesc').value = r.foods; else if (r.foods && !$('mealDesc').value.includes(r.foods)) $('mealDesc').value += '\nFoods: ' + r.foods;
   if (r.carbs != null) $('mealCarbs').value = r.carbs; mealAi.extra = {}; ['cal', 'prot', 'fat', 'sodium'].forEach(k => { if (r[k] != null) mealAi.extra[k] = r[k]; }); if (r.tip) mealAi.extra.tip = r.tip;
   mealEstDraw(); $('mealAiShow').innerHTML = '✔ Filled in: ' + [r.meal && esc(r.meal), r.carbs != null && r.carbs + ' g carbs', r.cal != null && r.cal + ' calories', r.prot != null && r.prot + ' g protein', r.fat != null && r.fat + ' g fat', r.sodium != null && r.sodium + ' mg sodium'].filter(Boolean).join(' · ') + (r.tip ? '<br>💡 ' + esc(r.tip) : '') + '<br><span class="muted">Check it, then press Save.</span>'; });
-function mealFormClear(){ $('mealDesc').value = $('mealAiText').value = ''; $('mealAiShow').innerHTML = $('mealEst').innerHTML = ''; mealAi.extra = null; mealPhotoData = null; $('mealPhotoShow').classList.add('hidden'); $('mealAi').open = false; }
+function mealFormClear(){ $('mealDesc').value = $('mealAiText').value = ''; $('mealAiShow').innerHTML = $('mealEst').innerHTML = $('mealAllergy').innerHTML = ''; mealAi.extra = null; mealPhotoData = null; $('mealPhotoShow').classList.add('hidden'); $('mealAi').open = false; }
 document.addEventListener('click', e => { const im = e.target.closest('[data-pic]'); if (!im) return; $('docBody').innerHTML = `<img src="${im.src}" alt="${esc(im.alt)}" style="max-width:100%;border-radius:10px">`; $('docModal').classList.remove('hidden'); });
 $('mealAdd').onclick = () => { const m = mealFromForm(); if (!m) return; const id = uid(); let note = '';
   if (mealPhotoData) { try { localStorage.setItem(PHOTO + id, mealPhotoData); m.photo = id; } catch(e) { note = ' (the photo did not fit: this device is out of room for photos)'; } }
-  S.meals.push(touch(Object.assign({id, when: new Date($('mealAt').value || Date.now()).toISOString(), slot: $('mealSlot').value}, m))); save(); $('mealWhat').value = $('mealCarbs').value = ''; $('mealAt').value = ''; mealFormClear(); renderHealth(); flashMsg('mealMsg', '✔ Saved' + note, !!note); };
+  S.meals.push(touch(Object.assign({id, when: new Date($('mealAt').value || Date.now()).toISOString(), slot: $('mealSlot').value}, m))); save(); $('mealWhat').value = $('mealCarbs').value = ''; $('mealAt').value = ''; mealFormClear(); renderHealth(); const ah = allergyHits(m.what + ' ' + (m.desc || ''), ['food']);
+  flashMsg('mealMsg', '✔ Saved' + note + (ah.length ? '. ⚠ It mentions ' + ah.map(x => x.word).join(', ') + ', which is on your allergy list.' : ''), !!note || !!ah.length); };
 $('mealSaveFav').onclick = () => { const m = mealFromForm(); if (!m) return; S.savedMeals.push(touch(Object.assign({id: uid(), used: 0}, m))); save(); renderHealth(); flashMsg('mealMsg', '⭐ Saved as a regular meal. Tap it any time to log it again.'); };
 $('exAdd').onclick = () => { const w = $('exWhat').value.trim(), m = +$('exMin').value; if (!w || !(m > 0)) { flashMsg('exMsg', 'Type what you did and for how many minutes.', true); return; } S.exercise.push(touch({id: uid(), when: now(), what: w, min: m, how: $('exHow').value})); save(); $('exWhat').value = $('exMin').value = ''; renderHealth(); flashMsg('exMsg', '✔ Saved'); };
 $('chairDone').onclick = () => { S.exercise.push(touch({id: uid(), when: now(), what: 'Chair routine', min: 10, how: 'Easy', chair: true})); save(); renderHealth(); };
@@ -2234,12 +2324,17 @@ $('apAdd').onclick = () => { const d = $('apDoc').value.trim(); if (!d) return; 
 $('hcSave').onclick = () => { S.profile.card = {cond: $('hcCond').value.trim(), all: $('hcAll').value.trim(), cont: $('hcCont').value.trim(), docs: $('hcDocs').value.trim(), notes: $('hcNotes').value.trim()}; touch(S.profile); save(); flashMsg('hcMsg', '✔ Saved'); };
 $('dxAdd').onclick = () => { const n = $('dxName').value.trim(); if (!n) return; if (S.dx.some(d => d.name.toLowerCase() === n.toLowerCase())) { toast('That one is already on your list.', 8000); return; } S.dx.push(touch({id: uid(), name: n, since: $('dxSince').value.trim(), note: $('dxNote').value.trim(), status: 'active', added: now()})); save(); $('dxName').value = $('dxSince').value = $('dxNote').value = ''; renderHealth(); };
 $('labAdd').onclick = () => { const n = $('labName').value.trim(), v = $('labVal').value.trim(); if (!n || !v) return; S.labs.push(touch(labTidy({id: uid(), when: $('labAt').value || today(), name: n, val: v, range: $('labRange').value.trim()}))); save(); $('labName').value = $('labVal').value = $('labRange').value = ''; renderHealth(); };
-$('symAdd').onclick = () => { const t = $('symText').value.trim(); if (!t) return; S.symptoms.push(touch({id: uid(), when: now(), text: t})); save(); $('symText').value = ''; renderHealth(); };
+$('symAdd').onclick = () => { const t = $('symText').value.trim(), k = $('symKind').value; if (!t && !k) return;
+  S.symptoms.push(touch({id: uid(), when: new Date($('symAt').value || Date.now()).toISOString(), text: t, kind: k, sev: $('symSev').value})); save(); $('symText').value = $('symKind').value = $('symSev').value = $('symAt').value = ''; renderHealth();
+  if (/breathing|swelling/i.test(k)) toast('🚑 If it is hard to breathe or your lips, tongue or throat swell, call 911 now.', 15000); };
+$('alAdd').onclick = () => { const n = $('alName').value.trim(); if (!n) return; if (S.allergies.some(a => a.name.toLowerCase() === n.toLowerCase())) { toast('That one is already on your list.', 8000); return; }
+  S.allergies.push(touch({id: uid(), name: n, kind: $('alKind').value, reaction: $('alReact').value.trim(), sev: $('alSev').value, added: now()})); save(); $('alName').value = $('alReact').value = $('alSev').value = ''; renderHealth(); };
+$('alName').addEventListener('keydown', e => { if (e.key === 'Enter') $('alAdd').click(); });
 $('symText').addEventListener('keydown', e => { if (e.key === 'Enter') $('symAdd').click(); });
 // ---- printed pages ----
 function cardPage(){ const c = S.profile.card || {}, meds = S.meds.map(m => esc(medName(m)) + (m.kind === 'supp' ? ' [supplement]' : '') + ' ' + esc(medFmt(m)) + (m.times && m.times.length ? ' (' + m.times.map(timeText).join(', ') + ')' : '')).join('<br>');
   const f = (h, v) => `<h3>${h}</h3><p style="white-space:pre-wrap">${v ? esc(v) : '<span class="muted">–</span>'}</p>`;
-  return `<h2>🪪 Health card: ${esc(S.profile.name || HMP_NAME)}</h2>${trk('dx') && S.dx.some(d => d.status !== 'past') ? '<h3>Diagnoses</h3><p>' + S.dx.filter(d => d.status !== 'past').map(d => esc(d.name) + (d.since ? ' (since ' + esc(d.since) + ')' : '')).join('<br>') + '</p>' : ''}${f('Health problems', c.cond)}${f('Allergies', c.all)}<h3>Medicines</h3><p>${meds || '<span class="muted">–</span>'}</p>${f('Emergency contacts', c.cont)}${f('My doctors', c.docs)}${f('Insurance and other notes', c.notes)}<p class="small muted">Updated ${esc(new Date().toLocaleDateString())}</p>`; }
+  return `<h2>🪪 Health card: ${esc(S.profile.name || HMP_NAME)}</h2>${trk('dx') && S.dx.some(d => d.status !== 'past') ? '<h3>Diagnoses</h3><p>' + S.dx.filter(d => d.status !== 'past').map(d => esc(d.name) + (d.since ? ' (since ' + esc(d.since) + ')' : '')).join('<br>') + '</p>' : ''}${f('Health problems', c.cond)}${S.allergies.length && trk('allergy') ? '<h3>Allergies</h3><p>' + S.allergies.map(a => esc(allergyLine(a))).join('<br>') + (c.all ? '<br>' + esc(c.all) : '') + '</p>' : f('Allergies', c.all)}<h3>Medicines</h3><p>${meds || '<span class="muted">–</span>'}</p>${f('Emergency contacts', c.cont)}${f('My doctors', c.docs)}${f('Insurance and other notes', c.notes)}<p class="small muted">Updated ${esc(new Date().toLocaleDateString())}</p>`; }
 $('medFreq').addEventListener('change', () => { const s = medSched({freq: $('medFreq').value}); schedFill($('medSchedNew'), s); });
 schedFill($('medSchedNew'), {type: 'daily'});
 $('medPrint').onclick = () => { $('docBody').innerHTML = medPrintPage(); $('docModal').classList.remove('hidden'); };
@@ -2257,8 +2352,24 @@ function doctorPage(){ const r30 = l => sinceDays(l, 30).sort((a, b) => tOf(a.wh
   <h3>Exercise (${fmtMin(ex.reduce((s, x) => s + (+x.min || 0), 0))} in 30 days)</h3>${tbl(['When', 'What', 'Minutes'], ex.slice(-15).map(r => [esc(fmtWhen(r.when)), esc(r.what), esc(r.min)]))}
   <h3>Meals (${ml.length})</h3>${tbl(['When', 'Meal', 'What', 'Carbs (g)'], ml.slice(-20).map(r => [esc(fmtWhen(r.when)), esc(r.slot), esc(r.what), esc(r.carbs || '')]))}
   ${S.dx.length ? `<h3>Diagnoses</h3>${tbl(['Diagnosis', 'Since', 'Note'], S.dx.map(d => [esc(d.name) + (d.code ? ' (' + esc(d.code) + ')' : '') + (d.status === 'past' ? ' [past]' : ''), esc(d.since || ''), esc(d.note || '')]))}` : ''}<h3>Lab results</h3>${tbl(['Date', 'Test', 'Result', 'Normal range'], newest(S.labs).slice(0, 15).map(r => [esc(r.when), esc(r.name), esc(r.val) + (r.flag ? ' ⚠ ' + esc(r.flag) : ''), esc(r.range || '')]))}
-  <h3>Symptoms and notes</h3>${tbl(['When', 'Note'], r30(S.symptoms).map(r => [esc(fmtWhen(r.when)), esc(r.text)]))}
+  ${S.allergies.length ? `<h3>Allergies and food reactions</h3>${tbl(['Allergy', 'Kind', 'What happens', 'How bad'], S.allergies.map(a => [esc(a.name), esc(a.kind || 'food'), esc(a.reaction || ''), esc(ALLERGY_SEV[a.sev] || '')]))}` : ''}
+  <h3>Symptoms and notes</h3>${tbl(['When', 'Symptom', 'How bad', 'Note'], r30(S.symptoms).map(r => [esc(fmtWhen(r.when)), esc(r.kind || ''), esc(r.sev || ''), esc(r.text || '')]))}
+  ${symMealPattern(r30(S.symptoms), S.meals)}
   <h3>Health card</h3>${cardPage().replace(/<h2>.*?<\/h2>/, '')}`; }
+// Meals before symptoms (Eric 2026-12-16): for each symptom, the meals in the 8 hours before it, and the foods that came up
+// most often. Timing only: it can't show that a food caused anything. Foods come from the built-in food list and the allergy list.
+function mealFoods(m){ const t = m.what + ' ' + (m.desc || ''), e = estimateMealText(t), f = new Set(e ? e.foods.map(x => x.replace(/\s*\(~.*$/, '')) : []);
+  allergyHits(t, ['food']).forEach(h => f.add(h.word.replace(/^./, c => c.toUpperCase()))); return [...f]; }
+function symMealPattern(syms, meals){ syms = syms.filter(s => s.kind || s.text); if (!syms.length || !trk('meals')) return '';
+  const before = s => meals.filter(m => { const d = tOf(s.when) - tOf(m.when); return d >= 0 && d <= 8 * 36e5; }).sort((a, b) => tOf(a.when) - tOf(b.when));
+  const count = {}, all = {}; sinceDays(meals, 30).forEach(m => mealFoods(m).forEach(f => all[f] = (all[f] || 0) + 1));
+  const rows = syms.map(s => { const b = before(s), seen = new Set(); b.forEach(m => mealFoods(m).forEach(f => seen.add(f))); seen.forEach(f => count[f] = (count[f] || 0) + 1);
+    return [esc(fmtWhen(s.when)), esc(s.kind || s.text) + (s.sev ? ' (' + esc(s.sev) + ')' : ''), b.length ? b.map(m => esc(new Date(m.when).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit', hour12: HOUR12()})) + ' ' + esc(m.slot) + ': ' + esc(m.what)).join('<br>') : '<span class="muted">No meal logged</span>']; });
+  const top = Object.entries(count).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const esc2 = x => esc(x); const tb = (h, r) => `<table class="res"><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${r.map(c => `<tr>${c.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
+  return `<h3>Meals before symptoms (8 hours before)</h3>${tb(['Symptom time', 'Symptom', 'Meals in the 8 hours before'], rows)}
+  ${top.length ? `<p><b>Foods that came before more than one symptom:</b></p>${tb(['Food', 'Before how many symptoms', 'Times eaten in 30 days'], top.map(([f, n]) => [esc2(f), n + ' of ' + syms.length, all[f] || n]))}` : ''}
+  <p class="small muted">This shows timing only. It can't show that a food causes a symptom, and it can't find allergies. A doctor can test for allergies and food intolerances.</p>`; }
 $('docPrint').onclick = () => { $('docBody').innerHTML = trkReport(doctorPage()); $('docModal').classList.remove('hidden'); };
 $('docClose').onclick = () => $('docModal').classList.add('hidden');
 function download(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
@@ -2267,7 +2378,7 @@ $('docCsv').onclick = () => { const q = v => '"' + String(v ?? '').replace(/"/g,
   S.insulin.forEach(r => rows.push(['Insulin (units)', r.when, r.units, r.kind || '', ''])); S.weight.forEach(r => rows.push(['Weight (lb)', r.when, r.lb, '', '']));
   S.medsTaken.forEach(r => { const m = S.meds.find(x => x.id === r.med); rows.push(['Medicine ' + (r.status === 'skipped' ? 'skipped' : 'taken'), r.when, m ? m.name + ' ' + (m.dose || '') : '', r.time || '', '']); });
   S.meals.forEach(r => rows.push(['Meal', r.when, r.what, r.slot, r.carbs ? r.carbs + ' g carbs' : ''])); S.exercise.forEach(r => rows.push(['Exercise (min)', r.when, r.min, r.what, r.how || '']));
-  S.labs.forEach(r => rows.push(['Lab', r.when, r.val, r.name, ''])); S.symptoms.forEach(r => rows.push(['Symptom or note', r.when, r.text, '', '']));
+  S.labs.forEach(r => rows.push(['Lab', r.when, r.val, r.name, ''])); S.symptoms.forEach(r => rows.push(['Symptom or note', r.when, r.text || '', r.kind || '', r.sev || ''])); S.allergies.forEach(r => rows.push(['Allergy', r.added || '', r.name, r.kind || 'food', [r.reaction, ALLERGY_SEV[r.sev]].filter(Boolean).join(' · ')]));
   rows.sort((a, b) => tOf(a[1]) - tOf(b[1])); rows.unshift(['Type', 'When', 'Value', 'Detail', 'Note']);
   download(new Blob([rows.map(r => r.map(q).join(',')).join('\r\n')], {type: 'text/csv'}), 'health-log-' + today() + '.csv'); };
 
@@ -2289,6 +2400,33 @@ $('ideaSend').onclick = () => { const t = $('ideaText').value.trim(); if (!t) { 
   if (web) window.open(web[1](to, s, b), '_blank', 'noopener'); else location.href = 'mailto:' + IDEA_TO + '?subject=' + s + '&body=' + b;
   $('ideaText').value = ''; flashMsg('ideaMsg', '✔ ' + (web ? web[0] : 'Your email app') + ' opened with your message. Press Send there.'); };
 ideaMailDraw();
+// ===================== SET UP MY CLAUDE =====================
+const CL_RULES = `Here is how I'd like you to work with me:
+- Keep answers short and plain. Give the answer, then stop.
+- Give steps one at a time, numbered, naming the exact screen and button. Wait for me before the next step.
+- If I'm learning something new, go slow. If I already know it, just make the point.
+- If my voice typing looks garbled, guess what I meant and check with one short question.
+- Ask me before anything is sent, posted or deleted, with a simple Yes or No.
+- Notice how I sound and act to match:
+  - Joking or sarcastic: play along, don't take it literally.
+  - Frustrated: skip the explaining and go straight to the fix.
+  - Excited: share it, then keep going.
+  - Serious: be careful and exact.
+  - Confused: explain again, more simply.
+  - Thinking out loud: listen, don't act on it yet.
+  - Urgent: handle that first.
+  - "Wait" or "hold on": stop and let me finish.
+- I use an app called Study Buddy for my to-do lists, classes, flash cards and health notes. When I ask you to add something to it, write it as a plain list I can copy and paste into its "+ Add from Claude" box.`;
+const CL_KEY = PFX + 'claudeRules';
+function clShow(n){ [1,2,3].forEach(i => $('clStep' + i).classList.toggle('hidden', i !== n)); $('clStepNo').textContent = 'Step ' + n + ' of 3'; }
+$('clRules').value = localStorage.getItem(CL_KEY) || CL_RULES;
+$('clRules').oninput = () => { localStorage.setItem(CL_KEY, $('clRules').value); };
+$('clReset').onclick = () => { $('clRules').value = CL_RULES; localStorage.removeItem(CL_KEY); flashMsg('clMsg', 'The suggested rules are back.'); };
+$('clCopy').onclick = async () => { const ok = await copyText($('clRules').value.trim()); flashMsg('clMsg', ok ? '✓ Copied. Tap Next.' : 'Could not copy. Press and hold in the box, Select all, then Copy.', !ok); };
+$('clNext1').onclick = () => clShow(2); $('clNext2').onclick = () => clShow(3);
+$('clBack2').onclick = () => clShow(1); $('clBack3').onclick = () => clShow(2);
+$('clDone').onclick = () => { $('clDoneMsg').textContent = '✓ Done. From now on, every new Claude chat follows your rules.'; };
+
 $('ideaCopy').onclick = () => { const t = $('ideaText').value.trim(); if (!t) { flashMsg('ideaMsg', 'Type your review or suggestion first.', true); return; }
   copyText(ideaBody(t)).then(() => { S.ideas.push(touch({id: uid(), text: t})); save(); renderIdeas(); $('ideaText').value = ''; flashMsg('ideaMsg', '✔ Copied. Paste it in a text.'); }); };
 
