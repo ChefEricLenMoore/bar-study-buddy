@@ -1,0 +1,16 @@
+<script>
+// PREVIEW: made-up sample data for each person, added only the first time their preview Health Monitor opens. Change, add and tick off anything.
+(function(){ const W = String(new URLSearchParams(location.search).get('who') || '').toLowerCase(); if (!/^[a-z0-9]{1,24}$/.test(W) || localStorage.getItem('hm_' + W + '_state')) return; const D = n => { const d = new Date(Date.now() + n * 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const T = (n, h, m) => { const d = new Date(Date.now() + n * 864e5); d.setHours(h, m || 0, 0, 0); return d.toISOString(); }, at = new Date().toISOString(); let i = 0; const id = () => 'demo' + (i++);
+  const s = {v: 1, profile: {easy: false, welcomed: true, at, dob: '1961-04-12', card: {cond: 'Type 2 diabetes, high blood pressure', all: 'Penicillin', cont: 'Pat (sister) 555-0100', docs: 'Dr. Lee (family doctor) 555-0111\nDr. Shah (heart) 555-0122', notes: ''}}, gone: {}, updated: at,
+    projects: [{id: id(), title: 'Errands', created: T(-5, 9), at, items: [{id: id(), text: 'Pay the electric bill', due: D(-1), added: T(-4, 9)}, {id: id(), text: 'Call the pharmacy', due: D(0), added: T(-2, 9)}, {id: id(), text: 'Pick up shirts', due: D(1), added: T(-1, 9)}, {id: id(), text: 'Renew car registration', due: D(5), added: T(-1, 9)}, {id: id(), text: 'Book eye exam', due: D(20), added: T(-1, 9)}, {id: id(), text: 'Clean the garage', added: T(-3, 9)}]},
+      {id: id(), title: 'Groceries', created: T(-1, 9), at, items: [{id: id(), text: 'Milk', added: T(-1, 9)}, {id: id(), text: 'Eggs', added: T(-1, 9)}, {id: id(), text: 'Apples', done: true, added: T(-1, 9)}]}],
+    classes: [], dues: [{id: id(), what: 'Chapter 3 quiz', date: D(1), done: false, at}, {id: id(), what: 'Essay draft', date: D(5), done: false, at}], cards: [], sessions: [{id: id(), date: D(0), min: 25, at}],
+    bp: [-6, -4, -2, 0].map((n, k) => ({id: id(), when: T(n, 8), sys: [138, 132, 128, 135][k], dia: [86, 84, 80, 85][k], pulse: 72, where: 'At the doctor', at})),
+    glucose: [-3, -2, -1, 0].map((n, k) => ({id: id(), when: T(n, 7, 30), mg: [142, 128, 155, 118][k], tag: 'Fasting', at})), insulin: [],
+    meds: [{id: id(), name: 'Metformin', dose: '500 mg', times: ['08:00', '20:00'], why: 'blood sugar', at}, {id: id(), name: 'Lisinopril', dose: '10 mg', times: ['08:00'], why: 'blood pressure', at}], medsTaken: [],
+    meals: [{id: id(), when: T(0, 8), slot: 'Breakfast', what: 'Oatmeal with banana', desc: '1 cup oatmeal, 1 banana, coffee', carbs: 60, cal: 330, est: true, at}], savedMeals: [], mealPlan: [],
+    exercise: [{id: id(), when: T(-1, 17), what: 'Walk', min: 20, how: 'Easy', at}], weight: [{id: id(), when: D(-7), lb: 214, at}, {id: id(), when: D(0), lb: 212, at}],
+    appts: [{id: id(), doc: 'Dr. Lee', when: T(1, 10, 30), ask: 'Can I lower my metformin?\nWhy do my feet tingle?', fast: true, notes: '', at}], labs: [{id: id(), when: D(-20), name: 'A1C', val: '7.1%', at}], symptoms: [], ideas: []};
+  localStorage.setItem('hm_' + W + '_state', JSON.stringify(s)); })();   // so What's new shows this update
+</script>

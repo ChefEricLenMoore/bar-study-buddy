@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.8.0 — 2026-12-16 — Easier to see and use (from Greg's 1.3.0)
+- Setup › ♿ Easier to see and use: colour-blind friendly colours (red-green, blue-yellow, no colour), reduce motion
+  (also follows the device), underline links. Skip link, clear focus outline, Esc closes a window, 24px minimum targets.
+- First launch: "study aid, not legal advice; Health Monitor not medical advice, not for emergencies" notice with an
+  unticked I agree box (sb_terms; shown again when TERMS_V changes). Full draft terms in Setup › 📜 Terms and disclaimer.
+- Every Health Monitor is now 1.1.0 (ported from Greg's 1.3.0 with tools/port_from_greg.py): WCAG 2.2 AA pass,
+  colour-blind modes on colours and charts, its own terms notice per person, "Get medical advice, if possible" on
+  weight and meal plans.
+- No maker's name in what Paulina sees (About, updates note, sync message).
+
+## 1.7.1 — 2026-12-16 — Longer Add a device code
+- An Add a device code now works for 30 minutes instead of 10 (study app and every Health Monitor). Allow is still needed on the first device.
+- Preview copy with made-up sample data at `demo/`.
+
 ## 1.7.0 — 2026-12-16 — Health Monitor
 - New on **Today**: **❤️ Health Monitor for Paulina**, **for Noah** and **for Jacen**, plus **+ Add a person** for anyone else
   (a ✕ takes an added person's button away; their data stays on the device). Each opens that person's own Health Monitor

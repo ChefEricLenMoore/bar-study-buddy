@@ -1,5 +1,5 @@
 // ===================== SYNC: encrypted cloud sync between this person's devices (from Paulina's Study Buddy 1.6.0) =====================
-// Pairing works like ELM Computer View's "Add a device" (Dec 2026): a synced device shows a 6-digit code + QR (10 minutes,
+// Pairing works like ELM Computer View's "Add a device" (Dec 2026): a synced device shows a 6-digit code + QR (30 minutes,
 // one time), the new device types or scans it, and the synced device taps Allow. The long sync code is then handed over
 // locked to the new device's one-time key (ECDH), so it never travels in the clear and she never types it.
 // The code never leaves the device. From it we derive (1) the storage slot name (a SHA-256 hash) and
@@ -50,7 +50,7 @@ function syncMergeKeys(local, remote){ const out = Object.assign({}, remote, loc
 // ----- "Add a device" (like ELM Computer View) -----
 // The invite is its own slot in "sync", named by a hash of the 6 digits; it holds small plain notes, never the sync code:
 // invite {exp, by} -> join {name, pub} -> ok {pub, iv, box} or no -> done -> emptied.
-const INVITE_MS = 10 * 60e3, sleep = ms => new Promise(r => setTimeout(r, ms));
+const INVITE_MS = 30 * 60e3, sleep = ms => new Promise(r => setTimeout(r, ms));
 function inviteNewCode(){ return String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, '0'); }
 async function inviteSlot(c){ const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('family-health-monitor-invite:' + c)); return Array.from(new Uint8Array(h), x => x.toString(16).padStart(2, '0')).join(''); }
 async function invGet(id){ const r = await fetch(syncUrl(id), {cache: 'no-store'}); if (r.status === 404) return {msg: null, time: null}; if (!r.ok) throw new Error('get ' + r.status);
