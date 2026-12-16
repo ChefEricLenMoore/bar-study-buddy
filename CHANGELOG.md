@@ -1,5 +1,13 @@
 # Changelog
 
+## Health Monitor 1.2.0 — 2026-12-16 (from Greg's a092c86 and c1f6063)
+- Pills › 📷 Add medicines and supplements from a photo: the free on-device reader (Tesseract, in `health/ocr/`, Apache-2.0,
+  nothing leaves the device) for printed lists and scans, or paste from Google Lens or your Claude app; check each line first.
+- 🔊 Speak reads the medicine list out loud.
+- Share into the app (installed on Android): the app's manifest has a share_target to `health/`; pick the person, then
+  add the shared words as medicines or to-dos.
+- To-dos from photos: the first to-do under a Title line is no longer dropped.
+
 ## Health Monitor 1.1.1 — 2026-12-16
 - Roll-up bars (Settings and other folding sections): the whole bar is the button, with a big arrow and a Show/Hide pill (from Greg's 10957ce).
 

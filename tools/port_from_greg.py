@@ -31,10 +31,11 @@ t = rep(t, "<footer>Greg's Study Buddy · version", "<footer>Health Monitor · p
 t = rep(t, '← Back to Study Buddy</button>', '← Back to Today</button>')
 # What's new: one entry for this new app
 t = re.sub(r"const APP_NEWS = \[\n.*?\n\];", """const APP_NEWS = [
+  {v: '1.2.0', title: 'Medicines from a photo', items: ['Pills › add medicines and supplements from a photo of a list or a bottle: the free reader on this device reads printed lists, or paste text from Google Lens or your Claude app, then check each line.', '🔊 Speak reads your medicine list out loud.', 'On Android with the app installed: Share from Google Lens straight into a Health Monitor (pick the person), for medicines or to-dos.', 'Roll-up bars: tap anywhere on the bar, with a big arrow and a Show or Hide button.']},
   {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];""", t, count=1, flags=re.S)
-HEALTH_VERSION = '1.1.1'   # the family Health Monitor's own version (bump when porting new features)
+HEALTH_VERSION = '1.2.0'   # the family Health Monitor's own version (bump when porting new features)
 t, nv = re.subn(r"const APP_VERSION = '[0-9.]+'", "const APP_VERSION = '" + HEALTH_VERSION + "'", t, count=1); assert nv == 1
 # Who this Health Monitor is for: each person gets their own profile, kept apart by key prefix
 t = rep(t, "const IDEA_TO = '/*__IDEA_TO__*/';", """const IDEA_TO = '/*__IDEA_TO__*/';
@@ -43,8 +44,10 @@ t = rep(t, "const IDEA_TO = '/*__IDEA_TO__*/';", """const IDEA_TO = '/*__IDEA_TO
 const HMP_PEOPLE = {paulina: 'Paulina', noah: 'Noah', jacen: 'Jacen'};
 const HMP = (() => { const w = String(new URLSearchParams(location.search).get('who') || '').toLowerCase(); return HMP_PEOPLE[w] ? w : ''; })();
 const HMP_NAME = HMP_PEOPLE[HMP] || '', PFX = 'hm_' + HMP + '_';
+// Shared words (Share from Google Lens, installed app's share_target -> health/) go along to the chosen person.
+const SHARE_Q = (() => { const q = new URLSearchParams(location.search), o = new URLSearchParams(); ['share_title', 'share_text', 'share_url'].forEach(k => { if (q.has(k)) o.set(k, q.get(k)); }); const x = o.toString(); return x ? '&' + x.replace(/&/g, '&amp;') : ''; })();
 if (!HMP) { document.title = 'Health Monitor'; document.body.innerHTML = '<main style="max-width:560px;margin:3rem auto;padding:1rem;font:18px system-ui,sans-serif"><h1>Health Monitor</h1><p>Whose Health Monitor?</p>'
-  + Object.entries(HMP_PEOPLE).map(([k, n]) => `<p><a href="?who=${k}" style="display:block;padding:.9rem 1rem;border:2px solid #1d5f7a;border-radius:12px;color:#1d5f7a;font-weight:600;text-decoration:none">❤️ Health Monitor for ${n}</a></p>`).join('')
+  + Object.entries(HMP_PEOPLE).map(([k, n]) => `<p><a href="?who=${k}${SHARE_Q}" style="display:block;padding:.9rem 1rem;border:2px solid #1d5f7a;border-radius:12px;color:#1d5f7a;font-weight:600;text-decoration:none">❤️ Health Monitor for ${n}</a></p>`).join('')
   + '<p><a href="../">← Back to Paulina\\'s Study Buddy</a></p></main>'; throw new Error('Choose a person first'); }""")
 t = t.replace("'gsb_", "PFX + '")
 t = rep(t, "const OURS = k => /^gsb_/.test(k);", "const OURS = k => k.startsWith(PFX);")
@@ -66,6 +69,9 @@ t = rep(t, "  if (WIN_MODE === 'tabs') showTab('today');",
 t = rep(t, '<span aria-hidden="true">▾</span></button></h1>', '<span aria-hidden="true">▾</span></button></h1><a class="small" id="psbLink" href="../">📚 Paulina\'s Study Buddy</a>')
 # The Health Monitor window is where each person starts here, so the terms notice shows there too (Greg's skips section windows)
 t = rep(t, "if (SOLO || (a && a.v >= TERMS_V)) return;", "if (a && a.v >= TERMS_V) return;")
+# Share into the app (Google Lens -> Share): keep ?who= when the share words are taken off the address
+if 'function shareInit' in t:
+    t = rep(t, "history.replaceState(history.state, '', location.pathname + location.hash); if (!txt) return;", "history.replaceState(history.state, '', location.pathname + '?who=' + HMP + location.hash); if (!txt) return;")
 # sync: keep each person's link apart
 s = rep(s, "const SYNC_KEY = 'gsb_sync'", "const SYNC_KEY = PFX + 'sync'")
 s = rep(s, "const NO_SYNC = k => /^(gsb_sync|gsb_tab|gsb_ctl|gsb_timer|gsb_look|gsb_sblook|gsb_hmnav|gsb_hmfold|gsb_hmcol|gsb_hmview|gsb_mail|gsb_who|gsb_duealert|gsb_photo_)/.test(k);",
@@ -96,7 +102,7 @@ t = rep(t, """  + '<p><a href="../">← Back to Paulina\\'s Study Buddy</a></p><
   + '<p><a href="../">← Back to Paulina\\'s Study Buddy</a></p></main>';
   document.getElementById('hmAddP').onsubmit = ev => { ev.preventDefault(); const n = document.getElementById('hmAddName').value.trim().slice(0, 40); if (!n) return;
     let k = n.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20) || 'person', i = 2; const base = k; while (HMP_PEOPLE[k] || k === 'people') k = base + i++;
-    let o = {}; try { o = JSON.parse(localStorage.getItem('hm_people') || '{}') || {}; } catch(e) {} o[k] = n; localStorage.setItem('hm_people', JSON.stringify(o)); location.search = '?who=' + k; };
+    let o = {}; try { o = JSON.parse(localStorage.getItem('hm_people') || '{}') || {}; } catch(e) {} o[k] = n; localStorage.setItem('hm_people', JSON.stringify(o)); location.search = '?who=' + k + SHARE_Q.replace(/&amp;/g, '&'); };
   throw new Error('Choose a person first'); }""")
 open(f, 'w', encoding='utf-8').write(t)
 
@@ -113,6 +119,7 @@ for fn, pairs in (('template.html', [("because Greg chose it", "because the pers
                   ('sync.js', [("between Greg's devices", "between this person's devices"), ("what Greg is doing", "what the person is doing")])):
     x = open(H + fn, encoding='utf-8').read()
     for a, b in pairs: x = x.replace(a, b)
+    x = re.sub(r'(?m)^(\s*//.*)$', lambda m: m.group(1).replace("Greg's", "the person's").replace('Greg', 'the person'), x)   # any other comment
     assert 'Greg' not in x and 'gsb_' not in x, fn
     open(H + fn, 'w', encoding='utf-8').write(x)
 print('clean')

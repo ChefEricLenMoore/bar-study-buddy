@@ -33,6 +33,7 @@ open(os.path.join(ROOT, 'demo', 'index.html'), 'w', encoding='utf-8').write(t)
 
 h = open(os.path.join(ROOT, 'health', 'index.html'), encoding='utf-8').read()
 h, k = common(h)
+h = h.replace("'ocr/", "'../../health/ocr/")   # the photo reader's files live once, in health/ocr/
 seed = open(os.path.join(ROOT, 'tools', 'demo_seed.html'), encoding='utf-8').read()
 h = h[:k] + '\n' + seed + '\n' + BANNER + h[k:]
 open(os.path.join(ROOT, 'demo', 'health', 'index.html'), 'w', encoding='utf-8').write(h)
