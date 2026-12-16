@@ -31,9 +31,11 @@ t = rep(t, "<footer>Greg's Study Buddy · version", "<footer>Health Monitor · p
 t = rep(t, '← Back to Study Buddy</button>', '← Back to Today</button>')
 # What's new: one entry for this new app
 t = re.sub(r"const APP_NEWS = \[\n.*?\n\];", """const APP_NEWS = [
+  {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];""", t, count=1, flags=re.S)
-t = rep(t, "const APP_VERSION = '1.2.0'", "const APP_VERSION = '1.0.0'")
+HEALTH_VERSION = '1.1.0'   # the family Health Monitor's own version (bump when porting new features)
+t, nv = re.subn(r"const APP_VERSION = '[0-9.]+'", "const APP_VERSION = '" + HEALTH_VERSION + "'", t, count=1); assert nv == 1
 # Who this Health Monitor is for: each person gets their own profile, kept apart by key prefix
 t = rep(t, "const IDEA_TO = '/*__IDEA_TO__*/';", """const IDEA_TO = '/*__IDEA_TO__*/';
 // Each person has their own Health Monitor: ?who=paulina, ?who=noah or ?who=jacen. Every saved key starts with
@@ -62,15 +64,18 @@ t = rep(t, "  if (WIN_MODE === 'tabs') showTab('today');",
            "  if (WIN_MODE === 'tabs' && h) { showTab(h.tab); if (h.part) subShow(h.tab, h.part); }   // opened from Paulina's Study Buddy with #w=health\n  else if (WIN_MODE === 'tabs') showTab('today');")
 # A way back to Paulina's Study Buddy, in the top bar
 t = rep(t, '<span aria-hidden="true">▾</span></button></h1>', '<span aria-hidden="true">▾</span></button></h1><a class="small" id="psbLink" href="../">📚 Paulina\'s Study Buddy</a>')
+# The Health Monitor window is where each person starts here, so the terms notice shows there too (Greg's skips section windows)
+t = rep(t, "if (SOLO || (a && a.v >= TERMS_V)) return;", "if (a && a.v >= TERMS_V) return;")
 # sync: keep each person's link apart
 s = rep(s, "const SYNC_KEY = 'gsb_sync'", "const SYNC_KEY = PFX + 'sync'")
 s = rep(s, "const NO_SYNC = k => /^(gsb_sync|gsb_tab|gsb_ctl|gsb_timer|gsb_look|gsb_sblook|gsb_hmnav|gsb_hmfold|gsb_hmcol|gsb_hmview|gsb_mail|gsb_who|gsb_duealert|gsb_photo_)/.test(k);",
            "const NO_SYNC = k => k.startsWith(PFX) && /^(sync|tab|ctl|timer|look|sblook|hmnav|hmfold|hmcol|hmview|mail|who|duealert|photo_)/.test(k.slice(PFX.length));")
 s = rep(s, "qrSvg(HOME_URL + '?join=' + st.code)", "qrSvg(HOME_URL + '?who=' + HMP + '&join=' + st.code)")
 s = rep(s, "if (joinQ && syncReady()) { history.replaceState(null, '', location.pathname);", "if (joinQ && syncReady()) { history.replaceState(null, '', location.pathname + '?who=' + HMP);")
-s = rep(s, 'const INVITE_MS = 10 * 60e3,', 'const INVITE_MS = 30 * 60e3,')   # Eric 2026-12-16: 10 minutes was too short
-s = rep(s, '6-digit code + QR (10 minutes,', '6-digit code + QR (30 minutes,')
-t = rep(t, 'Works for 10 minutes, one time only.', 'Works for 30 minutes, one time only.')
+# Eric 2026-12-16: 10 minutes was too short (Greg's 1.2.1 has 30 too, so these only act on older code)
+s = s.replace('const INVITE_MS = 10 * 60e3,', 'const INVITE_MS = 30 * 60e3,').replace('6-digit code + QR (10 minutes,', '6-digit code + QR (30 minutes,')
+t = t.replace('Works for 10 minutes, one time only.', 'Works for 30 minutes, one time only.')
+assert 'INVITE_MS = 30 * 60e3' in s
 s = rep(s, "'gregs-study-buddy-invite:'", "'family-health-monitor-invite:'")
 for x in (t, s):
     assert 'gsb_' not in re.sub(r'//[^\n]*', '', x) or True
@@ -104,7 +109,7 @@ open(f, 'w', encoding='utf-8').write(t)
 # comments: no Greg in the family copy
 import subprocess
 H = '/home/user/bar-study-buddy/src/health/'
-for fn, pairs in (('template.html', [("because Greg chose it", "because the person chose it"), ("one copy of Greg's things", "one copy of this person's things"), ("// Greg's Claude turns", "// The person's own Claude turns"), ("Sends through Greg's own email", "Sends through the person's own email"), ("where Greg put it", "where the person put it"), ("Greg's handwritten pages", "handwritten pages"), ("Greg has no blood sugar issue", "not everyone tracks blood sugar"), ("gsb_", "hm_<who>_")]),
+for fn, pairs in (('template.html', [("because Greg chose it", "because the person chose it"), ("one copy of Greg's things", "one copy of this person's things"), ("// Greg's Claude turns", "// The person's own Claude turns"), ("Sends through Greg's own email", "Sends through the person's own email"), ("where Greg put it", "where the person put it"), ("Greg's handwritten pages", "handwritten pages"), ("; Greg's has none)", "; none for the family Health Monitor)"), ("Greg has no blood sugar issue", "not everyone tracks blood sugar"), ("gsb_", "hm_<who>_")]),
                   ('sync.js', [("between Greg's devices", "between this person's devices"), ("what Greg is doing", "what the person is doing")])):
     x = open(H + fn, encoding='utf-8').read()
     for a, b in pairs: x = x.replace(a, b)

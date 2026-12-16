@@ -16,7 +16,7 @@ today = datetime.date.today().isoformat()
 def js(o): return json.dumps(o, ensure_ascii=False).replace('</', '<\\/').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
 fbp = os.path.join(SRC, 'firebase.json'); fb = json.load(open(fbp)) if os.path.exists(fbp) else None
 sync_part = open(os.path.join(HERE, 'sync.js'), encoding='utf-8').read().replace('/*__SYNC__*/null', js({'projectId': fb['projectId'], 'apiKey': fb['apiKey']} if fb else None))
-t = t.replace('/*__SYNC_PART__*/', sync_part)
+t = t.replace('/*__SYNC_PART__*/', sync_part).replace('/*__STARTER__*/null', 'null')
 t = t.replace('/*__BUILD_DATE__*/', today).replace('/*__HOME_URL__*/', cfg['home_url']).replace('/*__IDEA_TO__*/', cfg['idea_to']).replace('/*__MAIL_DEFAULT__*/', cfg.get('mail_default', 'app')).replace('/*__MY_EMAIL__*/', cfg.get('my_email', ''))
 t = t.replace('/*__QRCODE__*/', open(os.path.join(SRC, 'qrcode.js'), encoding='utf-8').read().replace('</', '<\\/'))
 assert '/*__' not in t, 'a placeholder was not filled in'

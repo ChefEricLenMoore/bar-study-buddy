@@ -56,6 +56,19 @@ textarea{width:100%;resize:vertical}
 .stack>*+*{margin-top:.6rem}
 /* Today */
 .hmbtns{display:flex;flex-wrap:wrap;gap:.5rem}.hmbtns .hmp{flex:1 1 14rem;display:flex;gap:.3rem}.hmbtns .hmp button.primary{flex:1}.hmadd{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.7rem}.hmadd input{flex:1 1 12rem}
+/* Accessibility (1.8.0, like Greg's 1.3.0): skip link, clear focus, calm motion, big enough targets, colour-blind modes */
+.skip{position:absolute;left:-999px;top:0;z-index:100;background:var(--brand);color:#fff;padding:.6rem 1rem;border-radius:0 0 10px 0;font-weight:700}.skip:focus{left:0}
+a:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+button,.btn,input[type=checkbox],input[type=radio]{min-height:24px;min-width:24px}
+html.underline a{text-decoration:underline}
+html.calm *,html.calm *::before,html.calm *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+html.cb-rg{--ok:#0b62b8;--ok-bg:#e3eefa;--bad:#b35900;--bad-bg:#fdeedd;--warn:#6b5b00;--warn-bg:#fbf5d6}
+html.cb-by{--ok:#00796b;--ok-bg:#e0f2ef;--bad:#c2185b;--bad-bg:#fce4ec;--warn:#5d4037;--warn-bg:#efe7e3}
+html.cb-mono{--ok:#1a1a1a;--ok-bg:#ececec;--bad:#1a1a1a;--bad-bg:#d6d6d6;--warn:#1a1a1a;--warn-bg:#f4f4f4}
+@media (prefers-color-scheme:dark){html.cb-rg{--ok:#7cb8f5;--ok-bg:#132a40;--bad:#ffad5c;--bad-bg:#3d2610}html.cb-by{--ok:#5fd3c0;--ok-bg:#103530;--bad:#ff80ab;--bad-bg:#3d1424}html.cb-mono{--ok:#eee;--ok-bg:#333;--bad:#eee;--bad-bg:#444;--warn:#eee;--warn-bg:#2a2a2a}}
+#termsModal{z-index:200}   /* above What's new and every other window */
+.draft{border-left:4px solid var(--warn);background:var(--warn-bg);padding:.5rem .8rem;border-radius:8px}
 .hello{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center}
 .hello h2{font:600 1.6rem Georgia,"Times New Roman",serif;margin:0;color:var(--brand-dark)}
 .count{text-align:center;background:var(--brand);color:#fff;border-radius:14px;padding:.6rem 1.1rem;min-width:140px}
@@ -147,6 +160,7 @@ body.cardsmode main{padding:.5rem;max-width:none}body.cardsmode footer{display:n
 </head>
 <body>
 <div class="noprint" style="position:fixed;left:0;right:0;bottom:0;z-index:99;background:#8a5a00;color:#fff;text-align:center;font:600 13px system-ui;padding:3px;pointer-events:none">PREVIEW · made-up sample data you can change · separate from the real app and from anyone's real data</div>
+<a class="skip" href="#main">Skip to the main part</a>
 <header class="top">
   <div class="brand">
     <div class="logo" aria-hidden="true">⚖</div>
@@ -171,7 +185,7 @@ body.cardsmode main{padding:.5rem;max-width:none}body.cardsmode footer{display:n
   </nav>
 </header>
 
-<main>
+<main id="main" tabindex="-1">
 <!-- ============ TODAY ============ -->
 <section class="tab" id="tab-today" role="tabpanel">
   <div class="grid">
@@ -503,18 +517,40 @@ body.cardsmode main{padding:.5rem;max-width:none}body.cardsmode footer{display:n
     </div>
     <div class="card">
       <h2>About</h2>
-      <p>Made for Paulina by Eric Moore · ELM Creative Productions, modeled on his own Study Buddy app.</p>
+      <p>Made for Paulina by ELM Creative Productions, modeled on the Study Buddy app.</p>
       <p class="small muted">Flashcards, MBE questions and essay questions were written with Claude (an AI assistant) from general black-letter law, not copied from any bar course or past exam. They are study aids: check anything that surprises you against your bar course outline. Chatbot grades are practice estimates, not official scores.</p>
       <p class="small muted" id="aboutCounts"></p>
       <h3>Updates</h3>
-      <p class="small">Version <b id="verTxt"></b>. When Eric adds new questions, the installed app picks them up by itself the next time you open it online, and your progress stays. If you use a downloaded copy of the file instead, this button tells you when a newer one is ready.</p>
+      <p class="small">Version <b id="verTxt"></b>. When new questions are added, the installed app picks them up by itself the next time you open it online, and your progress stays. If you use a downloaded copy of the file instead, this button tells you when a newer one is ready.</p>
       <div class="row"><button id="updBtn">🔄 Check for updates</button><span class="msg" id="updMsg"></span></div>
       <h3>Law changes</h3>
       <p class="small muted">Rules that changed since your Study Buddy was made. Cards and questions that were fixed say <b>🆕 UPDATED</b>.</p>
       <div id="lawList" class="small"></div>
       <div class="row"><button id="lawBtn">📰 Show what's new</button></div>
     </div>
-  </div>
+      <div class="card stack" id="a11yCard">
+      <h2>♿ Easier to see and use</h2>
+      <label>Colour-blind friendly<br><select id="a11yCb"><option value="">Off</option><option value="rg">Red-green (most common)</option><option value="by">Blue-yellow</option><option value="mono">No colour</option></select></label>
+      <label class="chk"><input type="checkbox" id="a11yCalm"> <span>Reduce motion (also follows your device's setting)</span></label>
+      <label class="chk"><input type="checkbox" id="a11yLine"> <span>Underline links</span></label>
+      <p class="small muted">Saved on this device. Works with a keyboard alone (Tab, Enter, Esc closes a window) and with screen readers. This app aims to meet WCAG 2.2 level AA.</p>
+      <span class="msg" id="a11yMsg" role="status"></span>
+    </div>
+    <div class="card stack" id="termsCard">
+      <h2>📜 Terms and disclaimer</h2>
+      <p class="small" id="termsWhen"></p>
+      <details><summary><b>Read the terms and disclaimer</b></summary><div class="small">
+      <p class="draft small"><b>Draft wording.</b> To be checked and finished by a lawyer in the US and the UK before anyone relies on it. Sections 7 and 8 in particular need a lawyer: the rules for limits of liability and for arbitration are different in the US and the UK.</p>
+<h3>Study material: not legal advice</h3><p>The flashcards, questions, essays, checklists and model answers were written as a study aid from general black-letter law. They can be wrong, out of date or incomplete, and they are not legal advice. Check anything important against your course materials and the official exam information.</p><h3>1. Not medical advice (Health Monitor)</h3><p>This app helps you keep your own notes, lists and health numbers. It does not give medical advice, diagnose anything or tell you what treatment to have. Colours, words like "High" or "Low", estimates of calories and carbs, and anything a Claude app writes for you are only guides and can be wrong. Always ask your own doctor, nurse or pharmacist before you change your medicines, food or exercise.</p>
+<h3>2. Not for emergencies</h3><p>Nothing in this app watches you or calls for help. If you feel very unwell or a number worries you, call your doctor, or call 911 in the US or 999 in the UK (112 in most other countries).</p>
+<h3>3. Your information</h3><p>What you type stays on your own devices. If you link your devices, it is locked (encrypted) on your device before it is stored online, so only your linked devices can read it. You can back it up, move it or delete it in Setup. Photos stay on the device where you took them. You are responsible for who you link and who uses your devices.</p>
+<h3>4. Use at your own risk</h3><p>The app is given free and "as is" and "as available", with no promise that it will always work, be correct or keep your information safe from every loss. Keep your own backups of anything important.</p>
+<h3>5. Other services</h3><p>If you use other services with this app, such as your Claude app, Google Lens, Dexcom, Nightscout or a blood pressure cuff's app, their own terms and privacy rules apply to what you share with them.</p>
+<h3>6. Changes</h3><p>If these terms change, the app shows them again and asks you to agree before you carry on. The date you agreed is kept in Setup › Terms and disclaimer.</p><h3>7. Limit of liability</h3><p>In these terms, "we" means the makers of the app, any company that offers it, and their owners, officers, board members, employees, agents, contractors and anyone acting for them. As far as the law allows, we are not responsible for any loss or harm that comes from using the app or not being able to use it, including health decisions, lost or wrong information, or indirect or follow-on losses. Where the law does not allow us to leave out responsibility completely, our total responsibility is limited to the amount you paid for the app, which is nothing, or to the lowest amount the law allows. Nothing in these terms limits responsibility for death or personal injury caused by negligence, for fraud, or for anything else the law does not allow to be limited, and nothing takes away your rights as a consumer, including your statutory rights in the UK.</p>
+<h3>8. Settling disagreements</h3><p>If you have a problem with the app, please tell us first using Send a review or suggestion, and we will try to sort it out with you. <b>If you live in the US:</b> if we cannot sort it out within 60 days, you and we agree to settle it by private, binding arbitration with one arbitrator, on your own behalf only and not as part of a class or group case, except that either side can use small claims court. You can opt out of arbitration by telling us within 30 days of first agreeing to these terms. <b>If you live in the UK:</b> arbitration is only used if you choose it after the problem comes up; otherwise you can go to the courts of the part of the UK where you live. These terms are governed by the law of the place where you live.</p>
+      </div></details>
+    </div>
+</div>
 </section>
 </main>
 <footer>Paulina's Study Buddy · version <span id="verFoot"></span> · works offline · your progress stays on your devices</footer>
@@ -531,6 +567,23 @@ body.cardsmode main{padding:.5rem;max-width:none}body.cardsmode footer{display:n
 </div>
 
 <div id="schedBanner" class="sched-banner hidden" role="alert"><span id="schedBannerText"></span> <button class="primary" id="schedGo">Go</button> <button id="schedLater">Later</button></div>
+<div class="modal hidden" id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsH" data-locked="1">
+  <div class="card stack" style="max-width:680px"><h2 id="termsH">Before you start</h2>
+    <p><b>This is a study aid, not legal advice.</b> Its Health Monitor keeps your own health notes and numbers: it is <b>not medical advice and not for emergencies</b>. Always ask your doctor before you change medicines, food or exercise. In an emergency call 911 (US) or 999 (UK).</p>
+    <details><summary><b>Read the full terms and disclaimer</b></summary><div class="small">
+      <p class="draft small"><b>Draft wording.</b> To be checked and finished by a lawyer in the US and the UK before anyone relies on it. Sections 7 and 8 in particular need a lawyer: the rules for limits of liability and for arbitration are different in the US and the UK.</p>
+<h3>Study material: not legal advice</h3><p>The flashcards, questions, essays, checklists and model answers were written as a study aid from general black-letter law. They can be wrong, out of date or incomplete, and they are not legal advice. Check anything important against your course materials and the official exam information.</p><h3>1. Not medical advice (Health Monitor)</h3><p>This app helps you keep your own notes, lists and health numbers. It does not give medical advice, diagnose anything or tell you what treatment to have. Colours, words like "High" or "Low", estimates of calories and carbs, and anything a Claude app writes for you are only guides and can be wrong. Always ask your own doctor, nurse or pharmacist before you change your medicines, food or exercise.</p>
+<h3>2. Not for emergencies</h3><p>Nothing in this app watches you or calls for help. If you feel very unwell or a number worries you, call your doctor, or call 911 in the US or 999 in the UK (112 in most other countries).</p>
+<h3>3. Your information</h3><p>What you type stays on your own devices. If you link your devices, it is locked (encrypted) on your device before it is stored online, so only your linked devices can read it. You can back it up, move it or delete it in Setup. Photos stay on the device where you took them. You are responsible for who you link and who uses your devices.</p>
+<h3>4. Use at your own risk</h3><p>The app is given free and "as is" and "as available", with no promise that it will always work, be correct or keep your information safe from every loss. Keep your own backups of anything important.</p>
+<h3>5. Other services</h3><p>If you use other services with this app, such as your Claude app, Google Lens, Dexcom, Nightscout or a blood pressure cuff's app, their own terms and privacy rules apply to what you share with them.</p>
+<h3>6. Changes</h3><p>If these terms change, the app shows them again and asks you to agree before you carry on. The date you agreed is kept in Setup › Terms and disclaimer.</p><h3>7. Limit of liability</h3><p>In these terms, "we" means the makers of the app, any company that offers it, and their owners, officers, board members, employees, agents, contractors and anyone acting for them. As far as the law allows, we are not responsible for any loss or harm that comes from using the app or not being able to use it, including health decisions, lost or wrong information, or indirect or follow-on losses. Where the law does not allow us to leave out responsibility completely, our total responsibility is limited to the amount you paid for the app, which is nothing, or to the lowest amount the law allows. Nothing in these terms limits responsibility for death or personal injury caused by negligence, for fraud, or for anything else the law does not allow to be limited, and nothing takes away your rights as a consumer, including your statutory rights in the UK.</p>
+<h3>8. Settling disagreements</h3><p>If you have a problem with the app, please tell us first using Send a review or suggestion, and we will try to sort it out with you. <b>If you live in the US:</b> if we cannot sort it out within 60 days, you and we agree to settle it by private, binding arbitration with one arbitrator, on your own behalf only and not as part of a class or group case, except that either side can use small claims court. You can opt out of arbitration by telling us within 30 days of first agreeing to these terms. <b>If you live in the UK:</b> arbitration is only used if you choose it after the problem comes up; otherwise you can go to the courts of the part of the UK where you live. These terms are governed by the law of the place where you live.</p>
+    </div></details>
+    <label class="chk"><input type="checkbox" id="termsTick"> <span>I have read this and I agree</span></label>
+    <div class="row"><button class="primary" id="termsGo" disabled>Continue</button><span class="small muted">You can read these again any time in Setup › Terms and disclaimer.</span></div>
+  </div>
+</div>
 <div class="modal hidden" id="newsModal" role="dialog" aria-modal="true" aria-labelledby="newsH">
   <div class="card stack" style="max-height:90vh;overflow:auto">
     <h2 id="newsH">📰 What's new</h2>
@@ -2857,6 +2910,11 @@ const LAW_UPDATES = [
 // ===================== APP CHANGES (add new ones at the top) =====================
 // Shown once in the same "What's new" box after an update (not law changes: those go in LAW_UPDATES).
 const APP_NEWS = [
+  {v: '1.8.0', title: 'Easier to see and use', items: [
+    'Setup › <b>♿ Easier to see and use</b>: colour-blind friendly colours (red-green, blue-yellow or no colour), reduce motion and underlined links.',
+    'Works better with a keyboard and screen readers: a Skip link, clear focus, and Esc closes a window.',
+    'Setup › <b>📜 Terms and disclaimer</b>: this is a study aid, not legal advice, and the Health Monitor is not medical advice.',
+    'Each Health Monitor got the same, plus a note to get medical advice before starting a weight or meal plan.']},
   {v: '1.7.0', title: 'Health Monitor', items: [
     'New on <b>Today</b>: <b>❤️ Health Monitor for Paulina</b>, <b>for Noah</b> and <b>for Jacen</b>. Each person has their own Health Monitor, with their own settings, kept completely apart from the others and from your study.',
     'Blood pressure, blood sugar (type in, Dexcom, Nightscout or Libre), pills, meals with a photo and your own description, calories and carbs from a built-in food list, weight, exercise, doctor visits and a doctor report.',
@@ -2883,7 +2941,7 @@ const JURIS = {
     glance: 'Day 1: five 1-hour essays + one 90-minute Performance Test. Day 2: 200 MBE questions. Written and MBE count 50% each. Passing: 1390 of 2000. Graders score each essay 40–100 in 5-point steps.',
     essaySubjects: ['Business Associations','Civil Procedure','Community Property','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Professional Responsibility','Real Property','Remedies','Torts','Trusts','Wills & Succession']}
 };
-const APP_VERSION = '1.7.0', CONTENT_DATE = '2026-12-14';
+const APP_VERSION = '1.8.0', CONTENT_DATE = '2026-12-14';
 const HOME_URL = 'https://chefericlenmoore.github.io/bar-study-buddy/';
 const UPDATE_URL = HOME_URL + 'version.json';   // {version, date, notes}
 const HOSTED = /^https?:/.test(location.protocol);
@@ -3545,7 +3603,7 @@ function syncDrawDevices(devs){ const e = $('syncDevices'); if (!e) return; cons
   const list = Object.entries(devs || {}).sort((a, b) => (b[1].at || '') < (a[1].at || '') ? -1 : 1);
   e.innerHTML = '<div class="small"><b>Linked devices</b></div>' + list.map(([id, d]) => `<div class="small">• ${esc(d.name || 'Device')}${id === me ? ' <span class="muted">(this one)</span>' : ''} <span class="muted">· last synced ${esc(new Date(d.at).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}))}</span></div>`).join(''); }
 function syncDraw(){ const cfg = syncCfg(); $('syncOff').classList.toggle('hidden', !!cfg); $('syncOn').classList.toggle('hidden', !cfg);
-  if (!syncReady()) { $('syncNew').disabled = $('joinGo').disabled = $('syncJoin').disabled = true; $('syncMsg').style.color = 'var(--muted)'; $('syncMsg').textContent = SYNC_CFG ? 'Sync needs a newer browser.' : 'Sync is not switched on in this version yet. Eric is setting it up.'; return; }
+  if (!syncReady()) { $('syncNew').disabled = $('joinGo').disabled = $('syncJoin').disabled = true; $('syncMsg').style.color = 'var(--muted)'; $('syncMsg').textContent = SYNC_CFG ? 'Sync needs a newer browser.' : 'Sync is not switched on in this version yet.'; return; }
   if (cfg) { $('syncCodeShow').textContent = syncPretty(cfg.code); $('syncName').value = cfg.name || ''; syncSetStatus(cfg.last ? 'Last synced ' + new Date(cfg.last).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : 'Not synced yet.'); } }
 function syncStart(code, msg){ ls.set(SYNC_KEY, JSON.stringify({code, device: syncMakeCode().slice(0, 10), name: syncGuessName(), last: null})); syncDraw(); $('syncMsg').style.color = ''; $('syncMsg').textContent = msg; syncRun('devices'); syncSchedule(); }
 function syncSchedule(){ clearInterval(syncTimer); if (!syncCfg() || !syncReady()) return;
@@ -3669,6 +3727,23 @@ window.addEventListener('storage', e => { if (e.key === 'hm_people') hmDraw(); }
 hmDraw();
 function openHealth(who){ const url = 'health/?who=' + who + '#w=health'; let w = null; try { w = window.open(url, 'hm-' + who + '-health'); } catch(e) {}
   if (w) { try { w.focus(); } catch(e) {} } else location.href = url; }
+
+// ===================== ACCESSIBILITY AND TERMS (1.8.0, like Greg's Study Buddy 1.3.0) =====================
+// Colour-blind modes, reduce motion and underlined links (sb_a11y), Esc closes a window, and a first-launch notice:
+// study aid, not legal advice; Health Monitor not medical advice. Agreed once (sb_terms); shown again when TERMS_V goes up.
+const TERMS_V = '2026-12-16';
+function a11yGet(){ try { return JSON.parse(ls.get('sb_a11y') || '{}') || {}; } catch(e) { return {}; } }
+function a11yApply(){ const a = a11yGet(), h = document.documentElement; ['rg', 'by', 'mono'].forEach(c => h.classList.toggle('cb-' + c, a.cb === c)); h.classList.toggle('calm', !!a.calm); h.classList.toggle('underline', !!a.line);
+  if ($('a11yCb')) { $('a11yCb').value = a.cb || ''; $('a11yCalm').checked = !!a.calm; $('a11yLine').checked = !!a.line; } }
+function a11ySet(k, v){ const a = a11yGet(); a[k] = v; ls.set('sb_a11y', JSON.stringify(a)); a11yApply(); $('a11yMsg').textContent = '✔ Saved on this device'; }
+$('a11yCb').onchange = () => a11ySet('cb', $('a11yCb').value); $('a11yCalm').onchange = () => a11ySet('calm', $('a11yCalm').checked); $('a11yLine').onchange = () => a11ySet('line', $('a11yLine').checked);
+a11yApply();
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const m = [...document.querySelectorAll('.modal:not(.hidden)')].filter(x => !x.dataset.locked).pop(); if (m) { m.classList.add('hidden'); e.preventDefault(); } });
+function termsGet(){ try { return JSON.parse(ls.get('sb_terms') || 'null'); } catch(e) { return null; } }
+function termsDraw(){ const a = termsGet(); $('termsWhen').textContent = a ? 'You agreed on ' + new Date(a.at).toLocaleDateString([], {year: 'numeric', month: 'long', day: 'numeric'}) + '.' : 'Not agreed yet.'; }
+$('termsTick').onchange = () => $('termsGo').disabled = !$('termsTick').checked;
+$('termsGo').onclick = () => { if (!$('termsTick').checked) return; ls.set('sb_terms', JSON.stringify({v: TERMS_V, at: new Date().toISOString()})); $('termsModal').classList.add('hidden'); termsDraw(); };
+termsDraw(); { const a = termsGet(); if (!a || !(a.v >= TERMS_V)) { $('termsModal').classList.remove('hidden'); setTimeout(() => $('termsTick').focus(), 50); } }
 </script>
 </body>
 </html>
