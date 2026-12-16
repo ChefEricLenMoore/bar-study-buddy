@@ -54,6 +54,7 @@ textarea{width:100%;resize:vertical}
 .row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
 .stack>*+*{margin-top:.6rem}
 /* Today */
+.hmbtns{display:flex;flex-wrap:wrap;gap:.5rem}.hmbtns .hmp{flex:1 1 14rem;display:flex;gap:.3rem}.hmbtns .hmp button.primary{flex:1}.hmadd{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.7rem}.hmadd input{flex:1 1 12rem}
 .hello{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center}
 .hello h2{font:600 1.6rem Georgia,"Times New Roman",serif;margin:0;color:var(--brand-dark)}
 .count{text-align:center;background:var(--brand);color:#fff;border-radius:14px;padding:.6rem 1.1rem;min-width:140px}
@@ -178,6 +179,12 @@ body.cardsmode main{padding:.5rem;max-width:none}body.cardsmode footer{display:n
         <p class="quote" id="quote"></p>
       </div>
       <div class="count"><b id="daysLeft">–</b><span id="daysLabel">days to the bar</span></div>
+    </div>
+    <div class="card hmcard">
+      <h2>❤️ Health Monitor</h2>
+      <p class="small muted" style="margin:.2rem 0 .6rem">Each person has their own, with their own settings. On a computer with the app installed, it opens in a window of its own.</p>
+      <div class="hmbtns" id="hmBtns"></div>
+      <form class="hmadd" id="hmAdd"><input type="text" id="hmAddName" placeholder="Their first name" maxlength="40" aria-label="Name of the person to add"><button type="submit">+ Add a person</button><span class="small muted" id="hmAddMsg"></span></form>
     </div>
     <div class="tiles" id="tiles"></div>
     <div class="grid two">
@@ -551,6 +558,11 @@ const LAW_UPDATES = [
 // ===================== APP CHANGES (add new ones at the top) =====================
 // Shown once in the same "What's new" box after an update (not law changes: those go in LAW_UPDATES).
 const APP_NEWS = [
+  {v: '1.7.0', title: 'Health Monitor', items: [
+    'New on <b>Today</b>: <b>❤️ Health Monitor for Paulina</b>, <b>for Noah</b> and <b>for Jacen</b>. Each person has their own Health Monitor, with their own settings, kept completely apart from the others and from your study.',
+    'Blood pressure, blood sugar (type in, Dexcom, Nightscout or Libre), pills, meals with a photo and your own description, calories and carbs from a built-in food list, weight, exercise, doctor visits and a doctor report.',
+    'Also inside: all your to-dos in one list, a to-do report you can tick (late, today, tomorrow, next 7 days, next month), and settings with colour pickers.',
+    'On a computer with the app installed, each Health Monitor opens in a window of its own.']},
   {v: '1.6.0', title: 'My study schedule', items: [
     'New on the <b>Plan</b> tab: <b>⏰ My study schedule</b>. Pick a time and days for flashcards, MBE, MPRE, essays or a Performance Test (for example Flashcards, 8:00 AM, weekdays).',
     'At that time your Study Buddy reminds you and opens it for you. If you are in the middle of something, it asks first. It works while the Study Buddy is open, even in the background.',
@@ -572,7 +584,7 @@ const JURIS = {
     glance: 'Day 1: five 1-hour essays + one 90-minute Performance Test. Day 2: 200 MBE questions. Written and MBE count 50% each. Passing: 1390 of 2000. Graders score each essay 40–100 in 5-point steps.',
     essaySubjects: ['Business Associations','Civil Procedure','Community Property','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Professional Responsibility','Real Property','Remedies','Torts','Trusts','Wills & Succession']}
 };
-const APP_VERSION = '1.6.0', CONTENT_DATE = '/*__BUILD_DATE__*/';
+const APP_VERSION = '1.7.0', CONTENT_DATE = '/*__BUILD_DATE__*/';
 const HOME_URL = 'https://chefericlenmoore.github.io/bar-study-buddy/';
 const UPDATE_URL = HOME_URL + 'version.json';   // {version, date, notes}
 const HOSTED = /^https?:/.test(location.protocol);
@@ -1339,6 +1351,25 @@ function schedInit(){ const dbox = $('schedDays'); dbox.innerHTML = [1, 2, 3, 4,
   if (!S.profile.welcomed) { S.profile.welcomed = true; save(); }
   syncInit(); schedInit();
 })();
+
+// Health Monitor (1.7.0): one for each person, in the health/ folder. Opens in a window of its own (installed app on a
+// computer) or a new tab; if a new window is blocked, it opens here. Each person's data is kept apart (health/?who=...).
+// People: the standard three plus anyone added with + Add a person (hm_people, this device; the Health Monitor reads it too).
+const HM_STD = {paulina: 'Paulina', noah: 'Noah', jacen: 'Jacen'};
+function hmAdded(){ try { const o = JSON.parse(localStorage.getItem('hm_people') || '{}'); return o && typeof o === 'object' ? o : {}; } catch(e) { return {}; } }
+function hmDraw(){ const box = document.getElementById('hmBtns'); if (!box) return; const added = hmAdded(), all = Object.assign({}, HM_STD, added);
+  box.innerHTML = Object.entries(all).map(([k, n]) => `<span class="hmp"><button class="primary" data-hm="${esc(k)}">❤️ Health Monitor for ${esc(n)}</button>${added[k] && !HM_STD[k] ? `<button class="small" data-hmdel="${esc(k)}" title="Take this button away">✕</button>` : ''}</span>`).join('');
+  box.querySelectorAll('[data-hm]').forEach(b => b.onclick = () => openHealth(b.dataset.hm));
+  box.querySelectorAll('[data-hmdel]').forEach(b => b.onclick = () => { if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Remove?'; setTimeout(() => { delete b.dataset.arm; b.textContent = '✕'; }, 3000); return; }
+    const o = hmAdded(); delete o[b.dataset.hmdel]; localStorage.setItem('hm_people', JSON.stringify(o)); hmDraw(); document.getElementById('hmAddMsg').textContent = 'Button removed. Their health data is still saved on this device: add the same name again to bring it back.'; }); }
+document.getElementById('hmAdd').onsubmit = ev => { ev.preventDefault(); const inp = document.getElementById('hmAddName'), n = inp.value.trim().slice(0, 40); if (!n) { inp.focus(); return; }
+  const all = Object.assign({}, HM_STD, hmAdded()); if (Object.values(all).some(x => x.toLowerCase() === n.toLowerCase())) { document.getElementById('hmAddMsg').textContent = n + ' already has a Health Monitor.'; return; }
+  let k = n.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20) || 'person', i = 2; const base = k; while (all[k] || k === 'people') k = base + i++;
+  const o = hmAdded(); o[k] = n; localStorage.setItem('hm_people', JSON.stringify(o)); inp.value = ''; hmDraw(); document.getElementById('hmAddMsg').textContent = '✔ Added ' + n + '.'; };
+window.addEventListener('storage', e => { if (e.key === 'hm_people') hmDraw(); });
+hmDraw();
+function openHealth(who){ const url = 'health/?who=' + who + '#w=health'; let w = null; try { w = window.open(url, 'hm-' + who + '-health'); } catch(e) {}
+  if (w) { try { w.focus(); } catch(e) {} } else location.href = url; }
 </script>
 </body>
 </html>

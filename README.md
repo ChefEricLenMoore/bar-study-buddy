@@ -7,6 +7,7 @@ A California Bar Exam study app: 246 rule flashcards with spaced repetition, 158
 - Works offline after the first visit, and installs like an app (Safari: Share › Add to Home Screen; Chrome/Edge: Install).
 - Progress stays in the browser on each device. **Sync my devices** (Setup) keeps her laptop, phone and tablet in step through an encrypted Firebase copy, paired like ELM Computer View's *Add a device* (6-digit code or QR, then Allow on the first device); see [SYNC-SETUP.md](SYNC-SETUP.md). Back up / Restore files still work too.
 - **My study schedule** (Plan tab): study times on chosen days with reminders, like ELM Computer View's *My schedule*.
+- **Health Monitor** (Today): one for Paulina, Noah and Jacen, plus **+ Add a person**. Each is separate (own data and settings). Lives in `health/`; source in `src/health/` (build: `python -I src/health/build.py "what changed"`).
 - How to use it: [USER-GUIDE.md](USER-GUIDE.md). What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 - Updates: publish a new `index.html` (and bump `APP_VERSION` in `src/template.html`); installed copies pick it up on their next online visit.
 

@@ -52,3 +52,12 @@ Install it: Safari › Share › **Add to Home Screen**; Chrome or Edge › **In
 
 ## Updating
 - The Study Buddy updates itself on its next online visit. **What's new** shows what changed.
+
+## ❤️ Health Monitor
+- On **Today**, tap **❤️ Health Monitor for Paulina**, **for Noah** or **for Jacen**. To add someone else, type their
+  first name and tap **+ Add a person**. Each person has their own Health Monitor with their own settings and data.
+- On a computer with the app installed, it opens in a window of its own. Otherwise it opens in a new tab.
+- Inside: blood pressure, blood sugar, pills, meals (photo, your own description, calories and carbs worked out for you),
+  weight, exercise, doctor visits and a doctor report. **⚙ Settings** in the top bar changes colours and alert levels for that person.
+- To link a phone, open that person's Health Monitor on both devices and use **📱 My devices**. Each person links separately.
+- It is a log to share with the doctor, not medical advice.
