@@ -87,6 +87,7 @@ body.hm #tab-health .parts > .card{scroll-margin-top:calc(var(--topbar-h,60px) +
 details.hm-fold{border:1px solid var(--line);border-radius:10px;padding:.5rem .8rem}details.hm-fold > summary{font-weight:700;font-size:1.05rem;cursor:pointer;padding:.2rem 0}
 details.hm-fold[open] > summary{margin-bottom:.5rem}
 /* Roll up / roll down bars: the whole bar is the button, with a big arrow and a Hide/Show word (Eric 2026-12-16) */
+.medEdit{flex-basis:100%;border:1px solid var(--line);border-radius:10px;padding:.6rem;margin-top:.4rem}.medrow{flex-wrap:wrap}
 details.hm-fold > summary{list-style:none;display:flex;align-items:center;gap:.5rem;min-height:44px;border-radius:8px;user-select:none}
 details.hm-fold > summary::-webkit-details-marker{display:none}
 details.hm-fold > summary::before{content:'▸';display:inline-block;font-size:1.3rem;line-height:1;transition:transform .15s;color:var(--brand)}
@@ -3131,6 +3132,7 @@ var qrcode = function() {
 'use strict';
 // ===================== APP CHANGES (add new ones at the top) =====================
 const APP_NEWS = [
+  {v: '1.4.1', title: 'Edit any medicine', items: ['✎ Edit on every medicine and supplement, including its schedule.', 'The same medicine at a different strength (300 mg and 150 mg) stays two lines instead of being called a duplicate.']},
   {v: '1.4.0', title: 'Diagnoses and lab results', items: ['New Diagnoses list, with its own menu item, health card line and doctor report section.', 'Add diagnoses or lab results from a photo or scan, by speaking, typing or pasting, or shared from Google Lens. A check step lets you fix anything first.', 'Lab lines are split into test, result, normal range and High/Low flag, and the date is picked up. Ones already on your list are left unticked.']},
   {v: '1.3.1', title: 'No double entries', items: ['Adding medicines from a photo, voice or paste skips any already on your list (Lipitor counts as atorvastatin), with a choice to update the one on your list if the dose differs.', 'To-dos from a photo skip lines already on the list.']},
   {v: '1.3.0', title: 'Supplements and medicine schedules', items: ['Supplements have their own list, menu item and report table.', 'Every medicine is kept the same way: name (generic name), strength, pills each time, how often and when. 🖨 Print my list for the doctor.', 'Schedules: every day, certain days of the week, every few days, or only when needed. “Took all of today’s” ticks only what is due today.']},
@@ -3139,7 +3141,7 @@ const APP_NEWS = [
   {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];
-const APP_VERSION = '1.4.0', BUILD_DATE = '2026-12-16';
+const APP_VERSION = '1.4.1', BUILD_DATE = '2026-12-16';
 const HOME_URL = 'https://chefericlenmoore.github.io/bar-study-buddy/health/';
 const UPDATE_URL = HOME_URL + 'version.json';
 const HOSTED = /^https?:/.test(location.protocol);
@@ -3880,7 +3882,7 @@ function medGeneric(name){ const k = String(name || '').toLowerCase().replace(/\
 function medTidy(m){ m.name = String(m.name || '').trim(); const br = m.name.match(/^(.+?)\s*[(\[]\s*([^)\]]+)\s*[)\]]\s*$/); if (br) { m.name = br[1].trim(); if (!m.generic) m.generic = br[2].trim(); }
   if (!m.generic) { const g = medGeneric(m.name); if (g && g.toLowerCase() !== m.name.toLowerCase()) m.generic = g; }
   if (m.generic && m.generic.toLowerCase() === m.name.toLowerCase()) m.generic = '';
-  m.dose = String(m.dose || '').replace(/\s+/g, ' ').replace(/(\d)\s*(mg|mcg|g|iu|ml|units?)\b/i, (x, a, u) => a + ' ' + u.toLowerCase().replace('iu', 'IU')).trim();
+  m.dose = String(m.dose || '').replace(/\s+/g, ' ').replace(/milligrams?/i, 'mg').replace(/micrograms?/i, 'mcg').replace(/international units/i, 'IU').replace(/grams?/i, 'g').replace(/(\d)\s*(mg|mcg|g|iu|ml|units?)\b/i, (x, a, u) => a + ' ' + u.toLowerCase().replace('iu', 'IU')).trim();
   const c = parseFloat(m.count); m.count = isFinite(c) && c > 0 ? c : ''; m.freq = String(m.freq || '').trim(); m.when = String(m.when || '').trim();
   if ((!m.times || !m.times.length) && m.freq !== 'as needed') { const w = m.when.toLowerCase(), f = m.freq, ts = [];   // a starting guess at dose times, so the check-offs work; change them any time
     if (/morning|breakfast/.test(w)) ts.push('08:00'); if (/noon|lunch/.test(w)) ts.push('12:00'); if (/evening|dinner|supper/.test(w)) ts.push('18:00'); if (/night|bed|qhs/.test(w)) ts.push('21:00');
@@ -3940,7 +3942,7 @@ function mpParse(text){ let kind = null; const out = [];
       for (const [re, v] of FREQ_RE) { const m = s.match(re); if (m) { r.freq = typeof v === 'function' ? v(m) : v; s = s.replace(m[0], ' '); break; } }
       const ws = [...s.matchAll(WHEN_RE)].map(m => m[0].replace(/^(?:in the|every)\s+/i, '').replace(/^at bedtime$/i, 'bedtime').replace(/^qhs$/i, 'bedtime').toLowerCase()); if (ws.length) { r.when = [...new Set(ws)].join(', '); s = s.replace(WHEN_RE, ' '); }
       const cm = s.match(/\b(?:take\s+)?(\d+(?:\.\d+)?|half|a half)\s*(?:pills?|tabs?|tablets?|caps?|capsules?|softgels?|gummies|drops?|puffs?)\b/i); if (cm) { r.count = /half/i.test(cm[1]) ? 0.5 : +cm[1]; s = s.replace(cm[0], ' '); }
-      const dm = s.match(/(\d+(?:[.,]\d+)?\s*(?:mg|mcg|µg|ug|g|iu|ml|units?|u)\b(?:\s*\/\s*\d*\s*\w+)?)/i); if (dm) { r.dose = dm[1].trim(); s = s.replace(dm[1], ' '); }
+      const dm = s.match(/(\d+(?:[.,]\d+)?\s*(?:milligrams?|micrograms?|grams?|international units|mg|mcg|µg|ug|g|iu|ml|units?|u)\b(?:\s*\/\s*\d*\s*\w+)?)/i); if (dm) { r.dose = dm[1].trim(); s = s.replace(dm[1], ' '); }
       if (!r.count) { const tk = s.match(/\btake\s+(\d+(?:\.\d+)?)\b/i); if (tk) { r.count = +tk[1]; s = s.replace(tk[0], ' '); } }
       r.name = s.replace(/\b(?:take|takes|by mouth|orally|po|tablet|tablets|capsule|capsules|and|a|at|with|per|of)\b(?=\s*$)/ig, ' ').replace(/\s*[,;:\-–]+\s*$/, '').replace(/^\s*[,;:\-–]+\s*/, '').replace(/\s{2,}/g, ' ').trim(); }
     if (!r.name) return;
@@ -3954,7 +3956,10 @@ function mpDraw(){ $('mpCount').textContent = mpPics.length ? mpPics.length + ' 
 // either way round (Lipitor = atorvastatin). It is skipped unless the person picks "Update" or "Add anyway".
 const medKey = s => String(s || '').toLowerCase().replace(/\b(?:xl|er|sr|xr|cr|la|hct|tablets?|caps?|capsules?)\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 function medKeys(m){ return [m.name, m.generic, medGeneric(m.name)].map(medKey).filter(Boolean); }
-function medMatch(r, list){ const k = medKeys(r); return list.find(m => medKeys(m).some(x => k.includes(x))); }
+// Same medicine at a different strength (300 mg and 150 mg pills) is two lines, never a repeat (Eric 2026-12-16).
+const strengthKey = s => String(s || '').toLowerCase().replace(/,/g, '.').replace(/\s+/g, '').replace(/micrograms?|µg|ug/g, 'mcg').replace(/milligrams?/g, 'mg').replace(/(\d)\.0+(?=\D|$)/g, '$1');
+function medMatch(r, list){ const k = medKeys(r), s = strengthKey(r.dose);
+  return list.find(m => medKeys(m).some(x => k.includes(x)) && !(s && strengthKey(m.dose) && s !== strengthKey(m.dose))); }
 function mpMarkDups(){ const seen = []; mpDraft.forEach(r => { const old = medMatch(r, S.meds), twin = medMatch(r, seen);
     r.dup = old ? old.id : ''; r.twin = !old && !!twin; if (r.act == null) r.act = old || twin ? 'skip' : 'add'; seen.push(r); }); }
 const mpDiff = (r, m) => ['dose', 'count', 'freq', 'when'].filter(k => String(r[k] || '').trim() && String(r[k] || '').trim().toLowerCase() !== String(m[k] || '').trim().toLowerCase());
@@ -4202,14 +4207,26 @@ function renderHealth(){ ['bpAt', 'gluAt', 'insAt', 'mealAt', 'apAt'].forEach(i 
   $('medToday').querySelectorAll('[data-prn]').forEach(b => b.onclick = () => { S.medsTaken.push(touch({id: uid(), med: b.dataset.prn, time: 'prn', status: 'taken', when: now()})); save(); renderHealth(); toast('✔ Saved. If you needed an emergency medicine, call your doctor or 911.', 8000); });
   $('medToday').querySelectorAll('[data-take],[data-skip]').forEach(b => b.onclick = () => { S.medsTaken.push(touch({id: uid(), med: b.dataset.take || b.dataset.skip, time: b.dataset.t, status: b.dataset.skip ? 'skipped' : 'taken', when: now()})); save(); renderHealth(); });
   $('medToday').querySelectorAll('[data-undo]').forEach(b => b.onclick = () => { remove('medsTaken', b.dataset.undo); renderHealth(); });
-  medPicsDraw(); const medRow = m => `<div class="item"><span class="t"><b>${esc(m.name)}</b>${m.generic ? ' <span class="small">(' + esc(m.generic) + ')</span>' : ''} <span class="small muted">${esc(medFmt(m))}${m.times && m.times.length ? ' · ' + m.times.map(timeText).join(', ') : ''}${m.why ? ' · for ' + esc(m.why) : ''}${medSched(m).type === 'daily' ? ' · 📅 every day' : ''}${medSched(m).type !== 'daily' && medSched(m).type !== 'asneeded' ? (medDue(m) ? ' (today)' : ' (next: ' + esc(medNext(m)) + ')') : ''}</span><div class="stack hidden" data-schedbox="${esc(m.id)}">${SCHED_UI}<div class="row"><button class="primary small" data-schsave="${esc(m.id)}">Save schedule</button></div></div></span><button class="link small" data-schedit="${esc(m.id)}">📅 Schedule</button>${xBtn(m.id)}</div>`;
+  medPicsDraw(); const medRow = m => `<div class="item medrow"><span class="t"><b>${esc(m.name)}</b>${m.generic ? ' <span class="small">(' + esc(m.generic) + ')</span>' : ''} <span class="small muted">${esc(medFmt(m))}${m.times && m.times.length ? ' · ' + m.times.map(timeText).join(', ') : ''}${m.why ? ' · for ' + esc(m.why) : ''}${medSched(m).type === 'daily' ? ' · 📅 every day' : ''}${medSched(m).type !== 'daily' && medSched(m).type !== 'asneeded' ? (medDue(m) ? ' (today)' : ' (next: ' + esc(medNext(m)) + ')') : ''}</span>
+    <div class="stack hidden medEdit" data-schedbox="${esc(m.id)}">
+      <div class="row"><input type="text" data-me="name" aria-label="Name" placeholder="Name on the bottle" style="flex:2;min-width:9rem"><input type="text" data-me="generic" aria-label="Generic name" placeholder="Generic name" style="flex:1;min-width:8rem"></div>
+      <div class="row"><input type="text" data-me="dose" aria-label="Strength" placeholder="Strength (e.g. 10 mg)" style="width:9rem"><label>Pills each time <input type="number" data-me="count" min="0" step="0.5" style="width:5rem"></label><input type="text" data-me="when" aria-label="When" placeholder="When (e.g. morning, with food)" style="flex:1;min-width:9rem"></div>
+      <div class="row"><label>Times <input type="text" data-me="times" placeholder="8:00 AM, 8:00 PM" style="width:11rem"></label><input type="text" data-me="why" aria-label="What it's for" placeholder="What it's for" style="flex:1;min-width:8rem"><select data-me="kind" aria-label="Medicine or supplement"><option value="med">💊 Medicine</option><option value="supp">🌿 Supplement</option></select></div>
+      ${SCHED_UI}<div class="row"><button class="primary small" data-schsave="${esc(m.id)}">💾 Save changes</button><button class="small" data-schcancel="${esc(m.id)}">Cancel</button></div></div></span><button class="link small" data-schedit="${esc(m.id)}" aria-label="Edit ${esc(m.name)}">✎ Edit</button>${xBtn(m.id)}</div>`;
   const ml = S.meds.filter(m => m.kind !== 'supp'), sl = S.meds.filter(m => m.kind === 'supp');
   $('medList').innerHTML = ml.length ? ml.map(medRow).join('') : '<p class="small muted">No medicines yet.</p>';
   $('suppList').innerHTML = sl.length ? sl.map(medRow).join('') : '<p class="small muted">No supplements yet. Add one above and pick 🌿 Supplement.</p>';
   ['medList', 'suppList'].forEach(id => { const L = $(id);
-    L.querySelectorAll('[data-schedit]').forEach(btn => btn.onclick = () => { const box = L.querySelector(`[data-schedbox="${btn.dataset.schedit}"]`), m = S.meds.find(x => x.id === btn.dataset.schedit); if (!box || !m) return; box.classList.toggle('hidden'); schedFill(box.querySelector('[data-schedui]'), medSched(m)); });
+    L.querySelectorAll('[data-schedit]').forEach(btn => btn.onclick = () => { const box = L.querySelector(`[data-schedbox="${btn.dataset.schedit}"]`), m = S.meds.find(x => x.id === btn.dataset.schedit); if (!box || !m) return;
+      box.classList.toggle('hidden'); const f = k => box.querySelector(`[data-me="${k}"]`);
+      ['name', 'generic', 'dose', 'when', 'why'].forEach(k => f(k).value = m[k] || ''); f('count').value = m.count || ''; f('times').value = (m.times || []).map(timeText).join(', '); f('kind').value = m.kind === 'supp' ? 'supp' : 'med';
+      schedFill(box.querySelector('[data-schedui]'), medSched(m)); if (!box.classList.contains('hidden')) f('name').focus(); });
+    L.querySelectorAll('[data-schcancel]').forEach(btn => btn.onclick = () => { const box = L.querySelector(`[data-schedbox="${btn.dataset.schcancel}"]`); if (box) box.classList.add('hidden'); });
     L.querySelectorAll('[data-schsave]').forEach(btn => btn.onclick = () => { const m = S.meds.find(x => x.id === btn.dataset.schsave), box = L.querySelector(`[data-schedbox="${btn.dataset.schsave}"]`); if (!m || !box) return;
-      m.sched = schedRead(box.querySelector('[data-schedui]')); if (m.sched.type === 'asneeded') m.freq = 'as needed'; else if (m.freq === 'as needed') m.freq = ''; touch(m); save(); renderHealth(); toast('✔ Schedule saved: ' + schedText(m) + '.', 8000); }); });
+      const f = k => box.querySelector(`[data-me="${k}"]`), name = f('name').value.trim(); if (!name) { f('name').focus(); toast('The name can\'t be empty.', 8000); return; }
+      m.name = name; ['generic', 'dose', 'when', 'why'].forEach(k => m[k] = f(k).value.trim()); m.count = f('count').value ? +f('count').value : ''; m.times = parseTimes(f('times').value); m.kind = f('kind').value === 'supp' ? 'supp' : 'med';
+      m.sched = schedRead(box.querySelector('[data-schedui]')); m.freq = m.sched.type === 'asneeded' ? 'as needed' : m.sched.type === 'daily' ? (m.freq === 'as needed' || m.freq === 'once a week' || m.freq === 'every other day' ? '' : m.freq) : '';
+      medTidy(m); touch(m); save(); renderHealth(); toast('✔ Saved: ' + medName(m) + '.', 8000); }); });
   wireDeletes($('medList'), 'meds');
   const d30 = sinceDays(S.medsTaken, 30); $('medAdh').textContent = d30.length ? 'Last 30 days: ' + d30.filter(d => d.status !== 'skipped').length + ' doses taken, ' + d30.filter(d => d.status === 'skipped').length + ' skipped.' : '';
   // Meals

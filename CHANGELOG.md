@@ -1,5 +1,8 @@
 # Changelog
 
+## Health Monitor 1.4.1 — 2026-12-16 (from Greg's 8a50f1c)
+- ✎ Edit on every medicine and supplement (name, generic, strength, pills, when, times, what for, medicine/supplement, schedule). The duplicate check now needs the same strength too, so 300 mg and 150 mg of one drug stay two lines. Spoken "milligrams" is read as mg.
+
 ## Health Monitor 1.4.0 — 2026-12-16 (from Greg's 2a25d25)
 - Diagnoses (new list `dx`, own What to track item, menu item, health card and doctor report) and Lab results can be added from a photo or scan (on-device reader), by speaking, by typing or pasting, or shared from Google Lens, through one check step. Lab lines are split into test, result with units, normal range and flag; a High/Low flag is worked out from the range when the paper doesn't show one; the collection date is picked up. Duplicates are left unticked.
 
