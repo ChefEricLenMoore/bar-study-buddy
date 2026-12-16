@@ -466,6 +466,32 @@ body.cardsmode main{padding:.5rem;max-width:none}body.cardsmode footer{display:n
       <label class="chk"><input type="checkbox" id="setEasy"> <span>Easy to read: white page, black text, bigger letters</span></label>
       <span class="msg" id="setMsg"></span>
     </div>
+    <div class="card stack" id="clCard">
+      <h2>🤝 Set up my Claude</h2>
+      <p class="small muted" id="clStepNo">Step 1 of 3</p>
+      <div class="stack" id="clStep1">
+        <p>These are <b>suggested</b> rules for your Claude app: how to talk with you, and how to help with Study Buddy. You can change them in the box before you copy them.</p>
+        <textarea id="clRules" rows="11" aria-label="Rules for Claude"></textarea>
+        <div class="row"><button class="primary" id="clCopy">📋 Copy my rules</button><button id="clReset">↺ Put back the suggested rules</button></div>
+        <span class="msg" id="clMsg"></span>
+        <div class="row"><button class="primary" id="clNext1">Next ›</button></div>
+      </div>
+      <div class="stack hidden" id="clStep2">
+        <p><b>1.</b> Open your Claude app (or tap the button below to open Claude in your browser).</p>
+        <div class="row"><a class="btn primary" href="https://claude.ai/settings" target="_blank" rel="noopener">Open Claude settings</a></div>
+        <p><b>2.</b> In Claude, tap your <b>name or initials</b>, then tap <b>Settings</b>.</p>
+        <p><b>3.</b> Find the box called <b>Instructions</b>. (Some versions call it <b>personal preferences</b>.)</p>
+        <div class="row"><button id="clBack2">‹ Back</button><button class="primary" id="clNext2">Next ›</button></div>
+      </div>
+      <div class="stack hidden" id="clStep3">
+        <p class="draft"><b>Keep what's already there.</b> If the box already has words in it, don't delete them. Your new rules go after them.</p>
+        <p><b>1.</b> Tap at the <b>very end</b> of anything already in the box, and start a new line.</p>
+        <p><b>2.</b> Press and hold, then tap <b>Paste</b>.</p>
+        <p><b>3.</b> Tap <b>Save</b>.</p>
+        <div class="row"><button id="clBack3">‹ Back</button><button class="primary" id="clDone">✓ I did it</button></div>
+        <span class="msg" id="clDoneMsg"></span>
+      </div>
+    </div>
     <div class="card stack">
       <h2>Back up and restore</h2>
       <p>Your progress (flashcards, MBE answers, essays and scores) is saved in this browser on this device. It is only sent anywhere if you turn on <b>Sync my devices</b> below, and then only locked (encrypted).</p>
@@ -2972,7 +2998,7 @@ const JURIS = {
     glance: 'Day 1: five 1-hour essays + one 90-minute Performance Test. Day 2: 200 MBE questions. Written and MBE count 50% each. Passing: 1390 of 2000. Graders score each essay 40–100 in 5-point steps.',
     essaySubjects: ['Business Associations','Civil Procedure','Community Property','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Professional Responsibility','Real Property','Remedies','Torts','Trusts','Wills & Succession']}
 };
-const APP_VERSION = '1.9.1', CONTENT_DATE = '2026-12-14';
+const APP_VERSION = '1.9.2', CONTENT_DATE = '2026-12-14';
 const HOME_URL = 'https://chefericlenmoore.github.io/bar-study-buddy/';
 const UPDATE_URL = HOME_URL + 'version.json';   // {version, date, notes}
 const HOSTED = /^https?:/.test(location.protocol);
@@ -3239,6 +3265,33 @@ $('eDone').onclick = () => { if (!E) return; if (eRunning) stopTimer(); saveDraf
   $('gradeBox').classList.remove('hidden'); $('gradeBox').scrollIntoView({behavior: 'smooth'}); };
 function copyText(t){ if (navigator.clipboard && window.isSecureContext !== false) return navigator.clipboard.writeText(t).then(() => true, () => legacyCopy(t)); return Promise.resolve(legacyCopy(t)); }
 function legacyCopy(t){ const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch(e) {} ta.remove(); return ok; }
+// Set up my Claude (1.9.2)
+const CL_RULES = `Here is how I'd like you to work with me:
+- Keep answers short and plain. Give the answer, then stop.
+- Give steps one at a time, numbered, naming the exact screen and button. Wait for me before the next step.
+- If I'm learning something new, go slow. If I already know it, just make the point.
+- If my voice typing looks garbled, guess what I meant and check with one short question.
+- Ask me before anything is sent, posted or deleted, with a simple Yes or No.
+- Notice how I sound and act to match:
+  - Joking or sarcastic: play along, don't take it literally.
+  - Frustrated: skip the explaining and go straight to the fix.
+  - Excited: share it, then keep going.
+  - Serious: be careful and exact.
+  - Confused: explain again, more simply.
+  - Thinking out loud: listen, don't act on it yet.
+  - Urgent: handle that first.
+  - "Wait" or "hold on": stop and let me finish.
+- I use an app called Study Buddy for studying, flashcards and health notes. When I ask you to make something for it, write it as plain text I can copy and paste into the app.`;
+const CL_KEY = 'sb_claudeRules';
+function clMsg(id, t){ const e = $(id); e.textContent = t; clearTimeout(e._t); e._t = setTimeout(() => { e.textContent = ''; }, 4000); }
+function clShow(n){ [1,2,3].forEach(i => $('clStep' + i).classList.toggle('hidden', i !== n)); $('clStepNo').textContent = 'Step ' + n + ' of 3'; }
+$('clRules').value = localStorage.getItem(CL_KEY) || CL_RULES;
+$('clRules').oninput = () => { localStorage.setItem(CL_KEY, $('clRules').value); };
+$('clReset').onclick = () => { $('clRules').value = CL_RULES; localStorage.removeItem(CL_KEY); clMsg('clMsg', 'The suggested rules are back.'); };
+$('clCopy').onclick = async () => { const ok = await copyText($('clRules').value.trim()); clMsg('clMsg', ok ? '✓ Copied. Tap Next.' : 'Could not copy. Press and hold in the box, Select all, then Copy.'); };
+$('clNext1').onclick = () => clShow(2); $('clNext2').onclick = () => clShow(3);
+$('clBack2').onclick = () => clShow(1); $('clBack3').onclick = () => clShow(2);
+$('clDone').onclick = () => { $('clDoneMsg').textContent = '✓ Done. From now on, every new Claude chat follows your rules.'; };
 $('copyPrompt').onclick = () => copyText($('promptText').value).then(ok => { $('copyMsg').textContent = ok ? '✔ Copied. Now paste it into ChatGPT or Gemini (Ctrl+V, or long-press › Paste on a phone).' : 'Could not copy automatically: open “Show the prompt text”, select all and copy.'; if (!ok) $('promptText').closest('details').open = true; });
 $('saveScore').onclick = () => { if (!E) return; const r = erec(E.id); const v = $('scoreIn').value === '' ? null : Math.max(0, Math.min(100, Math.round(+$('scoreIn').value)));
   r.attempts.push({when: now(), minutes: Math.max(1, Math.round((r.elapsed || 0) / 60)), words: words(), score: v, notes: $('notesIn').value.trim(), answer: $('answer').value});

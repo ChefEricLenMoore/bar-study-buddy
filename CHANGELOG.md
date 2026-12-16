@@ -1,5 +1,8 @@
 # Changelog
 
+## Study app 1.9.2 (2026-12-16)
+- Setup › Set up my Claude (same as Greg's and Jason's): suggested rules for Paulina's own Claude app, editable, one-tap Copy, and 3 steps that say to add them after anything already in Claude's Instructions box, never replace it. Patch: tools/patch_set_up_claude.py.
+
 ## Study app 1.9.1 — 2026-12-16 (Eric)
 - Install page at <address>/?install for the install email: one big Install button where the browser can install by itself (Chrome, Edge, Samsung Internet), otherwise that device's steps, big, with an arrow toward the menu (iPhone, iPad, Android, Firefox, Mac, Windows). Says when it's installed. tools/patch_study_install.py.
 
