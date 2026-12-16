@@ -6,7 +6,7 @@
 // (2) an AES-GCM key (PBKDF2). Firestore only ever stores ciphertext. Merging reuses the Restore logic.
 const SYNC_CFG = /*__SYNC__*/null;   // {projectId, apiKey}, filled in by build.py from firebase.json
 const SYNC_KEY = PFX + 'sync', B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-const NO_SYNC = k => k.startsWith(PFX) && /^(sync|tab|ctl|timer|look|sblook|hmnav|hmfold|hmcol|hmview|mail|who|duealert|photo_)/.test(k.slice(PFX.length));   // per-device keys that never sync
+const NO_SYNC = k => k.startsWith(PFX) && /^(sync|tab|ctl|timer|look|sblook|hmnav|hmfold|hmcol|hmview|mail|who|duealert|instLater|photo_)/.test(k.slice(PFX.length));   // per-device keys that never sync
 let syncDevicesSeen = {}, syncFails = 0, syncRetry = null, syncBusy = false, syncTimer = null, syncCrypto = null, syncLastSent = null;
 const syncCfg = () => { try { return JSON.parse(ls.get(SYNC_KEY) || 'null') } catch(e) { return null } };
 const syncReady = () => !!(SYNC_CFG && SYNC_CFG.projectId && SYNC_CFG.apiKey && window.crypto && crypto.subtle);

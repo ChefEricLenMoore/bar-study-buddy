@@ -122,7 +122,17 @@ body.solo .tabs,body.paged .tabs{display:none}
 @media (max-width:600px){.mp-big .btn,.mp-big button{flex:1 1 100%;justify-content:center;text-align:center}#mpRows .row input,#mpRows .row select{flex:1 1 100%!important;width:auto!important;min-height:44px}#mpRows .row{border:1px solid var(--line);border-radius:10px;padding:.5rem}#mpText{min-height:9rem;font-size:16px}}
 button.mic{min-width:44px;min-height:44px;padding:.2rem .5rem;font-size:1.15rem;line-height:1;flex:none;vertical-align:middle}button.mic.on{background:var(--bad);color:#fff;border-color:var(--bad)}
 .dupnote{flex-basis:100%;background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:.35rem .6rem;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.inst-bar{gap:.8rem;align-items:center;flex-wrap:wrap;border-color:var(--brand);margin-bottom:1rem}.inst-go{min-height:48px;font-size:1.05rem}
+#instPage{position:fixed;inset:0;z-index:2000;background:var(--bg,#f3f7f9);overflow:auto;display:flex;align-items:center;justify-content:center;padding:1.2rem}
+#instPage.hidden{display:none}.ip-box{max-width:520px;width:100%;text-align:center;display:flex;flex-direction:column;gap:1rem;align-items:center}
+.ip-box h1{font-size:2rem;margin:.2rem 0}.ip-lead{font-size:1.3rem;margin:0}.ip-btn{font-size:1.4rem;min-height:72px;width:100%;border-radius:18px}
+.ip-steps{font-size:1.25rem;text-align:left;width:100%;background:var(--card,#fff);border:2px solid var(--brand);border-radius:16px;padding:1rem 1.2rem}.ip-steps li{margin:.6rem 0}
+@keyframes ipBob{50%{transform:translateY(-10px)}}.ip-arrow{position:fixed;font-size:3.2rem;color:var(--brand);animation:ipBob 1s infinite;z-index:2001}.ip-arrow.top{top:4px}.ip-arrow.bottom{bottom:4px}.ip-arrow.right{right:14px}.ip-arrow.center{left:calc(50% - 1.2rem)}
+@media (prefers-reduced-motion:reduce){.ip-arrow{animation:none}}
+.ip-small{font-size:1rem;color:var(--muted)}.ip-skip{font-size:1.05rem;min-height:44px}
 .plannote{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:.35rem .7rem;margin:.4rem 0}
+.terms-scroll{max-height:52vh;overflow:auto;border:2px solid var(--line);border-radius:10px;padding:.6rem .9rem;background:var(--card);color:var(--text)}
+.terms-agree{border-top:2px solid var(--line);margin-top:1rem;padding-top:.8rem;display:flex;flex-direction:column;gap:.6rem;font-size:1rem}
 .draft{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:.4rem .7rem}
 .app-h1{margin:0;position:relative}.app-h1 button{font:inherit;border:0;background:none;padding:0;color:inherit;cursor:pointer;text-align:left}.app-h1 button:hover,.app-h1 button[aria-expanded=true]{color:var(--brand)}
 .brand .grow{position:relative}.app-menu{position:absolute;left:0;top:100%;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.2);padding:4px;min-width:260px;display:flex;flex-direction:column}.app-menu.hidden{display:none}.app-menu button{border:0;border-radius:6px;text-align:left;background:none;font-weight:500}.app-menu button:hover{background:var(--brand-soft)}
@@ -221,8 +231,10 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
         <button type="button" role="menuitem" data-am="projects:todos">✅ All my to-dos</button>
         <button type="button" role="menuitem" data-am="study">📖 Study</button>
         <button type="button" role="menuitem" data-am="health">🩺 Health Monitor</button>
+        <button type="button" role="menuitem" data-inst class="inst-menu">📲 Install this app</button>
         <button type="button" role="menuitem" data-am="setup:look">⚙ Settings</button>
         <button type="button" role="menuitem" data-am="setup:idea">💡 Send a review or suggestion</button>
+        <button type="button" role="menuitem" data-am="terms">📜 Terms and disclaimer</button>
         <button type="button" role="menuitem" data-am="setup:backup">💾 Back up</button>
         <button type="button" role="menuitem" data-am="setup:about">ℹ️ About and updates</button>
       </div>
@@ -244,6 +256,10 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 <main>
 <!-- ============ TODAY ============ -->
 <section class="tab" id="tab-today" role="tabpanel">
+  <div class="card hidden inst-bar" id="instBar" role="region" aria-label="Install this app">
+    <div style="flex:1;min-width:14rem"><b>📲 Put Study Buddy on your home screen</b><br><span class="small">It opens like any other app, works without internet, and is small (a few MB).</span></div>
+    <div class="row"><button class="primary inst-go" data-inst>📲 Install this app</button><button id="instLater">Not now</button></div>
+  </div>
   <div class="card" id="welcomeCard" style="margin-bottom:1rem">
     <h2>👋 Welcome! Start here</h2>
     <ol>
@@ -611,8 +627,10 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     <div class="card" data-part="install">
       <h2>📲 Put it on your phone and computer</h2>
       <p>Open <a id="homeLink" target="_blank" rel="noopener"></a> once while online. After that it works offline and updates itself.</p>
+      <div class="row"><button class="primary inst-go" data-inst>📲 Install this app on this device</button><span class="small muted" id="instState"></span></div>
       <ul>
         <li><b>Android phone (Chrome):</b> tap <i>⋮</i> › <i>Install app</i> (or <i>Add to Home screen</i>).</li>
+        <li><b>Samsung phone (Samsung Internet):</b> tap <i>☰</i> (bottom right) › <i>Add page to</i> › <i>Home screen</i>.</li>
         <li><b>Windows computer (Chrome or Edge):</b> click the install icon at the right end of the address bar.</li>
         <li><b>iPhone / iPad (Safari):</b> tap <i>Share</i> › <i>Add to Home Screen</i>.</li>
       </ul>
@@ -766,6 +784,25 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     <div class="row"><button class="primary hidden" id="ixSave">✔ Add these</button><button id="ixCancel">Cancel</button></div>
   </div>
 </div>
+<div class="hidden" id="instPage" role="dialog" aria-modal="true" aria-labelledby="ipH">
+  <div class="ip-box">
+    <img src="icon-192.png" alt="" width="96" height="96" style="border-radius:22px">
+    <h1 id="ipH">Hi <span class="ipName"></span>! 👋</h1>
+    <p class="ip-lead" id="ipLead">Let's put Study Buddy on your phone.</p>
+    <button class="primary ip-btn" id="ipGo">📲 Install Study Buddy</button>
+    <div id="ipSteps" class="ip-steps hidden"></div>
+    <div id="ipArrow" class="hidden" aria-hidden="true"></div>
+    <p class="ip-small" id="ipNote">Free · small (a few MB) · works without internet</p>
+    <button class="link ip-skip" id="ipSkip">Just open it here instead</button>
+  </div>
+</div>
+<div class="modal hidden" id="instModal" role="dialog" aria-modal="true" aria-labelledby="instH">
+  <div class="card stack" style="max-width:520px"><h2 id="instH">📲 Install this app</h2>
+    <p class="small muted">It's small (a few MB), opens from your home screen like any other app, and works without internet.</p>
+    <div id="instSteps" class="stack"></div>
+    <div class="row"><button class="primary" id="instOk">Got it</button></div>
+  </div>
+</div>
 <div class="modal hidden" id="picModal" role="dialog" aria-modal="true" aria-label="Photo"><div class="card stack" style="max-width:900px"><img id="picBig" alt="List photo" style="width:100%;height:auto"><div class="row"><button class="primary" id="picClose">Close</button></div></div></div>
 <div class="modal hidden" id="pasteModal" role="dialog" aria-modal="true" aria-labelledby="pasteH">
   <div class="card stack">
@@ -792,17 +829,19 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 <div class="modal hidden" id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsH" data-locked="1">
   <div class="card stack" style="max-width:680px"><h2 id="termsH">Before you start</h2>
     <p><b>This app is not medical advice and is not for emergencies.</b> It keeps your own notes and numbers. Always ask your doctor before you change medicines, food or exercise. In an emergency call 911 (US) or 999 (UK).</p>
-    <details><summary><b>Read the full terms and disclaimer</b></summary><div class="small"><p class="draft small"><b>Draft wording.</b> To be checked and finished by a lawyer in the US and the UK before anyone relies on it. Sections 7 and 8 in particular need a lawyer: the rules for limits of liability and for arbitration are different in the US and the UK.</p>
+    <p style="margin:0"><b>Full terms and disclaimer</b> <span class="small muted">(scroll to read; the tick box is at the bottom)</span></p>
+    <div class="terms-scroll small" tabindex="0" role="region" aria-label="Full terms and disclaimer"><p class="draft small"><b>Draft wording.</b> To be checked and finished by a lawyer in the US and the UK before anyone relies on it. Sections 7 and 8 in particular need a lawyer: the rules for limits of liability and for arbitration are different in the US and the UK.</p>
 <h3>1. Not medical advice</h3><p>This app helps you keep your own notes, lists and health numbers. It does not give medical advice, diagnose anything or tell you what treatment to have. Colours, words like "High" or "Low", estimates of calories and carbs, and anything a Claude app writes for you are only guides and can be wrong. Always ask your own doctor, nurse or pharmacist before you change your medicines, food or exercise.</p>
 <h3>2. Not for emergencies</h3><p>Nothing in this app watches you or calls for help. If you feel very unwell or a number worries you, call your doctor, or call 911 in the US or 999 in the UK (112 in most other countries).</p>
 <h3>3. Your information</h3><p>What you type stays on your own devices. If you link your devices, it is locked (encrypted) on your device before it is stored online, so only your linked devices can read it. You can back it up, move it or delete it in Setup. Photos stay on the device where you took them. You are responsible for who you link and who uses your devices.</p>
 <h3>4. Use at your own risk</h3><p>The app is given free and "as is" and "as available", with no promise that it will always work, be correct or keep your information safe from every loss. Keep your own backups of anything important.</p>
 <h3>5. Other services</h3><p>If you use other services with this app, such as your Claude app, Google Lens, Dexcom, Nightscout or a blood pressure cuff's app, their own terms and privacy rules apply to what you share with them.</p>
 <h3>6. Changes</h3><p>If these terms change, the app shows them again and asks you to agree before you carry on. The date you agreed is kept in Setup › Terms and disclaimer.</p><h3>7. Limit of liability</h3><p>In these terms, "we" means the makers of the app, any company that offers it, and their owners, officers, board members, employees, agents, contractors and anyone acting for them. As far as the law allows, we are not responsible for any loss or harm that comes from using the app or not being able to use it, including health decisions, lost or wrong information, or indirect or follow-on losses. Where the law does not allow us to leave out responsibility completely, our total responsibility is limited to the amount you paid for the app, which is nothing, or to the lowest amount the law allows. Nothing in these terms limits responsibility for death or personal injury caused by negligence, for fraud, or for anything else the law does not allow to be limited, and nothing takes away your rights as a consumer, including your statutory rights in the UK.</p>
-<h3>8. Settling disagreements</h3><p>If you have a problem with the app, please tell us first using Send a review or suggestion, and we will try to sort it out with you. <b>If you live in the US:</b> if we cannot sort it out within 60 days, you and we agree to settle it by private, binding arbitration with one arbitrator, on your own behalf only and not as part of a class or group case, except that either side can use small claims court. You can opt out of arbitration by telling us within 30 days of first agreeing to these terms. <b>If you live in the UK:</b> arbitration is only used if you choose it after the problem comes up; otherwise you can go to the courts of the part of the UK where you live. These terms are governed by the law of the place where you live.</p></div></details>
-    <label class="chk"><input type="checkbox" id="termsTick"> <span>I have read this and I agree</span></label>
-    <div class="row"><button class="primary" id="termsGo" disabled>Continue</button><span class="small muted">You can read these again any time in Setup › Terms and disclaimer.</span></div>
-  </div>
+<h3>8. Settling disagreements</h3><p>If you have a problem with the app, please tell us first using Send a review or suggestion, and we will try to sort it out with you. <b>If you live in the US:</b> if we cannot sort it out within 60 days, you and we agree to settle it by private, binding arbitration with one arbitrator, on your own behalf only and not as part of a class or group case, except that either side can use small claims court. You can opt out of arbitration by telling us within 30 days of first agreeing to these terms. <b>If you live in the UK:</b> arbitration is only used if you choose it after the problem comes up; otherwise you can go to the courts of the part of the UK where you live. These terms are governed by the law of the place where you live.</p>
+    <div class="terms-agree"><label class="chk"><input type="checkbox" id="termsTick"> <span>I have read this and I agree</span></label>
+    <div class="row"><button class="primary" id="termsGo" disabled>Continue</button><span class="small muted">You can read these again any time in Setup › Terms and disclaimer.</span></div></div></div>
+  
+    </div>
 </div>
 <div class="modal hidden" id="newsModal" role="dialog" aria-modal="true" aria-labelledby="newsH">
   <div class="card stack"><h2 id="newsH">📰 What's new</h2><div id="newsBody"></div><div class="row"><button class="primary" id="newsOk">Got it</button></div></div>
@@ -816,6 +855,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 'use strict';
 // ===================== APP CHANGES (add new ones at the top) =====================
 const APP_NEWS = [
+  {v: '1.5.0', title: 'Clearer terms, text colour, install', items: ['Before you start shows the full terms, with the tick box and Continue at the bottom, in clear text.', '📜 Terms and disclaimer in the name menu at the top right.', 'Settings: pick a text colour (black as standard, white in dark mode), with a warning if it is hard to read.', '📲 Install this app: a bar on Today, a button under My devices and in the name menu, with steps for each browser.']},
   {v: '1.4.2', title: 'Why you take each medicine', items: ['Under each medicine: “My doctor’s reason”, typed or spoken.', '“Commonly used for”, from a built-in list (general information, not medical advice).', '🔎 Look it up opens MedlinePlus for that medicine. Both lines are on the printout.']},
   {v: '1.4.1', title: 'Edit any medicine', items: ['✎ Edit on every medicine and supplement, including its schedule.', 'The same medicine at a different strength (300 mg and 150 mg) stays two lines instead of being called a duplicate.']},
   {v: '1.4.0', title: 'Diagnoses and lab results', items: ['New Diagnoses list, with its own menu item, health card line and doctor report section.', 'Add diagnoses or lab results from a photo or scan, by speaking, typing or pasting, or shared from Google Lens. A check step lets you fix anything first.', 'Lab lines are split into test, result, normal range and High/Low flag, and the date is picked up. Ones already on your list are left unticked.']},
@@ -826,7 +866,7 @@ const APP_NEWS = [
   {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];
-const APP_VERSION = '1.4.2', BUILD_DATE = '/*__BUILD_DATE__*/';
+const APP_VERSION = '1.5.0', BUILD_DATE = '/*__BUILD_DATE__*/';
 const HOME_URL = '/*__HOME_URL__*/';
 const UPDATE_URL = HOME_URL + 'version.json';
 const HOSTED = /^https?:/.test(location.protocol);
@@ -891,10 +931,14 @@ function mergeState(a, b){ a = fill(a); b = fill(b); const out = fill(JSON.parse
 // box style, page width, text size, font, colour-blind friendly, plus time format, start page and alert levels.
 // Saved in hm_<who>_look on this device only (never synced). Blue is the standard look for every fresh install.
 let LOOK_KEY = PFX + 'look'; // PFX + 'look:<id>' while someone else is shown in the Health Monitor
-const LOOK_STD = {theme: 'system', accent: '', border: '', box: '', page: '', top: '', boxBorder: 'thin', shadow: 'soft', corners: 'rounded', density: 'roomy',
+const LOOK_STD = {theme: 'system', accent: '', border: '', box: '', page: '', top: '', ink: '', boxBorder: 'thin', shadow: 'soft', corners: 'rounded', density: 'roomy',
   side: '', width: 'normal', textSize: 'normal', font: 'system', cb: false, time: '12h', start: 'last', gluLow: 70, gluHigh: 180, bpSys: 140, bpDia: 90,
   range: 30, hmStart: 'main', cgm: 'none', cuff: 'none', nsUrl: '', nsToken: ''};
 const ACCENTS = [['#1d5f7a', 'Study Buddy blue (standard)'], ['#2563eb', 'Bright blue'], ['#047857', 'Green'], ['#6d28d9', 'Purple'], ['#c2410c', 'Orange'], ['#be185d', 'Pink'], ['#0f766e', 'Teal'], ['#b91c1c', 'Red'], ['#475569', 'Gray']];
+// Text colour (Eric 2026-12-16): "Standard" is black in light mode and white in dark mode. Any other choice is used for all box text.
+const TEXT_COLOURS = [['#000000', 'Black'], ['#262626', 'Very dark grey'], ['#0b2545', 'Dark navy'], ['#3b2412', 'Dark brown'], ['#123d24', 'Dark green'], ['#ffffff', 'White']];
+function inkBg(L){ const dark = L.theme === 'dark' || L.theme === 'darkDeep' || (L.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches); return isHex(L.box) ? L.box : dark ? '#18232a' : '#ffffff'; }
+function inkWarn(L){ return isHex(L.ink) && contrastOf(L.ink, inkBg(L)) < 4.5; }
 // The same colour families as Health Monitor: Light, Pastel and Dark of each.
 const FAMILIES = [['Red', '#fee2e2', '#fca5a5', '#b91c1c'], ['Orange', '#ffedd5', '#fdba74', '#c2410c'], ['Yellow', '#fef9c3', '#fde047', '#b8860b'], ['Cream', '#fdf8ec', '#f3e5c0', '#6b5a3a'],
   ['Green', '#dcfce7', '#86efac', '#15803d'], ['Teal', '#ccfbf1', '#5eead4', '#0f766e'], ['Blue', '#dbeafe', '#93c5fd', '#1d4ed8'], ['Purple', '#ede9fe', '#c4b5fd', '#6d28d9'],
@@ -1009,10 +1053,12 @@ function lookCss(L, sc){ const hm = sc === 'body.hm', dark = L.theme === 'dark' 
   css += {small: `${R}{font-size:14px}`, large: `${R}{font-size:18px}`, xlarge: `${R}{font-size:20px}`}[L.textSize] || '';
   const F = [sc, H + 'button', H + 'input', H + 'select', H + 'textarea'].join(',');
   css += {readable: F + '{font-family:Verdana,Tahoma,"Segoe UI",sans-serif;letter-spacing:.01em}', serif: F + '{font-family:Georgia,Cambria,"Times New Roman",serif}', mono: F + '{font-family:Consolas,"Cascadia Mono",Menlo,monospace}'}[L.font] || '';
+  if (isHex(L.ink)) { const ref = inkBg(L), mu = mixHex(L.ink, ref, .3);
+    css += `${R}{--text:${L.ink};--muted:${mu};color:${L.ink}}${R} ${box.split(',').join(`,${R} `)},${R} .modal .card,${R} .notice{--text:${L.ink};--muted:${mu};color:${L.ink}}`; }
   const cb = cbMode(L); if (cb) css += `${sc}{${CB_PAL[cb][dark ? 1 : 0]}}`;
   return css; }
 const SB_KEY = PFX + 'sblook';
-const SB_STD = {theme: 'system', accent: '', border: '', box: '', page: '', top: '', boxBorder: 'thin', shadow: 'soft', corners: 'rounded', density: 'roomy', width: 'normal', textSize: 'normal', font: 'system', cb: false,
+const SB_STD = {theme: 'system', accent: '', border: '', box: '', page: '', top: '', ink: '', boxBorder: 'thin', shadow: 'soft', corners: 'rounded', density: 'roomy', width: 'normal', textSize: 'normal', font: 'system', cb: false,
   dueSoon: 3, dueAlert: true, todoGroup: 'due', remSound: true, remEvery: 60};
 let SBLOOK = (() => { try { return Object.assign({}, SB_STD, JSON.parse(ls.get(SB_KEY) || '{}')); } catch(e) { return Object.assign({}, SB_STD); } })();
 // Colour-blind modes: good / borderline / bad colours each person can tell apart. Symbols (✓ ! ⚠) are always shown too.
@@ -1044,7 +1090,9 @@ function lookFeel(L, hm){ const {seg, grp, picker} = lookKit(L);
        ${picker('page', hm ? 'Middle (behind the boxes)' : 'Page (behind the boxes)', BG_COLOURS, 'Follows light or dark mode')}
        ${picker('top', hm ? 'Top bar background' : 'Top bar (name and tabs)', BG_COLOURS, 'Follows light or dark mode')}
        ${hm ? picker('side', 'Side bar background', BG_COLOURS, 'Follows light or dark mode') : ''}
-       <p class="small muted">Text picks black or white by itself, so it stays easy to read on any colour.</p>
+       ${picker('ink', 'Text colour', TEXT_COLOURS, 'Black (white in dark mode)')}
+       ${inkWarn(L) ? '<p class="notice small" role="alert">⚠ This text colour is hard to read on your box background. Pick a darker text colour, or <button type="button" class="link" data-lk="ink" data-v="">go back to standard</button>.</p>' : ''}
+       <p class="small muted">The top bar and side bar pick black or white text by themselves, so they stay easy to read on any colour.</p>
        ${grp('Box border', seg('boxBorder', [['none', 'None'], ['thin', 'Thin'], ['thick', 'Thick']]))}
        ${grp('Box shadow', seg('shadow', [['none', 'Flat'], ['soft', 'Soft'], ['strong', 'Strong']]))}
        ${grp('Box corners', seg('corners', [['rounded', 'Rounded'], ['square', 'Square']]))}
@@ -1060,7 +1108,7 @@ function bindLook(box, set){ const NUM = /^(range|gluLow|gluHigh|bpSys|bpDia|due
   box.querySelectorAll('[data-lkb]').forEach(i => i.onchange = () => set(i.dataset.lkb, i.checked));
   box.querySelectorAll('[data-lks]').forEach(i => i.onchange = () => set(i.dataset.lks, i.value.trim()));
   box.querySelectorAll('[data-lkn]').forEach(i => i.onchange = () => { const v = Math.round(+i.value); if (v > 0 && v < 700) set(i.dataset.lkn, v); else i.value = i.defaultValue; }); }
-const LOOK_ONLY = ['theme', 'accent', 'border', 'box', 'page', 'top', 'side', 'boxBorder', 'shadow', 'corners', 'density', 'width', 'textSize', 'font', 'cb', 'calm', 'underline'];
+const LOOK_ONLY = ['theme', 'accent', 'border', 'box', 'ink', 'page', 'top', 'side', 'boxBorder', 'shadow', 'corners', 'density', 'width', 'textSize', 'font', 'cb', 'calm', 'underline'];
 function renderLook(){ const box = $('lookBox'); if (!box) return; const L = LOOK, same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
   const openF = (() => { try { return JSON.parse(ls.get(PFX + 'hmfold') || '{}'); } catch(e) { return {}; } })();
   const fold = (id, title, inner) => `<details class="hm-fold" data-fold="${id}" ${openF[id] === false ? '' : 'open'}><summary>${title}</summary><div class="stack">${inner}</div></details>`;
@@ -1226,10 +1274,11 @@ function hmRender(){ if (!$('hmBar')) return; const gs = hmGroups(), byId = id =
       <span class="hm-stack"><button type="button" data-hmgo="settings" class="${hmView === 'settings' ? 'active' : ''}" aria-expanded="${hmView === 'settings'}">⚙ Settings</button>
       <button type="button" id="hmEdit" class="${hmNav.edit ? 'active' : ''}" aria-pressed="${hmNav.edit}">${hmNav.edit ? '✓ Done editing' : '✎ Edit layout'}</button></span>
       <span class="hm-acct"><button type="button" id="hmAcct" aria-haspopup="menu" aria-expanded="false">👤 ${esc(S.profile.name || HMP_NAME)} ▾</button>
-        <span class="hm-acct-menu hidden" id="hmAcctMenu" role="menu">${[{id: '', name: whoMe().name || HMP_NAME}, ...S.people].map(p => `<button type="button" role="menuitem" data-whom="${esc(p.id)}">${(WHO_ACTIVE || '') === p.id ? '✔' : '👤'} ${esc(p.name || 'Someone')}</button>`).join('')}<button type="button" role="menuitem" id="hmAddPerson">➕ Add a person</button><button type="button" role="menuitem" id="hmLogout">🚪 Log out of the Health Monitor${solo ? ' (closes this window)' : ' (back to Study Buddy)'}</button>
+        <span class="hm-acct-menu hidden" id="hmAcctMenu" role="menu">${[{id: '', name: whoMe().name || HMP_NAME}, ...S.people].map(p => `<button type="button" role="menuitem" data-whom="${esc(p.id)}">${(WHO_ACTIVE || '') === p.id ? '✔' : '👤'} ${esc(p.name || 'Someone')}</button>`).join('')}<button type="button" role="menuitem" id="hmAddPerson">➕ Add a person</button><button type="button" role="menuitem" id="hmTerms">📜 Terms and disclaimer</button><button type="button" role="menuitem" id="hmLogout">🚪 Log out of the Health Monitor${solo ? ' (closes this window)' : ' (back to Study Buddy)'}</button>
         <button type="button" role="menuitem" id="hmUpd">🔄 Check for updates</button></span></span></div>`;
   $('hmBar').querySelectorAll('[data-hmtab]').forEach(b => b.onclick = () => { const g = byId(b.dataset.hmtab); hmTabId = g.id; const first = g.items.find(x => !hmNav.hidden.includes(x.k)) || g.items[0]; hmGo(first.v, first.a, true); });
   $('hmBar').querySelectorAll('[data-hmgo]').forEach(b => b.onclick = () => hmGo(hmView === b.dataset.hmgo && b.dataset.hmgo === 'settings' ? (ls.get(PFX + 'hmview') || 'main') : b.dataset.hmgo));
+  $('hmTerms').onclick = () => { $('hmAcctMenu').classList.add('hidden'); termsShow(); };
   $('hmEdit').onclick = () => { hmNav.edit = !hmNav.edit; if (hmNav.edit) document.body.classList.add('hm-open'); hmRender(); };
   if ($('hmBackSB')) $('hmBackSB').onclick = () => go('today');
   $('hmAcct').onclick = e => { e.stopPropagation(); const m = $('hmAcctMenu'), on = m.classList.toggle('hidden'); $('hmAcct').setAttribute('aria-expanded', String(!on)); };
@@ -2341,6 +2390,7 @@ function newsInit(){ const newer = (a, b) => String(a).localeCompare(String(b), 
   document.addEventListener('keydown', e => { if (e.key === 'Escape') amClose(); });
   $('appMenu').querySelectorAll('[data-am]').forEach(b => b.onclick = () => { amClose(); const [tab, part] = b.dataset.am.split(':');
     if (tab === 'news') return open(APP_NEWS);
+    if (tab === 'terms') return termsShow();
     if (part === 'report') { go('today'); setTimeout(() => $('ttCard').scrollIntoView({block: 'start'}), 50); return; }
     if (part === 'todos') { go('projects'); setTimeout(() => $('todoAll').scrollIntoView({block: 'start'}), 50); return; }
     go(tab, part); }); $('newsOk').onclick = () => { $('newsModal').classList.add('hidden'); ls.set(PFX + 'newsSeen', APP_VERSION); };
@@ -2349,8 +2399,10 @@ function newsInit(){ const newer = (a, b) => String(a).localeCompare(String(b), 
 // with the main user's profile (so they sync), and the notice comes back when TERMS_V goes up.
 const TERMS_V = '2026-12-16';
 function termsDraw(){ const a = whoMe().terms; $('termsWhen').innerHTML = a ? `You agreed on <b>${esc(new Date(a.at).toLocaleDateString([], {year: 'numeric', month: 'long', day: 'numeric'}))}</b> (terms of ${esc(a.v)}).` : 'You have not agreed yet.'; }
-function termsInit(){ termsDraw(); const a = whoMe().terms; $('termsTick').onchange = () => $('termsGo').disabled = !$('termsTick').checked;
-  $('termsGo').onclick = () => { if (!$('termsTick').checked) return; const me = whoMe(); me.terms = {v: TERMS_V, at: now()}; touch(me); save(); $('termsModal').classList.add('hidden'); termsDraw(); const n = $('newsModal'); if (n._wait) { n._wait = false; n.classList.remove('hidden'); } };
+// Reread the terms any time (Eric 2026-12-16): from the name menu in Study Buddy and in the Health Monitor.
+function termsShow(){ const a = whoMe().terms, ok = !!(a && a.v >= TERMS_V); $('termsTick').checked = ok; $('termsGo').disabled = !ok; $('termsGo').textContent = ok ? 'Close' : 'Continue'; $('termsModal').classList.remove('hidden'); $('termsModal').querySelector('.terms-scroll').scrollTop = 0; $('termsH').focus && $('termsH').setAttribute('tabindex', '-1'); $('termsH').focus(); }
+function termsInit(){ termsDraw(); if (typeof IP_ON !== 'undefined' && IP_ON && !$('instPage').classList.contains('hidden')) return; const a = whoMe().terms; $('termsTick').onchange = () => $('termsGo').disabled = !$('termsTick').checked;
+  $('termsGo').onclick = () => { if (!$('termsTick').checked) return; const me = whoMe(); if (me.terms && me.terms.v >= TERMS_V) { $('termsModal').classList.add('hidden'); return; } me.terms = {v: TERMS_V, at: now()}; touch(me); save(); $('termsModal').classList.add('hidden'); termsDraw(); const n = $('newsModal'); if (n._wait) { n._wait = false; n.classList.remove('hidden'); } };
   if (a && a.v >= TERMS_V) return; $('termsTick').checked = false; $('termsGo').disabled = true; $('termsModal').classList.remove('hidden'); }
 function showLastBackup(){ $('lastBackup').textContent = S.lastBackup ? 'Last backup: ' + new Date(S.lastBackup).toLocaleString() : 'No backup yet.'; }
 const OURS = k => k.startsWith(PFX);
@@ -2502,6 +2554,56 @@ function shareInit(){ const q = new URLSearchParams(location.search); const txt 
   $('shMeds').onclick = () => { $('shModal').classList.add('hidden'); go('health', 'meds'); mpOpen(); $('mpText').value = txt; $('mpReview').click(); };
   [['shLabs', 'labs'], ['shDx', 'dx']].forEach(([b, m]) => $(b).onclick = () => { $('shModal').classList.add('hidden'); go('health', 'me'); ixOpen(m); $('ixText').value = txt; ixReviewText(); });
   $('shTodo').onclick = () => { $('shModal').classList.add('hidden'); go('projects'); phOpen(); $('phText').value = txt; $('phReview').click(); }; }
+
+// ===================== ONE-TAP INSTALL (Eric 2026-12-16: the person found installing on his phone unclear) =====================
+// Chrome, Edge and Samsung Internet offer a real install prompt (beforeinstallprompt): one tap. Everywhere else the
+// button shows the short steps for the browser in use. Hidden once the app runs installed.
+let instEvt = null;
+function instWhere(){ const u = navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+  if (/SamsungBrowser/.test(u)) return 'samsung'; if (/Android/.test(u)) return /Firefox/.test(u) ? 'androidff' : 'android';
+  if (/Firefox/.test(u)) return 'ff'; if (/Safari/.test(u) && !/Chrome|Edg/.test(u)) return 'mac'; return 'desktop'; }
+const INST_STEPS = {
+  android: ['Tap <b>⋮</b> (three dots, top right of Chrome).', 'Tap <b>Install app</b> or <b>Add to Home screen</b>.', 'Tap <b>Install</b>. The Study Buddy icon appears on your home screen.'],
+  samsung: ['Tap <b>☰</b> (three lines, bottom right of Samsung Internet).', 'Tap <b>Add page to</b>, then <b>Home screen</b>.', 'Tap <b>Add</b>. The Study Buddy icon appears on your home screen.'],
+  androidff: ['Tap <b>⋮</b> (three dots, at the right end of the address bar).', 'Tap <b>Install</b> or <b>Add to Home screen</b>.', 'Tap <b>Add</b>.'],
+  ios: ['Tap the <b>Share</b> button (a square with an arrow pointing up).', 'Scroll down and tap <b>Add to Home Screen</b>.', 'Tap <b>Add</b> (top right). The Study Buddy icon appears on your home screen.'],
+  desktop: ['Click the <b>install icon</b> at the right end of the address bar (a small screen with a down arrow), or open the <b>⋮</b> menu and choose <b>Install Study Buddy</b>.', 'Click <b>Install</b>. It opens in its own window and gets a Start menu icon.'],
+  mac: ['In Safari, open the <b>File</b> menu and choose <b>Add to Dock</b>.', 'Click <b>Add</b>.'],
+  ff: ['Firefox on a computer can\'t install apps. Open this same address in <b>Chrome</b> or <b>Edge</b>, then click the install icon at the right end of the address bar.']};
+function instShow(){ const show = HOSTED && !INSTALLED;
+  document.querySelectorAll('[data-inst]').forEach(b => b.classList.toggle('hidden', !show));
+  const later = +(ls.get(PFX + 'instLater') || 0); $('instBar').classList.toggle('hidden', !show || SOLO || Date.now() - later < 7 * 864e5);
+  $('instBar').style.display = $('instBar').classList.contains('hidden') ? '' : 'flex';
+  if ($('instState')) $('instState').textContent = !HOSTED ? 'Open the web address to install.' : INSTALLED ? '✓ Installed on this device.' : instEvt ? 'One tap installs it.' : ''; }
+async function instGo(){ if (instEvt) { const e = instEvt; instEvt = null; try { await e.prompt(); const r = await e.userChoice; if (r && r.outcome === 'accepted') { $('instBar').classList.add('hidden'); toast('✔ Installing. Look for the Study Buddy icon on your home screen.', 8000); return; } } catch(x) {} }
+  $('instSteps').innerHTML = '<ol style="margin:0;padding-left:1.3rem;font-size:1.05rem">' + (INST_STEPS[instWhere()] || INST_STEPS.desktop).map(s => `<li style="margin:.35rem 0">${s}</li>`).join('') + '</ol>';
+  $('instModal').classList.remove('hidden'); }
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEvt = e; instShow(); });
+window.addEventListener('appinstalled', () => { instEvt = null; $('instBar').classList.add('hidden'); toast('✔ Installed. Open Study Buddy from your home screen or Start menu.', 8000); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-inst]'); if (!b) return; e.preventDefault(); if (b.closest('#appMenu')) { $('appMenu').classList.add('hidden'); const mb = $('appMenuBtn'); if (mb) mb.setAttribute('aria-expanded', 'false'); } instGo(); });
+$('instLater').onclick = () => { ls.set(PFX + 'instLater', String(Date.now())); instShow(); };
+$('instOk').onclick = () => $('instModal').classList.add('hidden');
+instShow();
+// Install page (Eric 2026-12-16): the link in the person's email (.../?install) opens straight to one big friendly Install button.
+// Where the browser can't install by itself (Firefox, iPhone, Samsung without a prompt) it shows that browser's steps, big.
+const IP_ON = HOSTED && new URLSearchParams(location.search).has('install');
+// Fewest taps (Eric 2026-12-16: "It's easy to make it happen"): where the browser can install by itself, the first tap installs.
+// Where it can't (Firefox, iPhone, Samsung without a prompt), the steps show at once with a big arrow toward the menu.
+const IP_ARROW = {android: ['top', 'right', '⬆'], androidff: ['top', 'right', '⬆'], samsung: ['bottom', 'right', '⬇'], ios: ['bottom', 'center', '⬇']};
+function ipSteps(){ const w = instWhere(), a = IP_ARROW[w];
+  $('ipSteps').innerHTML = '<ol style="margin:0;padding-left:1.4rem">' + (INST_STEPS[w] || INST_STEPS.desktop).map(s => `<li>${s}</li>`).join('') + '</ol>';
+  $('ipSteps').classList.remove('hidden'); $('ipGo').classList.toggle('hidden', !instEvt);
+  const ar = $('ipArrow'); ar.className = a ? 'ip-arrow ' + a[0] + ' ' + a[1] : 'hidden'; ar.textContent = a ? a[2] : ''; }
+function ipDraw(done){ document.querySelectorAll('.ipName').forEach(e => e.textContent = (S.profile.name || HMP_NAME).split(' ')[0]);
+  if (INSTALLED || done) { $('ipLead').textContent = "It's installed! 🎉 Find Study Buddy on your home screen."; $('ipGo').textContent = '✔ Open Study Buddy'; $('ipGo').classList.remove('hidden'); $('ipGo').onclick = ipClose; $('ipSteps').classList.add('hidden'); $('ipArrow').className = 'hidden'; $('ipSkip').classList.add('hidden'); return; }
+  $('ipGo').onclick = async () => { if (!instEvt) { ipSteps(); return; } const ev = instEvt; instEvt = null;
+    try { await ev.prompt(); const r = await ev.userChoice; if (r && r.outcome === 'accepted') { ipDraw(true); return; } } catch(x) {}
+    ipSteps(); };
+  if (!instEvt) { const w = instWhere(); if (['androidff', 'ios', 'ff', 'mac'].includes(w)) ipSteps(); else setTimeout(() => { if (!instEvt && !INSTALLED) ipSteps(); }, 2500); } }
+function ipClose(){ $('instPage').classList.add('hidden'); history.replaceState(history.state, '', location.pathname + location.hash); termsInit(); }
+if (IP_ON) { $('instPage').classList.remove('hidden'); ipDraw(); $('ipSkip').onclick = ipClose; window.addEventListener('appinstalled', () => ipDraw(true));
+  window.addEventListener('beforeinstallprompt', () => { if (!$('instPage').classList.contains('hidden')) { $('ipGo').classList.remove('hidden'); } }); setTimeout(() => $('ipGo').focus(), 50); }
 // ===================== START =====================
 header(); setupInit(); syncInit(); remoteDrawTargets(); ctlPoll();
 // Always open on Today, for every person (Eric 2026-12-16: "should always open to today"), in every app.
