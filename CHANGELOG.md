@@ -1,7 +1,7 @@
 # Changelog
 
 
-## Health Monitor 1.6.0 (not live)
+## Health Monitor 1.7.0 (not live)
 - Ported from Greg's Study Buddy 1.5.0: ⚠ Allergies list (food, medicine, other; photo, speak or type), meal warning when a meal mentions a food on the list, medicine warning, symptom quick picks (stomach and reactions, how bad, when), and in the doctor report: allergies plus "Meals before symptoms (8 hours before)". Timing only; it never claims to find or diagnose allergies.
 - On/off per person: Settings › What to track › Allergies and food reactions.
 - Also brings Greg's 1.3.1 "Set up my Claude" into the Health Monitor's Setup.
