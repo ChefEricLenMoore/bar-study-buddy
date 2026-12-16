@@ -1,5 +1,8 @@
 # Changelog
 
+## Health Monitor 1.4.0 — 2026-12-16 (from Greg's 2a25d25)
+- Diagnoses (new list `dx`, own What to track item, menu item, health card and doctor report) and Lab results can be added from a photo or scan (on-device reader), by speaking, by typing or pasting, or shared from Google Lens, through one check step. Lab lines are split into test, result with units, normal range and flag; a High/Low flag is worked out from the range when the paper doesn't show one; the collection date is picked up. Duplicates are left unticked.
+
 ## Health Monitor 1.3.1 — 2026-12-16 (from Greg's 4b607ae)
 - No double entries: the medicine check step matches lines to the list by name or generic name (Lipitor = atorvastatin), and repeats within the import too. Those default to "Don't add it again", with "Update the one on my list" (shows which details differ) or "Add it anyway". To-dos from photos skip lines already on the chosen list.
 
