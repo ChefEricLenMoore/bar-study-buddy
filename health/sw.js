@@ -1,5 +1,5 @@
 // Health Monitor service worker (health/ folder only): makes it work offline and pick up new versions.
-const CACHE = 'health-monitor-1.6.0-2026-12-16';
+const CACHE = 'health-monitor-1.7.0-2026-12-16';
 const FILES = ['./', 'index.html'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('health-monitor-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
