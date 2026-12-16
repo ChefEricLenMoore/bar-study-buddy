@@ -1,5 +1,11 @@
 # Changelog
 
+## Study app 1.9.0 and Health Monitor 1.5.0 — 2026-12-16 (Eric; from Greg's 4ff1176, 7f52336 and d77c1a0)
+- Before you start (study app and Health Monitor): the full terms are shown in a scroll box, with the tick box and Continue at the bottom, in the text colour on the box colour so it is always easy to read.
+- 📜 Terms and disclaimer: a Terms button at the top of the study app, and an item in the Health Monitor's name menu. Once agreed, the button reads Close and the agreed date is kept.
+- Text colour: in the study app's Setup › Easier to see and use, and in the Health Monitor's colour settings. Black as standard (white in dark mode), with a warning when it is under 4.5:1 on the boxes.
+- Health Monitor: 📲 Install this app (bar on Today, button under My devices and in the name menu, steps for each browser) and an install page at health/?who=<person>&install.
+
 ## Health Monitor 1.4.2 — 2026-12-16 (from Greg's 9d1402f)
 - Under each medicine and supplement: "My doctor's reason" (typed or spoken, or via ✎ Edit), "Commonly used for" from a built-in list of about 120 common medicines and supplements (general information, not medical advice, works offline), and 🔎 Look it up, which opens MedlinePlus search for the generic name. Both lines are on the printout.
 
