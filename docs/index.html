@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paulina's Study Buddy has moved</title>
+<!--
+  The old address of Paulina's Study Buddy (GitHub Pages, served from docs/ since 2026-12-17).
+  The app now lives at https://paulinas-study-buddy.web.app/ (Firebase Hosting). A browser keeps each address's saved
+  things apart, so this page hands what this device saved here to the new address, window to window (postMessage):
+    - opened from the new address (its "Bring my things over" button): it talks to the window that opened it;
+    - opened on its own: one tap opens the new address in a new tab and talks to that.
+  Each side checks the other's address, and the things are only sent after the new address answers "ready".
+  Nothing here is deleted, so a move that goes wrong loses nothing. Nothing saved here = it just goes to the new address.
+  After a move, this device goes straight to the new address next time (bsb_moved_out).
+-->
+<style>
+  :root{color-scheme:light dark;--ink:#1b1b1b;--bg:#f6f7fb;--box:#fff;--line:#d9dce6;--blue:#2b5fd9;--ok:#1f7a3a;--bad:#a12626}
+  @media (prefers-color-scheme:dark){:root{--ink:#eceef4;--bg:#16181d;--box:#20232b;--line:#353a46;--blue:#7aa2ff;--ok:#6fd08b;--bad:#ff8a8a}}
+  *{box-sizing:border-box}
+  body{margin:0;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  main{max-width:560px;margin:0 auto;padding:28px 16px}
+  .card{background:var(--box);border:1px solid var(--line);border-radius:14px;padding:20px}
+  h1{font-size:1.4rem;margin:0 0 8px}
+  a{color:var(--blue);word-break:break-word}
+  button{font:inherit;min-height:48px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--box);color:var(--ink);cursor:pointer;width:100%;margin-top:10px}
+  button.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+  #msg{margin-top:14px;min-height:1.5em}
+  #msg.ok{color:var(--ok)} #msg.bad{color:var(--bad)}
+  .small{font-size:.9rem;opacity:.85}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1>📚 Paulina's Study Buddy has a new home</h1>
+    <p>It now lives at <a id="newLink" href="https://paulinas-study-buddy.web.app/">paulinas-study-buddy.web.app</a>.</p>
+    <div id="moveBox" class="hidden">
+      <p>This device has things saved at the old address (flashcards, practice, classes, lectures or the Health Monitor). One tap brings them to the new address. Nothing is deleted here.</p>
+      <button class="primary" id="goBtn" type="button">📦 Move my things to the new address</button>
+      <button id="fileBtn" type="button" class="hidden">💾 Save a backup file instead</button>
+      <p class="small hidden" id="fileHelp">Then open the new address, go to <b>Setup › Back up</b>, tap <b>Restore from a file</b> and pick the file from your Downloads.</p>
+    </div>
+    <p id="msg" role="status" aria-live="polite">Checking this device…</p>
+    <p class="small" id="skip"><a id="skipLink" href="https://paulinas-study-buddy.web.app/">Go to the new address</a></p>
+  </div>
+</main>
+<script>
+'use strict';
+const NEW = 'https://paulinas-study-buddy.web.app', APP = 'paulinas-study-buddy-move', DONE = 'bsb_moved_out';
+const OURS = k => /^(sb_|bar_|fc_|hm_)/.test(k) && k !== 'hm_movein';   // this app's saved things ("demo:" preview keys are left alone)
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+// where to land at the new address: the same page and settings (?join= from an old pairing QR, health/?who=..., etc.)
+const next = (() => { let n = q.get('next') || ''; if (!/^(health\/|demo\/)?(\?[^#]*)?$/.test(n)) n = ''; const rest = new URLSearchParams(q); ['next', 'moveout'].forEach(k => rest.delete(k));
+  const s = rest.toString(); return n + (s ? (n.includes('?') ? '&' : '?') + s : ''); })();
+const target = NEW + '/' + next;
+$('newLink').href = $('skipLink').href = target;
+const msg = (t, tone) => { $('msg').textContent = t; $('msg').className = tone || ''; };
+const opener = (() => { try { return window.opener && !window.opener.closed ? window.opener : null; } catch(e) { return null; } })();
+const fromNew = q.has('moveout') && opener;   // opened by the new address's "Bring my things over"
+
+// The old app's offline copy (service worker + caches) is no longer needed once this page is here.
+function forgetOldApp(){
+  try { if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => { if (/\/bar-study-buddy\//.test(r.scope)) r.unregister(); })).catch(() => {}); } catch(e) {}
+  try { if (window.caches) caches.keys().then(ks => ks.filter(k => /^(study-buddy-|health-monitor-)/.test(k)).forEach(k => caches.delete(k))).catch(() => {}); } catch(e) {} }
+
+function readKeys(){ const keys = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (OURS(k)) keys[k] = localStorage.getItem(k); } return keys; }
+// The lectures' words and sound (IndexedDB "sb_lectures"). Never creates the database if this device never had one.
+// Not the "misc" store: it holds the link to her class folder on this computer (a folder link can't be handed to another
+// address, and sending it would stop the whole move), so that folder is picked again once at the new address.
+let hadFolder = false;
+function readIdb(){ return new Promise(ok => { let settled = false; const end = v => { if (!settled) { settled = true; clearTimeout(t); ok(v); } };
+  const t = setTimeout(() => end(null), 20000);
+  try { const r = indexedDB.open('sb_lectures');
+    r.onupgradeneeded = () => { try { r.transaction.abort(); } catch(e) {} end({}); };
+    r.onerror = () => end({}); r.onblocked = () => end(null);
+    r.onsuccess = () => { const db = r.result, all = [...db.objectStoreNames], names = all.filter(n => n !== 'misc'); if (!names.length) { db.close(); return end({}); }
+      const out = {}, tx = db.transaction(names, 'readonly'); names.forEach(n => { const g = tx.objectStore(n).getAll(); g.onsuccess = () => { out[n] = g.result; }; });
+      tx.oncomplete = () => { if (!all.includes('misc')) { db.close(); return end(out); }
+        try { const m = db.transaction('misc').objectStore('misc').get('folder'); m.onsuccess = () => { hadFolder = !!m.result; db.close(); end(out); }; m.onerror = () => { db.close(); end(out); }; } catch(e) { db.close(); end(out); } }; tx.onerror = tx.onabort = () => { db.close(); end(null); }; }; }
+  catch(e) { end(window.indexedDB ? null : {}); } }); }
+
+let things = null, peer = null, timer = null, busy = false;
+function send(){ if (!peer) return; busy = true; let tries = 0, ready = false, sent = false;
+  msg('⏳ Moving your things…');
+  const onMsg = ev => { if (ev.origin !== NEW || ev.source !== peer || !ev.data || ev.data.app !== APP) return;
+    if (ev.data.type === 'ready' && !sent) { ready = true; sent = true; clearInterval(timer);
+      try { peer.postMessage(Object.assign({app: APP, type: 'things'}, things), NEW); } catch(e) { fail("✗ Couldn't hand your things over (" + (e && e.name || 'error') + ')'); } }
+    if (ev.data.type === 'done') { window.removeEventListener('message', onMsg); busy = false;
+      if (ev.data.ok) { localStorage.setItem(DONE, new Date().toISOString()); forgetOldApp();
+        msg('✔ Done! Your things are in the new Study Buddy. ' + (hadFolder ? 'Your classes were saved to a folder on this computer: in My classes, pick that folder once more. ' : '') + (fromNew ? 'This tab will close by itself.' : 'You can close this tab.'), 'ok'); $('moveBox').classList.add('hidden');
+        if (fromNew) setTimeout(() => { try { window.close(); } catch(e) {} }, hadFolder ? 6000 : 1500); }
+      else fail("✗ The new address couldn't save everything (that device may be full). Nothing was deleted here."); } };
+  window.addEventListener('message', onMsg);
+  // ask "ready?" every half second until the new page has loaded and answers (up to 30 s)
+  clearInterval(timer); timer = setInterval(() => { if (++tries > 60) { clearInterval(timer); window.removeEventListener('message', onMsg); busy = false;
+      if (!ready) fail("✗ The new address didn't answer. Check the internet connection, then try again."); return; }
+    try { if (peer.closed) { clearInterval(timer); window.removeEventListener('message', onMsg); busy = false; fail('✗ The new address was closed before your things got there.'); return; }
+      peer.postMessage({app: APP, type: 'hello'}, NEW); } catch(e) {} }, 500); }
+function fail(t){ msg(t, 'bad'); $('moveBox').classList.remove('hidden'); $('goBtn').textContent = '📦 Try again'; $('fileBtn').classList.remove('hidden'); }
+
+$('goBtn').onclick = () => { if (busy) return;
+  if (fromNew) { peer = opener; send(); return; }
+  peer = window.open(NEW + '/?movein=1' + (next ? '&then=' + encodeURIComponent(next) : ''), '_blank');   // the study page takes the things, then opens "next"   // must come from the tap, or the browser blocks it
+  if (!peer) { fail('✗ Your browser stopped the new address from opening. Allow pop-ups for this page, or use the backup file below.'); return; }
+  send(); };
+
+// Backup file: the same format as the app's own Setup › Back up (lecture words included; sound stays on this device)
+$('fileBtn').onclick = () => { const data = {app: 'study-buddy', version: 1, saved: new Date().toISOString(), keys: {}, lectures: {}};
+  for (const [k, v] of Object.entries(things.keys)) if (k !== 'sb_sync') data.keys[k] = v;
+  (things.idb.text || []).forEach(r => { if (r && r.id && r.text) data.lectures[r.id] = r.text; });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type: 'application/json'}));
+  a.download = 'Paulina-study-buddy-backup-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); $('fileHelp').classList.remove('hidden'); };
+
+(async () => {
+  if (localStorage.getItem(DONE) && !fromNew) { forgetOldApp(); msg('Taking you there…'); location.replace(target); return; }
+  const keys = readKeys(), idb = await readIdb();
+  if (idb === null) { msg("✗ Couldn't read the recorded lectures on this device. Close other tabs of the Study Buddy, then reload this page.", 'bad'); things = {keys, idb: {}};
+    $('moveBox').classList.remove('hidden'); $('goBtn').classList.add('hidden'); $('fileBtn').classList.remove('hidden'); return; }
+  const any = Object.keys(keys).length || Object.values(idb).some(a => a && a.length);
+  things = {keys, idb};
+  if (!any) { forgetOldApp();
+    if (fromNew) { try { opener.postMessage({app: APP, type: 'things', empty: true}, NEW); } catch(e) {} msg('Nothing was saved at the old address on this device. This tab will close by itself.'); setTimeout(() => { try { window.close(); } catch(e) {} }, 1500); return; }
+    msg('Taking you there…'); location.replace(target); return; }
+  if (fromNew) { msg(''); $('moveBox').classList.remove('hidden'); peer = opener; send(); return; }   // the tap was on the new address
+  msg(''); $('moveBox').classList.remove('hidden');
+})();
+</script>
+</body>
+</html>
