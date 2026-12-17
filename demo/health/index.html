@@ -3258,7 +3258,7 @@ const APP_NEWS = [
   {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];
-const APP_VERSION = '1.8.0', BUILD_DATE = '2026-12-17';
+const APP_VERSION = '1.8.1', BUILD_DATE = '2026-12-17';
 const HOME_URL = 'https://chefericlenmoore.github.io/bar-study-buddy/health/';
 const UPDATE_URL = HOME_URL + 'version.json';
 const HOSTED = /^https?:/.test(location.protocol);
@@ -3284,7 +3284,13 @@ if (!HMP) { document.title = 'Health Monitor'; document.body.innerHTML = '<main 
 // ===================== STORAGE =====================
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ls = { get(k){ try { return localStorage.getItem(k) } catch(e){ return null } }, set(k,v){ try { localStorage.setItem(k,v) } catch(e){} }, del(k){ try { localStorage.removeItem(k) } catch(e){} } };
+// Stability (Eric's check, 2026-12-17): when this device runs out of room for the app, a save used to fail without a word,
+// and the change was gone the next time the app opened. Now set() says whether it saved, and a full device gets a clear message.
+const isFull = e => !!e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
+let fullSaidAt = 0;
+function storageFull(){ if (Date.now() - fullSaidAt < 60e3) return; fullSaidAt = Date.now();
+  try { toast('⚠ <b>This device is out of room for your Health Monitor, so your last change was not saved.</b> Delete a few saved photos (meals, medicines or lists), or free up space on this device, then do it again.', 60000); } catch(e) {} }
+const ls = { get(k){ try { return localStorage.getItem(k) } catch(e){ return null } }, set(k,v){ try { localStorage.setItem(k,v); return true } catch(e){ if (isFull(e)) storageFull(); return false } }, del(k){ try { localStorage.removeItem(k) } catch(e){} } };
 const dstr = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 const today = () => dstr(new Date());
 const now = () => new Date().toISOString();
@@ -3964,7 +3970,7 @@ $('phReview').onclick = () => { phDraft = phSplit($('phText').value); if (!phDra
   flashMsg('phMsg', phDraft.length + ' list' + (phDraft.length === 1 ? '' : 's') + ' found. Fix or remove any line, then press Add.'); phDrawLists(); };
 $('phSave').onclick = () => { let n = 0, first = null; phSkip = 0; const per = phDraft.length === phPics.length;
   phDraft.forEach((b, bi) => { const items = b.items.filter(i => i.text.trim()).map(i => ({id: uid(), text: i.text.trim(), sect: !!i.sect, done: !!i.done, added: now()})); n += items.filter(i => !i.sect).length;
-    const keys = (per ? [phPics[bi]] : phPics).map(src => { const k = PFX + 'photo_list_' + uid(); try { ls.set(k, src); return k; } catch(e) { return null; } }).filter(Boolean);
+    const keys = (per ? [phPics[bi]] : phPics).map(src => { const k = PFX + 'photo_list_' + uid(); return ls.set(k, src) ? k : null; }).filter(Boolean);
     let p = b.to && S.projects.find(x => x.id === b.to); if (p) { const have = new Set(p.items.filter(x => !x.sect).map(x => todoKey(x.text))); const fresh = items.filter(i => i.sect || !have.has(todoKey(i.text))); phSkip += items.length - fresh.length; n -= items.length - fresh.length; p.items.push(...fresh); p.photos = [...(p.photos || []), ...keys]; touch(p); }
     else { p = touch({id: uid(), title: (b.title || '').trim() || 'My list', items, created: now(), photos: keys}); S.projects.unshift(p); } first = first || p.id; });
   save(); $('phModal').classList.add('hidden'); showTab('projects'); if (phDraft.length === 1) projShow(first); else { openProj = null; renderProjects(); } toast('✔ Added ' + n + ' to-do' + (n === 1 ? '' : 's') + (phSkip ? ', left out ' + phSkip + ' already on the list' : '') + '.', 8000); };
@@ -4164,7 +4170,7 @@ $('mpSave').onclick = () => { mpSpeakStop(); let n = 0;
       const ts = r.timesText != null ? parseTimes(r.timesText) : r.times; if (ts && ts.length) old.times = ts; if (r.freq) old.sched = medSched({freq: r.freq}); touch(old); up++; return; }
     n++;
     S.meds.push(touch(medTidy({id: uid(), name, generic: (r.generic || '').trim(), dose: (r.dose || '').trim(), count: r.count, freq: r.freq || '', when: (r.when || '').trim(), times: r.timesText != null ? parseTimes(r.timesText) : r.times, why: '', kind: r.kind === 'supp' ? 'supp' : 'med'}))); });
-  const keys = mpPics.map(src => { const k = PFX + 'photo_med_' + uid(); try { ls.set(k, src); return k; } catch(e) { return null; } }).filter(Boolean);
+  const keys = mpPics.map(src => { const k = PFX + 'photo_med_' + uid(); return ls.set(k, src) ? k : null; }).filter(Boolean);
   if (keys.length) { S.profile.medPhotos = [...(S.profile.medPhotos || []), ...keys]; touch(S.profile); }
   save(); $('mpModal').classList.add('hidden'); renderHealth(); toast('✔ Added ' + n + (n === 1 ? ' item' : ' items') + (up ? ', updated ' + up : '') + (sk ? ', left out ' + sk + ' already on your list' : '') + '.', 8000); };
 
@@ -4920,6 +4926,8 @@ function updatesInit(){ $('verTxt').textContent = APP_VERSION + ' (' + BUILD_DAT
       if (HOSTED) { $('updMsg').textContent = 'Version ' + d.version + ' found. Updating…'; (swReg ? swReg.update() : Promise.resolve()).then(() => setTimeout(() => location.reload(), 1200)); }
       else $('updMsg').innerHTML = `Version ${esc(d.version)} is ready. Open <a href="${esc(HOME_URL)}" target="_blank" rel="noopener">the online Health Monitor</a> to use it.`; })
     .catch(() => { $('updMsg').textContent = 'Could not check (are you online?).'; }); };
+  // Ask the browser to keep this app's saved data even when the device is low on space (it may otherwise clear it).
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {}); } catch(e) {}
   if (HOSTED) { const add = (rel, href) => { const l = document.createElement('link'); l.rel = rel; l.href = href; document.head.appendChild(l); };
     add('manifest', '../manifest.webmanifest'); add('apple-touch-icon', '../icon-192.png');
     if ('serviceWorker' in navigator) Promise.reject(new Error('preview: no service worker')).then(r => { swReg = r;

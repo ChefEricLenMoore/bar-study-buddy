@@ -1,5 +1,10 @@
 # Changelog
 
+## Study Buddy 1.9.3 and Health Monitor 1.8.1 (stability check 2026-12-17; not live until Eric says "push it")
+- When the device is out of room for the app, saving no longer fails without a word: a clear message says the last change was not saved and what to do. In the Health Monitor, a list or medicine photo that doesn't fit is reported instead of leaving a broken picture.
+- Both pages ask the browser to keep their saved data even when the device is low on space.
+- Study page: tools/patch_storage_full.py (src/template.html, index.html, demo/index.html). Health Monitor: re-ported from Greg's 1.6.1 with tools/port_from_greg.py. Demo rebuilt with tools/make_demo.py. All four load tests pass.
+
 ## Health Monitor 1.8.0 (not live)
 - Ported from Greg's Study Buddy 1.6.0 (ELM Computer View's remote changes of 2026-12-16): remote control with a joystick (four arrows around Select) on every remote, Home goes back to Today on the device in your hand and sends nothing, a short Controls list per linked device, ➕ Make a remote for this device by showing it once there (test, name, colour; hold a button to rename, teach again or delete), and one Screen off/on button whose label follows the other device.
 - Page safeguards: each part starts on its own (safeStart).

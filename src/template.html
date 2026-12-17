@@ -699,7 +699,7 @@ const JURIS = {
     glance: 'Day 1: five 1-hour essays + one 90-minute Performance Test. Day 2: 200 MBE questions. Written and MBE count 50% each. Passing: 1390 of 2000. Graders score each essay 40–100 in 5-point steps.',
     essaySubjects: ['Business Associations','Civil Procedure','Community Property','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Professional Responsibility','Real Property','Remedies','Torts','Trusts','Wills & Succession']}
 };
-const APP_VERSION = '1.9.2', CONTENT_DATE = '/*__BUILD_DATE__*/';
+const APP_VERSION = '1.9.3', CONTENT_DATE = '/*__BUILD_DATE__*/';
 const HOME_URL = 'https://chefericlenmoore.github.io/bar-study-buddy/';
 const UPDATE_URL = HOME_URL + 'version.json';   // {version, date, notes}
 const HOSTED = /^https?:/.test(location.protocol);
@@ -716,7 +716,16 @@ const FLASHCARDS_HTML = /*__FLASHCARDS__*/'';
 // ===================== STORAGE =====================
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ls = { get(k){ try { return localStorage.getItem(k) } catch(e){ return null } }, set(k,v){ try { localStorage.setItem(k,v) } catch(e){} }, del(k){ try { localStorage.removeItem(k) } catch(e){} } };
+// Stability (Eric's check, 2026-12-17): when this device runs out of room for the app, a save used to fail without a word,
+// and the change was gone the next time the app opened. Now set() says whether it saved, and a full device gets a clear banner.
+const isFull = e => !!e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
+function storageFull(){ if (document.getElementById('fullBar')) return; const d = document.createElement('div'); d.id = 'fullBar'; d.setAttribute('role', 'alert');
+  d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:9999;padding:12px 14px;border-radius:10px;background:#7f1d1d;color:#fff;font:inherit;box-shadow:0 4px 18px rgba(0,0,0,.3)';
+  d.innerHTML = '⚠ <b>This device is out of room for your Study Buddy, so your last change was not saved.</b> Free up some space on this device, then do it again. <button type="button" style="margin-left:8px">OK</button>';
+  d.querySelector('button').onclick = () => d.remove(); (document.body || document.documentElement).appendChild(d); }
+const ls = { get(k){ try { return localStorage.getItem(k) } catch(e){ return null } }, set(k,v){ try { localStorage.setItem(k,v); return true } catch(e){ if (isFull(e)) storageFull(); return false } }, del(k){ try { localStorage.removeItem(k) } catch(e){} } };
+// Ask the browser to keep this app's saved data even when the device is low on space (it may otherwise clear it).
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {}); } catch(e) {}
 const dstr = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 const today = () => dstr(new Date());
 const now = () => new Date().toISOString();
