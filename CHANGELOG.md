@@ -1,6 +1,6 @@
 # Changelog
 
-## Health Monitor 1.8.4 (2026-12-17; not live until Eric says "push it")
+## Health Monitor 1.8.4 (2026-12-17; Eric said yes)
 Remote control after the internet drops (from ELM Computer View's RULES 38, apps 392-393). Built on top of 1.8.3.
 - A device with "Let my other devices control this one" listens again as soon as the internet is back, and only one listen runs at a time (back online and back on screen no longer start a second loop).
 - The remote says plainly when this device has no internet, and tries again (up to 4 times) when both devices write at the same moment instead of showing "Couldn't send: busy".
