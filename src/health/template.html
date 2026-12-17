@@ -132,6 +132,7 @@ button.mic{min-width:44px;min-height:44px;padding:.2rem .5rem;font-size:1.15rem;
 @keyframes ipBob{50%{transform:translateY(-10px)}}.ip-arrow{position:fixed;font-size:3.2rem;color:var(--brand);animation:ipBob 1s infinite;z-index:2001}.ip-arrow.top{top:4px}.ip-arrow.bottom{bottom:4px}.ip-arrow.right{right:14px}.ip-arrow.center{left:calc(50% - 1.2rem)}
 @media (prefers-reduced-motion:reduce){.ip-arrow{animation:none}}
 .ip-small{font-size:1rem;color:var(--muted)}.ip-skip{font-size:1.05rem;min-height:44px}
+.exrow{display:flex;gap:.6rem;align-items:flex-start}.exrow>.exmain{flex:1}.exthumb{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px;min-height:0;border-radius:10px;background:transparent;font-size:.75rem;color:var(--muted)}.exfig{margin:0}.exthumb svg{display:block;height:auto;border-radius:8px;background:var(--brand-soft)}.exthumb-big{width:100%}.exthumb-big svg{width:100%!important;max-width:420px}#exBig{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:10px;z-index:2500}#exBigIn{background:var(--card);color:var(--text);border-radius:14px;padding:12px;width:min(460px,100%);max-height:100%;overflow:auto}.exboxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:.6rem;align-items:start;margin:.4rem 0}.exbox{border:2px solid var(--line);border-radius:12px;background:var(--card);padding:.45rem .6rem}.exbox[open]{border-color:var(--brand)}.exbox>summary{cursor:pointer;list-style-position:outside;margin-left:1rem}.exbox-h{display:inline-flex;flex-direction:column;gap:0;vertical-align:top}.exbox-new{border-style:dashed}.exbox-new>button{width:100%;text-align:left;border:0;background:none;min-height:56px}.exkind{display:block;margin:-.2rem 0 .3rem}.exboxes-bar{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}.exarrange{width:100%;border:2px dashed var(--brand);border-radius:12px;padding:.5rem .7rem;background:var(--card)}.exarr-row{margin:.15rem 0}.exarr-row label{display:flex;gap:.4rem;align-items:center;min-height:44px}.exsub{border-top:1px solid var(--line);margin-top:.4rem;padding-top:.3rem}.exsub>summary{cursor:pointer;min-height:40px;display:list-item}.extag{display:inline-block;font-size:.75rem;padding:0 .4rem;border-radius:999px;background:var(--brand-soft);color:var(--brand-dark);white-space:nowrap}.exfly{display:flex;flex-wrap:wrap;gap:.35rem;margin:.35rem 0;padding:.4rem;border:1px solid var(--line);border-radius:10px;background:var(--brand-soft)}.exdbq input[type=search]{flex:1;min-width:12rem}.exownform textarea{width:100%}#exWs{margin:.3rem 0}#exWTools{gap:.35rem;margin:.2rem 0 .4rem}.fig-limb,.fig-body{stroke:var(--text);stroke-width:6;stroke-linecap:round}.fig-body{stroke-width:8}.fig-head{fill:none;stroke:var(--text);stroke-width:5}.fig-hand{fill:var(--text)}.fig-chair{stroke:var(--muted);stroke-width:5;stroke-linecap:round;opacity:.45}.fig-chair-back{fill:rgba(127,127,127,.12);stroke:var(--muted);stroke-width:4;opacity:.45}.fig-floor{stroke:var(--line);stroke-width:3}.fig-finger{stroke:var(--text);stroke-width:9;stroke-linecap:round}.fig-palm{fill:rgba(127,127,127,.15);stroke:var(--text);stroke-width:5;stroke-linejoin:round}.fig-pillow{fill:#e8c26a;stroke:#9a7a2a;stroke-width:2}
 .exmine{padding-left:1.4rem}.exmine li,.exidea{margin:.35rem 0 .6rem}.exmine .row,.exidea .row{gap:.35rem;margin-top:.2rem}
 .plannote{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:.35rem .7rem;margin:.4rem 0}
 .terms-scroll{max-height:52vh;overflow:auto;border:2px solid var(--line);border-radius:10px;padding:.6rem .9rem;background:var(--card);color:var(--text)}
@@ -518,16 +519,16 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
       <span class="msg" id="exMsg"></span>
       <p class="small">This week: <b id="exWeek">0 min</b> <span class="muted">(a common goal is 150 minutes a week; ask your doctor what's right for you)</span></p>
       <div id="exList"></div>
-      <h3 id="hmChair">🪑 My chair workout</h3>
+      <div id="exWrap"><h3 id="hmChair">🪑 My workouts</h3>
       <p class="small plannote" role="note">🩺 Not medical advice. Check with your doctor or physical therapist before you start new exercises. Go slowly, and stop if anything hurts or you feel dizzy, faint or short of breath.</p>
-      <p class="small muted">Pick the exercises you like from the ideas below and tap <b>+ Add to my workout</b>. Only what you pick goes in your workout, and you can take any of them out again.</p>
-      <div id="chairList"></div>
-      <div class="row"><button class="ok" id="chairDone">✓ I did my workout today</button> <span class="small muted" id="chairStreak"></span> <span class="msg" id="chairMsg" role="status"></span></div>
-      <details id="exIdeas"><summary><b>💡 Exercise ideas: chair Tai Chi and more</b></summary>
-        <p class="small muted">Gentle moves for when standing or walking is hard. Most are done sitting down. Tap a name to see the steps, 🔊 to hear them.</p>
-        <div class="seg" id="exKinds" role="group" aria-label="Kind of exercise"></div>
-        <div id="exLib"></div>
-      </details>
+      <p class="small muted">Chair Tai Chi is ready for you, free. Inside it are more kinds of moves: stretch, strength, seated cardio, balance, breathing, and hands and feet. Tap <b>＋ Build my own workout</b> to make your own from any of them. Tap a box to open it, a move's name for its steps, and a small picture to see it big. <b>⚙ Arrange my list</b> hides, shows and orders the boxes.</p>
+      <div class="exboxes" id="exWs"></div>
+      <div class="row"><span class="small muted" id="chairStreak"></span> <span class="msg" id="chairMsg" role="status"></span></div>
+      <details id="exIdeas"><summary><b>💡 More moves: your own, the free library and videos</b></summary>
+        <p class="small muted">Write your own moves, or find more in the free library, then add them to any of your workouts.</p>
+        <form class="row" action="https://www.youtube.com/results" method="get" target="_blank" rel="noopener noreferrer"><input type="search" name="search_query" placeholder="Find videos of any workout, e.g. chair yoga" aria-label="Find videos of any workout" style="flex:1;min-width:12rem" required><button type="submit">🎬 Find videos</button></form>
+        <div class="exboxes" id="exKinds"></div>
+      </details></div>
     </div>
     <!-- Weight -->
     <div class="card stack" data-part="wt">
@@ -940,6 +941,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 'use strict';
 // ===================== APP CHANGES (add new ones at the top) =====================
 const APP_NEWS = [
+  {v: '1.9.0', title: 'Pictures for every exercise, and your own workouts', items: ['Weight › My workouts: Chair Tai Chi is ready for you, free. Tap its box to open it.', 'Every move has a small moving picture on the right. Tap it to see it big, tap the big one to make it small again.', 'Inside Chair Tai Chi are more kinds of moves: stretch, strength, seated cardio, balance, breathing, and hands and feet. Chair yoga has its own box.', '＋ Build my own workout: name it and add moves of any kind, in your order. It shows up as a new box. Rename or delete it any time. ✓ I did it today saves it to your exercise log.', '⚙ Arrange my list: tick which boxes to show and put them in your order. Unticking only hides a box; Bring back the defaults shows them all again.', '💡 More moves: write your own moves, search hundreds of free exercises (needs the internet), and 🎬 find videos of any move or workout.', 'Not medical advice: check with your doctor or physical therapist before you start new exercises.']},
   {v: '1.8.5', title: 'Tidier on a phone', items: ['On a narrow phone the name at the top no longer squeezes into a thin column: the study timer moves to its own line when there isn\'t room.', 'The tab names along the top fit again ("My projects" was cut off).', 'Health: the row of buttons at the top (Home, Today, Appointments, Doctor report, Settings ...) is one tidy row on a phone. Slide it sideways to see the rest.', 'With the phone turned sideways, the top part scrolls away so you see more.', 'Nothing is wider than the screen any more (the meal plan table, a long drop-down list, boxes on a small phone), so the page never zooms out.', 'Making a remote: the yellow bar at the top no longer covers the buttons you want to teach.']},
   {v: '1.8.4', title: 'Remote control after the internet drops', items: ['When the internet comes back, a device that lets your other devices control it listens again at once.', 'The remote says plainly when this device has no internet, and tries again by itself when both devices write at the same moment.']},
   {v: '1.8.2', title: 'Make a new list, and steadier saving', items: ['Today › ➕ Make a new list: name it and it is ready. The same button is in 📋 My projects. Your to-do lists also show on your Study Buddy.', 'If this device ever runs out of room, the app now tells you your last change was not saved, instead of losing it quietly.']},
@@ -957,7 +959,7 @@ const APP_NEWS = [
   {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];
-const APP_VERSION = '1.8.5', BUILD_DATE = '/*__BUILD_DATE__*/';
+const APP_VERSION = '1.9.0', BUILD_DATE = '/*__BUILD_DATE__*/';
 const HOME_URL = '/*__HOME_URL__*/';
 const UPDATE_URL = HOME_URL + 'version.json';
 const HOSTED = /^https?:/.test(location.protocol);
@@ -1334,7 +1336,7 @@ const HM_NAV = () => [
   hmTab('appointments', '📅', 'Appointments', [hmIt('appointments', '', '📅', 'Appointments', 'Doctor visits, blood tests, questions to ask')]),
   hmTab('doctors', '👩‍⚕️', hmPossessive() + ' Physicians', [hmIt('doctors', 'team', '👩‍⚕️', 'Care team', 'Who your doctors are'), hmIt('doctors', 'hmQH', '❓', 'Doctor questions', 'What to ask each doctor (printable)')]),
   hmTab('weight', '⚖', 'Weight Management', [hmIt('weight', 'wt', '⚖', 'Weight', 'Weigh-ins and the weight chart'), hmIt('weight', 'hmWtPlan', '🎯', 'Weight plan', 'Goal weight and pace'),
-    hmIt('weight', 'move', '🏃', 'Exercise Management', 'Exercise log and this week'), hmIt('weight', 'hmChair', '🪑', 'Chair workout', 'Chair Tai Chi and other gentle moves you pick'),
+    hmIt('weight', 'move', '🏃', 'Exercise Management', 'Exercise log and this week'), hmIt('weight', 'hmChair', '🪑', 'My workouts', 'Chair Tai Chi, chair yoga and your own workouts, with pictures'),
     hmIt('weight', 'hmMealPlan', '🍽', 'Meal Planning', 'Your meal plan for the week')]),
   hmTab('health', '🩺', 'Health Management', [hmIt('health', 'meds', '💊', 'Medications', 'Your medicine list and dose times'), hmIt('health', 'hmMedList', '📋', 'Medicine list', 'Every medicine and what it is for'), hmIt('health', 'hmSuppList', '🌿', 'Supplements', 'Vitamins and supplements, kept apart'),
     hmIt('health', 'me', '🚑', 'Emergency card', 'One page: conditions, allergies, contacts'), hmIt('health', 'hmDx', '🩺', 'Diagnoses', 'Health problems your doctor has named'), hmIt('health', 'hmAllergy', '⚠', 'Allergies', 'Foods, medicines and other allergies'), hmIt('health', 'hmLabs', '🧪', 'Labs and A1C', 'Lab results you have entered'),
@@ -2055,18 +2057,101 @@ function armDelete(b, done){ b.onclick = () => { if (!b.dataset.arm) { b.dataset
 const xBtn = id => `<button class="x" style="border:0;min-height:0;padding:.1rem .4rem;color:var(--muted)" data-del="${esc(id)}" aria-label="Delete">✕</button>`;
 function wireDeletes(box, list){ box.querySelectorAll('[data-del]').forEach(b => armDelete(b, () => { remove(list, b.dataset.del); renderHealth(); })); }
 function healthTable(id, rows, cells, listName, max = 12){ $(id).innerHTML = rows.length ? `<table class="res"><tbody>${rows.slice(0, max).map(r => `<tr>${cells(r)}<td style="text-align:right">${xBtn(r.id)}</td></tr>`).join('')}</tbody></table>${rows.length > max ? `<p class="small muted">${rows.length - max} older ones are in the doctor report.</p>` : ''}` : '<p class="empty">Nothing saved yet.</p>'; wireDeletes($(id), listName); }
-// Exercise ideas (Eric 2026-12-16): a starter set of seated and low-mobility exercises, chair Tai Chi and others.
-// Nothing is forced: the person picks which ones go in "My chair workout" (S.profile.routine, per person, syncs).
-// Steps are written for this app. [kind id, icon, label]
-const EX_KINDS = [['taichi', '☯', 'Chair Tai Chi'], ['stretch', '🧘', 'Stretch'], ['strength', '💪', 'Strength'], ['balance', '🤸', 'Balance (hold the chair)'], ['breathe', '🌬', 'Breathing and calm'], ['hands', '✋', 'Hands and feet']];
+// Exercise pictures (Eric 2026-12-17): a moving drawing of each move, taken from Eric's own Health Monitor
+// (client/src/chairRoutine.jsx, the same figure and the same poses). Plain JS so it works in every copy.
+// A pose sets joint angles in degrees and the drawing glides from one pose to the next, then loops.
+//   side:  arm (0 down, 90 forward, 180 up), elbow bend, thigh = knee lift, shin (0 down, 90 out), foot (+ = heel up), lean, shrug
+//   front: armL/armR (0 down, 90 out, 180 up, below 0 across the body), elbowL/elbowR, lean = side bend, turn (-1..1), tilt = head, knees = squeeze
+//   stand: standing behind the chair holding it (side): rise = up on toes, legOut = side leg lift (front-ish), shift = weight shift
+//   hands: close-up of one hand: open 0 = fist, 1 = spread; touch 0..4 = thumb to finger
+const EXF_DEF = {arm: 20, elbow: 70, lean: 0, shrug: 0, thigh: 0, shin: 0, foot: 0, armL: 15, armR: 15, elbowL: 50, elbowR: 50, turn: 0, tilt: 0, knees: 0, rise: 0, legOut: 0, shift: 0, open: 1, touch: 0, up: 0, look: 0};
+const EXF_SEG = {taichi: 1.8, stretch: 1.6, strength: 1.2, cardio: 0.7, breathe: 2.4, hands: 1.1, balance: 1.4};
+const exfR = d => d * Math.PI / 180, exfEase = x => (1 - Math.cos(Math.PI * x)) / 2;
+const exfL = (p, q, c = 'fig-limb') => `<line class="${c}" x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}"/>`;
+const exfAdd = (p, a, l) => [p[0] + Math.sin(exfR(a)) * l, p[1] + Math.cos(exfR(a)) * l];
+const exfC = (p, r, c) => `<circle class="${c}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}"/>`;
+function exfPose(poses, t){ const n = poses.length; if (n < 2) return {...EXF_DEF, ...poses[0]};
+  const i = Math.floor(t) % n, f = exfEase(t - Math.floor(t)), a = {...EXF_DEF, ...poses[i]}, b = {...EXF_DEF, ...poses[(i + 1) % n]};
+  const o = {}; for (const k in EXF_DEF) o[k] = a[k] + (b[k] - a[k]) * f; return o; }
+function exfSide(p){ const hip = [85 + p.up * 30, 124 - p.up * 18], L = p.lean;
+  const sh = [hip[0] + Math.sin(exfR(L)) * 50, hip[1] - Math.cos(exfR(L)) * 50 - p.shrug], head = [sh[0] + Math.sin(exfR(L)) * 15, sh[1] - Math.cos(exfR(L)) * 15 - 2];
+  const el = exfAdd(sh, p.arm, 26), hand = exfAdd(el, p.arm + p.elbow, 24), lift = p.thigh + Math.max(0, p.foot) * 0.12;
+  // Standing up (up 0..1): thigh turns from flat to straight down.
+  const tAng = lift * (1 - p.up) + (-90) * p.up, knee = [hip[0] + Math.cos(exfR(tAng)) * 34, hip[1] - Math.sin(exfR(tAng)) * 34];
+  const ank = exfAdd(knee, p.shin * (1 - p.up), 36 + p.up * 6), fa = exfR(p.foot - p.shin), toe = [ank[0] + Math.cos(fa) * 14, ank[1] + Math.sin(fa) * 14];
+  return `${exfL([58, 130], [116, 130], 'fig-chair')}${exfL([60, 130], [60, 66], 'fig-chair')}${exfL([62, 130], [62, 184], 'fig-chair')}${exfL([113, 130], [113, 184], 'fig-chair')}${exfL([10, 186], [190, 186], 'fig-floor')}
+    ${exfL(hip, sh, 'fig-body')}${exfC([head[0], head[1] - 8], 11, 'fig-head')}${exfL(hip, knee)}${exfL(knee, ank)}${exfL(ank, toe)}${exfL(sh, el)}${exfL(el, hand)}${exfC(hand, 3.5, 'fig-hand')}`; }
+function exfFront(p){ const hc = [100, 126], sh = [hc[0] + Math.sin(exfR(p.lean)) * 52 + p.turn * 4, hc[1] - Math.cos(exfR(p.lean)) * 52];
+  const half = 22 * (1 - 0.35 * Math.abs(p.turn)), ux = Math.cos(exfR(p.lean)), uy = Math.sin(exfR(p.lean));
+  const shL = [sh[0] - ux * half, sh[1] - uy * half], shR = [sh[0] + ux * half, sh[1] + uy * half], neck = [sh[0] + Math.sin(exfR(p.lean)) * 6, sh[1] - Math.cos(exfR(p.lean)) * 6];
+  const hd = [neck[0] + Math.sin(exfR(p.lean + p.tilt)) * 13 + p.turn * 4 + p.look * 7, neck[1] - Math.cos(exfR(p.lean + p.tilt)) * 13];
+  const arm = (s, a, e, sd) => { const dir = g => [sd * Math.sin(exfR(g + sd * p.lean)), Math.cos(exfR(g + sd * p.lean))], d1 = dir(a), el = [s[0] + d1[0] * 26, s[1] + d1[1] * 26], d2 = dir(a > 90 ? a + e : a - e), h = [el[0] + d2[0] * 24, el[1] + d2[1] * 24];
+    return exfL(s, el) + exfL(el, h) + exfC(h, 3.5, 'fig-hand'); };
+  const leg = (x, sd) => { const kx = x + sd * (7 - p.knees * 7), k = [kx, 138], a = [x + sd * 7, 182]; return exfL([x, hc[1]], k) + exfL(k, a) + exfL(a, [a[0] + sd * 9, a[1]]); };
+  return `<rect class="fig-chair-back" x="66" y="58" width="68" height="72" rx="6"/>${exfL([60, 132], [140, 132], 'fig-chair')}${exfL([64, 132], [64, 184], 'fig-chair')}${exfL([136, 132], [136, 184], 'fig-chair')}${exfL([10, 186], [190, 186], 'fig-floor')}
+    ${p.knees ? `<ellipse class="fig-pillow" cx="100" cy="138" rx="${(6 - p.knees * 2).toFixed(1)}" ry="9"/>` : ''}${leg(92, -1)}${leg(108, 1)}${exfL([92, hc[1]], [108, hc[1]], 'fig-body')}${exfL(hc, sh, 'fig-body')}${exfL(shL, shR, 'fig-body')}
+    ${exfC([hd[0], hd[1] - 6], 11, 'fig-head')}${arm(shL, p.armL, p.elbowL, -1)}${arm(shR, p.armR, p.elbowR, 1)}`; }
+// Standing behind the chair, seen from the front: the chair back is in front of the person, hands on top of it.
+function exfStand(p){ const lift = p.rise * 7, sx = p.shift * 6, hip = [100 + sx, 112 - lift], sh = [hip[0], hip[1] - 50], hd = [sh[0], sh[1] - 21];
+  const shL = [sh[0] - 20, sh[1]], shR = [sh[0] + 20, sh[1]], gripL = [78, 104], gripR = [122, 104];
+  const elL = [(shL[0] + gripL[0]) / 2 - 8, (shL[1] + gripL[1]) / 2], elR = [(shR[0] + gripR[0]) / 2 + 8, (shR[1] + gripR[1]) / 2];
+  const footL = [92 - Math.max(0, -p.shift) * 2, 182 - (p.shift > 0.3 ? (p.shift - 0.3) * 6 : 0)], footR = [108, 182 - (p.shift < -0.3 ? (-p.shift - 0.3) * 6 : 0)];
+  const legOut = p.legOut, kneeR = [108 + legOut * 14, 147 - legOut * 3], ankR = [108 + legOut * 30, footR[1] - legOut * 8 - lift];
+  const kneeL = [94 + sx * 0.5, 147 - lift / 2], ankL = [footL[0], footL[1] - lift];
+  return `${exfL([10, 186], [190, 186], 'fig-floor')}${exfL([92, hip[1]], kneeL)}${exfL(kneeL, ankL)}${exfL(ankL, [ankL[0] - 9, ankL[1] + lift])}
+    ${exfL([108, hip[1]], kneeR)}${exfL(kneeR, ankR)}${exfL(ankR, [ankR[0] + 9, ankR[1] + (legOut ? 0 : lift)])}${exfL([92, hip[1]], [108, hip[1]], 'fig-body')}${exfL(hip, sh, 'fig-body')}${exfL(shL, shR, 'fig-body')}${exfC([hd[0], hd[1] - 4], 11, 'fig-head')}
+    <rect class="fig-chair-back" x="70" y="104" width="60" height="44" rx="5"/>${exfL([70, 148], [70, 184], 'fig-chair')}${exfL([130, 148], [130, 184], 'fig-chair')}
+    ${exfL(shL, elL)}${exfL(elL, gripL)}${exfL(shR, elR)}${exfL(elR, gripR)}${exfC(gripL, 3.5, 'fig-hand')}${exfC(gripR, 3.5, 'fig-hand')}`; }
+// A close-up hand, palm toward you, thumb on the left. open 0 = soft fist, 1 = fingers spread. touch 1..4 = thumb meets that finger.
+function exfHand(p){ const out = [`<path class="fig-palm" d="M70 182 L68 128 Q100 112 132 128 L130 182 Z"/>`];
+  const bases = [[80, 124], [95, 119], [110, 120], [124, 126]], lens = [44, 50, 46, 36], spread = [-10, -3, 4, 11], tips = [];
+  bases.forEach((b, i) => { const near = Math.max(0, 1 - Math.abs(p.touch - (i + 1))), c = Math.min(1, (1 - p.open) + near * 0.45), a = 180 + spread[i] * p.open;
+    const L1 = lens[i] * 0.55, L2 = lens[i] * 0.45, j = exfAdd(b, a, L1 * (1 - 0.5 * c)), tip = exfAdd(j, a, L2 * (1 - 2 * c)); tips.push(tip);
+    out.push(exfL(b, j, 'fig-finger') + exfL(j, tip, 'fig-finger')); });
+  const tb = [74, 162]; let tip;
+  if (p.touch >= 0.5) { const i = Math.min(3, Math.max(0, Math.round(p.touch) - 1)), f = Math.min(1, p.touch - Math.floor(p.touch) < 0.5 ? 1 : 1); tip = [tips[i][0] - 2, tips[i][1] + 4 * f]; }
+  else tip = [tb[0] + (1 - p.open) * 30 - p.open * 16, tb[1] - 28 + (1 - p.open) * 14];
+  const tj = [(tb[0] + tip[0]) / 2 - 8, (tb[1] + tip[1]) / 2 + 2];
+  out.push(exfL(tb, tj, 'fig-finger') + exfL(tj, tip, 'fig-finger'));
+  return out.join('') + exfL([100, 182], [100, 194], 'fig-body'); }
+function exfDraw(m, t){ const p = exfPose(m.poses, t); return m.view === 'front' ? exfFront(p) : m.view === 'stand' ? exfStand(p) : m.view === 'hands' ? exfHand(p) : exfSide(p); }
+// One shared animation loop for every drawing on screen. Drawings off screen, in a hidden tab or paused do not move.
+const EXF = {on: new Set(), t0: performance.now(), raf: 0, paused: !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)};
+const exfIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) EXF.on.add(e.target); else EXF.on.delete(e.target); }); exfRun(); }) : null;
+function exfTick(now){ EXF.raf = 0; if (document.hidden || EXF.paused) return; let any = false;
+  EXF.on.forEach(svg => { if (!svg.isConnected) { EXF.on.delete(svg); if (exfIO) exfIO.unobserve(svg); return; } const m = EXF_BY[svg.dataset.exfig]; if (!m) return; any = true;
+    try { svg.innerHTML = exfDraw(m, (now - EXF.t0) / 1000 / (EXF_SEG[m.kind] || 1.5)); } catch { EXF.on.delete(svg); } });
+  if (any) EXF.raf = requestAnimationFrame(exfTick); }
+function exfRun(){ if (!EXF.raf && !EXF.paused && !document.hidden && EXF.on.size) EXF.raf = requestAnimationFrame(exfTick); }
+document.addEventListener('visibilitychange', exfRun);
+// HTML for one picture (still first frame; exfWire() makes the ones on screen move).
+function exfSVG(id, size){ const m = EXF_BY[id]; if (!m) return ''; return `<figure class="exfig"><svg data-exfig="${id}" viewBox="0 0 200 195" role="img" aria-label="Drawing of ${m.label}" style="width:${size || 120}px">${exfDraw(m, 0)}</svg></figure>`; }
+function exfWire(box){ (box || document).querySelectorAll('svg[data-exfig]').forEach(s => { if (exfIO) exfIO.observe(s); else EXF.on.add(s); }); exfRun(); }
+function exfPause(v){ EXF.paused = v; if (!v) exfRun(); }
+
+// Exercise ideas (Eric 2026-12-16, more 2026-12-17): seated and low-mobility moves in kinds (chair Tai Chi, chair yoga,
+// stretch, strength, seated cardio, balance, breathing, hands and feet). Every built-in move has a small moving picture
+// on the right (tap = big, tap again = small). Chair Tai Chi is the workout everyone starts with (Eric: the free standard).
+// People can make their own workouts (pick moves, order them, name them), add moves from the free online library
+// (Free Exercise DB, public domain text) or write their own moves, and find videos for any move or workout.
+// Saved per person in S.profile (syncs): workouts [{id, name, ids}], exOwn {id: move}. routine = the first workout (older copies read it).
+const EX_KINDS = [['taichi', '☯', 'Chair Tai Chi'], ['yoga', '🪷', 'Chair yoga'], ['stretch', '🧘', 'Stretch'], ['strength', '💪', 'Strength'], ['cardio', '🎵', 'Seated cardio'], ['balance', '🤸', 'Balance (hold the chair)'], ['breathe', '🌬', 'Breathing and calm'], ['hands', '✋', 'Hands and feet']];
+const EX_MORE_KINDS = [['own', '✍', 'My own moves'], ['online', '🔎', 'Free exercise library']];
 const EX_LIB = [
   {id: 'tc-open', k: 'taichi', n: 'Opening: float the arms up', m: 2, s: ['Sit tall near the front of the chair, feet flat on the floor, hip-width apart.', 'Let your arms hang loosely by your sides, palms facing back.', 'Breathe in and slowly float both arms forward and up to shoulder height. Keep your wrists and elbows soft.', 'Breathe out and let your palms sink slowly back down to your lap.', 'Do it 6 times, as slowly as feels comfortable.']},
-  {id: 'tc-ball', k: 'taichi', n: 'Hold the ball and turn', m: 3, s: ['Hold your hands in front of your chest as if hugging a beach ball: right hand on top, left hand underneath.', 'Slowly turn your shoulders a little to the right, carrying the ball with you. Your hips stay facing forward.', 'Come back to the middle and switch hands: left on top, right underneath.', 'Turn slowly to the left.', 'Do 8 turns each way. Breathe slowly the whole time.']},
-  {id: 'tc-clouds', k: 'taichi', n: 'Cloud hands', m: 3, s: ['Raise your right hand to the height of your face, palm turned toward you. Your left hand rests low near your belly, palm down.', 'Turn your upper body slowly to the right. Let your eyes follow the top hand, like watching a cloud drift by.', 'As you turn back, let the hands swap places: left hand floats up, right hand drifts down.', 'Turn slowly to the left, eyes following the left hand.', 'Do 6 each way. Keep your shoulders relaxed and down.']},
-  {id: 'tc-mane', k: 'taichi', n: 'Part the horse\'s mane (seated)', m: 3, s: ['Start with the "hold the ball" hands, right hand on top.', 'Turn a little to the left. Let the left hand sweep up and out to the left at shoulder height, palm up, while the right hand presses down beside your right hip.', 'Bring the hands back together into a ball, left hand on top now.', 'Turn a little to the right and sweep the right hand up and out while the left hand presses down.', 'Do 6 each side, smooth and slow.']},
+  {id: 'tc-ball', k: 'taichi', n: 'Hold the ball and turn', m: 3, s: ['Hold your hands in front of your chest as if hugging a beach ball: right hand on top, left hand underneath.', 'Slowly turn your shoulders a little to the right, carrying the ball with you. Your hips stay facing forward.', 'Come back to the middle and switch hands: left on top, right underneath.', 'Turn slowly to the left.', 'Do 6 each side.']},
+  {id: 'tc-clouds', k: 'taichi', n: 'Cloud hands', m: 3, s: ['Raise your right hand to the height of your face, palm turned toward you. Your left hand rests low near your belly, palm down.', 'Turn your upper body slowly to the right. Let your eyes follow the top hand, like watching a cloud drift by.', 'As you turn back, let the hands swap places: left hand floats up, right hand drifts down.', 'Turn slowly to the left, following the left hand.', 'Do 6 each side.']},
+  {id: 'tc-mane', k: 'taichi', n: 'Part the horse\'s mane (seated)', m: 3, s: ['Start with the "hold the ball" hands, right hand on top.', 'Turn a little to the left. Let the left hand sweep up and out to the left at shoulder height, palm up, while the right hand presses down beside your right hip.', 'Bring the hands back together into a ball, left hand on top now.', 'Turn a little to the right and sweep the right hand up and out.', 'Do 6 each side.']},
   {id: 'tc-push', k: 'taichi', n: 'Push the waves', m: 2, s: ['Bring both hands up in front of your chest, palms facing forward, elbows bent and low.', 'Breathe out and push both hands slowly forward, as if pushing a gentle wave away. Do not lock your elbows.', 'Breathe in and draw the hands slowly back toward your chest, as if the wave is coming back.', 'Do it 8 times.']},
   {id: 'tc-crane', k: 'taichi', n: 'White crane opens its wings', m: 2, s: ['Sit tall. Cross your wrists loosely in front of your chest.', 'Breathe in and slowly open your arms: one hand floats up beside your head, the other floats down beside your hip.', 'Breathe out and bring the wrists back together in front of your chest.', 'Next time, switch which hand goes up.', 'Do 6 each side.']},
   {id: 'tc-close', k: 'taichi', n: 'Closing: gather and rest', m: 1, s: ['Open your arms wide out to the sides, palms up, as you breathe in.', 'Breathe out and bring your hands in toward your belly, palms facing you.', 'Rest your hands on your belly, one on top of the other.', 'Take 3 slow, easy breaths before you get up.']},
+  {id: 'y-mountain', k: 'yoga', n: 'Seated mountain: sit tall and breathe', m: 1, s: ['Sit near the front of the chair with your feet flat and hip-width apart.', 'Rest your hands on your thighs. Let your shoulders drop away from your ears.', 'Imagine a string gently lifting the top of your head toward the ceiling.', 'Take 5 slow breaths, sitting tall and still.']},
+  {id: 'y-catcow', k: 'yoga', n: 'Seated cat and cow', m: 2, s: ['Sit tall with your hands resting on your knees.', 'Breathe in: gently lift your chest and look up a little, letting your back curve in (cow).', 'Breathe out: round your back, drop your chin toward your chest and let your shoulders come forward (cat).', 'Move slowly with your breath. Do 6 rounds.']},
+  {id: 'y-sun', k: 'yoga', n: 'Chair sun salute', m: 3, s: ['Sit tall with your hands resting on your thighs.', 'Breathe in and sweep both arms out and up over your head, as far as is comfortable.', 'Breathe out and fold forward a little from the hips, letting your hands slide down your shins.', 'Breathe in and roll slowly back up to sitting, one bone at a time. Rest your hands on your thighs.', 'Do it 4 times, slowly.']},
+  {id: 'y-fold', k: 'yoga', n: 'Seated forward fold', m: 2, s: ['Sit near the front of the chair with your feet a little wider than your hips.', 'Breathe in and sit tall.', 'Breathe out and slowly fold forward from the hips, letting your hands slide down toward your ankles. Only go as far as feels easy.', 'Let your head hang heavy for 3 slow breaths, then roll slowly back up.', 'Skip this one if leaning forward makes you dizzy.']},
+  {id: 'y-warrior', k: 'yoga', n: 'Seated warrior arms', m: 2, s: ['Sit tall and turn your head to look over your right hand.', 'Breathe in and stretch both arms out to the sides at shoulder height, palms down.', 'Hold for 3 slow breaths, reaching gently through your fingertips.', 'Lower your arms, then do it again looking over your left hand.', 'Do 3 each side.']},
+  {id: 'y-eagle', k: 'yoga', n: 'Eagle arms (shoulder hug)', m: 1, s: ['Sit tall and give yourself a big hug: right arm over left, hands on the backs of your shoulders.', 'Breathe slowly and feel the stretch across the back of your shoulders.', 'Lift your elbows a little if that feels good.', 'After 3 breaths, let go and hug the other way, left arm on top.']},
+  {id: 'y-figure4', k: 'yoga', n: 'Seated hip stretch (figure 4)', m: 2, s: ['Sit near the front of the chair, both feet flat.', 'Lift your right ankle and rest it on your left knee, if you can. If not, just cross your ankles.', 'Sit tall and lean forward a little until you feel a gentle stretch in the right hip.', 'Hold for 3 slow breaths, then switch sides.']},
   {id: 'st-neck', k: 'stretch', n: 'Gentle neck turns', m: 1, s: ['Sit tall and look straight ahead.', 'Slowly turn your head to look over your right shoulder, only as far as is comfortable. Hold for 3 slow breaths.', 'Come back to the middle, then turn to the left and hold.', 'Do 3 each side. Never roll your head all the way back.']},
   {id: 'st-shoulders', k: 'stretch', n: 'Shoulder rolls', m: 1, s: ['Let your arms hang by your sides or rest on your lap.', 'Lift both shoulders up toward your ears, roll them back, then let them drop down.', 'Do 10 slow rolls backward, then 5 forward.']},
   {id: 'st-side', k: 'stretch', n: 'Side reach', m: 2, s: ['Sit tall with both feet flat on the floor.', 'Reach your right arm up and over your head toward the left, leaning gently. Hold the chair seat with your left hand if you need to.', 'Hold for 3 slow breaths, then come back up.', 'Switch sides. Do 3 each side.']},
@@ -2077,6 +2162,11 @@ const EX_LIB = [
   {id: 'sg-squeeze', k: 'strength', n: 'Pillow squeeze', m: 2, s: ['Put a pillow or folded towel between your knees.', 'Squeeze your knees together gently and hold for 5 seconds. Keep breathing.', 'Relax.', 'Do it 10 times.']},
   {id: 'sg-arms', k: 'strength', n: 'Arm raises', m: 2, s: ['Hold a small water bottle or a can in each hand, or nothing at all.', 'Start with your hands by your shoulders, elbows bent.', 'Breathe out and push both hands up toward the ceiling, as far as is comfortable.', 'Lower slowly. Do 8 times.']},
   {id: 'sg-sitstand', k: 'strength', n: 'Sit to stand (only if you can stand safely)', m: 2, s: ['Use a sturdy chair with arms that will not slide. Sit near the front, feet flat and a little behind your knees.', 'Lean forward a little and push down through your feet and the chair arms to stand up.', 'Stand tall for a moment, then reach back for the arms and sit down slowly.', 'Do 5 times. Rest between each one if you need to.']},
+  {id: 'c-march', k: 'cardio', n: 'Seated running', m: 2, s: ['Sit tall near the front of the chair and hold the sides if you need to.', 'Lift your knees one after the other a little faster than a march, as if jogging in place.', 'Pump your arms gently with your elbows bent.', 'Keep going for 30 seconds, rest, then do 30 seconds more.']},
+  {id: 'c-punch', k: 'cardio', n: 'Punches across the body', m: 2, s: ['Make loose fists and hold them in front of your chest.', 'Punch your right arm slowly across your body toward the left, turning your upper body a little.', 'Bring it back and punch with the left arm toward the right.', 'Keep a soft bend in the elbow; do not lock it. Do 10 each arm.']},
+  {id: 'c-circles', k: 'cardio', n: 'Arm circles', m: 1, s: ['Raise your arms out to the sides, about shoulder height (lower if that is more comfortable).', 'Make small, slow circles forward 10 times.', 'Then make circles backward 10 times.', 'Rest your arms whenever you need to.']},
+  {id: 'c-jacks', k: 'cardio', n: 'Seated jumping jacks', m: 2, s: ['Sit tall with your feet together and your hands by your sides.', 'Sweep both arms out and up over your head while you tap your feet out to the sides.', 'Bring your arms back down and your feet back together.', 'Go at an easy pace for 30 seconds. Rest and do it again.']},
+  {id: 'c-kicks', k: 'cardio', n: 'Seated kicks', m: 2, s: ['Sit tall and hold the sides of the chair.', 'Kick your right foot out in front of you, then put it down.', 'Kick with the left foot.', 'Keep a steady, easy rhythm for 30 seconds. Rest and do it again.']},
   {id: 'bl-heels', k: 'balance', n: 'Heel raises', m: 2, s: ['Stand behind a sturdy chair and hold the back of it with both hands.', 'Slowly rise up onto your toes.', 'Hold for 2 seconds, then lower your heels slowly.', 'Do 10 times. Keep holding the chair the whole time.']},
   {id: 'bl-side', k: 'balance', n: 'Side leg lift', m: 2, s: ['Stand behind a sturdy chair, holding the back of it.', 'Keep your body straight and lift your right leg a little out to the side.', 'Lower it slowly.', 'Do 8 each side.']},
   {id: 'bl-shift', k: 'balance', n: 'Weight shifts', m: 1, s: ['Stand behind a sturdy chair, holding the back of it, feet hip-width apart.', 'Slowly shift your weight onto your right foot, letting the left foot get lighter.', 'Shift back to the middle, then over to the left foot.', 'Do 10 slow shifts.']},
@@ -2086,33 +2176,202 @@ const EX_LIB = [
   {id: 'hf-taps', k: 'hands', n: 'Heel and toe taps', m: 1, s: ['Sit with both feet flat.', 'Lift both heels, keeping your toes down, then put them down.', 'Lift both sets of toes, keeping your heels down, then put them down.', 'Keep going for 20 taps.']},
   {id: 'hf-fists', k: 'hands', n: 'Open and close the hands', m: 1, s: ['Hold your hands out in front of you.', 'Make a gentle fist, then spread your fingers wide.', 'Do 10 times.']},
   {id: 'hf-fingers', k: 'hands', n: 'Finger-to-thumb touches', m: 1, s: ['Touch your thumb to each fingertip in turn: first finger, middle, ring, little.', 'Then go back the other way.', 'Do 5 times with each hand.']}];
-const EX_STARTER = ['tc-open', 'tc-clouds', 'sg-march', 'hf-ankles', 'br-slow'];
-let exKind = 'taichi';
+// Which drawing goes with which move: [view, poses]. Poses for moves Eric's own Health Monitor already had are copied from it.
+const EXF_REST = {armL: 15, armR: 15, elbowL: 50, elbowR: 50}, EXF_KNEES = {armL: 8, armR: 8, elbowL: 30, elbowR: 30};
+const EXF_MOVES = {
+  'tc-open': ['side', [{arm: 20, elbow: 60}, {arm: 90, elbow: 10}]],
+  'tc-ball': ['front', [{turn: -0.5, armL: 45, armR: 45, elbowL: 127, elbowR: 127}, {turn: 0.5, armL: 45, armR: 45, elbowL: 127, elbowR: 127}]],
+  'tc-clouds': ['front', [{turn: -0.6, armL: 100, elbowL: 125, armR: -20, elbowR: 60}, {turn: 0.6, armL: -20, elbowL: 60, armR: 100, elbowR: 125}]],
+  'tc-mane': ['front', [{turn: -0.3, armL: 90, elbowL: 20, armR: 20, elbowR: 30}, {turn: 0.3, armR: 90, elbowR: 20, armL: 20, elbowL: 30}]],
+  'tc-push': ['side', [{arm: 20, elbow: 130}, {arm: 88, elbow: 8, lean: 4}]],
+  'tc-crane': ['front', [{armL: -30, armR: -30, elbowL: 90, elbowR: 90}, {armL: 150, elbowL: 30, armR: 20, elbowR: 20}, {armL: -30, armR: -30, elbowL: 90, elbowR: 90}, {armR: 150, elbowR: 30, armL: 20, elbowL: 20}]],
+  'tc-close': ['front', [{armL: 85, armR: 85, elbowL: 10, elbowR: 10}, {armL: 25, armR: 25, elbowL: 110, elbowR: 110}]],
+  'y-mountain': ['side', [{arm: 30, elbow: 40}, {arm: 30, elbow: 40, lean: -3, shrug: -2}]],
+  'y-catcow': ['side', [{arm: 45, elbow: 15, lean: -8}, {arm: 50, elbow: 15, lean: 16, shrug: 4}]],
+  'y-sun': ['side', [{arm: 30, elbow: 40}, {arm: 175, elbow: 5, lean: -4}, {arm: 10, elbow: 10, lean: 35}, {arm: 30, elbow: 40}]],
+  'y-fold': ['side', [{arm: 30, elbow: 40}, {arm: 8, elbow: 5, lean: 42}, {arm: 8, elbow: 5, lean: 42}]],
+  'y-warrior': ['front', [{...EXF_REST}, {armL: 90, armR: 90, elbowL: 0, elbowR: 0, look: 1}, {armL: 90, armR: 90, elbowL: 0, elbowR: 0, look: 1}, {...EXF_REST}, {armL: 90, armR: 90, elbowL: 0, elbowR: 0, look: -1}, {armL: 90, armR: 90, elbowL: 0, elbowR: 0, look: -1}]],
+  'y-eagle': ['front', [{...EXF_REST}, {armL: -55, armR: -55, elbowL: 95, elbowR: 95}, {armL: -35, armR: -35, elbowL: 110, elbowR: 110}]],
+  'y-figure4': ['side', [{arm: 30, elbow: 40}, {thigh: 22, shin: 55, arm: 40, elbow: 30}, {thigh: 22, shin: 55, arm: 40, elbow: 30, lean: 14}]],
+  'st-neck': ['front', [{...EXF_REST, look: -1}, {...EXF_REST, look: -1}, {...EXF_REST}, {...EXF_REST, look: 1}, {...EXF_REST, look: 1}, {...EXF_REST}]],
+  'st-shoulders': ['side', [{arm: 0, elbow: 10, shrug: 0}, {arm: 0, elbow: 10, shrug: 7}, {arm: -8, elbow: 10, shrug: 3}]],
+  'st-side': ['front', [{lean: 0, armL: 15, armR: 15, elbowL: 40, elbowR: 40}, {lean: -18, armR: 160, elbowR: 25, armL: 10, elbowL: 40}, {lean: 0, armL: 15, armR: 15, elbowL: 40, elbowR: 40}, {lean: 18, armL: 160, elbowL: 25, armR: 10, elbowR: 40}]],
+  'st-twist': ['front', [{...EXF_KNEES, turn: -0.7}, {...EXF_KNEES}, {...EXF_KNEES, turn: 0.7}, {...EXF_KNEES}]],
+  'st-leg': ['side', [{shin: 70, foot: -25, arm: 20, elbow: 60}, {shin: 70, foot: -25, lean: 18, arm: 45, elbow: 40}]],
+  'sg-march': ['side', [{thigh: 0, shin: 0, arm: 10, elbow: 80}, {thigh: 25, shin: 0, arm: 45, elbow: 80}]],
+  'sg-knee': ['side', [{shin: 0}, {shin: 80}, {shin: 80}]],
+  'sg-squeeze': ['front', [{...EXF_REST, knees: 0.15}, {...EXF_REST, knees: 1}, {...EXF_REST, knees: 1}]],
+  'sg-arms': ['front', [{armL: 20, armR: 20, elbowL: 150, elbowR: 150}, {armL: 172, armR: 172, elbowL: 5, elbowR: 5}]],
+  'sg-sitstand': ['side', [{arm: 10, elbow: 30}, {arm: 10, elbow: 30, lean: 28}, {up: 1, arm: 5, elbow: 10}, {up: 1, arm: 5, elbow: 10}, {arm: 10, elbow: 30, lean: 28}]],
+  'c-march': ['side', [{thigh: 22, arm: 60, elbow: 80}, {thigh: 0, arm: -15, elbow: 80}]],
+  'c-punch': ['front', [{armL: 30, elbowL: 120, armR: -75, elbowR: 5, turn: -0.3}, {armL: -75, elbowL: 5, armR: 30, elbowR: 120, turn: 0.3}]],
+  'c-circles': ['front', [{armL: 80, armR: 80, elbowL: 10, elbowR: 10}, {armL: 95, armR: 95, elbowL: 20, elbowR: 20}, {armL: 85, armR: 85, elbowL: 0, elbowR: 0}]],
+  'c-jacks': ['front', [{armL: 10, armR: 10, elbowL: 10, elbowR: 10}, {armL: 160, armR: 160, elbowL: 10, elbowR: 10}]],
+  'c-kicks': ['side', [{shin: 0}, {shin: 75}]],
+  'bl-heels': ['stand', [{rise: 0}, {rise: 1}, {rise: 1}]],
+  'bl-side': ['stand', [{legOut: 0}, {legOut: 1}, {legOut: 1}]],
+  'bl-shift': ['stand', [{shift: -1}, {shift: 1}]],
+  'br-slow': ['side', [{arm: 20, elbow: 70}, {arm: 22, elbow: 70, lean: -2, shrug: 2}]],
+  'br-belly': ['side', [{arm: 15, elbow: 100}, {arm: 15, elbow: 100, lean: -3, shrug: 1}]],
+  'hf-ankles': ['side', [{shin: 40, foot: -20}, {shin: 40, foot: 20}]],
+  'hf-taps': ['side', [{foot: 0}, {foot: 30}, {foot: 0}, {foot: -22}]],
+  'hf-fists': ['hands', [{open: 1}, {open: 0}, {open: 0}]],
+  'hf-fingers': ['hands', [{touch: 1, open: 0.8}, {touch: 2, open: 0.8}, {touch: 3, open: 0.8}, {touch: 4, open: 0.8}]]};
+const EXF_BY = {}; EX_LIB.forEach(e => { const d = EXF_MOVES[e.id]; if (d) EXF_BY[e.id] = {view: d[0], poses: d[1], kind: e.k, label: e.n.replace(/[<>&"]/g, '')}; });
+let exBigFrom = null;
+// A move by id: built in, or one of this person's own (written by them or added from the free library).
+function exMove(id){ const b = EX_LIB.find(e => e.id === id); if (b) return b; const o = (S.profile.exOwn || {})[id]; return o && typeof o === 'object' ? {id, k: o.k === 'library' ? 'library' : 'own', n: String(o.n || 'My move'), m: Math.max(1, Math.min(60, +o.m || 2)), s: Array.isArray(o.s) ? o.s.map(String) : [], c: o.c || '', q: o.q || '', l: o.l || ''} : null; }
 function exSay(e){ return e.n + '. ' + e.s.join(' '); }
-function exSteps(e){ return `<ol class="small">${e.s.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`; }
-function exRoutine(){ return (S.profile.routine || []).filter(id => EX_LIB.some(e => e.id === id)); }
-function exSetRoutine(r){ S.profile.routine = r; touch(S.profile); save(); renderHealth(); }
-function renderExercises(){ const mine = exRoutine(), kind = k => EX_KINDS.find(x => x[0] === k) || ['', '', ''];
-  $('chairList').innerHTML = mine.length ? `<ol class="exmine">${mine.map((id, i) => { const e = EX_LIB.find(x => x.id === id), [, ic, kl] = kind(e.k);
-    return `<li><details><summary><b>${esc(e.n)}</b> <span class="small muted">${ic} ${esc(kl)} · about ${e.m} min</span></summary>${exSteps(e)}</details>
-      <span class="row"><button type="button" data-exsay="${e.id}" aria-label="Read the steps for ${esc(e.n)} out loud">🔊 Read it</button><button type="button" data-exup="${i}" ${i ? '' : 'disabled'} aria-label="Move ${esc(e.n)} up">↑</button><button type="button" data-exdown="${i}" ${i < mine.length - 1 ? '' : 'disabled'} aria-label="Move ${esc(e.n)} down">↓</button><button type="button" class="danger" data-exout="${e.id}" aria-label="Take ${esc(e.n)} out of my workout">✕ Take out</button></span></li>`; }).join('')}</ol>
-      <p class="small">About <b>${mine.reduce((s, id) => s + EX_LIB.find(x => x.id === id).m, 0)} minutes</b> in all.</p>`
-    : `<p class="empty">Nothing in your workout yet. Open <b>💡 Exercise ideas</b> below and add the ones you like, or <button type="button" class="link" id="exStarter">add a gentle starter set of 5</button>.</p>`;
-  $('chairDone').disabled = !mine.length || $('chairDone').dataset.today === '1';
-  $('exKinds').innerHTML = EX_KINDS.map(([k, ic, l]) => `<button type="button" data-exkind="${k}" aria-pressed="${exKind === k}">${ic} ${esc(l)}</button>`).join('');
-  $('exLib').innerHTML = (exKind === 'balance' ? '<p class="small plannote" role="note">These are done standing. Always hold the back of a sturdy chair that will not slide, and skip them if standing is not safe for you.</p>' : '') +
-    EX_LIB.filter(e => e.k === exKind).map(e => { const has = mine.includes(e.id);
-    return `<div class="exidea"><details><summary><b>${esc(e.n)}</b> <span class="small muted">about ${e.m} min</span></summary>${exSteps(e)}</details>
-      <span class="row"><button type="button" data-exsay="${e.id}" aria-label="Read the steps for ${esc(e.n)} out loud">🔊 Read it</button>${has ? `<button type="button" data-exout="${e.id}" aria-label="Take ${esc(e.n)} out of my workout">✓ In my workout · take out</button>` : `<button type="button" class="primary" data-exin="${e.id}" aria-label="Add ${esc(e.n)} to my workout">+ Add to my workout</button>`}</span></div>`; }).join(''); }
-document.addEventListener('click', ev => { const b = ev.target.closest('[data-exsay],[data-exin],[data-exout],[data-exup],[data-exdown],[data-exkind],#exStarter'); if (!b) return;
-  const d = b.dataset, mine = exRoutine();
-  if (d.exsay) { const e = EX_LIB.find(x => x.id === d.exsay); if (!speak(exSay(e))) flashMsg('chairMsg', 'This browser cannot read out loud.', true); return; }
-  if (d.exkind) { exKind = d.exkind; renderExercises(); $('exKinds').querySelector(`[data-exkind="${exKind}"]`).focus(); return; }
-  if (b.id === 'exStarter') { exSetRoutine(EX_STARTER.slice()); flashMsg('chairMsg', '✔ Added 5 gentle exercises. Take out any you do not want.'); return; }
-  const refocus = id => { const f = $('exLib').querySelector(`[data-exin="${id}"],[data-exout="${id}"]`) || $('chairDone'); f.focus(); };
-  if (d.exin) { exSetRoutine([...mine, d.exin]); flashMsg('chairMsg', '✔ Added to your workout'); refocus(d.exin); return; }
-  if (d.exout) { exSetRoutine(mine.filter(x => x !== d.exout)); flashMsg('chairMsg', 'Taken out of your workout'); refocus(d.exout); return; }
-  const i = +(d.exup ?? d.exdown), j = d.exup !== undefined ? i - 1 : i + 1; if (j < 0 || j >= mine.length) return; [mine[i], mine[j]] = [mine[j], mine[i]]; exSetRoutine(mine); });
+function exSteps(e){ return e.s.length ? `<ol class="small">${e.s.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : '<p class="small muted">No written steps.</p>'; }
+const exVidUrl = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+const exVid = e => `<a class="btn" href="${esc(exVidUrl(e.n + ' ' + (e.k === 'library' ? 'exercise' : 'seated chair exercise')))}" target="_blank" rel="noopener noreferrer" aria-label="Find videos of ${esc(e.n)} (opens YouTube)">🎬 Videos</a>`;
+// The small picture on the right of a row (built-in moves). Tap = big picture; tap the big one again = small.
+const exThumb = e => EXF_BY[e.id] ? `<button type="button" class="exthumb" data-exbig="${e.id}" aria-label="Show a bigger picture of ${esc(e.n)}">${exfSVG(e.id, 76)}<span>🔍 Bigger</span></button>` : '';
+function exBig(id, from){ const e = exMove(id); if (!e || !EXF_BY[id]) return; exBigFrom = from || null;
+  $('exBigIn').innerHTML = `<p style="margin:0 0 .4rem"><b>${esc(e.n)}</b></p><button type="button" class="exthumb exthumb-big" data-exsmall aria-label="Make the picture small again">${exfSVG(id, 420)}<span>Tap the picture to make it small again</span></button>${exSteps(e)}
+    <div class="row"><button type="button" data-exsay="${e.id}">🔊 Read it</button><button type="button" data-expause>${EXF.paused ? '▶ Play' : '⏸ Pause'}</button>${exVid(e)}<button type="button" class="primary" data-exsmall>Close</button></div>`;
+  $('exBig').classList.remove('hidden'); exfWire($('exBigIn')); $('exBigIn').querySelector('button.primary').focus(); }
+function exSmall(){ $('exBig').classList.add('hidden'); $('exBigIn').innerHTML = ''; if (exBigFrom && exBigFrom.isConnected) exBigFrom.focus(); exBigFrom = null; }
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('exBig').classList.contains('hidden')) exSmall(); });
+// The free online library (Free Exercise DB, public domain text; its photos are not used because their rights are unclear).
+// Loaded only when someone opens it, kept in memory, every try gives up after 20 seconds.
+const EXDB_URLS = ['https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@v1.1.0/dist/exercises.json', 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/v1.1.0/dist/exercises.json'];
+let EXDB = null, exdbWait = null, exdbErr = '', exdbQ = {t: '', c: '', q: '', easy: true, n: 25};
+function exdbLoad(){ if (EXDB) return Promise.resolve(EXDB); if (exdbWait) return exdbWait;
+  const get = u => { const c = 'AbortController' in window ? new AbortController() : null, t = setTimeout(() => c && c.abort(), 20000);
+    return fetch(u, c ? {signal: c.signal} : {}).then(r => { if (!r.ok) throw new Error('answered ' + r.status); return r.json(); }).finally(() => clearTimeout(t)); };
+  exdbErr = ''; exdbWait = get(EXDB_URLS[0]).catch(() => get(EXDB_URLS[1])).then(d => { if (!Array.isArray(d)) throw new Error('not a list');
+    EXDB = d.filter(x => x && x.id && x.name).map(x => ({id: 'lib:' + String(x.id).slice(0, 80), n: String(x.name).slice(0, 80), s: (Array.isArray(x.instructions) ? x.instructions : []).map(String).slice(0, 24), c: String(x.category || ''), q: String(x.equipment || 'none'), l: String(x.level || '')}));
+    return EXDB; }).catch(err => { exdbErr = navigator.onLine === false ? 'No internet right now. The library needs the internet the first time you open it.' : 'The free library did not answer (' + (err.name === 'AbortError' ? 'it took too long' : err.message) + '). Try again in a little while.'; throw err; })
+    .finally(() => { exdbWait = null; });
+  return exdbWait; }
+function exdbList(){ const {t, c, q, easy} = exdbQ, words = t.toLowerCase().split(/\s+/).filter(Boolean);
+  return (EXDB || []).filter(x => (!c || x.c === c) && (!q || x.q === q) && (!easy || x.l === 'beginner') && words.every(w => x.n.toLowerCase().includes(w))); }
+// Programs (Eric 2026-12-17): Chair Tai Chi is the free standard everyone gets. Its box holds the Tai Chi moves and, as
+// drop-downs inside it, the other kinds (Stretch, Strength, Seated cardio, Balance, Breathing and calm, Hands and feet).
+// Chair yoga is a program of its own. Workouts people build are their own boxes next to them, and can mix any kinds:
+// every move carries its kind as a tag.
+const EX_PROGRAMS = [{id: 'p-taichi', kind: 'taichi', icon: '☯', name: 'Chair Tai Chi', more: ['stretch', 'strength', 'cardio', 'balance', 'breathe', 'hands']}, {id: 'p-yoga', kind: 'yoga', icon: '🪷', name: 'Chair yoga', more: []}];
+// My workouts: the ones the person built (or their older "My chair workout"), each its own box.
+function exWs(){ const p = S.profile; if (Array.isArray(p.workouts)) return p.workouts.filter(w => w && w.id && Array.isArray(w.ids));
+  return Array.isArray(p.routine) && p.routine.length ? [{id: 'w-mine', name: 'My chair workout', ids: p.routine.slice()}] : []; }
+function exIds(w){ return w ? w.ids.filter(id => exMove(id)) : []; }
+function exRoutine(){ return exIds(exWs()[0]); }
+function exSaveWs(ws){ const p = S.profile; p.workouts = ws.map(w => ({id: w.id, name: String(w.name).slice(0, 60), ids: w.ids.slice(0, 60)}));
+  const used = new Set(p.workouts.flatMap(w => w.ids)); if (p.exOwn) Object.keys(p.exOwn).forEach(k => { if (p.exOwn[k].k === 'library' && !used.has(k)) delete p.exOwn[k]; });
+  p.routine = exIds(p.workouts[0]); touch(p); save(); renderHealth(); }
+function exSetIds(wid, ids){ exSaveWs(exWs().map(w => ({...w, ids: w.id === wid ? ids : w.ids.slice()}))); }
+const exMin = ids => ids.reduce((s, id) => s + exMove(id).m, 0);
+const exKindOf = k => EX_KINDS.concat(EX_MORE_KINDS).find(x => x[0] === k) || ['', '🔎', k === 'library' ? 'Free library' : ''];
+const exTag = e => { const [, ic, l] = exKindOf(e.k); return `<span class="extag">${ic} ${esc(e.k === 'own' ? 'My own' : l)}</span>`; };
+// What is open stays open when the screen redraws. Chair Tai Chi starts open.
+const exOpen = new Set(['p:p-taichi']); let exFly = '', exNaming = '';
+const exIsOpen = k => exOpen.has(k) ? ' open' : '';
+const exDoneToday = id => { const td = today(); return S.exercise.some(x => x.chair && x.wid === id && dstr(new Date(x.when)) === td); };
+// "+ Add to my workout": no workout yet = start one with this move; one workout = straight in; more = a fly-out to pick.
+function exAddBtn(e){ const ws = exWs(), inWs = ws.filter(w => w.ids.includes(e.id)), id = esc(e.id);
+  if (!ws.length) return `<button type="button" class="primary" data-exstart="${id}" aria-label="Start my own workout with ${esc(e.n)}">+ Add to my workout</button>`;
+  if (ws.length === 1) return inWs.length ? `<button type="button" data-exout="${id}" data-exw="${esc(ws[0].id)}">✓ In "${esc(ws[0].name)}" · take out</button>` : `<button type="button" class="primary" data-exto="${esc(ws[0].id)}" data-exid="${id}" aria-label="Add ${esc(e.n)} to ${esc(ws[0].name)}">+ Add to my workout</button>`;
+  return `<button type="button" class="primary" data-exfly="${id}" aria-expanded="${exFly === e.id}" aria-label="Add ${esc(e.n)} to a workout">+ Add to a workout ▾</button>${inWs.length ? `<span class="small muted">✓ In ${inWs.map(w => '"' + esc(w.name) + '"').join(', ')}</span>` : ''}`; }
+function exFlyOut(e){ if (exFly !== e.id) return ''; const ws = exWs();
+  return `<div class="exfly" role="group" aria-label="Pick a workout for ${esc(e.n)}">${ws.map(w => w.ids.includes(e.id) ? `<button type="button" data-exout="${esc(e.id)}" data-exw="${esc(w.id)}">✓ ${esc(w.name)} · take out</button>` : `<button type="button" data-exto="${esc(w.id)}" data-exid="${esc(e.id)}">+ ${esc(w.name)}</button>`).join('')}</div>`; }
+// One move as a row: name (tap for the steps), its kind as a tag, buttons, and its small picture on the right.
+function exRow(e, tools, tag){ return `<div class="exrow"><div class="exmain"><details><summary><b>${esc(e.n)}</b> <span class="small muted">${e.k === 'library' ? esc([e.c, e.q, e.l].filter(Boolean).join(' · ')) || 'free library' : 'about ' + e.m + ' min'}</span>${tag ? ' ' + exTag(e) : ''}</summary>${exSteps(e)}</details>
+  <span class="row"><button type="button" data-exsay="${esc(e.id)}" aria-label="Read the steps for ${esc(e.n)} out loud">🔊 Read it</button>${tools}${EXF_BY[e.id] ? '' : exVid(e)}</span>${exFlyOut(e)}</div>${exThumb(e)}</div>`; }
+const exList = (ids, tag) => ids.map(id => { const e = exMove(id); return exRow(e, exAddBtn(e), tag); }).join('');
+function exProgramBox(p){ const key = 'p:' + p.id, main = EX_LIB.filter(e => e.k === p.kind).map(e => e.id), done = exDoneToday(p.id);
+  return `<details class="exbox" data-exbox="${key}"${exIsOpen(key)}><summary><span class="exbox-h"><b>${p.icon} ${esc(p.name)}</b><span class="small muted">${main.length} moves · about ${exMin(main)} min${p.more.length ? ' · and ' + p.more.length + ' more kinds inside' : ''}${done ? ' · ✓ done today' : ''}</span></span></summary>
+    ${exList(main, false)}
+    <div class="row"><button type="button" class="ok" data-exdone="${p.id}" ${done ? 'disabled' : ''}>${done ? '✓ Done today. Great job!' : '✓ I did ' + esc(p.name) + ' today'}</button><a class="btn" href="${esc(exVidUrl(p.name + ' for beginners'))}" target="_blank" rel="noopener noreferrer">🎬 Videos</a></div>
+    ${p.more.map(k => { const [, ic, l] = exKindOf(k), sk = 'k:' + k, list = EX_LIB.filter(e => e.k === k);
+      return `<details class="exsub" data-exbox="${sk}"${exIsOpen(sk)}><summary><b>${ic} ${esc(l)}</b> <span class="small muted">${list.length} moves</span></summary>${exOpen.has(sk) ? (k === 'balance' ? '<p class="small plannote" role="note">These are done standing. Always hold the back of a sturdy chair that will not slide, and skip them if standing is not safe for you.</p>' : '') + exList(list.map(e => e.id), false) : ''}</details>`; }).join('')}</details>`; }
+function exWorkoutBox(w){ const ids = exIds(w), key = 'w:' + w.id, wid = esc(w.id), done = exDoneToday(w.id) || (w.id === 'w-mine' && S.exercise.some(x => x.chair && !x.wid && dstr(new Date(x.when)) === today()));
+  return `<details class="exbox" data-exbox="${esc(key)}"${exIsOpen(key)}><summary><span class="exbox-h"><b>🏃 ${esc(w.name)}</b><span class="small muted">${ids.length} move${ids.length === 1 ? '' : 's'} · about ${exMin(ids)} min${done ? ' · ✓ done today' : ''}</span></span></summary>
+    ${ids.length ? `<ol class="exmine">${ids.map((id, j) => { const e = exMove(id);
+      return `<li>${exRow(e, `<button type="button" data-exup="${j}" data-exw="${wid}" ${j ? '' : 'disabled'} aria-label="Move ${esc(e.n)} up">↑</button><button type="button" data-exdown="${j}" data-exw="${wid}" ${j < ids.length - 1 ? '' : 'disabled'} aria-label="Move ${esc(e.n)} down">↓</button><button type="button" class="danger" data-exout="${esc(e.id)}" data-exw="${wid}" aria-label="Take ${esc(e.n)} out of ${esc(w.name)}">✕ Take out</button>`, true)}</li>`; }).join('')}</ol>`
+      : `<p class="empty">Nothing in "${esc(w.name)}" yet. Open Chair Tai Chi, Chair yoga or any kind inside them and tap <b>+ Add</b> on the moves you like. You can mix kinds.</p>`}
+    <div class="row"><button type="button" class="ok" data-exdone="${wid}" ${!ids.length || done ? 'disabled' : ''}>${done ? '✓ Done today. Great job!' : '✓ I did it today'}</button></div>
+    ${exNaming === w.id ? exNameForm(w.name) : `<div class="row"><button type="button" data-exwren="${wid}">✏️ Rename</button><button type="button" class="danger" data-exwdel="${wid}">🗑 Delete</button><a class="btn" href="${esc(exVidUrl(w.name + ' chair workout'))}" target="_blank" rel="noopener noreferrer">🎬 Videos</a></div>`}</details>`; }
+const exNameForm = v => `<div class="row exname"><input type="text" id="exWName" maxlength="60" value="${esc(v)}" placeholder="Name it, e.g. Morning stretch" aria-label="Workout name" style="flex:1;min-width:9rem"><button type="button" class="primary" data-exwsave>Save</button><button type="button" data-exwcancel>Cancel</button></div>`;
+function renderExLibrary(){ const opts = (key, label) => { const vals = [...new Set((EXDB || []).map(x => x[key]))].filter(Boolean).sort(); return `<option value="">${label}</option>` + vals.map(v => `<option${exdbQ[key] === v ? ' selected' : ''}>${esc(v)}</option>`).join(''); };
+  if (!EXDB) { if (!exdbWait && !exdbErr) exdbLoad().then(renderExercises, renderExercises);
+    return `<p class="small muted" role="status">${exdbWait ? 'Loading the free exercise library…' : esc(exdbErr)}</p>${exdbErr && !exdbWait ? '<button type="button" id="exdbRetry">Try again</button>' : ''}`; }
+  const all = exdbList(), shown = all.slice(0, exdbQ.n);
+  return `<p class="small plannote" role="note">From the free, public <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener noreferrer">Free Exercise DB</a> (${EXDB.length} exercises, written words only). Many are gym exercises: only add ones that are safe for you, and ask your doctor or physical therapist if you're not sure. They have no pictures: tap 🎬 Videos to see one done.</p>
+    <div class="row exdbq"><input type="search" id="exdbT" placeholder="Search, e.g. stretch, band, shoulder" value="${esc(exdbQ.t)}" aria-label="Search the free exercise library"><select id="exdbC" aria-label="Kind">${opts('c', 'Any kind')}</select><select id="exdbQ" aria-label="Equipment">${opts('q', 'Any equipment')}</select>
+    <label class="small"><input type="checkbox" id="exdbE" ${exdbQ.easy ? 'checked' : ''}> Beginner only</label></div>
+    <p class="small muted" role="status">${all.length ? `Showing ${shown.length} of ${all.length}.` : 'Nothing matches. Try fewer words or Any kind.'}</p>
+    ${shown.map(x => exRow(x, exAddBtn(x), false)).join('')}${all.length > shown.length ? '<button type="button" id="exdbMore">Show 25 more</button>' : ''}`; }
+function renderExOwn(){ const own = Object.keys(S.profile.exOwn || {}).map(exMove).filter(e => e && e.k === 'own');
+  return `<p class="small muted">Write down any move you like, for example one your physical therapist gave you. Then add it to any workout.</p>
+    <div class="stack exownform"><input type="text" id="exOwnN" maxlength="80" placeholder="Name of the move, e.g. Wall push-ups" aria-label="Name of the move">
+    <textarea id="exOwnS" rows="3" maxlength="1500" placeholder="The steps, one per line (you can leave this empty)" aria-label="The steps, one per line"></textarea>
+    <div class="row"><label class="small">About <input type="number" id="exOwnM" min="1" max="60" value="2" style="width:4.5rem" inputmode="numeric"> min</label><button type="button" class="primary" id="exOwnAdd">Save my move</button></div></div>
+    ${own.length ? own.map(e => exRow(e, exAddBtn(e) + `<button type="button" class="danger" data-exownx="${esc(e.id)}" aria-label="Delete ${esc(e.n)}">🗑 Delete</button>`, false)).join('') : '<p class="empty">No moves of your own yet.</p>'}`; }
+// The list is the person's to control (Eric 2026-12-17): show or hide any box, put them in their own order. The free
+// programs are never deleted, only hidden, and "Bring back the defaults" shows them all again. Saved in S.profile.exLayout.
+let exArrange = false;
+function exOrder(){ const L = S.profile.exLayout || {}, all = EX_PROGRAMS.map(p => p.id).concat(exWs().map(w => w.id)), order = (Array.isArray(L.order) ? L.order : []).filter(id => all.includes(id));
+  return {order: order.concat(all.filter(id => !order.includes(id))), hidden: (Array.isArray(L.hidden) ? L.hidden : []).filter(id => all.includes(id))}; }
+function exSaveLayout(L){ S.profile.exLayout = {order: L.order.slice(0, 100), hidden: L.hidden.slice(0, 100)}; touch(S.profile); save(); renderExercises(); }
+function exArrangePanel(L){ const ws = exWs(), nameOf = id => { const p = EX_PROGRAMS.find(x => x.id === id); return p ? p.icon + ' ' + p.name : '🏃 ' + (ws.find(w => w.id === id) || {}).name; };
+  return `<div class="exarrange"><p class="small" style="margin:0 0 .3rem"><b>My list</b>: tick what to show, use ↑ ↓ to change the order.</p>${L.order.map((id, i) => `<div class="row exarr-row"><label style="flex:1"><input type="checkbox" data-exshow="${esc(id)}" ${L.hidden.includes(id) ? '' : 'checked'}> ${esc(nameOf(id))}</label><button type="button" data-exlup="${i}" ${i ? '' : 'disabled'} aria-label="Move ${esc(nameOf(id))} up">↑</button><button type="button" data-exldown="${i}" ${i < L.order.length - 1 ? '' : 'disabled'} aria-label="Move ${esc(nameOf(id))} down">↓</button></div>`).join('')}
+    <div class="row"><button type="button" data-exldefault>Bring back the defaults</button><button type="button" class="primary" data-exarrange>Done</button></div></div>`; }
+function renderExercises(){ const ws = exWs(), L = exOrder(), box = id => { const p = EX_PROGRAMS.find(x => x.id === id); return p ? exProgramBox(p) : exWorkoutBox(ws.find(w => w.id === id)); };
+  const shown = L.order.filter(id => !L.hidden.includes(id));
+  $('exWs').innerHTML = `<div class="exboxes-bar">${exArrange ? exArrangePanel(L) : `<button type="button" data-exarrange>⚙ Arrange my list</button>${L.hidden.length ? `<span class="small muted">${L.hidden.length} hidden</span>` : ''}`}</div>` + shown.map(box).join('') +
+    `<div class="exbox exbox-new">${exNaming === 'new' ? '<p class="small" style="margin:0 0 .3rem"><b>Name your new workout</b></p>' + exNameForm('') : `<button type="button" data-exwnew><b>＋ Build my own workout</b><br><span class="small muted">Name it, then add moves of any kind, in your order</span></button>`}</div>`;
+  $('exKinds').innerHTML = EX_MORE_KINDS.map(([k, ic, l]) => { const key = 'k:' + k, open = exOpen.has(key), n = k === 'online' ? 'Hundreds more, needs the internet' : 'Write your own';
+    return `<details class="exbox" data-exbox="${key}"${open ? ' open' : ''}><summary><span class="exbox-h"><b>${ic} ${esc(l)}</b><span class="small muted">${n}</span></span></summary>${open ? (k === 'online' ? renderExLibrary() : renderExOwn()) : ''}</details>`; }).join('');
+  exfWire($('exWrap')); }
+function exSaveName(){ const nm = ($('exWName').value || '').trim(); if (!nm) { $('exWName').focus(); flashMsg('chairMsg', 'Type a name first.', true); return; }
+  const ws = exWs().map(x => ({...x, ids: x.ids.slice()})); if (exNaming === 'new') { const id = 'w-' + uid(); ws.push({id, name: nm, ids: exNamingFirst ? [exNamingFirst] : []}); exOpen.add('w:' + id); exNaming = ''; exNamingFirst = ''; exSaveWs(ws); flashMsg('chairMsg', '✔ Made "' + nm + '". Now tap + Add on the moves you like.'); }
+  else { const w = ws.find(x => x.id === exNaming); if (w) w.name = nm; exNaming = ''; exSaveWs(ws); flashMsg('chairMsg', '✔ Renamed'); } }
+let exNamingFirst = '';
+// Opening or closing a box is remembered (and a closed box draws nothing inside, so the screen stays light).
+document.addEventListener('toggle', ev => { const d = ev.target; if (!d.dataset || !d.dataset.exbox) return; const k = d.dataset.exbox;
+  if (d.open === exOpen.has(k)) return; d.open ? exOpen.add(k) : exOpen.delete(k); if (k.startsWith('k:')) renderExercises(); }, true);
+document.addEventListener('click', ev => { if (ev.target.id === 'exBig') { exSmall(); return; }
+  const b = ev.target.closest('[data-exsay],[data-exto],[data-exout],[data-exup],[data-exdown],[data-exbig],[data-exsmall],[data-expause],[data-exfly],[data-exwnew],[data-exwren],[data-exwdel],[data-exwsave],[data-exwcancel],[data-exdone],[data-exstart],[data-exarrange],[data-exlup],[data-exldown],[data-exldefault],[data-exownx],#exdbMore,#exdbRetry,#exOwnAdd'); if (!b) return;
+  const d = b.dataset, ws = exWs(), W = id => ws.find(w => w.id === id);
+  if (d.exbig) { exBig(d.exbig, b); return; }
+  if (d.exsmall !== undefined) { exSmall(); return; }
+  if (d.expause !== undefined) { exfPause(!EXF.paused); b.textContent = EXF.paused ? '▶ Play' : '⏸ Pause'; return; }
+  if (d.exsay) { const e = exMove(d.exsay) || (EXDB || []).find(x => x.id === d.exsay); if (e && !speak(exSay(e))) flashMsg('chairMsg', 'This browser cannot read out loud.', true); return; }
+  if (d.exarrange !== undefined) { exArrange = !exArrange; renderExercises(); const f = $('exWs').querySelector(exArrange ? '.exarrange input' : '[data-exarrange]'); if (f) f.focus(); return; }
+  if (d.exldefault !== undefined) { exSaveLayout({order: [], hidden: []}); flashMsg('chairMsg', '✔ Everything is showing again, in the first order'); return; }
+  if (d.exlup !== undefined || d.exldown !== undefined) { const L = exOrder(), i = +(d.exlup ?? d.exldown), j = d.exlup !== undefined ? i - 1 : i + 1; if (j < 0 || j >= L.order.length) return; [L.order[i], L.order[j]] = [L.order[j], L.order[i]]; exSaveLayout(L); const f = $('exWs').querySelector(`[data-exl${d.exlup !== undefined ? 'up' : 'down'}="${j}"]`); if (f && !f.disabled) f.focus(); return; }
+  if (d.exfly) { exFly = exFly === d.exfly ? '' : d.exfly; renderExercises(); return; }
+  if (d.exwnew !== undefined) { exNaming = 'new'; renderExercises(); $('exWName').focus(); return; }
+  if (d.exwren) { exNaming = d.exwren; renderExercises(); $('exWName').focus(); return; }
+  if (d.exwsave !== undefined) { exSaveName(); return; }
+  if (d.exwcancel !== undefined) { exNaming = ''; exNamingFirst = ''; renderExercises(); return; }
+  if (d.exwdel) { if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Delete? Tap again'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '🗑 Delete'; } }, 3000); return; }
+    exSaveWs(ws.filter(w => w.id !== d.exwdel)); flashMsg('chairMsg', 'Workout deleted'); return; }
+  if (d.exdone) { const pr = EX_PROGRAMS.find(x => x.id === d.exdone), w = pr ? {id: pr.id, name: pr.name, ids: EX_LIB.filter(e => e.k === pr.kind).map(e => e.id)} : W(d.exdone), ids = exIds(w); if (!w || !ids.length) return;
+    S.exercise.push(touch({id: uid(), when: now(), what: w.name.slice(0, 50) + ' (' + ids.length + ' exercise' + (ids.length === 1 ? '' : 's') + ')', min: exMin(ids), how: 'Easy', chair: true, wid: w.id})); save(); renderHealth(); flashMsg('chairMsg', '✔ Saved to your exercise log. Nice work!'); return; }
+  if (d.exstart) { exNaming = 'new'; exNamingFirst = d.exstart; if (d.exstart.startsWith('lib:')) exKeepLib(d.exstart); renderExercises(); $('exWName').focus(); $('exWName').scrollIntoView({block: 'center'}); return; }
+  if (b.id === 'exdbMore') { exdbQ.n += 25; renderExercises(); return; }
+  if (b.id === 'exdbRetry') { exdbErr = ''; renderExercises(); return; }
+  if (b.id === 'exOwnAdd') { const n = $('exOwnN').value.trim(); if (!n) { $('exOwnN').focus(); flashMsg('chairMsg', 'Type a name for your move first.', true); return; }
+    const id = 'own-' + uid(); S.profile.exOwn = S.profile.exOwn || {}; S.profile.exOwn[id] = {k: 'own', n: n.slice(0, 80), m: Math.max(1, Math.min(60, +$('exOwnM').value || 2)), s: $('exOwnS').value.split(/\n+/).map(x => x.trim()).filter(Boolean).slice(0, 20)};
+    touch(S.profile); save(); renderHealth(); flashMsg('chairMsg', '✔ Saved "' + n + '". Tap + Add to put it in a workout.'); return; }
+  if (d.exownx) { const id = d.exownx; if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Delete? Tap again'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '🗑 Delete'; } }, 3000); return; }
+    delete S.profile.exOwn[id]; exSaveWs(ws.map(x => ({...x, ids: x.ids.filter(i => i !== id)}))); flashMsg('chairMsg', 'Deleted'); return; }
+  if (d.exto) { const w = W(d.exto), id = d.exid; if (!w || w.ids.includes(id)) return;
+    if (id.startsWith('lib:') && !exKeepLib(id)) return;
+    exFly = ''; exSetIds(w.id, [...w.ids, id]); flashMsg('chairMsg', '✔ Added to "' + w.name + '"'); return; }
+  const w = W(d.exw); if (!w) return;
+  if (d.exout) { exFly = ''; exSetIds(w.id, w.ids.filter(x => x !== d.exout)); flashMsg('chairMsg', 'Taken out of "' + w.name + '"'); return; }
+  const ids = exIds(w), i = +(d.exup ?? d.exdown), j = d.exup !== undefined ? i - 1 : i + 1; if (j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; exSetIds(w.id, ids); });
+// A move from the free library is copied into the person's own list when it goes into a workout.
+function exKeepLib(id){ const x = (EXDB || []).find(y => y.id === id); if (!x) return false; S.profile.exOwn = S.profile.exOwn || {}; S.profile.exOwn[id] = {k: 'library', n: x.n, m: 2, s: x.s, c: x.c, q: x.q, l: x.l}; return true; }
+document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'exWName') { ev.preventDefault(); exSaveName(); } });
+document.addEventListener('change', ev => { const t = ev.target; if (!t.dataset || t.dataset.exshow === undefined) return; const L = exOrder(), id = t.dataset.exshow;
+  L.hidden = t.checked ? L.hidden.filter(x => x !== id) : L.hidden.concat(id); exSaveLayout(L); const f = $('exWs').querySelector(`[data-exshow="${CSS.escape(id)}"]`); if (f) f.focus(); });
+document.addEventListener('input', ev => { const t = ev.target; if (!/^exdb[TCQE]$/.test(t.id)) return;
+  if (t.id === 'exdbT') exdbQ.t = t.value; if (t.id === 'exdbC') exdbQ.c = t.value; if (t.id === 'exdbQ') exdbQ.q = t.value; if (t.id === 'exdbE') exdbQ.easy = t.checked; exdbQ.n = 25;
+  clearTimeout(exdbQ.tm); exdbQ.tm = setTimeout(() => { const pos = t.id === 'exdbT' ? t.selectionStart : null; renderExercises(); const n = $(t.id); if (n) { n.focus(); if (pos != null) n.setSelectionRange(pos, pos); } }, t.id === 'exdbT' ? 300 : 0); });
 function weekNumbers(a, b){ const bp = between(S.bp, a, b).filter(x => x.sys), gl = between(S.glucose, a, b), ex = between(S.exercise, a, b), wt = newest(between(S.weight, a, b)), ml = between(S.meals, a, b);
   const doses = between(S.medsTaken, a, b); return {bp: bp.length ? avg(bp.map(x => +x.sys)) + '/' + avg(bp.map(x => +x.dia)) : null, gl: gl.length ? avg(gl.map(x => +x.mg)) : null, inRange: gl.length ? Math.round(gl.filter(x => x.mg >= 70 && x.mg <= 180).length / gl.length * 100) : null,
     lows: gl.filter(x => x.mg < 70).length, ex: ex.reduce((s, x) => s + (+x.min || 0), 0), wt: wt[0] ? +wt[0].lb : null, meals: ml.length, taken: doses.filter(d => d.status !== 'skipped').length, skipped: doses.filter(d => d.status === 'skipped').length}; }
@@ -2200,7 +2459,7 @@ function renderHealth(){ ['bpAt', 'gluAt', 'insAt', 'mealAt', 'apAt'].forEach(i 
   const ws = weekStart(), exw = S.exercise.filter(x => dstr(new Date(x.when)) >= ws); $('exWeek').textContent = fmtMin(exw.reduce((s, x) => s + (+x.min || 0), 0));
   healthTable('exList', newest(S.exercise), r => `<td>${esc(fmtWhen(r.when))}</td><td><b>${esc(r.what)}</b></td><td>${esc(fmtMin(r.min))}${r.how ? ' <span class="small muted">' + esc(r.how) + '</span>' : ''}</td>`, 'exercise', 6);
   const chairDays = [...new Set(S.exercise.filter(x => x.chair).map(x => dstr(new Date(x.when))))].sort();
-  const didToday = chairDays.includes(td); $('chairDone').dataset.today = didToday ? '1' : ''; $('chairDone').textContent = didToday ? '✓ Done today. Great job!' : '✓ I did my workout today'; renderExercises();
+  renderExercises();
   $('chairStreak').textContent = chairDays.length ? 'Done on ' + chairDays.length + ' day' + (chairDays.length === 1 ? '' : 's') + ' so far.' : '';
   // Weight + plan
   const wt = newest(S.weight); chart($('wtChart'), [...wt].reverse().map(w => Object.assign({}, w, {goal: S.profile.wtGoal || w.lb})), S.profile.wtGoal ? [['lb', '#1d5f7a'], ['goal', '#1e7a46', true]] : [['lb', '#1d5f7a']], Math.floor(Math.min(...wt.map(w => +w.lb), S.profile.wtGoal || 999) - 10) || 100, Math.ceil(Math.max(...wt.map(w => +w.lb), 0) + 10) || 300);
@@ -2444,7 +2703,7 @@ $('mealAdd').onclick = () => { const m = mealFromForm(); if (!m) return; const i
   flashMsg('mealMsg', '✔ Saved' + note + (ah.length ? '. ⚠ It mentions ' + ah.map(x => x.word).join(', ') + ', which is on your allergy list.' : ''), !!note || !!ah.length); };
 $('mealSaveFav').onclick = () => { const m = mealFromForm(); if (!m) return; S.savedMeals.push(touch(Object.assign({id: uid(), used: 0}, m))); save(); renderHealth(); flashMsg('mealMsg', '⭐ Saved as a regular meal. Tap it any time to log it again.'); };
 $('exAdd').onclick = () => { const w = $('exWhat').value.trim(), m = +$('exMin').value; if (!w || !(m > 0)) { flashMsg('exMsg', 'Type what you did and for how many minutes.', true); return; } S.exercise.push(touch({id: uid(), when: now(), what: w, min: m, how: $('exHow').value})); save(); $('exWhat').value = $('exMin').value = ''; renderHealth(); flashMsg('exMsg', '✔ Saved'); };
-$('chairDone').onclick = () => { const mine = exRoutine(); if (!mine.length) return; S.exercise.push(touch({id: uid(), when: now(), what: 'Chair workout (' + mine.length + ' exercise' + (mine.length === 1 ? '' : 's') + ')', min: mine.reduce((s, id) => s + EX_LIB.find(x => x.id === id).m, 0), how: 'Easy', chair: true})); save(); renderHealth(); };
+// ✓ I did it today is now on each workout box (data-exdone).
 $('wtAdd').onclick = () => { const v = +$('wtVal').value; if (!(v >= 50 && v <= 700)) return; S.weight.push(touch({id: uid(), when: $('wtAt').value || today(), lb: v})); save(); $('wtVal').value = ''; renderHealth(); };
 ['wtGoal', 'wtPace'].forEach(i => $(i).addEventListener('change', () => { S.profile.wtGoal = +$('wtGoal').value || null; S.profile.wtPace = +$('wtPace').value || 0; touch(S.profile); save(); renderHealth(); }));
 $('apAdd').onclick = () => { const d = $('apDoc').value.trim(); if (!d) return; S.appts.push(touch({id: uid(), doc: d, when: new Date($('apAt').value || Date.now()).toISOString(), ask: $('apAsk').value.trim(), fast: $('apFast').checked, notes: ''})); save(); $('apDoc').value = $('apAsk').value = ''; $('apFast').checked = false; $('apAt').value = ''; renderHealth(); };
@@ -3062,5 +3321,6 @@ safeStart('back and forward', navReset);
 if (!SOLO) safeStart('share', shareInit);
 setTimeout(() => safeStart('due alert', dueAlert), 1500);
 </script>
+<div id="exBig" class="hidden" role="dialog" aria-modal="true" aria-label="Bigger picture"><div id="exBigIn"></div></div>
 </body>
 </html>

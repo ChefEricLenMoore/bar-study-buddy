@@ -13,6 +13,12 @@ One standard layout for every copy (Eric). tools/patch_standard_start.py, using 
 - **🧭 My top bar** (Setup): add your own buttons (a part of the app or a web page), change, move, hide or remove them, step by step; Today and Setup always stay.
 - **Two name options** (Setup › 🏷): the main name (the words before "Study Buddy") and the extra name beside it, with numbered steps.
 - tools/study_classes_test.mjs: first-open order, About hints, Install button, Health Monitor on the top row and its fresh window, the ▾ menu, My top bar, nothing pops up the second time.
+## Health Monitor 1.9.0 (2026-12-17, not live yet)
+Pictures for every exercise and your own workouts (Eric 2026-12-17; the same as Greg's and Jacen's 1.8.0, made by tools/patch_exercise_pictures.py).
+- Weight › My workouts: ☯ Chair Tai Chi box (7 moves with moving pictures; drop-downs inside for Stretch, Strength, Seated cardio, Balance, Breathing and calm, Hands and feet), 🪷 Chair yoga box, ＋ Build my own workout (new box, mixed kinds with tags, order, rename, delete), ✓ I did it today per box.
+- Small picture on the right of each move: tap = big with steps, Read it, Pause, Videos; tap the big one = small.
+- ⚙ Arrange my list: checkboxes hide (never delete), order arrows, Bring back the defaults.
+- 💡 More moves: own moves, the Free exercise library (Free Exercise DB v1.1.0, public-domain words, loaded only when opened, 20 s limit per try), Find videos.
 
 ## Study Buddy 1.10.2 (2026-12-17)
 A fun name, and About This App (Eric: every copy has both, like his own Study Buddy and Greg's/Jacen's 1.7.3).
