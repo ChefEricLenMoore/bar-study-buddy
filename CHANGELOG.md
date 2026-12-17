@@ -1,6 +1,13 @@
 # Changelog
 
-## Study Buddy 1.10.1 and Health Monitor 1.8.5 (2026-12-17; not live until Eric says yes)
+## Study Buddy 1.10.2 (2026-12-17)
+A fun name, and About This App (Eric: every copy has both, like his own Study Buddy and Greg's/Jacen's 1.7.3).
+- **Your Study Buddy's name**: a small list next to the name at the top picks a fun name ("Paulina's, Honeybunny Study Buddy"); Setup › 🏷 Your Study Buddy's name adds her own (with what it means) or removes one. Saved in her profile, so it syncs. tools/patch_buddy_name.py.
+- **ℹ️ About This App ▾** at the top right: version, ⬆ Upgrade App (blue when a newer version is out, gray when this is the newest, a plain line says which), What's new (law changes and app news), Terms, More about this app. A backup to the automatic updates. Opens only on a click; a click elsewhere, a second click or Escape closes it. Each check gives up after 15 s; Upgrade App waits for a recording lecture to be saved first. It replaces the 📜 Terms button at the top. tools/patch_about_menu.py (code from Greg's repo).
+- tools/study_classes_test.mjs: name and About checks (no open on hover, blue/gray, closes on outside click and Escape, Terms, What's new, Upgrade App reopens the app with the name kept).
+- tools/port_from_greg.py follows Greg's 1.7.3 (no name list in the Health Monitor; About This App stays). Its sync.js part no longer matches Greg's newer sync.js (NO_SYNC line): refresh it before the next Health Monitor port.
+
+## Study Buddy 1.10.1 and Health Monitor 1.8.5 (2026-12-17, live)
 Tidier on a phone. Paulina's phone showed the top row jumbled after updating.
 - **Study page tabs** (Today, My classes, Plan ...) sat on top of each other on a phone. Since 1.8.0 every button has min-width:24px (accessibility); an explicit min-width lets a flex item shrink below its words, so the nine tabs were squeezed into the screen instead of sliding. They now keep their size and slide sideways, with a fade on the side that has more, and the open tab is slid into view.
 - The app's name was cut to "Pau…": on a phone the Terms button shows just 📜 (screen readers still hear "Terms and disclaimer") and the name may take two lines.

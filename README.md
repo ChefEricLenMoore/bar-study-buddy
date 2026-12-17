@@ -23,6 +23,7 @@ Made by Eric Moore · ELM Creative Productions. Study content was written with C
 - A folder on the computer is only ever a copy; the app never overwrites a file she changed there.
 - Keep it simple for people who aren't technical: few choices per screen, plain words, one step at a time, with a "How this works" box.
 - **Every screen fits a phone**, upright and turned sideways, a small phone (320 wide) too: nothing piles up, nothing is wider than the screen. The load test checks every tab at those sizes (2026-12-17).
+- **Every copy lets the person name their Study Buddy** (a fun name next to the name at the top, or her own in Setup), and has **ℹ️ About This App** at the top with ⬆ Upgrade App: blue when a newer version is out, gray when not. Menus open only on a click, never when the mouse passes over them (Eric 2026-12-17).
 
 ## Files
 - `index.html` – the whole app (built). `sw.js`, `manifest.webmanifest`, icons, `version.json` – install/offline/update support.

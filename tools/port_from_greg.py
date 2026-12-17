@@ -64,17 +64,24 @@ if (!HMP) { document.title = 'Health Monitor'; document.body.innerHTML = '<main 
   + Object.entries(HMP_PEOPLE).map(([k, n]) => `<p><a href="?who=${k}${SHARE_Q}" style="display:block;padding:.9rem 1rem;border:2px solid #1d5f7a;border-radius:12px;color:#1d5f7a;font-weight:600;text-decoration:none">❤️ Health Monitor for ${n}</a></p>`).join('')
   + '<p><a href="../">← Back to Paulina\\'s Study Buddy</a></p></main>'; throw new Error('Choose a person first'); }""")
 t = t.replace("'gsb_", "PFX + '")
+# Greg's 1.7.3 "Your Study Buddy's name" is for the study app only: no name list or name card in the Health Monitor
+import re as _re
+t = rep(t, _re.search(r'<label for="hdrBuddy" class="sr-only">.*?</select>', t).group(0), '')
+_k = t.index('    <div class="card stack" id="buddyCard" data-part="me">'); _e = t.index('    <div class="card stack" data-part="look">', _k); t = t[:_k] + t[_e:]
+t = rep(t, "function setupInit(){ $('setName').value = S.profile.name; setEasy(!!S.profile.easy); buddyInit();", "function setupInit(){ $('setName').value = S.profile.name; setEasy(!!S.profile.easy);")
+t = rep(t, "header(); buddyFill(); flashMsg('setMsg', '✔ Saved'); });", "header(); flashMsg('setMsg', '✔ Saved'); });")
+t = rep(t, "function buddyFill(){", "function buddyFill(){ if (!$('hdrBuddy')) return;")
 t = rep(t, "const OURS = k => /^gsb_/.test(k);", "const OURS = k => k.startsWith(PFX);")
 t = rep(t, "window.open(url, 'gsb-' + tab,", "window.open(url, 'hm-' + HMP + '-' + tab,")
 t = t.replace("|| 'Greg'", '|| HMP_NAME')
 t = rep(t, "profile: {name: 'Greg',", 'profile: {name: HMP_NAME,')
-t = rep(t, """$('appTitle').textContent = n + "'s Study Buddy"; $('appLogo').textContent = (n.trim()[0] || 'S').toUpperCase(); document.title = current === 'health' ? 'Health Monitor · ' + n : sec + n + "'s Study Buddy"; }""",
+t = rep(t, """$('appTitle').textContent = buddyTitle(n); $('appLogo').textContent = (n.trim()[0] || 'S').toUpperCase(); document.title = current === 'health' ? 'Health Monitor · ' + n : sec + buddyTitle(n); }""",
            """$('appTitle').textContent = 'Health Monitor for ' + n; $('appLogo').textContent = (n.trim()[0] || 'H').toUpperCase(); document.title = current === 'health' ? 'Health Monitor · ' + n : sec + 'Health Monitor for ' + n; }""")
 t = rep(t, """+ "'s Study Buddy " + APP_VERSION""", """+ "'s Health Monitor " + APP_VERSION""")
 t = rep(t, '''"Review or suggestion for Greg's Study Buddy"''', "'Review or suggestion: Health Monitor for ' + (S.profile.name || HMP_NAME)")
 t = rep(t, "-study-buddy-backup-", "-health-monitor-backup-")
 t = rep(t, "That file is not a Greg's Study Buddy backup.", "That file is not a Health Monitor backup.")
-t = rep(t, 'the online Study Buddy</a>', 'the online Health Monitor</a>')
+t = rep(t, 'the online Study Buddy</a>', 'the online Health Monitor</a>', 2)
 # Remote control (Greg's 1.6.0, ELM's remote changes of 2026-12-16): say Health Monitor, not Study Buddy
 t = rep(t, 'Open the Study Buddy on both devices, tick the box', 'Open this Health Monitor on both devices, tick the box')
 t = rep(t, '(while the Study Buddy is open here)', '(while the Health Monitor is open here)')
