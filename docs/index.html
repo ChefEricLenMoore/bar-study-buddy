@@ -69,7 +69,8 @@ function forgetOldApp(){
 function readKeys(){ const keys = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (OURS(k)) keys[k] = localStorage.getItem(k); } return keys; }
 // The lectures' words and sound (IndexedDB "sb_lectures"). Never creates the database if this device never had one.
 // Not the "misc" store: it holds the link to her class folder on this computer (a folder link can't be handed to another
-// address, and sending it would stop the whole move), so that folder is picked again once at the new address.
+// address, and sending it would stop the whole move), so that folder is picked again once at the new address. Only counted,
+// never read: reading a stored folder link back can close the browser on some computers (seen on GitHub's test machines).
 let hadFolder = false;
 function readIdb(){ return new Promise(ok => { let settled = false; const end = v => { if (!settled) { settled = true; clearTimeout(t); ok(v); } };
   const t = setTimeout(() => end(null), 20000);
@@ -79,7 +80,7 @@ function readIdb(){ return new Promise(ok => { let settled = false; const end = 
     r.onsuccess = () => { const db = r.result, all = [...db.objectStoreNames], names = all.filter(n => n !== 'misc'); if (!names.length) { db.close(); return end({}); }
       const out = {}, tx = db.transaction(names, 'readonly'); names.forEach(n => { const g = tx.objectStore(n).getAll(); g.onsuccess = () => { out[n] = g.result; }; });
       tx.oncomplete = () => { if (!all.includes('misc')) { db.close(); return end(out); }
-        try { const m = db.transaction('misc').objectStore('misc').get('folder'); m.onsuccess = () => { hadFolder = !!m.result; db.close(); end(out); }; m.onerror = () => { db.close(); end(out); }; } catch(e) { db.close(); end(out); } }; tx.onerror = tx.onabort = () => { db.close(); end(null); }; }; }
+        try { const m = db.transaction('misc').objectStore('misc').count('folder'); m.onsuccess = () => { hadFolder = m.result > 0; db.close(); end(out); }; m.onerror = () => { db.close(); end(out); }; } catch(e) { db.close(); end(out); } }; tx.onerror = tx.onabort = () => { db.close(); end(null); }; }; }
   catch(e) { end(window.indexedDB ? null : {}); } }); }
 
 let things = null, peer = null, timer = null, busy = false;
