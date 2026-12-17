@@ -299,7 +299,11 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     <div id="ttBox"></div><span class="msg" id="ttMsg"></span>
   </div>
   <div class="grid two" style="margin-top:1rem">
-    <div class="card"><h2>📋 Next things to do</h2><div id="todayTodo"></div></div>
+    <div class="card"><h2>📋 Next things to do</h2><div id="todayTodo"></div>
+      <!-- Eric 2026-12-17: a clear "Make a new list" right where the to-dos are, in every copy -->
+      <div class="row" style="margin-top:.6rem"><button id="todayNewList">➕ Make a new list</button></div>
+      <div class="row hidden" id="todayNewRow" style="margin-top:.4rem"><input type="text" id="todayNewName" placeholder="Name of the new list" maxlength="80" aria-label="Name of the new list" style="flex:1;min-width:10rem"><button class="primary" id="todayNewGo">Make it</button></div>
+      <p class="small muted" id="todayNewMsg" aria-live="polite"></p></div>
     <div class="card"><h2>📅 Coming due</h2><div id="todayDue"></div></div>
   </div>
 </section>
@@ -356,7 +360,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     <div class="card stack">
       <h2>📋 My projects and to-do lists</h2>
       <p>A project is any list: a to-do list, a shopping list, steps for a job, goals. Add your own, as many as you like.</p>
-      <div class="row"><button class="primary big" id="projPhotos">📷 Add to-dos from photos</button><button class="big" id="projPaste">+ Add from Claude</button><button class="big" id="projNew">+ New empty list</button></div>
+      <div class="row"><button class="primary big" id="projPhotos">📷 Add to-dos from photos</button><button class="big" id="projPaste">+ Add from Claude</button><button class="big" id="projNew">➕ Make a new list</button></div>
       <p class="small muted">Tip: take a picture of a list, give it to Claude, and use <b>+ Add from Claude</b>. It shows you exactly what to ask.</p>
     </div>
     <div class="plist" id="projList" style="margin-top:1rem"></div>
@@ -755,14 +759,16 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     <div class="card stack" data-part="terms">
       <h2>📜 Terms and disclaimer</h2>
       <p class="small" id="termsWhen"></p>
-      <p class="draft small"><b>Draft wording.</b> To be checked and finished by a lawyer in the US and the UK before anyone relies on it. Sections 7 and 8 in particular need a lawyer: the rules for limits of liability and for arbitration are different in the US and the UK.</p>
-<h3>1. Not medical advice</h3><p>This app helps you keep your own notes, lists and health numbers. It does not give medical advice, diagnose anything or tell you what treatment to have. Colours, words like "High" or "Low", estimates of calories and carbs, and anything a Claude app writes for you are only guides and can be wrong. Always ask your own doctor, nurse or pharmacist before you change your medicines, food or exercise.</p>
-<h3>2. Not for emergencies</h3><p>Nothing in this app watches you or calls for help. If you feel very unwell or a number worries you, call your doctor, or call 911 in the US or 999 in the UK (112 in most other countries).</p>
-<h3>3. Your information</h3><p>What you type stays on your own devices. If you link your devices, it is locked (encrypted) on your device before it is stored online, so only your linked devices can read it. You can back it up, move it or delete it in Setup. Photos stay on the device where you took them. You are responsible for who you link and who uses your devices.</p>
+      
+<h3>1. Not medical advice</h3><p>This app helps you keep your own notes, lists and health numbers. It does not give medical advice, diagnose anything or tell you what treatment to have. Colours, words like "High" or "Low", estimates of calories and carbs, and anything a Claude app writes for you are only guides and can be wrong. Always ask your own doctor, nurse or pharmacist before you change your medicines, food or exercise. It is not a medical device and has not been checked or approved by any health authority, such as the FDA in the US or the MHRA in the UK. Using it does not make the makers of the app your doctor or health care provider. If you use a glucose sensor, meter or blood pressure cuff, keep using its own app and alarms the way its maker tells you.</p>
+<h3>2. Not for emergencies</h3><p>Nothing in this app watches you or calls for help. If you feel very unwell or a number worries you, call your doctor, or call 911 in the US or 999 in the UK (112 in most other countries). Reminders for medicines, meals or appointments can also be late or missed, so do not rely on the app alone for anything important.</p>
+<h3>3. Your information</h3><p>What you type stays on your own devices. If you link your devices, it is locked (encrypted) on your device before it is stored online, so only your linked devices can read it. You can back it up, move it or delete it in Setup. Photos stay on the device where you took them. You are responsible for who you link and who uses your devices. The makers of the app do not get, see or sell what you enter, except anything you choose to send us yourself.</p>
 <h3>4. Use at your own risk</h3><p>The app is given free and "as is" and "as available", with no promise that it will always work, be correct or keep your information safe from every loss. Keep your own backups of anything important.</p>
 <h3>5. Other services</h3><p>If you use other services with this app, such as your Claude app, Google Lens, Dexcom, Nightscout or a blood pressure cuff's app, their own terms and privacy rules apply to what you share with them.</p>
 <h3>6. Changes</h3><p>If these terms change, the app shows them again and asks you to agree before you carry on. The date you agreed is kept in Setup › Terms and disclaimer.</p><h3>7. Limit of liability</h3><p>In these terms, "we" means the makers of the app, any company that offers it, and their owners, officers, board members, employees, agents, contractors and anyone acting for them. As far as the law allows, we are not responsible for any loss or harm that comes from using the app or not being able to use it, including health decisions, lost or wrong information, or indirect or follow-on losses. Where the law does not allow us to leave out responsibility completely, our total responsibility is limited to the amount you paid for the app, which is nothing, or to the lowest amount the law allows. Nothing in these terms limits responsibility for death or personal injury caused by negligence, for fraud, or for anything else the law does not allow to be limited, and nothing takes away your rights as a consumer, including your statutory rights in the UK.</p>
 <h3>8. Settling disagreements</h3><p>If you have a problem with the app, please tell us first using Send a review or suggestion, and we will try to sort it out with you. <b>If you live in the US:</b> if we cannot sort it out within 60 days, you and we agree to settle it by private, binding arbitration with one arbitrator, on your own behalf only and not as part of a class or group case, except that either side can use small claims court. You can opt out of arbitration by telling us within 30 days of first agreeing to these terms. <b>If you live in the UK:</b> arbitration is only used if you choose it after the problem comes up; otherwise you can go to the courts of the part of the UK where you live. These terms are governed by the law of the place where you live.</p>
+<h3>9. Who can use it</h3><p>The app is for adults (18 or older) keeping track of their own health, or for someone helping them with their permission. Anyone younger should use it only with a parent or guardian.</p>
+<h3>10. The rest of these terms</h3><p>If any part of these terms cannot be used, the rest still applies. These terms are the whole agreement between you and us about the app.</p>
     </div>
     <div class="card" data-part="about">
       <h2>About</h2>
@@ -899,16 +905,18 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 </div>
 <div class="modal hidden" id="termsModal" role="dialog" aria-modal="true" aria-labelledby="termsH" data-locked="1">
   <div class="card stack" style="max-width:680px"><h2 id="termsH">Before you start</h2>
-    <p><b>This app is not medical advice and is not for emergencies.</b> It keeps your own notes and numbers. Always ask your doctor before you change medicines, food or exercise. In an emergency call 911 (US) or 999 (UK).</p>
+    <p><b>This app is not medical advice, not a medical device and not for emergencies.</b> It keeps your own notes and numbers. Always ask your doctor before you change medicines, food or exercise. In an emergency call 911 (US) or 999 (UK).</p>
     <p style="margin:0"><b>Full terms and disclaimer</b> <span class="small muted">(scroll to read; the tick box is at the bottom)</span></p>
-    <div class="terms-scroll small" tabindex="0" role="region" aria-label="Full terms and disclaimer"><p class="draft small"><b>Draft wording.</b> To be checked and finished by a lawyer in the US and the UK before anyone relies on it. Sections 7 and 8 in particular need a lawyer: the rules for limits of liability and for arbitration are different in the US and the UK.</p>
-<h3>1. Not medical advice</h3><p>This app helps you keep your own notes, lists and health numbers. It does not give medical advice, diagnose anything or tell you what treatment to have. Colours, words like "High" or "Low", estimates of calories and carbs, and anything a Claude app writes for you are only guides and can be wrong. Always ask your own doctor, nurse or pharmacist before you change your medicines, food or exercise.</p>
-<h3>2. Not for emergencies</h3><p>Nothing in this app watches you or calls for help. If you feel very unwell or a number worries you, call your doctor, or call 911 in the US or 999 in the UK (112 in most other countries).</p>
-<h3>3. Your information</h3><p>What you type stays on your own devices. If you link your devices, it is locked (encrypted) on your device before it is stored online, so only your linked devices can read it. You can back it up, move it or delete it in Setup. Photos stay on the device where you took them. You are responsible for who you link and who uses your devices.</p>
+    <div class="terms-scroll small" tabindex="0" role="region" aria-label="Full terms and disclaimer">
+<h3>1. Not medical advice</h3><p>This app helps you keep your own notes, lists and health numbers. It does not give medical advice, diagnose anything or tell you what treatment to have. Colours, words like "High" or "Low", estimates of calories and carbs, and anything a Claude app writes for you are only guides and can be wrong. Always ask your own doctor, nurse or pharmacist before you change your medicines, food or exercise. It is not a medical device and has not been checked or approved by any health authority, such as the FDA in the US or the MHRA in the UK. Using it does not make the makers of the app your doctor or health care provider. If you use a glucose sensor, meter or blood pressure cuff, keep using its own app and alarms the way its maker tells you.</p>
+<h3>2. Not for emergencies</h3><p>Nothing in this app watches you or calls for help. If you feel very unwell or a number worries you, call your doctor, or call 911 in the US or 999 in the UK (112 in most other countries). Reminders for medicines, meals or appointments can also be late or missed, so do not rely on the app alone for anything important.</p>
+<h3>3. Your information</h3><p>What you type stays on your own devices. If you link your devices, it is locked (encrypted) on your device before it is stored online, so only your linked devices can read it. You can back it up, move it or delete it in Setup. Photos stay on the device where you took them. You are responsible for who you link and who uses your devices. The makers of the app do not get, see or sell what you enter, except anything you choose to send us yourself.</p>
 <h3>4. Use at your own risk</h3><p>The app is given free and "as is" and "as available", with no promise that it will always work, be correct or keep your information safe from every loss. Keep your own backups of anything important.</p>
 <h3>5. Other services</h3><p>If you use other services with this app, such as your Claude app, Google Lens, Dexcom, Nightscout or a blood pressure cuff's app, their own terms and privacy rules apply to what you share with them.</p>
 <h3>6. Changes</h3><p>If these terms change, the app shows them again and asks you to agree before you carry on. The date you agreed is kept in Setup › Terms and disclaimer.</p><h3>7. Limit of liability</h3><p>In these terms, "we" means the makers of the app, any company that offers it, and their owners, officers, board members, employees, agents, contractors and anyone acting for them. As far as the law allows, we are not responsible for any loss or harm that comes from using the app or not being able to use it, including health decisions, lost or wrong information, or indirect or follow-on losses. Where the law does not allow us to leave out responsibility completely, our total responsibility is limited to the amount you paid for the app, which is nothing, or to the lowest amount the law allows. Nothing in these terms limits responsibility for death or personal injury caused by negligence, for fraud, or for anything else the law does not allow to be limited, and nothing takes away your rights as a consumer, including your statutory rights in the UK.</p>
 <h3>8. Settling disagreements</h3><p>If you have a problem with the app, please tell us first using Send a review or suggestion, and we will try to sort it out with you. <b>If you live in the US:</b> if we cannot sort it out within 60 days, you and we agree to settle it by private, binding arbitration with one arbitrator, on your own behalf only and not as part of a class or group case, except that either side can use small claims court. You can opt out of arbitration by telling us within 30 days of first agreeing to these terms. <b>If you live in the UK:</b> arbitration is only used if you choose it after the problem comes up; otherwise you can go to the courts of the part of the UK where you live. These terms are governed by the law of the place where you live.</p>
+<h3>9. Who can use it</h3><p>The app is for adults (18 or older) keeping track of their own health, or for someone helping them with their permission. Anyone younger should use it only with a parent or guardian.</p>
+<h3>10. The rest of these terms</h3><p>If any part of these terms cannot be used, the rest still applies. These terms are the whole agreement between you and us about the app.</p>
     <div class="terms-agree"><label class="chk"><input type="checkbox" id="termsTick"> <span>I have read this and I agree</span></label>
     <div class="row"><button class="primary" id="termsGo" disabled>Continue</button><span class="small muted">You can read these again any time in Setup › Terms and disclaimer.</span></div></div></div>
   
@@ -926,6 +934,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 'use strict';
 // ===================== APP CHANGES (add new ones at the top) =====================
 const APP_NEWS = [
+  {v: '1.8.2', title: 'Make a new list, and steadier saving', items: ['Today › ➕ Make a new list: name it and it is ready. The same button is in 📋 My projects. Your to-do lists also show on your Study Buddy.', 'If this device ever runs out of room, the app now tells you your last change was not saved, instead of losing it quietly.']},
   {v: '1.8.0', title: 'A better remote control', items: ['My devices › Remote control: pick a device, then pick one of its remotes from its short Controls list.', 'Every remote has a joystick: four arrows around Select. The arrows move a highlight on the other device, Select presses it.', 'Home on the remote takes you back to Today on the device in your hand. It sends nothing to the other device.', '➕ Make a remote for this device: show it once on that device, test it, then name your button and pick its colour. Hold a button to rename it, teach it again or delete it.', 'Screen off and Screen on are now one button that says what a tap will do.']},
   {v: '1.7.0', title: 'Allergies and food reactions', items: ['A list of your allergies (foods, medicines and other), added from a photo, by speaking, or by typing.', 'When a meal you log mentions a food on your list, the app warns you. It only checks the words, so it can miss things.', 'Symptoms now have quick choices for stomach trouble and reactions, how bad, and when it started.', 'Your doctor report shows your allergies and which meals came in the 8 hours before each symptom.', 'Turn it on or off in Settings, What to track. The app can\'t find or test for allergies; only a doctor can.']},
   {v: '1.6.0', title: 'Chair Tai Chi and other gentle exercises', items: ['Exercise › 💡 Exercise ideas: 26 gentle moves for when standing or walking is hard: chair Tai Chi, stretch, strength, balance (holding a chair), breathing and calm, and hands and feet.', 'Tap a name for easy steps, or 🔊 to hear them read out loud.', 'Pick the ones you like with + Add to my workout. Only what you pick goes in My chair workout, and you can take any out.', '✓ I did my workout today saves it to your exercise log with the minutes.', 'Not medical advice: check with your doctor or physical therapist before you start new exercises.']},
@@ -940,7 +949,7 @@ const APP_NEWS = [
   {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];
-const APP_VERSION = '1.8.0', BUILD_DATE = '/*__BUILD_DATE__*/';
+const APP_VERSION = '1.8.2', BUILD_DATE = '/*__BUILD_DATE__*/';
 const HOME_URL = '/*__HOME_URL__*/';
 const UPDATE_URL = HOME_URL + 'version.json';
 const HOSTED = /^https?:/.test(location.protocol);
@@ -966,7 +975,13 @@ if (!HMP) { document.title = 'Health Monitor'; document.body.innerHTML = '<main 
 // ===================== STORAGE =====================
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ls = { get(k){ try { return localStorage.getItem(k) } catch(e){ return null } }, set(k,v){ try { localStorage.setItem(k,v) } catch(e){} }, del(k){ try { localStorage.removeItem(k) } catch(e){} } };
+// Stability (Eric's check, 2026-12-17): when this device runs out of room for the app, a save used to fail without a word,
+// and the change was gone the next time the app opened. Now set() says whether it saved, and a full device gets a clear message.
+const isFull = e => !!e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
+let fullSaidAt = 0;
+function storageFull(){ if (Date.now() - fullSaidAt < 60e3) return; fullSaidAt = Date.now();
+  try { toast('⚠ <b>This device is out of room for your Health Monitor, so your last change was not saved.</b> Delete a few saved photos (meals, medicines or lists), or free up space on this device, then do it again.', 60000); } catch(e) {} }
+const ls = { get(k){ try { return localStorage.getItem(k) } catch(e){ return null } }, set(k,v){ try { localStorage.setItem(k,v); return true } catch(e){ if (isFull(e)) storageFull(); return false } }, del(k){ try { localStorage.removeItem(k) } catch(e){} } };
 const dstr = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 const today = () => dstr(new Date());
 const now = () => new Date().toISOString();
@@ -1646,11 +1661,17 @@ $('phReview').onclick = () => { phDraft = phSplit($('phText').value); if (!phDra
   flashMsg('phMsg', phDraft.length + ' list' + (phDraft.length === 1 ? '' : 's') + ' found. Fix or remove any line, then press Add.'); phDrawLists(); };
 $('phSave').onclick = () => { let n = 0, first = null; phSkip = 0; const per = phDraft.length === phPics.length;
   phDraft.forEach((b, bi) => { const items = b.items.filter(i => i.text.trim()).map(i => ({id: uid(), text: i.text.trim(), sect: !!i.sect, done: !!i.done, added: now()})); n += items.filter(i => !i.sect).length;
-    const keys = (per ? [phPics[bi]] : phPics).map(src => { const k = PFX + 'photo_list_' + uid(); try { ls.set(k, src); return k; } catch(e) { return null; } }).filter(Boolean);
+    const keys = (per ? [phPics[bi]] : phPics).map(src => { const k = PFX + 'photo_list_' + uid(); return ls.set(k, src) ? k : null; }).filter(Boolean);
     let p = b.to && S.projects.find(x => x.id === b.to); if (p) { const have = new Set(p.items.filter(x => !x.sect).map(x => todoKey(x.text))); const fresh = items.filter(i => i.sect || !have.has(todoKey(i.text))); phSkip += items.length - fresh.length; n -= items.length - fresh.length; p.items.push(...fresh); p.photos = [...(p.photos || []), ...keys]; touch(p); }
     else { p = touch({id: uid(), title: (b.title || '').trim() || 'My list', items, created: now(), photos: keys}); S.projects.unshift(p); } first = first || p.id; });
   save(); $('phModal').classList.add('hidden'); showTab('projects'); if (phDraft.length === 1) projShow(first); else { openProj = null; renderProjects(); } toast('✔ Added ' + n + ' to-do' + (n === 1 ? '' : 's') + (phSkip ? ', left out ' + phSkip + ' already on the list' : '') + '.', 8000); };
 $('projBack').onclick = () => { openProj = null; renderProjects(); };
+// Today › ➕ Make a new list (Eric 2026-12-17): name it here; it's the same list as in 📋 My projects.
+$('todayNewList').onclick = () => { $('todayNewRow').classList.remove('hidden'); $('todayNewMsg').textContent = ''; $('todayNewName').focus(); };
+$('todayNewGo').onclick = () => { const name = $('todayNewName').value.trim().slice(0, 80); if (!name) { $('todayNewName').focus(); return; }
+  const p = touch({id: uid(), title: name, items: [], created: now()}); S.projects.unshift(p); save();
+  $('todayNewName').value = ''; $('todayNewRow').classList.add('hidden'); $('todayNewMsg').textContent = '✔ New list "' + name + '" made. Add to it in 📋 My projects (type, photo or Claude).'; renderToday(); };
+$('todayNewName').addEventListener('keydown', e => { if (e.key === 'Enter') $('todayNewGo').click(); });
 $('projNew').onclick = () => { const p = touch({id: uid(), title: 'New list', items: [], created: now()}); S.projects.unshift(p); save(); projShow(p.id); $('projRename').click(); };
 $('projRename').onclick = () => { const p = S.projects.find(x => x.id === openProj); if (!p) return; const h = $('projTitle'); h.innerHTML = `<input type="text" id="projNameIn" value="${esc(p.title)}" style="width:100%" maxlength="80">`; const inp = $('projNameIn'); inp.focus(); inp.select();
   const done = () => { p.title = inp.value.trim() || p.title; touch(p); save(); projShow(p.id); }; inp.addEventListener('keydown', e => { if (e.key === 'Enter') done(); }); inp.addEventListener('blur', done); };
@@ -1846,7 +1867,7 @@ $('mpSave').onclick = () => { mpSpeakStop(); let n = 0;
       const ts = r.timesText != null ? parseTimes(r.timesText) : r.times; if (ts && ts.length) old.times = ts; if (r.freq) old.sched = medSched({freq: r.freq}); touch(old); up++; return; }
     n++;
     S.meds.push(touch(medTidy({id: uid(), name, generic: (r.generic || '').trim(), dose: (r.dose || '').trim(), count: r.count, freq: r.freq || '', when: (r.when || '').trim(), times: r.timesText != null ? parseTimes(r.timesText) : r.times, why: '', kind: r.kind === 'supp' ? 'supp' : 'med'}))); });
-  const keys = mpPics.map(src => { const k = PFX + 'photo_med_' + uid(); try { ls.set(k, src); return k; } catch(e) { return null; } }).filter(Boolean);
+  const keys = mpPics.map(src => { const k = PFX + 'photo_med_' + uid(); return ls.set(k, src) ? k : null; }).filter(Boolean);
   if (keys.length) { S.profile.medPhotos = [...(S.profile.medPhotos || []), ...keys]; touch(S.profile); }
   save(); $('mpModal').classList.add('hidden'); renderHealth(); toast('✔ Added ' + n + (n === 1 ? ' item' : ' items') + (up ? ', updated ' + up : '') + (sk ? ', left out ' + sk + ' already on your list' : '') + '.', 8000); };
 
@@ -2602,6 +2623,8 @@ function updatesInit(){ $('verTxt').textContent = APP_VERSION + ' (' + BUILD_DAT
       if (HOSTED) { $('updMsg').textContent = 'Version ' + d.version + ' found. Updating…'; (swReg ? swReg.update() : Promise.resolve()).then(() => setTimeout(() => location.reload(), 1200)); }
       else $('updMsg').innerHTML = `Version ${esc(d.version)} is ready. Open <a href="${esc(HOME_URL)}" target="_blank" rel="noopener">the online Health Monitor</a> to use it.`; })
     .catch(() => { $('updMsg').textContent = 'Could not check (are you online?).'; }); };
+  // Ask the browser to keep this app's saved data even when the device is low on space (it may otherwise clear it).
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {}); } catch(e) {}
   if (HOSTED) { const add = (rel, href) => { const l = document.createElement('link'); l.rel = rel; l.href = href; document.head.appendChild(l); };
     add('manifest', '../manifest.webmanifest'); add('apple-touch-icon', '../icon-192.png');
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => { swReg = r;
@@ -2626,7 +2649,7 @@ function newsInit(){ const newer = (a, b) => String(a).localeCompare(String(b), 
   termsInit(); const seen = ls.get(PFX + 'newsSeen'); if (SOLO) return; if (seen) { const fresh = APP_NEWS.filter(n => newer(n.v, seen)); if (fresh.length) open(fresh); } else ls.set(PFX + 'newsSeen', APP_VERSION); }
 // First launch: "not medical advice" notice that must be ticked (Eric 2026-12-16). The date and terms version agreed are kept
 // with the main user's profile (so they sync), and the notice comes back when TERMS_V goes up.
-const TERMS_V = '2026-12-16';
+const TERMS_V = '2026-12-17';
 function termsDraw(){ const a = whoMe().terms; $('termsWhen').innerHTML = a ? `You agreed on <b>${esc(new Date(a.at).toLocaleDateString([], {year: 'numeric', month: 'long', day: 'numeric'}))}</b> (terms of ${esc(a.v)}).` : 'You have not agreed yet.'; }
 // Reread the terms any time (Eric 2026-12-16): from the name menu in Study Buddy and in the Health Monitor.
 function termsShow(){ const a = whoMe().terms, ok = !!(a && a.v >= TERMS_V); $('termsTick').checked = ok; $('termsGo').disabled = !ok; $('termsGo').textContent = ok ? 'Close' : 'Continue'; $('termsModal').classList.remove('hidden'); $('termsModal').querySelector('.terms-scroll').scrollTop = 0; $('termsH').focus && $('termsH').setAttribute('tabindex', '-1'); $('termsH').focus(); }
@@ -3008,6 +3031,7 @@ safeStart('header', header); safeStart('setup', setupInit); safeStart('link my d
   else if (WIN_MODE === 'pages' && h) { history.replaceState(null, '', location.pathname + location.search); history.pushState({w: h.tab}, '', '#w=' + h.tab); showTab(h.tab); if (h.part) subShow(h.tab, h.part); }
   else showTab('today'); }
 if (!syncReady()) { $('remoteWrap').classList.add('hidden'); }
+{ const h = winHash(); if (h && h.tab === 'projects' && h.part === 'photos') safeStart('open the photo box', phOpen); }
 safeStart('back and forward', navReset);
 if (!SOLO) safeStart('share', shareInit);
 setTimeout(() => safeStart('due alert', dueAlert), 1500);

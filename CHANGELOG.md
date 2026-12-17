@@ -1,5 +1,17 @@
 # Changelog
 
+## Study Buddy 1.9.4 and Health Monitor 1.8.2 (2026-12-17; not live until Eric says "push it")
+- Study Buddy › Today › **✅ My to-dos**: Paulina's to-do lists from her Health Monitor, right on her Study Buddy (Eric's rule: wherever a to-do list lives, it can always be reached from the Study Buddy). Same lists, not a copy: tick done, add a to-do, **➕ Make a new list**, 📷 Add from a photo (opens the photo box in her Health Monitor), 📋 All my lists. An open Health Monitor window shows each change at once; device sync works as before through the Health Monitor. If her record can't be read, the card writes nothing. tools/patch_my_todos.py.
+- Health Monitor: Today › ➕ Make a new list (ported from Greg's 1.6.2); health/?who=...#w=projects&p=photos opens the photo box.
+- Terms screens (Study Buddy and Health Monitor): the draft note about having the terms checked is gone (Eric: the screen never sends anyone to look for an attorney). Terms version unchanged. tools/patch_no_lawyer_note.py.
+- Terms made more complete (Eric 2026-12-17), study page and Health Monitor: not a medical device and no doctor relationship, keep using a sensor's or cuff's own app and alarms; reminders can be late or missed; the makers never get, see or sell what you enter; 9. who can use it; 10. the rest still applies. TERMS_V 2026-12-17, so Paulina agrees once more. tools/patch_terms_more.py. README has a Terms section (attorney review before any public release is a developer note only).
+- Tested: all four load tests, plus a two-window test (study page and Health Monitor open together: both directions, photo link, unreadable record left untouched).
+
+## Study Buddy 1.9.3 and Health Monitor 1.8.1 (stability check 2026-12-17; not live until Eric says "push it")
+- When the device is out of room for the app, saving no longer fails without a word: a clear message says the last change was not saved and what to do. In the Health Monitor, a list or medicine photo that doesn't fit is reported instead of leaving a broken picture.
+- Both pages ask the browser to keep their saved data even when the device is low on space.
+- Study page: tools/patch_storage_full.py (src/template.html, index.html, demo/index.html). Health Monitor: re-ported from Greg's 1.6.1 with tools/port_from_greg.py. Demo rebuilt with tools/make_demo.py. All four load tests pass.
+
 ## Health Monitor 1.8.0 (not live)
 - Ported from Greg's Study Buddy 1.6.0 (ELM Computer View's remote changes of 2026-12-16): remote control with a joystick (four arrows around Select) on every remote, Home goes back to Today on the device in your hand and sends nothing, a short Controls list per linked device, ➕ Make a remote for this device by showing it once there (test, name, colour; hold a button to rename, teach again or delete), and one Screen off/on button whose label follows the other device.
 - Page safeguards: each part starts on its own (safeStart).
