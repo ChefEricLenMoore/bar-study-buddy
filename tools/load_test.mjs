@@ -73,11 +73,41 @@ async function device(browser, name, seed) {
   return page;
 }
 function check(ok, what) { if (!ok) problems.push(what); else console.log('  ok  ' + what); }
+// Every screen fits a phone (2026-12-17: Paulina's phone showed the tab names piled on top of each other).
+// Small, normal and sideways phone: on every tab nothing is wider than the screen (the page would zoom out),
+// and no tab name or top-row button is squeezed smaller than its words.
+async function phoneFit(browser) {
+  for (const [w, h, how] of [[320, 640, 'small phone'], [360, 780, 'phone'], [780, 360, 'phone turned sideways']]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
+    await ctx.route(u => !u.href.startsWith(base), r => r.abort());
+    const page = await ctx.newPage();
+    page.on('pageerror', e => problems.push(how + ': page error: ' + (e.stack || e.message)));
+    await page.goto(base + START, { waitUntil: 'load' }); await page.waitForTimeout(1200);
+    await page.evaluate(() => document.querySelectorAll('#termsModal,#newsModal,#instPage').forEach(e => e.classList.add('hidden')));
+    const bad = [];
+    for (const tab of await page.evaluate(() => [...document.querySelectorAll('.tabs button[data-tab]')].map(b => b.dataset.tab))) {
+      await page.evaluate(t => typeof go === 'function' ? go(t) : document.querySelector(`.tabs button[data-tab="${t}"]`).click(), tab);
+      await page.waitForTimeout(250);
+      const r = await page.evaluate(W => {
+        const out = [], wide = document.documentElement.scrollWidth;
+        if (wide > W + 1) out.push('the page is ' + wide + ' wide on a ' + W + ' screen');
+        for (const b of document.querySelectorAll('.tabs button, .hm-bar button, .top .brand button')) {
+          if (!b.offsetParent || getComputedStyle(b).textOverflow === 'ellipsis') continue;
+          if (b.scrollWidth > b.clientWidth + 2) out.push('"' + b.textContent.trim().slice(0, 20) + '" is squeezed (' + b.clientWidth + ' < ' + b.scrollWidth + ')');
+        }
+        return out; }, w);
+      if (r.length) bad.push(tab + ': ' + r.slice(0, 3).join('; '));
+    }
+    check(!bad.length, 'every tab fits a ' + how + ' (' + w + '×' + h + ')' + (bad.length ? ': ' + bad.join(' | ') : ''));
+    await ctx.close();
+  }
+}
 
 const browser = await launch();
 try {
   // 1. A fresh copy opens, every part starts, every tab draws.
   const fresh = await device(browser, 'fresh');
+  await phoneFit(browser);
   if (PLAIN) throw 'plain';
   check((await fresh.evaluate(() => (window.SB_FAILS || []).length)) === 0, 'every part starts (no safeStart failures)');
   for (const tab of await fresh.evaluate(() => [...document.querySelectorAll('.tabs button')].map(b => b.dataset.tab))) {

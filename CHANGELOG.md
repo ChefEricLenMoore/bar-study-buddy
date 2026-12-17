@@ -1,5 +1,16 @@
 # Changelog
 
+## Study Buddy 1.10.1 and Health Monitor 1.8.5 (2026-12-17; not live until Eric says yes)
+Tidier on a phone. Paulina's phone showed the top row jumbled after updating.
+- **Study page tabs** (Today, My classes, Plan ...) sat on top of each other on a phone. Since 1.8.0 every button has min-width:24px (accessibility); an explicit min-width lets a flex item shrink below its words, so the nine tabs were squeezed into the screen instead of sliding. They now keep their size and slide sideways, with a fade on the side that has more, and the open tab is slid into view.
+- The app's name was cut to "Pau…": on a phone the Terms button shows just 📜 (screen readers still hear "Terms and disclaimer") and the name may take two lines.
+- Setup › About you: the name, exam date and number boxes ran together on one line with their labels out of place (a label is an inline box). Each now sits on its own line.
+- Progress was wider than a phone, so the page zoomed out: the boxes couldn't shrink below the subject table, so the table's own sideways scroll never started. Fixed.
+- Phone turned sideways: the subtitle hides and the top part is tighter.
+- **Health Monitor 1.8.5** (same as Greg's/Jacen's 1.7.2, tools/patch_phone_layout.py in their repo): the name no longer squeezes into a thin column; its own row of buttons (Home, Today, Appointments ... Doctor report, Settings) is one sliding row on a phone instead of a pile covering half the screen; 3-a-row tabs fit; sideways the top part scrolls away; Meal plan table, long drop-downs and two-column boxes stay inside the screen; the "making a remote" bar no longer covers the top row. The 📚 Paulina's Study Buddy link stays on one line (also in tools/port_from_greg.py).
+- **Load test**: a new phone check opens every tab at 320×640, 360×780 and 780×360 and fails if the page is wider than the screen or a tab or top-row button is squeezed (it fails on 1.10.0, passes now).
+- tools/patch_phone_layout.py (study page; src/template.html, index.html, demo/index.html). Demo rebuilt.
+
 ## Health Monitor 1.8.4 (2026-12-17; Eric said yes)
 Remote control after the internet drops (from ELM Computer View's RULES 38, apps 392-393). Built on top of 1.8.3.
 - A device with "Let my other devices control this one" listens again as soon as the internet is back, and only one listen runs at a time (back online and back on screen no longer start a second loop).
