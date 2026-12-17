@@ -1,5 +1,12 @@
 # Changelog
 
+## Health Monitor 1.9.0 (2026-12-17, not live yet)
+Pictures for every exercise and your own workouts (Eric 2026-12-17; the same as Greg's and Jacen's 1.8.0, made by tools/patch_exercise_pictures.py).
+- Weight › My workouts: ☯ Chair Tai Chi box (7 moves with moving pictures; drop-downs inside for Stretch, Strength, Seated cardio, Balance, Breathing and calm, Hands and feet), 🪷 Chair yoga box, ＋ Build my own workout (new box, mixed kinds with tags, order, rename, delete), ✓ I did it today per box.
+- Small picture on the right of each move: tap = big with steps, Read it, Pause, Videos; tap the big one = small.
+- ⚙ Arrange my list: checkboxes hide (never delete), order arrows, Bring back the defaults.
+- 💡 More moves: own moves, the Free exercise library (Free Exercise DB v1.1.0, public-domain words, loaded only when opened, 20 s limit per try), Find videos.
+
 ## Study Buddy 1.10.2 (2026-12-17)
 A fun name, and About This App (Eric: every copy has both, like his own Study Buddy and Greg's/Jacen's 1.7.3).
 - **Your Study Buddy's name**: a small list next to the name at the top picks a fun name ("Paulina's, Honeybunny Study Buddy"); Setup › 🏷 Your Study Buddy's name adds her own (with what it means) or removes one. Saved in her profile, so it syncs. tools/patch_buddy_name.py.

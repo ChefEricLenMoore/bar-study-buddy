@@ -24,6 +24,7 @@ Made by Eric Moore · ELM Creative Productions. Study content was written with C
 - Keep it simple for people who aren't technical: few choices per screen, plain words, one step at a time, with a "How this works" box.
 - **Every screen fits a phone**, upright and turned sideways, a small phone (320 wide) too: nothing piles up, nothing is wider than the screen. The load test checks every tab at those sizes (2026-12-17).
 - **Every copy lets the person name their Study Buddy** (a fun name next to the name at the top, or her own in Setup), and has **ℹ️ About This App** at the top with ⬆ Upgrade App: blue when a newer version is out, gray when not. Menus open only on a click, never when the mouse passes over them (Eric 2026-12-17).
+- **Health › My workouts (same as Greg's and Jacen's RULES 34-36).** Chair Tai Chi with a picture beside every move is the free standard everyone gets; Stretch, Strength, Seated cardio, Balance, Breathing and Hands and feet sit inside it as drop-downs, Chair yoga is its own box. Tap a small picture = big, tap the big one = small again. People build their own workouts (each a new box, any kinds mixed, tagged). ⚙ Arrange my list: checkboxes only HIDE boxes (never delete), Bring back the defaults, reorder. Free extras: own moves, the free exercise library (public-domain words; its photos are not used), Find videos. Goes to every copy and the standard version.
 
 ## Files
 - `index.html` – the whole app (built). `sw.js`, `manifest.webmanifest`, icons, `version.json` – install/offline/update support.
