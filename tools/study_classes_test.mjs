@@ -50,6 +50,7 @@ async function device(browser, name, seed) {
   page.on('pageerror', e => problems.push(name + ': page error: ' + (e.stack || e.message)));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR_FAILED/.test(m.text())) problems.push(name + ': console error: ' + m.text()); });
   page.on('dialog', d => d.accept('Contracts I'));
+  page.on('crash', () => problems.push(name + ': the page crashed'));
   await page.goto(base, { waitUntil: 'load' }); await page.waitForFunction(() => typeof mineRender === 'function');
   await page.evaluate(() => document.querySelectorAll('#termsModal,#newsModal,#instPage').forEach(e => e.classList.add('hidden')));
   return page; }
@@ -134,6 +135,7 @@ async function soundTests() {
 }
 
 const browser = await chromium.launch();
+browser.on('disconnected', () => console.log('   (the browser closed)'));
 try {
   const page = await device(browser, 'laptop'); const ctx = page.context();
   check(await page.isVisible('.tabs [data-tab="classes"]'), 'the My classes tab is there');
