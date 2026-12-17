@@ -91,6 +91,7 @@ async function phoneFit(browser) {
       const r = await page.evaluate(W => {
         const out = [], wide = document.documentElement.scrollWidth;
         if (wide > W + 1) out.push('the page is ' + wide + ' wide on a ' + W + ' screen');
+        const g = document.querySelector('.top .brand .grow'); if (g && g.offsetParent && g.getBoundingClientRect().width < 120) out.push('the name row is squeezed to ' + Math.round(g.getBoundingClientRect().width) + ' px');
         for (const b of document.querySelectorAll('.tabs button, .hm-bar button, .top .brand button')) {
           if (!b.offsetParent || getComputedStyle(b).textOverflow === 'ellipsis') continue;
           if (b.scrollWidth > b.clientWidth + 2) out.push('"' + b.textContent.trim().slice(0, 20) + '" is squeezed (' + b.clientWidth + ' < ' + b.scrollWidth + ')');

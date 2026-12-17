@@ -1,6 +1,7 @@
 # Changelog
 
 ## Study Buddy 1.11.0 (2026-12-17)
+- **Every box rolls up and down** (tap its heading, ▾ / ▸): the way it is left is how it opens next time. Health Monitor too, per person. **↺ Back to default** next to every colour. Health Monitor › Settings › 🖌 Colour of each box, side menu items follow.
 - ◀ ▶ back/forward just left of the name; separate ▾ at the end of the name row opens the full menu.
 - 📝 Schoolwork task fly-out in the ▾ menu: Essay writing ▸ (+ New essay, essays already written), Quiz me, Flashcards, Notes.
 - ✍️ Write it here: write in the app, saves as you type, word count, spell check, reading level, latest AI feedback beside it.
