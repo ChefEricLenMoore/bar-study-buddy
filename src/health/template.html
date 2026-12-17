@@ -2325,7 +2325,8 @@ function renderExercises(){ const ws = exWs(), L = exOrder(), box = id => { cons
     return `<details class="exbox" data-exbox="${key}"${open ? ' open' : ''}><summary><span class="exbox-h"><b>${ic} ${esc(l)}</b><span class="small muted">${n}</span></span></summary>${open ? (k === 'online' ? renderExLibrary() : renderExOwn()) : ''}</details>`; }).join('');
   exfWire($('exWrap')); }
 function exSaveName(){ const nm = ($('exWName').value || '').trim(); if (!nm) { $('exWName').focus(); flashMsg('chairMsg', 'Type a name first.', true); return; }
-  const ws = exWs().map(x => ({...x, ids: x.ids.slice()})); if (exNaming === 'new') { const id = 'w-' + uid(); ws.push({id, name: nm, ids: exNamingFirst ? [exNamingFirst] : []}); exOpen.add('w:' + id); exNaming = ''; exNamingFirst = ''; exSaveWs(ws); flashMsg('chairMsg', '✔ Made "' + nm + '". Now tap + Add on the moves you like.'); }
+  const ws = exWs().map(x => ({...x, ids: x.ids.slice()})); if (exNaming === 'new' && ws.length >= 30) { flashMsg('chairMsg', 'You have 30 workouts, the most there is room for. Delete one you no longer use first.', true); return; }
+  if (exNaming === 'new') { const id = 'w-' + uid(); ws.push({id, name: nm, ids: exNamingFirst ? [exNamingFirst] : []}); exOpen.add('w:' + id); exNaming = ''; exNamingFirst = ''; exSaveWs(ws); flashMsg('chairMsg', '✔ Made "' + nm + '". Now tap + Add on the moves you like.'); }
   else { const w = ws.find(x => x.id === exNaming); if (w) w.name = nm; exNaming = ''; exSaveWs(ws); flashMsg('chairMsg', '✔ Renamed'); } }
 let exNamingFirst = '';
 // Opening or closing a box is remembered (and a closed box draws nothing inside, so the screen stays light).
@@ -2354,11 +2355,13 @@ document.addEventListener('click', ev => { if (ev.target.id === 'exBig') { exSma
   if (b.id === 'exdbMore') { exdbQ.n += 25; renderExercises(); return; }
   if (b.id === 'exdbRetry') { exdbErr = ''; renderExercises(); return; }
   if (b.id === 'exOwnAdd') { const n = $('exOwnN').value.trim(); if (!n) { $('exOwnN').focus(); flashMsg('chairMsg', 'Type a name for your move first.', true); return; }
+    if (Object.keys(S.profile.exOwn || {}).length >= 200) { flashMsg('chairMsg', 'There is room for 200 moves of your own. Delete one you no longer use first.', true); return; }
     const id = 'own-' + uid(); S.profile.exOwn = S.profile.exOwn || {}; S.profile.exOwn[id] = {k: 'own', n: n.slice(0, 80), m: Math.max(1, Math.min(60, +$('exOwnM').value || 2)), s: $('exOwnS').value.split(/\n+/).map(x => x.trim()).filter(Boolean).slice(0, 20)};
     touch(S.profile); save(); renderHealth(); flashMsg('chairMsg', '✔ Saved "' + n + '". Tap + Add to put it in a workout.'); return; }
   if (d.exownx) { const id = d.exownx; if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Delete? Tap again'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '🗑 Delete'; } }, 3000); return; }
     delete S.profile.exOwn[id]; exSaveWs(ws.map(x => ({...x, ids: x.ids.filter(i => i !== id)}))); flashMsg('chairMsg', 'Deleted'); return; }
   if (d.exto) { const w = W(d.exto), id = d.exid; if (!w || w.ids.includes(id)) return;
+    if (w.ids.length >= 60) { flashMsg('chairMsg', '"' + w.name + '" already has 60 moves, the most one workout can hold. Build another workout for more.', true); return; }
     if (id.startsWith('lib:') && !exKeepLib(id)) return;
     exFly = ''; exSetIds(w.id, [...w.ids, id]); flashMsg('chairMsg', '✔ Added to "' + w.name + '"'); return; }
   const w = W(d.exw); if (!w) return;
