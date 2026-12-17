@@ -238,6 +238,11 @@ try {
   // Folders on the computer
   await page.click('.tabs [data-tab="classes"]');
   check(await page.isVisible('#mcFolder [data-fpick]'), 'on a computer the folder button shows');
+  if (process.env.CI) { page.on('console', m => { if (m.text().startsWith('probe:')) console.log('   ' + m.text()); });
+    await page.evaluate(async () => { const P = s => console.log('probe: ' + s); P('start'); const r = await navigator.storage.getDirectory(); P('opfs');
+      const h = await r.getDirectoryHandle('Probe', { create: true }); P('dir'); P('perm ' + (await h.queryPermission({ mode: 'readwrite' }))); 
+      await lecIdb('misc', 'readwrite', s => s.put({ id: 'probe', h })); P('idb put'); const back = await lecIdb('misc', 'readonly', s => s.get('probe')); P('idb get ' + !!(back && back.h));
+      const f = await h.getFileHandle('x.txt', { create: true }); P('file'); const w = await f.createWritable(); P('writable'); await w.write('hi'); await w.close(); P('written'); }).catch(e => console.log('   probe failed: ' + e.message)); }
   await page.click('#mcFolder [data-fpick]');
   await page.waitForFunction(() => folderState === 'on' && !folderBusy, null, { timeout: 8000 });
   const tree = async () => page.evaluate(async () => { const out = []; const walk = async (d, p) => { for await (const [n, h] of d.entries()) { if (h.kind === 'directory') await walk(h, p + n + '/'); else out.push(p + n); } };
