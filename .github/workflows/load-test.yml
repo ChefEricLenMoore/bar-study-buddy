@@ -1,0 +1,24 @@
+# Page load test before anything goes live (like ELM Computer View, 2026-12-16).
+# GitHub Pages serves main, so this runs on every pull request (and on main) and must pass before a merge.
+# Public repository: GitHub Actions minutes are free here.
+name: Load test
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  load-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: Health Monitor (remote control between two devices, fake storage)
+        run: node tools/load_test.mjs . --start 'health/?who=paulina' --prefix hm_paulina_
+      - name: Study page
+        run: node tools/load_test.mjs . --plain
+      - name: Preview copies
+        run: node tools/load_test.mjs demo --plain && node tools/load_test.mjs demo --start 'health/?who=paulina' --plain

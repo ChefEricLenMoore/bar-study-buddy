@@ -31,6 +31,7 @@ t = rep(t, "<footer>Greg's Study Buddy · version", "<footer>Health Monitor · p
 t = rep(t, '← Back to Study Buddy</button>', '← Back to Today</button>')
 # What's new: one entry for this new app
 t = re.sub(r"const APP_NEWS = \[\n.*?\n\];", """const APP_NEWS = [
+  {v: '1.8.0', title: 'A better remote control', items: ['My devices › Remote control: pick a device, then pick one of its remotes from its short Controls list.', 'Every remote has a joystick: four arrows around Select. The arrows move a highlight on the other device, Select presses it.', 'Home on the remote takes you back to Today on the device in your hand. It sends nothing to the other device.', '➕ Make a remote for this device: show it once on that device, test it, then name your button and pick its colour. Hold a button to rename it, teach it again or delete it.', 'Screen off and Screen on are now one button that says what a tap will do.']},
   {v: '1.7.0', title: 'Allergies and food reactions', items: ['A list of your allergies (foods, medicines and other), added from a photo, by speaking, or by typing.', 'When a meal you log mentions a food on your list, the app warns you. It only checks the words, so it can miss things.', 'Symptoms now have quick choices for stomach trouble and reactions, how bad, and when it started.', 'Your doctor report shows your allergies and which meals came in the 8 hours before each symptom.', 'Turn it on or off in Settings, What to track. The app can\\'t find or test for allergies; only a doctor can.']},
   {v: '1.6.0', title: 'Chair Tai Chi and other gentle exercises', items: ['Exercise › 💡 Exercise ideas: 26 gentle moves for when standing or walking is hard: chair Tai Chi, stretch, strength, balance (holding a chair), breathing and calm, and hands and feet.', 'Tap a name for easy steps, or 🔊 to hear them read out loud.', 'Pick the ones you like with + Add to my workout. Only what you pick goes in My chair workout, and you can take any out.', '✓ I did my workout today saves it to your exercise log with the minutes.', 'Not medical advice: check with your doctor or physical therapist before you start new exercises.']},
   {v: '1.5.0', title: 'Clearer terms, text colour, install', items: ['Before you start shows the full terms, with the tick box and Continue at the bottom, in clear text.', '📜 Terms and disclaimer in the name menu at the top right.', 'Settings: pick a text colour (black as standard, white in dark mode), with a warning if it is hard to read.', '📲 Install this app: a bar on Today, a button under My devices and in the name menu, with steps for each browser.']},
@@ -44,7 +45,7 @@ t = re.sub(r"const APP_NEWS = \[\n.*?\n\];", """const APP_NEWS = [
   {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];""", t, count=1, flags=re.S)
-HEALTH_VERSION = '1.7.0'   # the family Health Monitor's own version (bump when porting new features)
+HEALTH_VERSION = '1.8.0'   # the family Health Monitor's own version (bump when porting new features)
 t, nv = re.subn(r"const APP_VERSION = '[0-9.]+'", "const APP_VERSION = '" + HEALTH_VERSION + "'", t, count=1); assert nv == 1
 # Who this Health Monitor is for: each person gets their own profile, kept apart by key prefix
 t = rep(t, "const IDEA_TO = '/*__IDEA_TO__*/';", """const IDEA_TO = '/*__IDEA_TO__*/';
@@ -70,6 +71,13 @@ t = rep(t, '''"Review or suggestion for Greg's Study Buddy"''', "'Review or sugg
 t = rep(t, "-study-buddy-backup-", "-health-monitor-backup-")
 t = rep(t, "That file is not a Greg's Study Buddy backup.", "That file is not a Health Monitor backup.")
 t = rep(t, 'the online Study Buddy</a>', 'the online Health Monitor</a>')
+# Remote control (Greg's 1.6.0, ELM's remote changes of 2026-12-16): say Health Monitor, not Study Buddy
+t = rep(t, 'Open the Study Buddy on both devices, tick the box', 'Open this Health Monitor on both devices, tick the box')
+t = rep(t, '(while the Study Buddy is open here)', '(while the Health Monitor is open here)')
+t = rep(t, '🎮 Remote control for Study Buddy</button>', '🎮 Remote control for Health Monitor</button>')
+t = rep(t, "(r ? r.name : 'Study Buddy') + ' · '", "(r ? r.name : 'Health Monitor') + ' · '")
+t = rep(t, 'It can press anything in the Study Buddy on ', 'It can press anything in the Health Monitor on ')
+t = rep(t, 'Is the Study Buddy open there, with', 'Is the Health Monitor open there, with')
 t = rep(t, "add('manifest', 'manifest.webmanifest'); add('apple-touch-icon', 'icon-192.png');", "add('manifest', '../manifest.webmanifest'); add('apple-touch-icon', '../icon-192.png');")
 # Opened with #w=health from Paulina's Study Buddy: start on that part in a normal browser tab too
 t = rep(t, "  if (WIN_MODE === 'tabs') showTab('today');",

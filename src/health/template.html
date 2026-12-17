@@ -208,6 +208,20 @@ table.res th{color:var(--muted);font-weight:600}
 .remote{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;max-width:380px;margin:.6rem auto}
 .remote button{border-radius:50%;aspect-ratio:1;display:grid;place-items:center;font-size:.8rem;font-weight:600;padding:.3rem;line-height:1.15;background:var(--brand-soft);color:var(--brand-dark);border:2px solid var(--brand)}
 .remote button span{display:block;font-size:1.6rem}
+.rm-dev{border:1px solid var(--line);border-radius:12px;padding:.2rem .8rem}.rm-dev summary{min-height:44px;display:flex;align-items:center;gap:.4rem;cursor:pointer}
+.rm-lines{display:flex;flex-direction:column;gap:.45rem;padding:.2rem 0 .7rem}.rm-lines button{text-align:left;min-height:44px}
+.rm-top{display:flex;align-items:center;justify-content:space-between;gap:.6rem}.rm-top b{flex:1;text-align:center}
+.rm-dot{width:40px;height:40px;border-radius:50%;border:3px solid transparent}.rm-dot[aria-checked=true]{border-color:var(--text);box-shadow:0 0 0 2px var(--card) inset}
+/* The joystick (ELM RULES 27): four arrows around Select, the same on every remote. */
+.joystick{display:flex;flex-direction:column;align-items:center;margin:.3rem auto .6rem}
+.joy-title{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem}
+.joy-pad{display:grid;grid-template-columns:repeat(3,68px);grid-template-rows:repeat(3,68px);gap:6px}
+.joy-pad button{border-radius:50%;font-size:1.4rem;background:#1e293b;color:#f8fafc;border:0;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18),0 4px 10px rgba(0,0,0,.25);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.joy-pad button:active{filter:brightness(1.3)}
+.joy-up{grid-column:2;grid-row:1}.joy-left{grid-column:1;grid-row:2}.joy-right{grid-column:3;grid-row:2}.joy-down{grid-column:2;grid-row:3}
+.joy-pad .joy-center{grid-column:2;grid-row:2;background:#16a34a;color:#fff;font-size:.95rem;font-weight:800}
+.joy-hi{outline:4px solid #f59e0b!important;outline-offset:3px!important;box-shadow:0 0 0 8px rgba(245,158,11,.25)!important}
+.teach-bar{position:fixed;left:0;right:0;top:0;z-index:95;background:#fef3c7;color:#1f2937;border-bottom:3px solid #f59e0b;padding:.7rem 1rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;justify-content:center;font-weight:600}
 .dark-cover{position:fixed;inset:0;background:#000;z-index:100;display:grid;place-items:center;color:#333;font-size:.9rem}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(1rem,env(safe-area-inset-bottom));z-index:90;background:var(--card);border:2px solid var(--brand);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.2);padding:.8rem 1.1rem;max-width:94vw;font-weight:600;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
 .modal{position:fixed;inset:0;background:rgba(5,20,30,.55);display:grid;place-items:center;z-index:50;padding:1rem}
@@ -616,25 +630,37 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
       <span class="msg" id="syncMsg"></span>
     </div>
     <div class="card stack" data-part="remote">
-      <h2>🎮 Remote control (test it)</h2>
-      <p class="small">Use one device as a remote for another. Try it: open the Study Buddy on both your computer and your phone.</p>
-      <label class="chk"><input type="checkbox" id="ctlAllow"> <span><b>Let my other devices control this one</b> (while the Study Buddy is open here)</span></label>
+      <h2>🎮 Remote control</h2>
+      <p class="small">Use one device as a remote for another. Open this Health Monitor on both devices, tick the box below on the one you want to control, then pick it here.</p>
+      <label class="chk"><input type="checkbox" id="ctlAllow"> <span><b>Let my other devices control this one</b> (while the Health Monitor is open here)</span></label>
       <span class="small muted" id="ctlStatus"></span>
       <div id="remoteWrap" class="stack">
-        <label>Control: <select id="remoteTarget" style="min-width:12rem"></select></label>
-        <div class="remote" id="remotePad">
-          <button data-cmd="tab" data-arg="today"><span>🏠</span>Today</button>
-          <button data-cmd="tab" data-arg="projects"><span>📋</span>To-dos</button>
-          <button data-cmd="tab" data-arg="health"><span>❤️</span>Health</button>
-          <button data-cmd="timer" data-arg="start"><span>▶</span>Start timer</button>
-          <button data-cmd="ring"><span>🔔</span>Ring it</button>
-          <button data-cmd="timer" data-arg="stop"><span>⏹</span>Stop timer</button>
-          <button data-cmd="dark" data-arg="on"><span>🌙</span>Screen off</button>
-          <button data-cmd="say"><span>🗣</span>Read to-dos</button>
-          <button data-cmd="dark" data-arg="off"><span>☀️</span>Screen on</button>
+        <div id="remoteDevs" class="stack"></div>
+        <div id="remoteView" class="stack hidden" aria-live="polite">
+          <div class="rm-top"><button type="button" id="remoteHome" title="Back to Today on this device. Sends nothing to the other device."><span aria-hidden="true">🏠</span> Home</button><b id="remoteTitle"></b><button type="button" id="remoteClose" aria-label="Close the remote">✕</button></div>
+          <div id="remoteJoy"></div>
+          <div class="remote" id="remotePad">
+            <button data-cmd="tab" data-arg="today"><span>☀️</span>Show Today</button>
+            <button data-cmd="tab" data-arg="projects"><span>📋</span>Show To-dos</button>
+            <button data-cmd="tab" data-arg="health"><span>❤️</span>Show Health</button>
+            <button data-cmd="timer" data-arg="start"><span>▶</span>Start timer</button>
+            <button data-cmd="ring"><span>🔔</span>Ring it</button>
+            <button data-cmd="timer" data-arg="stop"><span>⏹</span>Stop timer</button>
+            <button id="remoteDark" data-cmd="dark"><span>🌙</span>Screen off</button>
+            <button data-cmd="say"><span>🗣</span>Read to-dos</button>
+          </div>
+          <div class="remote" id="remoteMade"></div>
+          <p class="small muted hidden" id="remoteMadeHelp">Hold a button to rename it, teach it again or delete it.</p>
+          <div class="row" id="remoteMsgRow"><input type="text" id="remoteMsgText" placeholder="Type a message to show there" style="flex:1;min-width:10rem" maxlength="200"><button id="remoteMsgGo">💬 Send</button></div>
+          <div class="row hidden" id="remoteMadeMore"><button type="button" id="remoteTeachMore">➕ Teach another button</button><button type="button" class="danger" id="remoteDelete">Delete this remote</button></div>
+          <span class="msg" id="remoteMsg" role="status"></span>
         </div>
-        <div class="row"><input type="text" id="remoteMsgText" placeholder="Type a message to show there" style="flex:1;min-width:10rem" maxlength="200"><button id="remoteMsgGo">💬 Send</button></div>
-        <span class="msg" id="remoteMsg" role="status"></span>
+        <div id="teachView" class="stack hidden" aria-live="polite">
+          <div class="rm-top"><span></span><b id="teachTitle">Make a remote</b><button type="button" id="teachClose" aria-label="Stop making the remote">✕</button></div>
+          <p class="small muted" id="teachStep"></p>
+          <div id="teachBody" class="stack"></div>
+          <span class="msg" id="teachMsg" role="status"></span>
+        </div>
       </div>
     </div>
     <div class="card" data-part="remote">
@@ -900,6 +926,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 'use strict';
 // ===================== APP CHANGES (add new ones at the top) =====================
 const APP_NEWS = [
+  {v: '1.8.0', title: 'A better remote control', items: ['My devices › Remote control: pick a device, then pick one of its remotes from its short Controls list.', 'Every remote has a joystick: four arrows around Select. The arrows move a highlight on the other device, Select presses it.', 'Home on the remote takes you back to Today on the device in your hand. It sends nothing to the other device.', '➕ Make a remote for this device: show it once on that device, test it, then name your button and pick its colour. Hold a button to rename it, teach it again or delete it.', 'Screen off and Screen on are now one button that says what a tap will do.']},
   {v: '1.7.0', title: 'Allergies and food reactions', items: ['A list of your allergies (foods, medicines and other), added from a photo, by speaking, or by typing.', 'When a meal you log mentions a food on your list, the app warns you. It only checks the words, so it can miss things.', 'Symptoms now have quick choices for stomach trouble and reactions, how bad, and when it started.', 'Your doctor report shows your allergies and which meals came in the 8 hours before each symptom.', 'Turn it on or off in Settings, What to track. The app can\'t find or test for allergies; only a doctor can.']},
   {v: '1.6.0', title: 'Chair Tai Chi and other gentle exercises', items: ['Exercise › 💡 Exercise ideas: 26 gentle moves for when standing or walking is hard: chair Tai Chi, stretch, strength, balance (holding a chair), breathing and calm, and hands and feet.', 'Tap a name for easy steps, or 🔊 to hear them read out loud.', 'Pick the ones you like with + Add to my workout. Only what you pick goes in My chair workout, and you can take any out.', '✓ I did my workout today saves it to your exercise log with the minutes.', 'Not medical advice: check with your doctor or physical therapist before you start new exercises.']},
   {v: '1.5.0', title: 'Clearer terms, text colour, install', items: ['Before you start shows the full terms, with the tick box and Continue at the bottom, in clear text.', '📜 Terms and disclaimer in the name menu at the top right.', 'Settings: pick a text colour (black as standard, white in dark mode), with a warning if it is hard to read.', '📲 Install this app: a bar on Today, a button under My devices and in the name menu, with steps for each browser.']},
@@ -913,7 +940,7 @@ const APP_NEWS = [
   {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];
-const APP_VERSION = '1.7.0', BUILD_DATE = '/*__BUILD_DATE__*/';
+const APP_VERSION = '1.8.0', BUILD_DATE = '/*__BUILD_DATE__*/';
 const HOME_URL = '/*__HOME_URL__*/';
 const UPDATE_URL = HOME_URL + 'version.json';
 const HOSTED = /^https?:/.test(location.protocol);
@@ -949,7 +976,7 @@ const fmtMin = m => { m = Math.round(m); return m < 60 ? m + ' min' : Math.floor
 const fmtWhen = iso => new Date(iso).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', hour12: HOUR12(), minute: '2-digit'});
 const KEY = PFX + 'state';
 // Lists are arrays of objects with an id and an "at" time, so two devices can be combined item by item.
-const LISTS = ['projects', 'classes', 'dues', 'cards', 'sessions', 'bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms', 'ideas', 'people', 'dx', 'allergies'];
+const LISTS = ['projects', 'classes', 'dues', 'cards', 'sessions', 'bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms', 'ideas', 'people', 'dx', 'allergies', 'remotes'];
 const DEFAULT = () => { const o = {v: 1, profile: {name: HMP_NAME, easy: false, welcomed: false, at: null}, gone: {}, updated: null}; LISTS.forEach(k => o[k] = []); return o; };
 function fill(n){ const d = DEFAULT(), o = Object.assign(d, n || {}); o.profile = Object.assign(DEFAULT().profile, (n || {}).profile || {}); LISTS.forEach(k => { if (!Array.isArray(o[k])) o[k] = []; }); o.gone = o.gone || {}; return o; }
 let S; try { S = fill(JSON.parse(ls.get(KEY) || '{}')); } catch(e) { S = DEFAULT(); }
@@ -2629,31 +2656,178 @@ $('resetBtn').onclick = () => { const b = $('resetBtn'); if (!b.dataset.arm) { b
 /*__SYNC_PART__*/
 
 // ===================== REMOTE CONTROL (test version of ELM Computer View's remote) =====================
-// Uses its own locked slot, named from the link code: {cmds: [{id, to, from, c, a, t}], acks: {id: device}}.
-// A device that allows control checks for commands every 4 seconds while the app is open and in front.
-const CTL_MS = 4000, CTL_KEEP = 90e3;
-let ctlTimer = null, ctlSeen = new Set(), ctlKeys = null, darkEl = null;
+// Uses its own locked slot, named from the link code: {cmds: [{id, to, from, c, a, t}], acks: {id: device},
+// state: {device: {dark}}, results: {teachId: {steps} | {cancel: true}}}.
+// A device that allows control checks for commands every 4 seconds while the app is open and in front, and every
+// 1.2 seconds for two minutes after a command, so the joystick feels quick while someone is using the remote.
+// The same rules as ELM Computer View (its docs/RULES.md 22, 27-31): every remote has the joystick (four arrows around
+// Select), Home goes home on the device in your hand and sends nothing, each device has a short Controls list,
+// "Make a remote" teaches by showing on that device, and nothing is kept twice.
+const CTL_MS = 4000, CTL_FAST_MS = 1200, CTL_FAST_FOR = 120e3, CTL_KEEP = 90e3, TEACH_WAIT = 5 * 60e3;
+let ctlTimer = null, ctlSeen = new Set(), ctlKeys = null, darkEl = null, ctlFastUntil = 0;
+const RM_COLORS = ['#0e7490', '#16a34a', '#c2410c', '#7c3aed', '#db2777', '#334155'];
+let rmOpen = null;   // {to, remoteId ('' = the Study Buddy remote)}
+let teach = null;    // while making a remote: {to, remote, button, name, steps, id}
 async function ctlSlot(){ const cfg = syncCfg(); if (!cfg || !syncReady()) return null; if (ctlKeys && ctlKeys.code === cfg.code) return ctlKeys;
   const k = await syncKeys(cfg.code), h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('gregs-study-buddy-remote:' + cfg.code));
   return ctlKeys = {code: cfg.code, id: Array.from(new Uint8Array(h), x => x.toString(16).padStart(2, '0')).join(''), key: k.key}; }
-async function ctlRead(k){ const r = await syncGet(k); const d = r.data || {}; d.cmds = (d.cmds || []).filter(c => Date.now() - c.t < CTL_KEEP); d.acks = d.acks || {}; return {d, time: r.time}; }
+async function ctlRead(k){ const r = await syncGet(k); const d = r.data || {}; d.cmds = (d.cmds || []).filter(c => Date.now() - c.t < CTL_KEEP); d.acks = d.acks || {}; d.state = d.state || {};
+  d.results = Object.fromEntries(Object.entries(d.results || {}).filter(([, v]) => Date.now() - (v.t || 0) < TEACH_WAIT)); return {d, time: r.time}; }
 async function ctlWrite(fn){ const k = await ctlSlot(); if (!k) throw new Error('Link your devices first.');
   for (let i = 0; i < 4; i++) { const {d, time} = await ctlRead(k); fn(d); for (const id of Object.keys(d.acks)) if (!d.cmds.some(c => c.id === id)) delete d.acks[id]; if (await syncPut(k, d, time)) return; } throw new Error('busy'); }
-function remoteDrawTargets(){ const cfg = syncCfg(), sel = $('remoteTarget'); if (!sel) return; const keep = sel.value;
-  const others = Object.entries(syncDevicesSeen || {}).filter(([id]) => !cfg || id !== cfg.device);
-  sel.innerHTML = others.length ? others.map(([id, d]) => `<option value="${esc(id)}">${esc(d.name || 'Device')}</option>`).join('') : '<option value="">No other devices yet</option>';
-  if (keep && others.some(([id]) => id === keep)) sel.value = keep;
-  const on = !!cfg && syncReady(); $('ctlAllow').disabled = !on; $('remotePad').querySelectorAll('button').forEach(b => b.disabled = !others.length); $('remoteMsgGo').disabled = !others.length;
-  $('ctlAllow').checked = on && ls.get(PFX + 'ctl') === '1';
-  $('ctlStatus').textContent = !on ? 'First link your devices (left).' : $('ctlAllow').checked ? '✔ Other devices can control this one while it is open.' : ''; }
-async function remoteSend(c, a){ const to = $('remoteTarget').value, cfg = syncCfg(); if (!to || !cfg) return; const id = uid(), name = (syncDevicesSeen[to] || {}).name || 'the other device';
-  $('remoteMsg').style.color = ''; $('remoteMsg').textContent = 'Sending…';
+function rmOthers(){ const cfg = syncCfg(); return Object.entries(syncDevicesSeen || {}).filter(([id]) => !cfg || id !== cfg.device); }
+function rmName(to){ return (syncDevicesSeen[to] || {}).name || 'the other device'; }
+function rmFor(to){ return S.remotes.filter(r => r.device === to); }
+// Each device's Controls list: its remotes, then "+ Make a remote". Nothing else, and no line twice (RULES 29, 31).
+function remoteDrawTargets(){ if (!$('remoteDevs')) return; const cfg = syncCfg(), others = rmOthers(), on = !!cfg && syncReady();
+  $('ctlAllow').disabled = !on; $('ctlAllow').checked = on && ls.get(PFX + 'ctl') === '1';
+  $('ctlStatus').textContent = !on ? 'First link your devices (Link my devices).' : $('ctlAllow').checked ? '✔ Other devices can control this one while it is open.' : '';
+  if (rmOpen && !others.some(([id]) => id === rmOpen.to)) rmClose();
+  const openId = ($('remoteDevs').querySelector('details[open]') || {}).dataset || {};
+  $('remoteDevs').innerHTML = !others.length ? '<p class="small muted">No other devices yet. Link your phone or computer first, then it shows here.</p>'
+    : '<h3 style="margin:.2rem 0">Pick a device</h3>' + others.map(([id, d]) => `<details class="rm-dev" data-dev="${esc(id)}"${openId.dev === id || others.length === 1 ? ' open' : ''}><summary><span aria-hidden="true">📱</span> <b>${esc(d.name || 'Device')}</b> <span class="small muted">Controls</span></summary>
+      <div class="rm-lines">
+        <button type="button" data-rmopen="${esc(id)}" data-rm="">🎮 Remote control for Health Monitor</button>
+        ${rmFor(id).map(r => `<button type="button" data-rmopen="${esc(id)}" data-rm="${esc(r.id)}">🎮 Remote control for ${esc(r.name)}</button>`).join('')}
+        <button type="button" data-rmteach="${esc(id)}">➕ Make a remote for this device</button>
+      </div></details>`).join('');
+  $('remoteDevs').querySelectorAll('[data-rmopen]').forEach(b => b.onclick = () => rmShow(b.dataset.rmopen, b.dataset.rm));
+  $('remoteDevs').querySelectorAll('[data-rmteach]').forEach(b => b.onclick = () => teachStart(b.dataset.rmteach, null, null));
+  if (rmOpen && !teach) rmShow(rmOpen.to, rmOpen.remoteId); }
+function rmShow(to, remoteId){ teach = null; const r = remoteId ? S.remotes.find(x => x.id === remoteId) : null; if (remoteId && !r) return rmClose();
+  rmOpen = {to, remoteId: r ? r.id : ''}; $('remoteDevs').classList.add('hidden'); $('teachView').classList.add('hidden'); $('remoteView').classList.remove('hidden');
+  $('remoteTitle').textContent = (r ? r.name : 'Health Monitor') + ' · ' + rmName(to);
+  $('remotePad').classList.toggle('hidden', !!r); $('remoteMsgRow').classList.toggle('hidden', !!r);
+  $('remoteMade').classList.toggle('hidden', !r); $('remoteMadeMore').classList.toggle('hidden', !r); $('remoteMadeHelp').classList.toggle('hidden', !r || !r.buttons.length);
+  $('remoteMade').innerHTML = r ? r.buttons.map(b => `<button type="button" data-rmb="${esc(b.id)}" style="background:${esc(b.color)};border-color:${esc(b.color)};color:#fff"><span>●</span>${esc(b.name)}</button>`).join('') : '';
+  if (r) $('remoteMade').querySelectorAll('[data-rmb]').forEach(el => rmHold(el, () => { const b = r.buttons.find(x => x.id === el.dataset.rmb); if (b) remoteSend('play', JSON.stringify(b.steps)); }, () => rmButtonMenu(r, el.dataset.rmb)));
+  rmDarkLabel(); }
+function rmClose(){ rmOpen = null; teach = null; $('remoteView').classList.add('hidden'); $('teachView').classList.add('hidden'); $('remoteDevs').classList.remove('hidden'); $('remoteMsg').textContent = ''; }
+// One button per on/off (RULES 22): its label follows the other device's real screen, as it last reported it.
+let rmState = {};
+function rmDarkLabel(){ const b = $('remoteDark'); if (!b || !rmOpen) return; const dark = !!(rmState[rmOpen.to] || {}).dark;
+  b.innerHTML = dark ? '<span>☀️</span>Screen on' : '<span>🌙</span>Screen off'; b.dataset.arg = dark ? 'off' : 'on'; }
+// A tap runs it; holding it (about half a second) opens its menu instead.
+function rmHold(el, tap, hold){ let t = null, held = false;
+  el.addEventListener('pointerdown', () => { held = false; clearTimeout(t); t = setTimeout(() => { held = true; hold(); }, 600); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => el.addEventListener(ev, () => clearTimeout(t)));
+  el.addEventListener('contextmenu', e => { e.preventDefault(); clearTimeout(t); if (!held) { held = true; hold(); } });
+  el.addEventListener('click', () => { if (held) { held = false; return; } tap(); }); }
+function rmButtonMenu(r, bid){ const b = r.buttons.find(x => x.id === bid); if (!b) return;
+  $('remoteMsg').style.color = ''; $('remoteMsg').innerHTML = `<b>${esc(b.name)}:</b> <button type="button" id="rmbRename">✎ Rename</button> <button type="button" id="rmbReteach">🎓 Teach it again</button> <button type="button" class="danger" id="rmbDel">Delete</button> <button type="button" id="rmbNo">Cancel</button>`;
+  $('rmbNo').onclick = () => { $('remoteMsg').textContent = ''; };
+  $('rmbRename').onclick = () => { const n = (prompt('New name for this button:', b.name) || '').trim().slice(0, 30); if (!n) return; b.name = n; touch(r); save(); syncSoon(); rmShow(rmOpen.to, r.id); };
+  $('rmbReteach').onclick = () => teachStart(r.device, r, b);
+  $('rmbDel').onclick = () => { if (!confirm('Delete the "' + b.name + '" button?')) return; r.buttons = r.buttons.filter(x => x.id !== bid); touch(r); save(); syncSoon(); rmShow(rmOpen.to, r.id); $('remoteMsg').textContent = '✔ Deleted.'; }; }
+function syncSoon(){ try { if (syncCfg() && syncReady()) syncRun('devices'); } catch(e) {} }
+// opts: to (default: the open remote's device), quiet (no "Sending…" / "Done"), out (where messages show, default remoteMsg).
+async function remoteSend(c, a, opts){ opts = opts || {}; const to = opts.to || (rmOpen && rmOpen.to), cfg = syncCfg(), out = $(opts.out || 'remoteMsg'), quiet = !!opts.quiet; if (!to || !cfg) return false; const id = uid(), name = rmName(to);
+  if (!quiet) { out.style.color = ''; out.textContent = 'Sending…'; }
   try { await ctlWrite(d => d.cmds.push({id, to, from: cfg.name || syncGuessName(), c, a: a || '', t: Date.now()}));
-    for (let i = 0; i < 6; i++) { await sleep(2500); const k = await ctlSlot(), {d} = await ctlRead(k); if (d.acks[id]) { $('remoteMsg').textContent = '✔ Done on ' + name + '.'; return; } }
-    $('remoteMsg').style.color = 'var(--bad)'; $('remoteMsg').textContent = 'No answer from ' + name + '. Is the Study Buddy open there, with "Let my other devices control this one" ticked?'; }
-  catch(e) { $('remoteMsg').style.color = 'var(--bad)'; $('remoteMsg').textContent = "Couldn't send: " + (e.message || e); } }
-$('remotePad').querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => remoteSend(b.dataset.cmd, b.dataset.arg));
-$('remoteMsgGo').onclick = () => { const t = $('remoteMsgText').value.trim(); if (!t) return; remoteSend('msg', t); $('remoteMsgText').value = ''; };
+    for (let i = 0; i < 15; i++) { await sleep(1200); const k = await ctlSlot(), {d} = await ctlRead(k); if (d.acks[id]) { rmState[to] = d.state[to] || {}; rmDarkLabel(); if (!quiet) out.textContent = '✔ Done on ' + name + '.'; return true; } }
+    out.style.color = 'var(--bad)'; out.textContent = 'No answer from ' + name + '. Is the Health Monitor open there, with "Let my other devices control this one" ticked?'; }
+  catch(e) { out.style.color = 'var(--bad)'; out.textContent = "Couldn't send: " + (e.message || e); }
+  return false; }
+// ----- The joystick (ELM RULES 27): four arrows around Select, on every remote. Taps close together go as one message. -----
+const JOY_KEYS = [['up', '▲', 'Up'], ['left', '◀', 'Left'], ['center', 'Select', 'Select: press what is highlighted'], ['right', '▶', 'Right'], ['down', '▼', 'Down']];
+function joystick(press){ const box = document.createElement('div'); box.className = 'joystick'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Joystick: arrows move the highlight, Select presses it');
+  box.innerHTML = '<small class="joy-title">Move the highlight</small><div class="joy-pad">' + JOY_KEYS.map(([d, l, n]) => `<button type="button" class="joy-${d}" data-joy="${d}" aria-label="${n}">${l}</button>`).join('') + '</div>';
+  box.querySelectorAll('[data-joy]').forEach(b => { const d = b.dataset.joy, fire = () => { press(d); if (navigator.vibrate) navigator.vibrate(12); };
+    if (d === 'center') { b.onclick = fire; return; }
+    let t = null; const stop = () => clearInterval(t);
+    b.addEventListener('pointerdown', e => { e.preventDefault(); fire(); const s = Date.now(); clearInterval(t); t = setInterval(() => { if (Date.now() - s > 500) fire(); }, 250); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, stop));
+    b.addEventListener('click', e => { if (e.detail === 0) fire(); }); });   // keyboard and switch users: Enter / Space
+  return box; }
+let joyQ = [], joyT = null;
+function joyPress(d){ joyQ.push(d); clearTimeout(joyT); joyT = setTimeout(() => { const a = joyQ.splice(0, 40).join(','); if (a) remoteSend('joy', a, {quiet: true}).then(ok => { if (ok) $('remoteMsg').textContent = ''; }); }, 300); }
+// ----- On the device being controlled: the highlight -----
+let joyEl = null;
+const JOY_SEL = 'button,a[href],input:not([type=hidden]),select,textarea,summary,[role=tab],[tabindex="0"]';
+function joyItems(){ return [...document.querySelectorAll(JOY_SEL)].filter(e => !e.disabled && e.offsetParent !== null && !e.closest('.toast,.teach-bar,#remoteView,#teachView') && e.getBoundingClientRect().width > 0); }
+function joyMark(el){ if (joyEl) joyEl.classList.remove('joy-hi'); joyEl = el; if (!el) return; el.classList.add('joy-hi'); try { el.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: 'smooth'}); } catch(e) { el.scrollIntoView(); } }
+function joyMove(dir){ const items = joyItems(); if (!items.length) return;
+  if (!joyEl || !items.includes(joyEl)) { joyMark(items.find(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }) || items[0]); return; }
+  if (dir === 'center') { if (/^(INPUT|SELECT|TEXTAREA)$/.test(joyEl.tagName) && joyEl.type !== 'checkbox' && joyEl.type !== 'radio') joyEl.focus(); else joyEl.click(); return; }
+  const a = joyEl.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2; let best = null, bs = Infinity;
+  for (const e of items) { if (e === joyEl) continue; const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, dx = x - ax, dy = y - ay;
+    const main = dir === 'up' ? -dy : dir === 'down' ? dy : dir === 'left' ? -dx : dx, side = dir === 'up' || dir === 'down' ? Math.abs(dx) : Math.abs(dy);
+    if (main < 4) continue; const s = main + side * 2.5; if (s < bs) { bs = s; best = e; } }
+  if (best) joyMark(best); }
+document.addEventListener('pointerdown', e => { if (joyEl && !e.target.closest('.joy-hi')) joyMark(null); }, true);
+// ----- "Make a remote": teach by showing, on the device it is for (ELM RULES 30) -----
+// On the remote: 1 what is it for, 2 show me once (on that device), 3 did it work, 4 name and colour. Saved in S.remotes
+// (synced, so every linked device has it), each remote under its own device.
+function teachStart(to, remote, button){ teach = {to, remote, button, name: remote ? remote.name : '', steps: null, id: ''};
+  $('remoteDevs').classList.add('hidden'); $('remoteView').classList.add('hidden'); $('teachView').classList.remove('hidden'); $('teachMsg').textContent = '';
+  $('teachTitle').textContent = button ? 'Teach "' + button.name + '" again' : remote ? 'Add a button to ' + remote.name : 'Make a remote for ' + rmName(to);
+  if (remote) teachShow(); else teachWhat(); }
+function teachStepTxt(n){ $('teachStep').textContent = 'Step ' + n + ' of 4'; }
+function teachWhat(){ teachStepTxt(1);
+  $('teachBody').innerHTML = `<label><b>What is this remote for?</b><br><input type="text" id="teachName" maxlength="30" placeholder="For example: My medicines, Flashcards" style="width:100%"></label>
+    <p class="small muted">It can press anything in the Health Monitor on ${esc(rmName(teach.to))}. It shows as "Remote control for …" under that device.</p>
+    <div class="row"><button class="primary" id="teachNext">Next</button></div>`;
+  $('teachName').focus(); $('teachName').onkeydown = e => { if (e.key === 'Enter') $('teachNext').click(); };
+  $('teachNext').onclick = () => { const n = $('teachName').value.trim().replace(/\s+remote$/i, ''); if (!n) { $('teachMsg').textContent = 'Type what it is for first.'; return; }
+    if (rmFor(teach.to).some(r => r.name.toLowerCase() === n.toLowerCase())) { $('teachMsg').textContent = 'There is already a remote for ' + n + ' on this device. Open it and tap Teach another button.'; return; }
+    teach.name = n; $('teachMsg').textContent = ''; teachShow(); }; }
+function teachShow(){ teachStepTxt(2); const dev = esc(rmName(teach.to));
+  $('teachBody').innerHTML = `<p><b>Show me once.</b> Tap Start, then on <b>${dev}</b> tap what this button should do, in order. When you are done, tap <b>✓ Stop, I'm done</b> there.</p>
+    <div class="row"><button class="primary" id="teachGo">▶ Start showing</button></div>`;
+  $('teachGo').onclick = teachRecord; }
+async function teachRecord(){ teach.id = uid(); const id = teach.id, dev = esc(rmName(teach.to));
+  $('teachBody').innerHTML = `<p>⏳ Waiting for you on <b>${dev}</b>… Tap what the button should do there, then <b>✓ Stop, I'm done</b>.</p><div class="row"><button id="teachAgain">Start over</button></div>`;
+  $('teachAgain').onclick = () => { teach.id = ''; teachShow(); };
+  if (!await remoteSend('teach', JSON.stringify({id, name: teach.name}), {to: teach.to, quiet: true, out: 'teachMsg'})) { if (teach && teach.id === id) teachShow(); return; }
+  const until = Date.now() + TEACH_WAIT;
+  while (teach && teach.id === id && Date.now() < until) { await sleep(2000); let res = null; try { const k = await ctlSlot(), {d} = await ctlRead(k); res = d.results[id]; } catch(e) {}
+    if (!res || !teach || teach.id !== id) continue;
+    if (res.cancel || !(res.steps || []).length) { $('teachMsg').style.color = ''; $('teachMsg').textContent = res.cancel ? 'Stopped on ' + rmName(teach.to) + '.' : 'Nothing was tapped. Try again.'; return teachShow(); }
+    teach.steps = res.steps; return teachTest(); }
+  if (teach && teach.id === id) { $('teachMsg').textContent = 'That took too long. Tap Start showing to try again.'; teachShow(); } }
+function teachTest(){ teachStepTxt(3); const n = teach.steps.length;
+  $('teachBody').innerHTML = `<p>✔ Learned ${n} tap${n === 1 ? '' : 's'}. <b>Did it work?</b> Tap Test it to watch it happen again on ${esc(rmName(teach.to))}.</p>
+    <div class="row"><button id="teachTry">▶ Test it</button><button class="primary" id="teachYes">Yes, it works</button><button id="teachRedo">Show me again</button></div>`;
+  $('teachTry').onclick = () => remoteSend('play', JSON.stringify(teach.steps), {to: teach.to, out: 'teachMsg'});
+  $('teachYes').onclick = teachNameIt; $('teachRedo').onclick = teachShow; }
+function teachNameIt(){ teachStepTxt(4); if (teach.button) return teachSave(teach.button.name, teach.button.color, false);
+  let color = RM_COLORS[(teach.remote ? teach.remote.buttons.length : 0) % RM_COLORS.length];
+  $('teachBody').innerHTML = `<label><b>Name your button</b><br><input type="text" id="teachBtn" maxlength="30" placeholder="For example: Took my pills" style="width:100%"></label>
+    <div class="row" role="radiogroup" aria-label="Button colour">${RM_COLORS.map(c => `<button type="button" class="rm-dot" data-c="${c}" role="radio" aria-checked="${c === color}" aria-label="Colour" style="background:${c}"></button>`).join('')}</div>
+    <div class="row"><button class="primary" id="teachSave">Save</button><button id="teachSaveMore">Save and teach another</button></div>`;
+  $('teachBody').querySelectorAll('.rm-dot').forEach(b => b.onclick = () => { color = b.dataset.c; $('teachBody').querySelectorAll('.rm-dot').forEach(x => x.setAttribute('aria-checked', x === b)); });
+  $('teachBtn').focus();
+  const go = more => { const n = $('teachBtn').value.trim(); if (!n) { $('teachMsg').textContent = 'Give the button a name first.'; return; } teachSave(n, color, more); };
+  $('teachSave').onclick = () => go(false); $('teachSaveMore').onclick = () => go(true); }
+function teachSave(name, color, more){ let r = teach.remote && S.remotes.find(x => x.id === teach.remote.id);
+  if (!r) { r = {id: uid(), device: teach.to, name: teach.name, buttons: []}; S.remotes.push(r); }
+  const b = teach.button && r.buttons.find(x => x.id === teach.button.id);
+  if (b) b.steps = teach.steps; else r.buttons.push({id: uid(), name, color, steps: teach.steps});
+  touch(r); save(); syncSoon(); const to = teach.to;
+  if (more) { teach = {to, remote: r, button: null, name: r.name, steps: null, id: ''}; $('teachMsg').textContent = '✔ Saved. Now teach the next button.'; $('teachTitle').textContent = 'Add a button to ' + r.name; return teachShow(); }
+  teach = null; remoteDrawTargets(); rmShow(to, r.id); $('remoteMsg').style.color = ''; $('remoteMsg').textContent = '✔ Saved. It is under ' + rmName(to) + ' › Controls.'; }
+// ----- On the device being taught: record taps until "Stop, I'm done" -----
+let teachRec = null;   // {id, from, steps, timer, bar}
+function ctlPath(el){ const parts = []; let e = el;
+  while (e && e !== document.body && e.nodeType === 1) { if (e.id) { parts.unshift('#' + CSS.escape(e.id)); return parts.join(' > '); }
+    const p = e.parentElement; if (!p) break; const same = [...p.children].filter(c => c.tagName === e.tagName); parts.unshift(e.tagName.toLowerCase() + (same.length > 1 ? ':nth-of-type(' + (same.indexOf(e) + 1) + ')' : '')); e = p; }
+  return 'body > ' + parts.join(' > '); }
+function ctlTap(e){ if (!teachRec || e.target.closest('.teach-bar')) return; const el = e.target.closest(JOY_SEL + ',label,[data-go],[data-part]'); if (!el) return;
+  if (teachRec.steps.length < 25) teachRec.steps.push({sel: ctlPath(el), text: (el.textContent || el.value || '').trim().replace(/\s+/g, ' ').slice(0, 60)}); teachRec.bar.querySelector('.teach-n').textContent = teachRec.steps.length; }
+function teachRecStart(cmd){ let a = {}; try { a = JSON.parse(cmd.a); } catch(e) { return; } teachRecEnd(null);
+  const bar = document.createElement('div'); bar.className = 'teach-bar'; bar.setAttribute('role', 'alert');
+  bar.innerHTML = `<span>🎓 <b>${esc(cmd.from || 'Your other device')}</b> is making a remote${a.name ? ' for <b>' + esc(a.name) + '</b>' : ''}. Tap what the button should do. Taps: <b class="teach-n">0</b></span><button type="button" class="primary" data-t="done">✓ Stop, I'm done</button><button type="button" data-t="cancel">Cancel</button>`;
+  document.body.appendChild(bar); teachRec = {id: a.id, steps: [], bar, timer: setTimeout(() => teachRecEnd('cancel'), TEACH_WAIT)};
+  bar.querySelector('[data-t=done]').onclick = () => teachRecEnd('done'); bar.querySelector('[data-t=cancel]').onclick = () => teachRecEnd('cancel'); }
+function teachRecEnd(how){ if (!teachRec) return; const r = teachRec; teachRec = null; clearTimeout(r.timer); r.bar.remove(); if (!how || !r.id) return;
+  ctlWrite(d => { d.results[r.id] = how === 'done' ? {steps: r.steps, t: Date.now()} : {cancel: true, t: Date.now()}; }).catch(() => {});
+  toast(how === 'done' ? '✔ Sent ' + r.steps.length + ' tap' + (r.steps.length === 1 ? '' : 's') + ' to your other device. Check it there.' : 'Stopped.', 5000); }
+document.addEventListener('click', ctlTap, true);
+// Play a taught button: tap each thing again, in order. Finds it by its place on the page, or by its words if the page moved.
+async function ctlPlay(steps){ for (const s of (steps || []).slice(0, 25)) { let el = null; try { el = document.querySelector(s.sel); } catch(e) {}
+    const words = e => (e.textContent || e.value || '').trim().replace(/\s+/g, ' ').slice(0, 60);
+    if ((!el || el.offsetParent === null || (s.text && words(el) !== s.text)) && s.text) el = [...document.querySelectorAll(JOY_SEL + ',label,[data-go],[data-part]')].find(e => e.offsetParent !== null && words(e) === s.text) || el;
+    if (el) { joyMark(el); el.click(); } await sleep(500); } joyMark(null); }
 function ctlRun(cmd){ const from = esc(cmd.from || 'Your other device');
   if (cmd.c === 'tab') showTab(cmd.a);
   else if (cmd.c === 'timer' && cmd.a === 'start') { timerStart(''); toast('⏱ ' + from + ' started your study timer.', 5000); }
@@ -2662,14 +2836,28 @@ function ctlRun(cmd){ const from = esc(cmd.from || 'Your other device');
     if (navigator.vibrate) navigator.vibrate([300, 150, 300]); toast('🔔 ' + from + ' is ringing this device.', 8000); }
   else if (cmd.c === 'dark') { if (cmd.a === 'on' && !darkEl) { darkEl = document.createElement('div'); darkEl.className = 'dark-cover'; darkEl.textContent = 'Tap to turn the screen back on'; darkEl.onclick = () => { darkEl.remove(); darkEl = null; }; document.body.appendChild(darkEl); } else if (cmd.a === 'off' && darkEl) { darkEl.remove(); darkEl = null; } }
   else if (cmd.c === 'say') speak(todoSpeech());
-  else if (cmd.c === 'msg') toast('💬 <b>' + from + ':</b> ' + esc(cmd.a), 0); }
+  else if (cmd.c === 'msg') toast('💬 <b>' + from + ':</b> ' + esc(cmd.a), 0);
+  else if (cmd.c === 'joy') String(cmd.a).split(',').slice(0, 40).forEach(d => { if (['up', 'down', 'left', 'right', 'center'].includes(d)) joyMove(d); });
+  else if (cmd.c === 'teach') teachRecStart(cmd);
+  else if (cmd.c === 'play') { let s = []; try { s = JSON.parse(cmd.a); } catch(e) {} ctlPlay(s); } }
 async function ctlPoll(){ clearTimeout(ctlTimer); if (SOLO || ls.get(PFX + 'ctl') !== '1' || !syncCfg()) return;
   if (!document.hidden && navigator.onLine) { try { const me = syncCfg().device, k = await ctlSlot(), {d} = await ctlRead(k);
       const mine = d.cmds.filter(c => c.to === me && !d.acks[c.id] && !ctlSeen.has(c.id));
-      if (mine.length) { mine.forEach(c => { ctlSeen.add(c.id); try { ctlRun(c); } catch(e) {} }); await ctlWrite(x => mine.forEach(c => { x.acks[c.id] = me; })).catch(() => {}); } } catch(e) {} }
-  ctlTimer = setTimeout(ctlPoll, CTL_MS); }
-$('ctlAllow').addEventListener('change', () => { ls.set(PFX + 'ctl', $('ctlAllow').checked ? '1' : '0'); remoteDrawTargets(); ctlPoll(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) ctlPoll(); });
+      if (mine.length) { ctlFastUntil = Date.now() + CTL_FAST_FOR; mine.forEach(c => { ctlSeen.add(c.id); try { ctlRun(c); } catch(e) { console.error('remote: ' + c.c + ' failed', e); } });
+        await ctlWrite(x => { mine.forEach(c => { x.acks[c.id] = me; }); x.state[me] = {dark: !!darkEl, t: Date.now()}; }).catch(() => {}); } } catch(e) {} }
+  ctlTimer = setTimeout(ctlPoll, Date.now() < ctlFastUntil ? CTL_FAST_MS : CTL_MS); }
+function remoteInit(){
+  $('remotePad').querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => remoteSend(b.dataset.cmd, b.dataset.arg));
+  $('remoteMsgGo').onclick = () => { const t = $('remoteMsgText').value.trim(); if (!t) return; remoteSend('msg', t); $('remoteMsgText').value = ''; };
+  $('remoteJoy').appendChild(joystick(joyPress));
+  // Home goes home on the device in your hand (ELM RULES 28): back to Today here. It sends nothing to the other device.
+  $('remoteHome').onclick = () => { rmClose(); go('today'); };
+  $('remoteClose').onclick = rmClose;
+  $('teachClose').onclick = () => { const back = teach && teach.remote; teach = null; if (back) rmShow(back.device, back.id); else rmClose(); };
+  $('remoteTeachMore').onclick = () => { const r = rmOpen && S.remotes.find(x => x.id === rmOpen.remoteId); if (r) teachStart(r.device, r, null); };
+  $('remoteDelete').onclick = () => { const r = rmOpen && S.remotes.find(x => x.id === rmOpen.remoteId); if (!r || !confirm('Delete the remote for ' + r.name + ' and all its buttons?')) return; remove('remotes', r.id); syncSoon(); rmClose(); remoteDrawTargets(); };
+  $('ctlAllow').addEventListener('change', () => { ls.set(PFX + 'ctl', $('ctlAllow').checked ? '1' : '0'); remoteDrawTargets(); ctlPoll(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) ctlPoll(); }); }
 
 // ===================== BACK AND FORWARD (Eric 2026-12-16) =====================
 // An installed app has no browser arrows, so each window keeps its own list of screens. ◀ steps back through them and
@@ -2807,7 +2995,11 @@ function ipClose(){ $('instPage').classList.add('hidden'); history.replaceState(
 if (IP_ON) { $('instPage').classList.remove('hidden'); ipDraw(); $('ipSkip').onclick = ipClose; window.addEventListener('appinstalled', () => ipDraw(true));
   window.addEventListener('beforeinstallprompt', () => { if (!$('instPage').classList.contains('hidden')) { $('ipGo').classList.remove('hidden'); } }); setTimeout(() => $('ipGo').focus(), 50); }
 // ===================== START =====================
-header(); setupInit(); syncInit(); remoteDrawTargets(); ctlPoll();
+// Page safeguards (like ELM Computer View, 2026-12-16): each part starts on its own. If one fails, it is logged and the
+// rest of the app keeps going, so one broken part can never stop the whole Study Buddy from opening.
+function safeStart(name, fn){ try { fn(); } catch(e) { startFailed(name, e); } }
+function startFailed(name, e){ const t = 'Study Buddy: ' + name + ' failed to start: ' + (e && (e.stack || e.message) || e); console.error(t); (window.SB_FAILS = window.SB_FAILS || []).push(t); }
+safeStart('header', header); safeStart('setup', setupInit); safeStart('link my devices', syncInit); safeStart('remote control', remoteInit); safeStart('remote list', remoteDrawTargets); safeStart('remote listener', ctlPoll);
 // Always open on Today, for every person (Eric 2026-12-16: "should always open to today"), in every app.
 { const h = winHash(); hmGo('today');
   if (WIN_MODE === 'tabs' && h) { showTab(h.tab); if (h.part) subShow(h.tab, h.part); }   // opened from Paulina's Study Buddy with #w=health
@@ -2816,9 +3008,9 @@ header(); setupInit(); syncInit(); remoteDrawTargets(); ctlPoll();
   else if (WIN_MODE === 'pages' && h) { history.replaceState(null, '', location.pathname + location.search); history.pushState({w: h.tab}, '', '#w=' + h.tab); showTab(h.tab); if (h.part) subShow(h.tab, h.part); }
   else showTab('today'); }
 if (!syncReady()) { $('remoteWrap').classList.add('hidden'); }
-navReset();
-if (!SOLO) shareInit();
-setTimeout(dueAlert, 1500);
+safeStart('back and forward', navReset);
+if (!SOLO) safeStart('share', shareInit);
+setTimeout(() => safeStart('due alert', dueAlert), 1500);
 </script>
 </body>
 </html>
