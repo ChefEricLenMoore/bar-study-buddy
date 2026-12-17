@@ -1,6 +1,10 @@
 # Changelog
 
 ## Study Buddy 1.11.0 (2026-12-17)
+- ◀ ▶ back/forward just left of the name; separate ▾ at the end of the name row opens the full menu.
+- 📝 Schoolwork task fly-out in the ▾ menu: Essay writing ▸ (+ New essay, essays already written), Quiz me, Flashcards, Notes.
+- ✍️ Write it here: write in the app, saves as you type, word count, spell check, reading level, latest AI feedback beside it.
+- Top bar: ✅ My to-dos on from the start; buttons for any to-do list, class or Health Monitor person.
 One standard layout for every copy (Eric). tools/patch_standard_start.py, using Greg's patch_where_to_start.py, patch_top_bar.py and patch_app_name.py.
 - **First open: Terms › What's new › 📍 Where to start.** What's new used to show on top of the terms; it now waits until they are agreed, and the first open shows only the newest three app notes. Where to start: 8 first steps with Show me and a tick. Each of these screens says everything is in ℹ️ About This App ▾, which now starts with 📍 Where to start.
 - **❤️ Health Monitor on the top row** (it was a box on Today). It asks whose; a computer opens each person in a fresh window of their own, a phone or tablet on the same screen.

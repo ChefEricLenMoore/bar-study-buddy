@@ -169,6 +169,36 @@ try {
     await f.click('#appMenu [data-am="cards"]'); check(!(await vis('appMenu')) && await f.evaluate(() => !document.getElementById('tab-cards').hidden), 'a menu item goes to its part');
     await f.click('#aboutBtn'); await f.click('#abWts');
     check(await vis('wtsModal'), 'About This App › Where to start opens it again'); await f.click('#wtsOk');
+    // Name row (Eric 2026-12-17, every copy): ◀ ▶, the name, the extra-name list, then a separate ▾
+    const order = await f.evaluate(() => [...document.querySelector('.title-row').children].map(e => e.matches('.navarrows') ? 'arrows' : e.matches('h1') ? 'name' : e.id === 'hdrBuddy' ? 'nick' : e.matches('.app-menu-wrap') ? 'menu' : '').filter(Boolean).join());
+    check(order === 'arrows,name,nick,menu', 'name row: arrows, name, extra-name list, then ▾ (' + order + ')');
+    await f.evaluate(() => showTab('plan')); await f.click('[data-nav="back"]'); check(await f.evaluate(() => current) === 'cards', '◀ goes back to the last screen');
+    await f.click('[data-nav="fwd"]'); check(await f.evaluate(() => current) === 'plan', '▶ goes forward again');
+    // 📝 Schoolwork task fly-out, Essay writing ▸ docs, ✍️ Write it here
+    await f.click('#appMenuBtn'); await f.click('#swBtn'); check(await vis('swFly') && await vis('appMenu'), 'menu: Schoolwork task opens its fly-out');
+    await f.click('#swBtn'); check(!(await vis('swFly')) && await vis('appMenu'), 'menu: clicking Schoolwork task again closes only the fly-out');
+    await f.click('#swBtn'); await f.click('#swDocBtn'); check(await f.isVisible('#swDocs [data-swdoc=""]'), 'menu: Essay writing ▸ shows + New essay');
+    await f.click('#swDocs [data-swdoc=""]'); await f.waitForTimeout(150); check(await vis('esModal') && !(await vis('appMenu')), 'menu: + New essay starts one (School or Work first)');
+    await f.click('#esBody [data-eskind="work"]'); await f.fill('#esTitle', 'Pad test'); await f.click('#esBody [data-essave]'); await f.waitForTimeout(150);
+    check(await f.isVisible('#esPad') && await f.getAttribute('#esPad', 'spellcheck') === 'true', 'writing: a fresh page to write on, spell check on');
+    await f.fill('#esPad', 'The cat sat on the mat. It was a nice day.\n\nSecond part.'); await f.waitForTimeout(900);
+    check(/13 words/.test(await f.textContent('#esStats')) && /grade/.test(await f.textContent('#esStats')), 'writing: word count and reading level show');
+    check(await f.evaluate(() => /Second part/.test((M.essays.find(e => e.title === 'Pad test') || {}).draft || '')), 'writing: what you type is saved by itself');
+    await f.click('#esBody [data-escopyfb]'); check((await f.inputValue('#esDraft')).includes('The cat sat'), "writing: Copy it for my AI's feedback brings the draft along");
+    await f.click('#esClose');
+    await f.click('#appMenuBtn'); await f.click('#swBtn'); await f.click('#swDocBtn');
+    const pid = await f.evaluate(() => M.essays.find(e => e.title === 'Pad test').id);
+    check(await f.isVisible(`#swDocs [data-swdoc="${pid}"]`), 'menu: Essay writing ▸ lists the essays already written'); await f.click(`#swDocs [data-swdoc="${pid}"]`);
+    check(await f.isVisible('#esModal') && /Pad test/.test(await f.textContent('#esH')), 'menu: a saved one opens from the fly-out'); await f.click('#esClose');
+    await f.evaluate(() => { M.essays = M.essays.filter(e => e.title !== 'Pad test'); mSave(); });
+    // top bar: My to-dos from the start, and each class / Health person can get a button
+    check((await f.$$eval('.tabs .tb-own', bs => bs.map(b => b.textContent.trim()))).includes('✅ My to-dos'), 'top bar: My to-dos is on the bar from the start');
+    const cls = await f.evaluate(() => { M.classes.push(mTouch({id: 'tc1', name: 'Torts', term: ''})); mSave(); return 'course:tc1'; });
+    for (const v of [cls, 'hm:noah']) { await f.evaluate(() => tbOpen()); await f.click('#tbBody [data-v="add"]'); await f.click('#tbBody [data-v="app"]'); await f.click('#tbNext');
+      check(await f.isVisible(`#tbBody .tb-pick [data-v="${v}"]`), `top bar: "${v}" can be picked`); await f.click(`#tbBody .tb-pick [data-v="${v}"]`); await f.click('#tbNext'); await f.click('#tbNext'); await f.click('#tbNext'); }
+    await f.click('.tabs .tb-own:has-text("Torts")'); await f.waitForTimeout(150); check(await f.evaluate(() => current === 'classes'), 'top bar: a class button opens My classes at that class');
+    const [hp] = await Promise.all([f.waitForEvent('popup'), f.click('.tabs .tb-own:has-text("Noah")')]); check(/who=noah/.test(hp.url()), "top bar: a person's Health button opens their own window on a computer"); await hp.close();
+    await f.evaluate(() => { M.classes = M.classes.filter(c => c.id !== 'tc1'); mSave(); });
     // My top bar: add a web button, then back to standard
     await f.evaluate(() => { showTab('setup'); tbOpen(); });
     await f.click('#tbBody [data-v="add"]'); await f.click('#tbBody [data-v="web"]'); await f.click('#tbNext');
@@ -176,7 +206,7 @@ try {
     check((await f.$$eval('.tabs .tb-own', bs => bs.map(b => b.textContent.trim()))).includes('⭐ State Bar'), 'My top bar: a new button is added step by step');
     check(await f.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'the page still fits the screen');
     await f.evaluate(() => tbOpen()); await f.click('#tbBody [data-v="reset"]'); await f.click('#tbNext');
-    check((await f.$$('.tabs .tb-own')).length === 0, 'My top bar: back to the standard bar');
+    check((await f.$$eval('.tabs .tb-own', bs => bs.map(b => b.textContent.trim()))).join() === '✅ My to-dos', 'My top bar: back to the standard bar (with My to-dos)');
     await f.reload({ waitUntil: 'load' }); await f.waitForTimeout(400);
     check(!(await vis('termsModal')) && !(await vis('newsModal')) && !(await vis('wtsModal')), 'second open: nothing pops up');
     await f.context().close(); }
@@ -282,6 +312,7 @@ try {
   check((await page.$$('#esBody [data-eskind]')).length === 2 && /tutor/.test(await page.textContent('#esBody')) && /assistant/.test(await page.textContent('#esBody')), 'the Writing helper asks School or Work first');
   await page.click('#esBody [data-eskind="essay"]'); await page.click(`#esBody [data-escls="${con}"]`);
   await page.fill('#esTitle', 'Bakery ovens'); await page.fill('#esAsk', 'Discuss the rights of Rosa and Valley.'); await page.click('#esBody [data-essave]');
+  check(await page.isVisible('#esPad'), 'a new essay opens on a fresh page to write on'); await page.click('#esBody [data-esback]');
   await page.click('#esBody [data-esplan]');
   const ep = await page.inputValue('#esPrompt');
   check(ep.includes('Do NOT write my essay') && ep.includes('DIFFERENT, made-up fact pattern') && ep.includes('IRAC') && ep.includes('Firm offers max 3 months'), 'school: tutor only, a model on a different made-up fact pattern, IRAC, her class notes');
@@ -298,7 +329,7 @@ try {
   await page.fill('#esAnswer', 'Good. Add the UCC rule.'); await page.click('#esBody [data-essave]'); await page.click('#esClose');
   await page.click('#wrNew'); await page.click('#esBody [data-eskind="work"]');
   check(/leave out real names/i.test(await page.textContent('#esBody')), 'work: a reminder to leave out names and private details');
-  await page.fill('#esTitle', 'Memo: security deposit'); await page.fill('#esAsk', 'Client A: landlord kept the deposit.'); await page.click('#esBody [data-essave]'); await page.click('#esBody [data-esplan]');
+  await page.fill('#esTitle', 'Memo: security deposit'); await page.fill('#esAsk', 'Client A: landlord kept the deposit.'); await page.click('#esBody [data-essave]'); await page.click('#esBody [data-esback]'); await page.click('#esBody [data-esplan]');
   const wp = await page.inputValue('#esPrompt');
   check(wp.includes('a document for my work') && wp.includes('A first draft I can review') && wp.includes('[CHECK]') && /Do not make up facts, cases or citations/.test(wp) && !wp.includes('Do NOT write'), 'work: the AI drafts it for review, marks [CHECK], no made-up citations');
   await page.click('#esClose');

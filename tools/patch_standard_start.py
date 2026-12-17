@@ -141,15 +141,15 @@ def patch(t):
     # top bar card in Setup (before the About card) + the code
     t = rep(t, '    <div class="card" id="aboutCard">', '    ' + T.TB_CARD.replace('data-part="look" ', '') + '    <div class="card" id="aboutCard">')
     places = [['today', '🏠 Today', 'today', ''], ['classes', '🎓 My classes', 'classes', ''], ['plan', '📅 Plan', 'plan', ''], ['cards', '🗂️ Flashcards', 'cards', ''],
-              ['mbe', '✅ MBE & MPRE', 'mbe', ''], ['essays', '✍️ Essays and Writing helper', 'essays', ''], ['pt', '📄 Performance Tests', 'pt', ''],
+              ['mbe', '✅ MBE & MPRE', 'mbe', ''], ['essays', '✍️ Essays and Writing helper', 'essays', ''], ['schoolwork', '📝 Schoolwork task', 'essays', 'writing'], ['quiz', '❓ Quiz me', 'cards', ''], ['pt', '📄 Performance Tests', 'pt', ''],
               ['progress', '📈 Progress', 'progress', ''], ['todo', '✅ My to-dos', 'today', 'todo'], ['myhealth', '❤️ My Health Monitor', 'health', 'paulina'],
               ['sync', '🔗 Sync my devices', 'setup', 'sync']]
-    go = ("if (tab === 'health') return openHealth(part || 'paulina'); showTab(tab); const c = part === 'todo' ? $('tdCard') : part === 'sync' ? $('syncCard') : null;"
+    go = ("if (part === 'writing') return swGo('writing'); if (tab === 'health') return openHealth(part || 'paulina'); showTab(tab); const c = part === 'todo' ? $('tdCard') : part === 'sync' ? $('syncCard') : null;"
           " if (c) setTimeout(() => c.scrollIntoView({block: 'start'}), 60);")
     t = N.patch(t, "  buddyFill(); }\nfunction buddyFlash")
     t = rep(t, '<h1 id="appTitle">Paulina\'s Study Buddy</h1>', MENU_HTML)
     k = t.rindex('</body>')   # the last one (an earlier one is inside a Word-export string)
-    t = t[:k] + '<script>\n' + EXTRA_JS + MENU_JS + STEPS + W.WTS_JS + T.tb_js('sb_topbar', places, go, ['today', 'setup']) + '\n</script>\n' + t[k:]
+    t = t[:k] + '<script>\n' + EXTRA_JS + MENU_JS + STEPS + W.WTS_JS + T.tb_js('sb_topbar', places, go, ['today', 'setup'], [{'id': 'todos', 'icon': '✅', 'name': 'My to-dos', 'kind': 'app', 'to': 'todo'}]) + '\n</script>\n' + t[k:]
     return t
 
 
