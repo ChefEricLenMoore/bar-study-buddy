@@ -28,3 +28,10 @@ Made by Eric Moore · ELM Creative Productions. Study content was written with C
 - `asr/` – the free on-device word maker for lecture sound (copied from `vendor/asr/` plus `src/asr-worker.js`; see `vendor/asr/README.md`).
 - `firestore.rules` – security rules for the sync database. `SYNC-SETUP.md` – one-time Firebase setup and how sync works.
 - `src/` – build sources: `template.html` (app code), `essays.json` (essay questions + grader checklists), `qrcode.js` (QR code library, MIT), `build.py` (reads `src/firebase.json` if present to turn on sync; combines template, flashcards, MBE, essays and the bar-extras data (PTs, MPRE, checklists) into `index.html`).
+
+## Terms and disclaimer (updated 2026-12-17)
+The app shows its terms the first time it opens, and again whenever they change; nobody can use it until they tick "I have read this and I agree". They can be read again any time from the name menu and her Health Monitor's Setup › Terms and disclaimer. The terms version is `TERMS_V` (src/template.html and src/health/template.html); raising it shows the terms again to everyone.
+
+The terms cover, in plain words: 1. not medical advice, not a medical device, no doctor relationship, keep using your sensor's or cuff's own app and alarms; 2. not for emergencies (911 / 999 / 112), reminders can be late or missed; 3. your information stays on your own devices and the makers never get, see or sell it; 4. use at your own risk; 5. other services' own terms; 6. changes; 7. limit of liability; 8. settling disagreements (US and UK); 9. who can use it (adults, or with a parent or guardian); 10. the rest of the terms still applies if one part can't be used.
+
+Developer note (Eric, 2026-12-17): before the app is ever offered to the public, Eric will have an attorney review these terms. The app itself never tells anyone to look for an attorney.

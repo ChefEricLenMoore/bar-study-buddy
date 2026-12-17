@@ -14,7 +14,7 @@ function syncNorm(c){ return String(c || '').toUpperCase().replace(/[^0-9A-Z]/g,
 function syncPretty(c){ return syncNorm(c).match(/.{1,4}/g).join('-'); }
 function syncMakeCode(){ const b = crypto.getRandomValues(new Uint8Array(16)); return Array.from(b, x => B32[x & 31]).join(''); }   // 16 chars = 80 bits
 function syncGuessName(){ const u = navigator.userAgent; return /iPad|Tablet/i.test(u) || (/Android/i.test(u) && !/Mobile/i.test(u)) ? 'Tablet' : /iPhone|Android|Mobile/i.test(u) ? 'Phone' : 'Computer'; }
-// In pieces (1.8.2): one String.fromCharCode call with a very large list of numbers stops with "Maximum call stack size
+// In pieces (1.8.3): one String.fromCharCode call with a very large list of numbers stops with "Maximum call stack size
 // exceeded", which would stop sync for good once the data grew past roughly 100 KB.
 const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -24,11 +24,11 @@ async function syncKeys(code){ if (syncCrypto && syncCrypto.code === code) retur
   const base = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveKey']);
   const key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: enc.encode('gregs-study-buddy-sync-key'), iterations: 150000, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
   return syncCrypto = {code, id, key}; }
-// every call to the storage server has a time limit, so a connection that never answers can't freeze sync (1.8.2)
+// every call to the storage server has a time limit, so a connection that never answers can't freeze sync (1.8.3)
 function syncFetch(url, o){ const ac = typeof AbortController === 'function' ? new AbortController() : null, t = setTimeout(() => ac && ac.abort(), 60e3);
   return Promise.race([fetch(url, Object.assign({}, o || {}, ac ? {signal: ac.signal} : {})), new Promise((ok, no) => setTimeout(() => no(new Error('no answer from the server')), 61e3))]).finally(() => clearTimeout(t)); }
 function syncUrl(id){ return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(SYNC_CFG.projectId)}/databases/(default)/documents/sync/${id}?key=${encodeURIComponent(SYNC_CFG.apiKey)}`; }
-// Big data (Health Monitor 1.8.2, like the study page's 1.10.0 and Greg's/Jacen's 1.7.0): one storage record holds at most ~900,000 characters. When the locked data
+// Big data (Health Monitor 1.8.3, like the study page's 1.10.0 and Greg's/Jacen's 1.7.0): one storage record holds at most ~900,000 characters. When the locked data
 // is bigger, it is split over extra records ("parts"), and the main record only says "parts:<version>:<count>". The parts
 // are written first and the main record last, with the same only-if-nobody-else-wrote check as before, so a reader always
 // sees one whole version. Old parts are emptied once a newer version is in. Unchanged big data isn't downloaded again.

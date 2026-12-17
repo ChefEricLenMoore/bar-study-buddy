@@ -1,4 +1,4 @@
-"""One-time patch (Health Monitor 1.8.2, Eric 2026-12-17): the same sync fixes as the study page's 1.10.0 (and Greg's/Jacen's
+"""One-time patch (Health Monitor 1.8.3, Eric 2026-12-17): the same sync fixes as the study page's 1.10.0 (and Greg's/Jacen's
 1.7.0) in src/health/sync.js:
 - b64 in pieces: past roughly 100 KB of data (photos of lists add up fast) the old one-call version stopped sync for good
   with "Maximum call stack size exceeded".
@@ -17,7 +17,7 @@ FETCH = ("function syncFetch(url, o){ const ac = typeof AbortController === 'fun
 s = open(SYNC, encoding='utf-8').read()
 if 'SYNC_PART' in s: print('already patched'); sys.exit()
 s = rep(s, OLD_B64, NEW_B64)
-s = rep(s, OLD_GETPUT, NEW_GETPUT.replace("'study-buddy-part:'", "'family-health-monitor-part:'").replace('(1.10.0, like', '(Health Monitor 1.8.2, like the study page\'s 1.10.0 and'))
+s = rep(s, OLD_GETPUT, NEW_GETPUT.replace("'study-buddy-part:'", "'family-health-monitor-part:'").replace('(1.10.0, like', '(Health Monitor 1.8.3, like the study page\'s 1.10.0 and'))
 s = rep(s, "await syncPut(k, {keys: merged, devices}, remote.time);", "await syncPut(k, {keys: merged, devices}, remote.time, false, remote.parts);")
 s = rep(s, "await syncPut(ok, null, cur.time, true);", "await syncPut(ok, null, cur.time, true, cur.parts);")
 s = rep(s, "function syncUrl(id){", "// every call to the storage server has a time limit, so a connection that never answers can't freeze sync (1.8.2)\n" + FETCH + "function syncUrl(id){")
@@ -26,6 +26,6 @@ s = s.replace('await fetch(syncUrl(', 'await syncFetch(syncUrl(')
 assert 'fetch(syncUrl(' not in s.replace('syncFetch(syncUrl(', '')
 open(SYNC, 'w', encoding='utf-8', newline='').write(s)
 t = open(TPL, encoding='utf-8').read()
-t = rep(t, "const APP_VERSION = '1.8.1'", "const APP_VERSION = '1.8.2'")
+t = rep(t, "const APP_VERSION = '1.8.2'", "const APP_VERSION = '1.8.3'")
 open(TPL, 'w', encoding='utf-8', newline='').write(t)
-print('patched src/health/sync.js (' + str(n) + ' calls with a time limit) and set 1.8.2')
+print('patched src/health/sync.js (' + str(n) + ' calls with a time limit) and set 1.8.3')

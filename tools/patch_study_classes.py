@@ -112,7 +112,7 @@ def patch(t):
             "if (OURS(key)) del.push(key); } del.forEach(k => ls.del(k));\n"
             "  const done = () => location.reload(); lecDb().then(db => db.close(), () => {}).then(() => { lecDbP = null; const q = indexedDB.deleteDatabase(LEC_DB); q.onsuccess = q.onerror = q.onblocked = done; }).catch(done); };")
     t = rep(t, "const APP_NEWS = [\n", "const APP_NEWS = [\n" + NEWS)
-    t = rep(t, "const APP_VERSION = '1.9.3'", "const APP_VERSION = '1.10.0'")
+    t = rep(t, "const APP_VERSION = '1.9.4'", "const APP_VERSION = '1.10.0'")
     # every call to the storage server has a time limit, so a connection that never answers can't freeze sync (1.10.0)
     t = rep(t, "function syncUrl(id){", "function syncFetch(url, o){ const ac = typeof AbortController === 'function' ? new AbortController() : null, t = setTimeout(() => ac && ac.abort(), 60e3);\n  return Promise.race([fetch(url, Object.assign({}, o || {}, ac ? {signal: ac.signal} : {})), new Promise((ok, no) => setTimeout(() => no(new Error('no answer from the server')), 61e3))]).finally(() => clearTimeout(t)); }\nfunction syncUrl(id){")
     a = t.index('// ===================== SYNC:'); b = t.index('// ===================== MY STUDY SCHEDULE')
