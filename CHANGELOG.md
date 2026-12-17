@@ -1,5 +1,11 @@
 # Changelog
 
+## Health Monitor 1.8.4 (2026-12-17; not live until Eric says "push it")
+Remote control after the internet drops (from ELM Computer View's RULES 38, apps 392-393). Built on top of 1.8.3.
+- A device with "Let my other devices control this one" listens again as soon as the internet is back, and only one listen runs at a time (back online and back on screen no longer start a second loop).
+- The remote says plainly when this device has no internet, and tries again (up to 4 times) when both devices write at the same moment instead of showing "Couldn't send: busy".
+- (Every storage call already has a time limit here since 1.8.3, so that part of the ELM fix was already in.)
+
 ## Study Buddy 1.10.0 and Health Monitor 1.8.3 (2026-12-17; not live until Eric says "push it")
 Jacen's study features (Greg's/Jacen's 1.7.0), for Paulina. Built on top of 1.9.4 / 1.8.2.
 - 🎓 **My classes** tab: add her bar subjects or a law school term all at once (say them, paste a list, or "Fill in the bar exam subjects"); one she already has is never added twice. A "How this works" box explains every step in plain words.
