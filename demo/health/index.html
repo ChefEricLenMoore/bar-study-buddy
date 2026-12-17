@@ -3680,6 +3680,8 @@ function hmGo(view, anchor, fromHome){ if (!HM_VIEWS[view]) view = 'main'; hmVie
   document.body.classList.remove('hm-open'); hmRender();
   const el = anchor && ($(anchor) || $('tab-health').querySelector(`.parts > [data-part="${anchor}"]`));
   if (el && el.tagName === 'DETAILS') el.open = true;
+  const fc = el && el.closest('.card.folded'), fh = fc && fc.querySelector(':scope > .fold-h');
+  if (fh && typeof foldSet === 'function') { foldSet(fh.dataset.fold, false); foldApply(); }
   if (el && anchor !== show[0]) setTimeout(() => el.scrollIntoView({block: 'start'}), 30); else window.scrollTo(0, 0); }
 function hmShowPart(part){ const order = [hmView, 'today', 'health', 'weight', 'appointments', 'doctors', 'report', 'settings', 'main'];
   const v = order.find(x => HM_VIEWS[x] && HM_VIEWS[x].includes(part)) || 'main'; hmGo(v, HM_VIEWS[v][0] === part ? '' : part); }

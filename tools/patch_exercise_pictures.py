@@ -53,5 +53,9 @@ t = re.sub(r"\$\('chairDone'\)\.onclick = \(\) => \{.*?\n", lambda m: "// ✓ I 
 t = one("const didToday = chairDays.includes(td); $('chairDone').dataset.today = didToday ? '1' : ''; $('chairDone').textContent = didToday ? '✓ Done today. Great job!' : '✓ I did my workout today'; renderExercises();", "renderExercises();", t)
 # 5. Health menu label
 t = t.replace("hmIt('weight', 'hmChair', '🪑', 'Chair workout', 'Chair Tai Chi and other gentle moves you pick')", "hmIt('weight', 'hmChair', '🪑', 'My workouts', 'Chair Tai Chi, chair yoga and your own workouts, with pictures')")
+# 6. A menu link into a rolled-up box (e.g. Health › My workouts while nothing is logged yet) rolls that box down,
+#    so the person never lands on an empty spot.
+t = one("  if (el && el.tagName === 'DETAILS') el.open = true;",
+  "  if (el && el.tagName === 'DETAILS') el.open = true;\n  const fc = el && el.closest('.card.folded'), fh = fc && fc.querySelector(':scope > .fold-h');\n  if (fh && typeof foldSet === 'function') { foldSet(fh.dataset.fold, false); foldApply(); }", t)
 open(path, 'w', encoding='utf-8').write(t)
 print('patched', path)
