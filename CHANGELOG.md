@@ -3,6 +3,7 @@
 ## Study Buddy 1.9.4 and Health Monitor 1.8.2 (2026-12-17; not live until Eric says "push it")
 - Study Buddy › Today › **✅ My to-dos**: Paulina's to-do lists from her Health Monitor, right on her Study Buddy (Eric's rule: wherever a to-do list lives, it can always be reached from the Study Buddy). Same lists, not a copy: tick done, add a to-do, **➕ Make a new list**, 📷 Add from a photo (opens the photo box in her Health Monitor), 📋 All my lists. An open Health Monitor window shows each change at once; device sync works as before through the Health Monitor. If her record can't be read, the card writes nothing. tools/patch_my_todos.py.
 - Health Monitor: Today › ➕ Make a new list (ported from Greg's 1.6.2); health/?who=...#w=projects&p=photos opens the photo box.
+- Terms screens (Study Buddy and Health Monitor): the draft note about having the terms checked is gone (Eric: the screen never sends anyone to look for an attorney). Terms version unchanged. tools/patch_no_lawyer_note.py.
 - Tested: all four load tests, plus a two-window test (study page and Health Monitor open together: both directions, photo link, unreadable record left untouched).
 
 ## Study Buddy 1.9.3 and Health Monitor 1.8.1 (stability check 2026-12-17; not live until Eric says "push it")
