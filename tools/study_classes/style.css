@@ -1,0 +1,19 @@
+/* My classes, lectures, flashcards from her own AI, writing helper (1.10.0, from Jacen's 1.7.0) */
+.big{font-size:1.05rem;padding:.75rem 1rem}
+.mc-cls{border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem;margin:.6rem 0;background:var(--card)}
+.mc-btns{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-top:.4rem}.mc-btns button{font-size:.9rem;padding:.5rem .4rem}
+.rec-dot{display:inline-block;width:.9rem;height:.9rem;border-radius:50%;background:#c62828;margin-right:.5rem;vertical-align:middle;animation:recblink 1.4s infinite}
+.rec-dot.off{background:var(--muted);animation:none}
+@keyframes recblink{50%{opacity:.25}}html.calm .rec-dot{animation:none}@media (prefers-reduced-motion:reduce){.rec-dot{animation:none}}
+.rec-live{border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;max-height:40vh;min-height:6rem;overflow:auto;white-space:pre-wrap;background:var(--brand-soft)}
+.rec-live i{color:var(--muted)}
+button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{background:#c62828;border-color:#c62828;color:#fff;width:100%}
+.lec-text{border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;max-height:45vh;overflow:auto;white-space:pre-wrap}
+.sem-opt{text-align:left;font-size:1.02rem;padding:.8rem 1rem;width:100%}.sem-opt[aria-checked="true"]{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft);font-weight:700}
+.sem-opt .ct{display:block;font-weight:700;font-size:1.08rem;margin-bottom:.15rem}
+.mc-big{font:700 2.2rem ui-monospace,Consolas,monospace;color:var(--brand-dark);text-align:center}
+.mc-flash{border:2px solid var(--brand);border-radius:16px;min-height:180px;display:grid;place-items:center;text-align:center;padding:1.2rem;font-size:1.2rem;cursor:pointer;background:var(--card);white-space:pre-wrap}
+.mc-ok{border-left:4px solid var(--ok);background:var(--ok-bg);padding:.55rem .7rem;border-radius:8px}
+.mc-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(1rem,env(safe-area-inset-bottom));z-index:90;background:var(--card);color:var(--text);border:2px solid var(--brand);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.2);padding:.8rem 1.1rem;max-width:94vw;font-weight:600}
+.modal .card{max-height:92vh;overflow:auto}
+.msg-bad{color:var(--bad)}

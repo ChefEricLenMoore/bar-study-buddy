@@ -20,5 +20,7 @@ jobs:
         run: node tools/load_test.mjs . --start 'health/?who=paulina' --prefix hm_paulina_
       - name: Study page
         run: node tools/load_test.mjs . --plain
+      - name: Study page's My classes, lectures, flashcards, writing helper, folders and big-data sync (fake storage)
+        run: node tools/study_classes_test.mjs
       - name: Preview copies
         run: node tools/load_test.mjs demo --plain && node tools/load_test.mjs demo --start 'health/?who=paulina' --plain

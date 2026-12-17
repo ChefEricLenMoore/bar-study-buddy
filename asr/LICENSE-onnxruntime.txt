@@ -1,0 +1,3 @@
+onnxruntime-web is licensed under the MIT License.
+Copyright (c) Microsoft Corporation.
+See https://github.com/microsoft/onnxruntime/blob/main/LICENSE

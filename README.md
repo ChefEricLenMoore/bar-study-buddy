@@ -6,16 +6,26 @@ A California Bar Exam study app: 246 rule flashcards with spaced repetition, 158
 
 - Works offline after the first visit, and installs like an app (Safari: Share › Add to Home Screen; Chrome/Edge: Install).
 - Progress stays in the browser on each device. **Sync my devices** (Setup) keeps her laptop, phone and tablet in step through an encrypted Firebase copy, paired like ELM Computer View's *Add a device* (6-digit code or QR, then Allow on the first device); see [SYNC-SETUP.md](SYNC-SETUP.md). Back up / Restore files still work too.
+- **🎓 My classes** (1.10.0): bar subjects or a law school term, lecture recording (words, and the sound as a backup that can be turned into words on the device), flashcards and notes from her own AI, practice by parts, and on a computer with Chrome or Edge each class saved as a folder. **✍️ Writing helper** (Essays tab): School = her AI tutors and never writes it; Work = her AI drafts it for her to check. Source: `tools/study_classes/`, applied by `tools/patch_study_classes.py`; test: `node tools/study_classes_test.mjs`.
 - **My study schedule** (Plan tab): study times on chosen days with reminders, like ELM Computer View's *My schedule*.
-- **Health Monitor** (Today): one for Paulina, Noah and Jacen, plus **+ Add a person**. Each is separate (own data and settings). Lives in `health/`; source in `src/health/` (build: `python -I src/health/build.py "what changed"`). Bring Greg's changes over with `python3 -I tools/port_from_greg.py` (Greg's repo cloned next to this one). Before merging, `node tools/load_test.mjs . --start 'health/?who=paulina' --prefix hm_paulina_` and `node tools/load_test.mjs . --plain` must pass (they also run on every pull request).
+- **Health Monitor** (Today): one for Paulina, Noah and Jacen, plus **+ Add a person**. Each is separate (own data and settings). Lives in `health/`; source in `src/health/` (build: `python -I src/health/build.py "what changed"`). Bring Greg's changes over with `python3 -I tools/port_from_greg.py` (Greg's repo cloned next to this one). Before merging, `node tools/load_test.mjs . --start 'health/?who=paulina' --prefix hm_paulina_` and `node tools/load_test.mjs . --plain` must pass, and so must `node tools/study_classes_test.mjs` (they also run on every pull request).
 - **Preview with made-up data:** https://chefericlenmoore.github.io/bar-study-buddy/demo/ (built by `python3 -I tools/make_demo.py`; saves only under `demo:` keys, no sync, so it never touches real data).
 - How to use it: [USER-GUIDE.md](USER-GUIDE.md). What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 - Updates: publish a new `index.html` (and bump `APP_VERSION` in `src/template.html`); installed copies pick it up on their next online visit.
 
 Made by Eric Moore · ELM Creative Productions. Study content was written with Claude from general black-letter law; it is a study aid, not legal advice.
 
+## Rules this app keeps (Eric, 2026-12-17; same as Greg's and Jacen's RULES 22-27)
+- **A helper, never a way to cheat.** The Writing helper asks **School or bar study** or **Work** first. For school and bar study, the AI prompts coach: explain, outline, quiz and give feedback, and they may show a worked example on a different, made-up topic, but they never write the work. For real work, the AI is an assistant and may draft it for her to check, with a reminder to leave out real names and private details.
+- Flashcard and writing prompts tell the AI not to make up cases or citations.
+- Everything stays on her devices unless she turns on sync, and then it is only sent locked (encrypted). A lecture's sound never leaves the device that recorded it; its words are made on that device, free (no paid AI).
+- A lecture is never lost to a dropout: the sound is saved while recording, so the words can be made later.
+- A folder on the computer is only ever a copy; the app never overwrites a file she changed there.
+- Keep it simple for people who aren't technical: few choices per screen, plain words, one step at a time, with a "How this works" box.
+
 ## Files
 - `index.html` – the whole app (built). `sw.js`, `manifest.webmanifest`, icons, `version.json` – install/offline/update support.
+- `asr/` – the free on-device word maker for lecture sound (copied from `vendor/asr/` plus `src/asr-worker.js`; see `vendor/asr/README.md`).
 - `firestore.rules` – security rules for the sync database. `SYNC-SETUP.md` – one-time Firebase setup and how sync works.
 - `src/` – build sources: `template.html` (app code), `essays.json` (essay questions + grader checklists), `qrcode.js` (QR code library, MIT), `build.py` (reads `src/firebase.json` if present to turn on sync; combines template, flashcards, MBE, essays and the bar-extras data (PTs, MPRE, checklists) into `index.html`).
 

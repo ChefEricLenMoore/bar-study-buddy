@@ -28,6 +28,7 @@ t = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
 t, k = common(t); t = t[:k] + '\n' + BANNER + t[k:]
 shim_js = json.dumps('<script>' + SHIM + '</script>')[1:-1].replace('</', '<\\/')
 t = rep(t, '\\n<head>\\n', '\\n<head>\\n' + shim_js + '\\n')     # the flashcards frame gets the same shim
+t = rep(t, "const ASR_WORKER = 'asr/worker.js';", "const ASR_WORKER = '../asr/worker.js';")   # the word maker's files live once, in asr/
 os.makedirs(os.path.join(ROOT, 'demo', 'health'), exist_ok=True)
 open(os.path.join(ROOT, 'demo', 'index.html'), 'w', encoding='utf-8').write(t)
 

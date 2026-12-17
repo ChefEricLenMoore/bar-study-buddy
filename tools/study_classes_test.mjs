@@ -1,0 +1,312 @@
+// Test for the study page's 1.10.0 features (My classes, lectures, flashcards from her own AI, writing helper, folders,
+// sync of big data and lecture words). Headless, with a pretend speech-to-text and a fake storage server: nothing goes online.
+// Usage:  node tools/study_classes_test.mjs [folder]     (default: this repository's root; "demo" tests the preview copy)
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { extname, join, normalize, resolve } from 'node:path';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const root = resolve(process.argv[2] || '.');
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const server = createServer(async (req, res) => {
+  const p = decodeURIComponent(new URL(req.url || '/', 'http://x').pathname), file = normalize(join(root, p.endsWith('/') ? p + 'index.html' : p));
+  if (!file.startsWith(root) || !existsSync(file)) return void res.writeHead(404).end();
+  res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream' }).end(await readFile(file));
+}).listen(0);
+const base = 'http://127.0.0.1:' + server.address().port + '/';
+const docs = new Map(); let clock = 0, maxDoc = 0;
+async function fakeFirestore(route) { try { return await fakeFs(route); } catch (e) { console.log('   fake storage error: ' + e.message); return route.fulfill({ status: 500, body: 'fake error' }).catch(() => {}); } }
+async function fakeFs(route) { const req = route.request(), u = new URL(req.url()), path = u.pathname;
+  if (req.method() === 'GET') { const d = docs.get(path); return d ? route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(d) }) : route.fulfill({ status: 404, body: '{}' }); }
+  if (req.method() === 'PATCH') { const cur = docs.get(path), want = u.searchParams.get('currentDocument.updateTime'), none = u.searchParams.get('currentDocument.exists') === 'false';
+    if ((none && cur) || (want && (!cur || cur.updateTime !== want))) return route.fulfill({ status: 400, body: 'FAILED_PRECONDITION' });
+    const fields = JSON.parse(req.postData() || '{}').fields, size = ((fields.d || {}).stringValue || '').length; maxDoc = Math.max(maxDoc, size);
+    if (size >= 900000) return route.fulfill({ status: 400, body: 'INVALID_ARGUMENT: too big' });   // like firestore.rules
+    const d = { name: path, fields, updateTime: new Date(Date.UTC(2026, 0, 1) + ++clock).toISOString() }; docs.set(path, d);
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(d) }); }
+  return route.fulfill({ status: 405, body: '' }); }
+// Waits until an async check in the page comes back true (waitForFunction doesn't wait for a promise's answer).
+async function until(pg, fn, arg, ms = 20000, every = 500) { const end = Date.now() + ms;
+  for (;;) { let ok = false; try { ok = await pg.evaluate(fn, arg); } catch (e) { if (Date.now() > end) throw e; }
+    if (ok) return true; if (Date.now() > end) throw new Error('timed out'); await new Promise(r => setTimeout(r, every)); } }
+const problems = []; function check(ok, what) { if (!ok) problems.push('FAILED: ' + what); else console.log('  ok  ' + what); }
+async function device(browser, name, seed) {
+  const ctx = await browser.newContext({ viewport: { width: 420, height: 860 } });
+  await ctx.route('https://firestore.googleapis.com/**', fakeFirestore);
+  await ctx.route(u => !u.href.startsWith(base) && !u.href.startsWith('https://firestore.googleapis.com/'), r => r.abort());
+  await ctx.addInitScript(() => { class FakeSR { constructor() { (window.__srs = window.__srs || []).push(this); }
+      start() { if (this._started) throw new Error('InvalidStateError'); this._started = true; window.__sr = this; setTimeout(() => this.onstart && this.onstart(), 5); }
+      stop() { setTimeout(() => this._end(), 20); } abort() { setTimeout(() => this._end(), 5); }
+      _end() { if (this._ended) return; this._ended = true; if (window.__sr === this) window.__sr = null; this.onend && this.onend(); }
+      _say(list, idx) { const results = list.map(([t, f]) => Object.assign([{ transcript: t, confidence: .9 }], { isFinal: f })); this.onresult && this.onresult({ resultIndex: idx || 0, results }); } }
+    window.SpeechRecognition = window.webkitSpeechRecognition = FakeSR;
+    // "Pick a folder" uses the browser's private test folder instead of a real one
+    window.showDirectoryPicker = async () => { const r = await navigator.storage.getDirectory(); return r.getDirectoryHandle('Study Buddy', { create: true }); };
+    if (!sessionStorage.getItem('seeded')) { localStorage.setItem('sb_terms', JSON.stringify({ v: '9999', at: new Date().toISOString() })); localStorage.setItem('sb_lawSeen', '99'); sessionStorage.setItem('seeded', '1'); } });
+  if (seed) await ctx.addInitScript(s => { if (!sessionStorage.getItem('seeded2')) { for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); sessionStorage.setItem('seeded2', '1'); } }, seed);
+  const page = await ctx.newPage();
+  page.on('pageerror', e => problems.push(name + ': page error: ' + (e.stack || e.message)));
+  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR_FAILED/.test(m.text())) problems.push(name + ': console error: ' + m.text()); });
+  page.on('dialog', d => d.accept('Contracts I'));
+  page.on('crash', () => problems.push(name + ': the page crashed'));
+  await page.goto(base, { waitUntil: 'load' }); await page.waitForFunction(() => typeof mineRender === 'function');
+  await page.evaluate(() => document.querySelectorAll('#termsModal,#newsModal,#instPage').forEach(e => e.classList.add('hidden')));
+  return page; }
+// On GitHub's test machines Chrome closes when it reads back a stored handle of its private test folder (OPFS), which the
+// pretend "Pick a folder" uses. A folder a person really picks is not that kind of folder. So there, the picked folder is
+// kept in the page's memory instead of the database (everything else about the folders is tested the same).
+async function folderInMemory(pg) { if (!process.env.CI) return;
+  await pg.evaluate(() => { const orig = lecIdb;
+    window.lecIdb = (store, mode, fn) => orig(store, mode, s => fn(store !== 'misc' ? s : new Proxy(s, { get: (o, k) => k === 'put'
+      ? r => { if (r && r.h) { window.__fh = r.h; r = Object.assign({}, r); delete r.h; } return o.put(r); } : typeof o[k] === 'function' ? o[k].bind(o) : o[k] })));
+    window.folderHandle = async () => window.__fh || null; }); }
+const quiet = p => p.evaluate(() => document.querySelectorAll('#termsModal,#newsModal,#instPage').forEach(e => e.classList.add('hidden')));
+
+// The lecture's sound (same as Greg's/Jacen's soundTests): a second browser with a pretend microphone and a pretend word maker.
+async function soundTests() {
+  const b2 = await chromium.launch({ channel: 'chromium', args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
+  try {
+    const ctx = await b2.newContext({ viewport: { width: 1100, height: 900 }, permissions: ['microphone'] });
+    await ctx.route(u => !u.href.startsWith(base), r => r.abort());
+    // the pretend word maker: answers how many seconds of sound it was given (so the test sees each piece was read)
+    await ctx.route(u => u.href.startsWith(base) && u.pathname.endsWith('/asr/worker.js'), r => r.fulfill({ status: 200, contentType: 'text/javascript',
+      body: "self.onmessage = e => { const m = e.data; if (m.type === 'load') { postMessage({type: 'dl', job: m.job, loaded: 5e6, total: 1e7}); setTimeout(() => postMessage({type: 'ready', job: m.job}), 50); } else postMessage({type: 'text', job: m.job, text: 'heard ' + Math.round(m.audio.length / 16000) + ' seconds'}); };" }));
+    await ctx.addInitScript(() => { class FakeSR { constructor() { (window.__srs = window.__srs || []).push(this); }
+        start() { if (this._started) throw new Error('InvalidStateError'); this._started = true; window.__sr = this; setTimeout(() => this.onstart && this.onstart(), 5); }
+        stop() { setTimeout(() => this._end(), 20); } abort() { setTimeout(() => this._end(), 5); }
+        _end() { if (this._ended) return; this._ended = true; if (window.__sr === this) window.__sr = null; this.onend && this.onend(); }
+        _say(list) { const results = list.map(([t, f]) => Object.assign([{ transcript: t, confidence: .9 }], { isFinal: f })); this.onresult && this.onresult({ resultIndex: 0, results }); } }
+      window.SpeechRecognition = window.webkitSpeechRecognition = FakeSR;
+      window.showDirectoryPicker = async () => { const r = await navigator.storage.getDirectory(); return r.getDirectoryHandle('Study Buddy', { create: true }); };
+      if (!sessionStorage.getItem('seeded')) { localStorage.setItem('sb_terms', JSON.stringify({ v: '9999', at: new Date().toISOString() })); localStorage.setItem('sb_lawSeen', '99'); sessionStorage.setItem('seeded', '1'); } });
+    const page = await ctx.newPage();
+    page.on('pageerror', e => problems.push('sound: page error: ' + (e.stack || e.message)));
+    page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR_FAILED/.test(m.text())) problems.push('sound: console error: ' + m.text()); });
+    await page.goto(base, { waitUntil: 'load' }); await page.waitForFunction(() => typeof mineRender === 'function'); await quiet(page);
+    await page.evaluate(() => { M.classes.push(mTouch({ id: 'c1', name: 'Evidence', term: 'Bar review' })); mSave(); showTab('classes'); });
+    await page.click('[data-clsbox="c1"] [data-lecrec]'); await page.waitForFunction(() => REC && REC.mr && REC.mr.state === 'recording', null, { timeout: 10000 });
+    check(true, 'recording also saves the sound (the microphone recorder runs)');
+    await page.evaluate(() => window.__sr._say([['first live words', true]]));
+    // Live words are blocked (like an iPhone that won't allow speech to text): the sound keeps being saved.
+    await page.evaluate(() => { window.__sr.onerror({ error: 'service-not-allowed' }); window.__sr._end(); });
+    await page.waitForTimeout(300);
+    check(/sound is still being saved/.test(await page.textContent('#recMsg')) && /Recording/.test(await page.textContent('#recState')), 'live words blocked: it says the sound is still being saved, and keeps recording');
+    await page.waitForTimeout(2500); await page.evaluate(() => audSeg(REC)); await page.waitForTimeout(2500);   // a second piece
+    await page.click('#recStop'); await page.waitForSelector('#lecModal:not(.hidden) #lecSnd', { timeout: 10000 });
+    const id = await page.evaluate(() => M.lectures[M.lectures.length - 1].id);
+    const am = await page.evaluate(id => audMetaGet(id), id);
+    check(am && am.segs === 2 && am.bytes > 2000 && !am.rec && am.gap, 'the sound is saved in 2 pieces, and the gap in live words is remembered (' + (am && am.bytes) + ' bytes)');
+    check(/whole lecture/.test(await page.textContent('#lecModal [data-sndwords]')) && /Part of the lecture had no live words/.test(await page.textContent('#lecBody')), 'after a gap it says so and offers to make the words for the whole lecture');
+    const pcs = await page.evaluate(async id => (await audPieces(id)).map(b => b.size), id);
+    check(pcs.length === 2 && pcs.every(n => n > 500), 'each piece of sound is its own file');
+    await page.click('#lecModal [data-sndplay]'); await page.waitForSelector('#lecSndPlay audio');
+    check(/Part 1 of 2/.test(await page.textContent('#lecSndPlay')), 'Listen plays the sound, part by part');
+    await page.click('#lecModal [data-sndwords]'); await page.waitForFunction(() => /made from the saved sound|Couldn|could not/.test(document.getElementById('lecBody').textContent), null, { timeout: 20000 }).catch(() => {});
+    if (!/made from the saved sound/.test(await page.textContent('#lecBody'))) console.log('    word maker said: ' + await page.textContent('#lecBody'));
+    const words = await page.textContent('#lecModal .lec-text');
+    check(/^heard \d+ seconds\n\nheard \d+ seconds$/.test(words), 'Turn the sound into words reads every piece and saves the words (' + JSON.stringify(words) + ')');
+    check(await page.evaluate(id => { const l = M.lectures.find(x => x.id === id); return l.words === 6 && !l.needWords; }, id), 'the lecture now counts its words and no longer asks for them');
+    // Sound only: no live words at all
+    await page.click('#lecClose');
+    await page.click('[data-clsbox="c1"] [data-lecrec]'); await page.waitForFunction(() => REC && REC.mr && REC.mr.state === 'recording', null, { timeout: 10000 });
+    await page.evaluate(() => { window.__sr.onerror({ error: 'audio-capture' }); window.__sr._end(); });
+    await page.waitForTimeout(2500);
+    await page.click('#recStop'); await page.waitForSelector('#lecModal:not(.hidden) #lecSnd', { timeout: 10000 });
+    const id2 = await page.evaluate(() => M.lectures[M.lectures.length - 1].id);
+    check(/No words yet, but the sound is saved/.test(await page.textContent('#lecBody')) && await page.evaluate(id => M.lectures.some(l => l.id === id && l.needWords), id2), 'no live words at all: the lecture is still kept, with its sound');
+    // Folder on a computer: the sound goes in the class's Lectures folder
+    await folderInMemory(page); await page.click('#lecClose'); await page.click('#mcFolder [data-fpick]'); await page.waitForFunction(() => folderState === 'on' && !folderBusy, null, { timeout: 10000 });
+    const files = await page.evaluate(async () => { const out = []; const walk = async (d, p) => { for await (const [n, h] of d.entries()) { if (h.kind === 'directory') await walk(h, p + n + '/'); else out.push(p + n); } };
+      await walk(await (await navigator.storage.getDirectory()).getDirectoryHandle('Study Buddy'), ''); return out; });
+    check(files.filter(f => /^Evidence \(Bar review\)\/Lectures\/.+ sound( part \d)?\.(webm|m4a|ogg)$/.test(f)).length === 3 && files.some(f => /Lectures\/.+\.txt$/.test(f)), 'the class folder gets each lecture\'s sound too (' + files.length + ' files)');
+    // Delete the sound only: tap twice; the lecture stays, and its sound file leaves the folder.
+    await page.evaluate(id => lecOpen(id), id2); await page.waitForSelector('#lecModal [data-snddel]');
+    await page.click('#lecModal [data-snddel]'); await page.click('#lecModal [data-snddel]'); await page.waitForTimeout(400);
+    check(await page.evaluate(async id => !(await audMetaGet(id)) && !(await audPieces(id)).length && M.lectures.some(l => l.id === id), id2), 'Delete the sound only (tapped twice) removes the sound and keeps the lecture');
+    // Cut off while recording: the sound is kept and the lecture comes back the next time.
+    await page.click('#lecClose');
+    await page.click('[data-clsbox="c1"] [data-lecrec]'); await page.waitForFunction(() => REC && REC.mr && REC.mr.state === 'recording', null, { timeout: 10000 });
+    await page.waitForTimeout(1500); await page.evaluate(() => REC.mr.requestData()); await page.waitForFunction(() => REC.am && REC.am.bytes > 0, null, { timeout: 10000 });
+    const id3 = await page.evaluate(() => REC.lec.id);
+    await page.close({ runBeforeUnload: false });
+    const p2 = await ctx.newPage(); p2.on('pageerror', e => problems.push('sound reopened: page error: ' + (e.stack || e.message)));
+    await p2.addInitScript(() => localStorage.setItem('sb_rechb', '1'));
+    await p2.goto(base, { waitUntil: 'load' });
+    await until(p2, id => M.lectures.some(l => l.id === id && !l.live), id3, 10000).catch(() => {});
+    check(await p2.evaluate(async id => { const l = M.lectures.find(x => x.id === id), a = await audMetaGet(id); return !!l && !l.live && l.needWords && !!a && a.bytes > 0 && !a.rec; }, id3), 'a recording cut off with no words yet keeps its sound and comes back the next time');
+    await p2.evaluate(id => { mRemove('lectures', id); lecForget(id); }, id3); await p2.waitForTimeout(300);
+    check(await p2.evaluate(async id => !(await audMetaGet(id)) && !(await audPieces(id)).length, id3), 'deleting a lecture deletes its sound too');
+    await p2.close(); await ctx.close();
+  } finally { await b2.close(); }
+}
+
+// The full Chromium (new headless), not the bare headless shell: the folder part needs the browser's real file-permission code.
+const browser = await chromium.launch({ channel: 'chromium' });
+browser.on('disconnected', () => console.log('   (the browser closed)'));
+try {
+  const page = await device(browser, 'laptop'); const ctx = page.context();
+  check(await page.isVisible('.tabs [data-tab="classes"]'), 'the My classes tab is there');
+  await page.click('.tabs [data-tab="classes"]');
+  check(await page.isVisible('#semAdd') && (await page.textContent('#classList')).includes('No classes'), 'My classes opens with + Add my classes or subjects');
+  // Add many at once: bar review first, the bar subjects button, a pasted list with bullets and a repeat.
+  await page.click('#semAdd');
+  const term = await page.$eval('#semTerms [aria-checked="true"]', b => b.dataset.sem);
+  check(/^Bar review \(/.test(term) && (await page.$$('#semTerms [data-sem]')).length === 5, 'step 1 offers bar review, the next law school terms and "Something else" (' + term + ')');
+  await page.click('#semNext1');
+  check((await page.textContent('#semFor')) === term, 'step 2 says what they are for');
+  await page.click('#semBar');
+  const barN = (await page.inputValue('#semText')).split('\n').length;
+  check(barN === 13, 'Fill in the bar exam subjects adds the 13 subjects, no repeats (' + barN + ')');
+  await page.fill('#semText', '1. Contracts\n- Evidence\ncontracts\n\nSubjects:');
+  await page.click('#semNext2');
+  check((await page.textContent('#semQ3')) === 'Add these 2 to ' + term + '?', 'a pasted list is cleaned up: 2 subjects, no repeat, no heading');
+  await page.click('#semSave');
+  check(await page.evaluate(t => M.classes.filter(c => c.term === t).map(c => c.name).join('|'), term) === 'Contracts|Evidence', 'both were added');
+  await page.click('#semAdd'); await page.click('#semNext1'); await page.click('#semSay');
+  await page.waitForFunction(() => window.__sr && window.__sr.onresult);
+  await page.evaluate(() => { window.__sr._say([['civil procedure.', true]]); window.__sr._end(); });
+  check((await page.inputValue('#semText')) === 'Civil procedure', 'a spoken subject goes on its own line');
+  await page.fill('#semText', (await page.inputValue('#semText')) + '\nContracts'); await page.click('#semNext2');
+  check(/skipped: Contracts/.test(await page.textContent('#semList')), 'one already added is skipped');
+  await page.click('#semSave');
+  const n = await page.evaluate(() => M.classes.length);
+  check(n === 3 && (await page.$$('[data-clsbox] [data-lecrec]')).length === n && (await page.$$('[data-clsbox] [data-leclist]')).length === n, 'every class has Record a lecture and Lectures and notes');
+  // Record a lecture
+  const con = await page.evaluate(() => M.classes.find(c => c.name === 'Contracts').id);
+  await page.click(`[data-clsbox="${con}"] [data-lecrec]`); await page.waitForFunction(() => window.__sr && window.__sr.onresult);
+  await page.evaluate(() => window.__sr._say([['a firm offer', false]]));
+  check((await page.textContent('#recLive')).includes('a firm offer'), 'words show as they are heard');
+  await page.evaluate(() => window.__sr._say([['a firm offer is irrevocable', true]]));
+  await page.evaluate(() => window.__sr._say([['a firm offer is irrevocable', true], ['a firm offer is irrevocable for three months', true]], 1));
+  await page.evaluate(() => window.__sr._end()); await page.waitForFunction(() => window.__sr && window.__sr.onresult, null, { timeout: 5000 });
+  check(true, 'listening starts again by itself after a pause');
+  await page.evaluate(() => window.__sr._say([['mailbox rule next', true]]));
+  const lec = await page.evaluate(() => M.lectures[M.lectures.length - 1].id), want = 'a firm offer is irrevocable for three months\n\nmailbox rule next';
+  await until(page, async ([id, w]) => ((await lecGet(id)) || {}).text === w, [lec, want], 5000).catch(() => {});
+  check((await page.evaluate(async id => (await lecGet(id)).text, lec)) === want, 'every sentence is saved while recording, never twice');
+  await page.click('#recStop'); await page.waitForSelector('#lecModal:not(.hidden) .lec-text');
+  check((await page.textContent('#lecModal .lec-text')) === want, 'Stop and save shows the saved lecture');
+  check(await page.evaluate(([id, c]) => { const l = M.lectures.find(x => x.id === id); return !l.live && l.words === 11 && l.cls === c; }, [lec, con]), 'the lecture is saved under its class with its word count');
+  await page.click('#lecClose');
+  // Flashcards from her own AI
+  await page.click(`[data-clsbox="${con}"] [data-fcmake]`);
+  check((await page.$$('#fcFrom [data-fc]')).length === 3, 'Make flashcards offers starter cards, the lecture, my own notes');
+  await page.click('#fcFrom [data-fc="starter"]'); await page.click('#fcNext1'); await page.fill('#fcInfo', 'UCC Article 2 and common law contracts'); await page.click('#fcNext2');
+  const p1 = await page.inputValue('#fcPrompt');
+  check(p1.includes('Class or subject: Contracts') && p1.includes('About it: UCC Article 2') && p1.includes('question | answer') && p1.includes('do not make up cases'), 'the starter request names the subject and asks for real rules only');
+  await page.click('#fcNext3'); await page.fill('#fcAnswer', 'Cards:\n| Question | Answer |\n|---|---|\n| What is a firm offer? | A merchant\'s signed written promise to hold an offer open |\n1. What is the mailbox rule? | Acceptance is effective on dispatch\nWhat is a firm offer? | dup\nNotes:\n- Firm offers max 3 months');
+  await page.dispatchEvent('#fcAnswer', 'input');
+  check(/^2 new cards · 1 note/.test(await page.textContent('#fcPreview')), 'the pasted answer is read: 2 cards, the repeat dropped, 1 note');
+  await page.click('#fcSave');
+  check(await page.evaluate(c => M.cards.filter(x => x.cls === c && x.from === 'starter').length === 2 && /3 months/.test(M.classes.find(x => x.id === c).notes), con), 'starter cards and notes are saved on the class');
+  await page.click(`[data-clsbox="${con}"] [data-fcmake]`);
+  check(await page.$eval('#fcFrom [aria-checked="true"]', b => b.dataset.fc.startsWith('lecture:')), 'next time, the newest lecture without cards is picked first');
+  await page.click('#fcNext1'); await page.waitForSelector('#fcStep3:not(.hidden)');
+  const p2 = await page.inputValue('#fcPrompt');
+  check(p2.includes('three months') && p2.includes('Do not repeat') && p2.includes('- What is a firm offer?'), 'the lecture request holds the lecture words and the cards she already has');
+  await page.click('#fcNext3'); await page.fill('#fcAnswer', 'What is the mailbox rule? | again\nHow long can a firm offer last? | Up to 3 months'); await page.dispatchEvent('#fcAnswer', 'input');
+  check(/^1 new card · 1 you already had was skipped/.test(await page.textContent('#fcPreview')), 'a card she already has is skipped');
+  await page.click('#fcSave');
+  check(await page.evaluate(c => M.lectures.find(l => l.cls === c).cards === true, con), 'the lecture is marked "cards made"');
+  await page.click(`[data-clsbox="${con}"] [data-fcgo]`);
+  check((await page.$$('#fcParts [data-fcpart]')).length === 2, 'Practice asks which parts to cover');
+  await page.uncheck('#fcParts [data-fcpart="starter"]'); await page.click('#fcGo');
+  check((await page.textContent('#mcFace')) === 'How long can a firm offer last?' && /1 left/.test(await page.textContent('#mcLeft')), 'only the ticked part is practiced');
+  await page.click('#mcFlip'); await page.click('#mcGot');
+  check(await page.evaluate(() => M.cards.find(c => c.front.startsWith('How long')).box === 2) && /All done/.test(await page.textContent('#mcFace')), 'Got it moves the card up a box');
+  await page.click('#mcPracticeX');
+  // Writing helper: School asks first, tutors only; Work drafts with a privacy reminder.
+  await page.click('.tabs [data-tab="essays"]'); await page.click('#wrNew');
+  check((await page.$$('#esBody [data-eskind]')).length === 2 && /tutor/.test(await page.textContent('#esBody')) && /assistant/.test(await page.textContent('#esBody')), 'the Writing helper asks School or Work first');
+  await page.click('#esBody [data-eskind="essay"]'); await page.click(`#esBody [data-escls="${con}"]`);
+  await page.fill('#esTitle', 'Bakery ovens'); await page.fill('#esAsk', 'Discuss the rights of Rosa and Valley.'); await page.click('#esBody [data-essave]');
+  await page.click('#esBody [data-esplan]');
+  const ep = await page.inputValue('#esPrompt');
+  check(ep.includes('Do NOT write my essay') && ep.includes('DIFFERENT, made-up fact pattern') && ep.includes('IRAC') && ep.includes('Firm offers max 3 months'), 'school: tutor only, a model on a different made-up fact pattern, IRAC, her class notes');
+  await page.fill('#esAnswer', 'Issues: firm offer, modification'); await page.click('#esBody [data-essave]');
+  const docx = await page.evaluate(async () => { const e = M.essays[0]; let got = null; window.download = async (b, n) => { got = { n, u: Array.from(new Uint8Array(await b.arrayBuffer())) }; }; await esEditor(e.id); await new Promise(r => setTimeout(r, 50)); return got; });
+  check(docx && docx.n === 'Bakery ovens.docx' && docx.u[0] === 0x50, 'Open in my editor makes a Word file');
+  const back = await page.evaluate(async u => docxText(new Uint8Array(u).buffer), docx.u);
+  check(back.includes('Bakery ovens') && back.includes('Discuss the rights') && back.includes('firm offer, modification'), 'the Word file holds the title, question and plan (and can be read back)');
+  await page.evaluate(() => esOpen(M.essays[0].id)); await page.click('#esBody [data-esfb]');
+  await page.setInputFiles('#esFile', { name: 'draft.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: Buffer.from(docx.u) });
+  await page.waitForFunction(() => document.getElementById('esDraft').value.includes('My essay'), null, { timeout: 5000 }).catch(() => {});
+  await page.click('#esBody [data-esnext]');
+  check((await page.inputValue('#esPrompt')).includes('Do NOT rewrite my essay'), 'school feedback: feedback only, no rewriting');
+  await page.fill('#esAnswer', 'Good. Add the UCC rule.'); await page.click('#esBody [data-essave]'); await page.click('#esClose');
+  await page.click('#wrNew'); await page.click('#esBody [data-eskind="work"]');
+  check(/leave out real names/i.test(await page.textContent('#esBody')), 'work: a reminder to leave out names and private details');
+  await page.fill('#esTitle', 'Memo: security deposit'); await page.fill('#esAsk', 'Client A: landlord kept the deposit.'); await page.click('#esBody [data-essave]'); await page.click('#esBody [data-esplan]');
+  const wp = await page.inputValue('#esPrompt');
+  check(wp.includes('a document for my work') && wp.includes('A first draft I can review') && wp.includes('[CHECK]') && /Do not make up facts, cases or citations/.test(wp) && !wp.includes('Do NOT write'), 'work: the AI drafts it for review, marks [CHECK], no made-up citations');
+  await page.click('#esClose');
+  check((await page.textContent('#wrList')).includes('Memo: security deposit') && (await page.textContent('#wrList')).includes('Bakery ovens'), 'Essays › Writing helper lists both');
+  // Folders on the computer
+  await page.click('.tabs [data-tab="classes"]');
+  check(await page.isVisible('#mcFolder [data-fpick]'), 'on a computer the folder button shows');
+  await folderInMemory(page);
+  await page.click('#mcFolder [data-fpick]');
+  await page.waitForFunction(() => folderState === 'on' && !folderBusy, null, { timeout: 8000 });
+  const tree = async () => page.evaluate(async () => { const out = []; const walk = async (d, p) => { for await (const [n, h] of d.entries()) { if (h.kind === 'directory') await walk(h, p + n + '/'); else out.push(p + n); } };
+    await walk(await (await navigator.storage.getDirectory()).getDirectoryHandle('Study Buddy'), ''); return out.sort(); });
+  const t1 = await tree(), cdir = 'Contracts (' + term + ')/';
+  check(t1.includes(cdir + 'Flashcards.txt') && t1.includes(cdir + 'Notes.txt') && t1.includes(cdir + 'Writing/Bakery ovens.docx') && t1.some(f => f.startsWith(cdir + 'Lectures/') && f.endsWith('.txt')) && t1.includes('Work writing/Memo security deposit.docx'), 'each class gets its own folder with lectures, flashcards, notes and writing (' + t1.length + ' files)');
+  await page.evaluate(() => { const c = M.cards[0]; mRemove('cards', c.id); folderSoon(); }); await page.waitForTimeout(3600); await page.waitForFunction(() => !folderBusy);
+  const fc = await page.evaluate(async d => { const r = await (await (await navigator.storage.getDirectory()).getDirectoryHandle('Study Buddy')).getDirectoryHandle(d); return (await (await r.getFileHandle('Flashcards.txt')).getFile()).text(); }, cdir.slice(0, -1));
+  check(fc.split('\n').filter(Boolean).length === 2, 'a change in the app reaches the folder by itself');
+  // Cut off: the app closes while recording; the next time it opens, everything heard is saved.
+  const ev = await page.evaluate(() => M.classes.find(c => c.name === 'Evidence').id);
+  await page.click(`[data-clsbox="${ev}"] [data-lecrec]`); await page.waitForFunction(() => window.__sr && window.__sr.onresult);
+  await page.evaluate(() => window.__sr._say([['words before the crash', true]]));
+  await until(page, async () => { const l = M.lectures.find(x => x.live); return l && ((await lecGet(l.id)) || {}).text === 'words before the crash'; }, undefined, 5000);
+  await page.close({ runBeforeUnload: false });
+  const again = await ctx.newPage(); again.on('pageerror', e => problems.push('reopened: page error: ' + (e.stack || e.message)));
+  await again.addInitScript(() => localStorage.setItem('sb_rechb', '1')); await again.goto(base, { waitUntil: 'load' }); await quiet(again);
+  await again.waitForFunction(() => M.lectures.length === 2 && M.lectures.every(l => !l.live), null, { timeout: 10000 }).catch(() => {});
+  check(await again.evaluate(async c => { const l = M.lectures.find(x => x.cls === c); return !!l && ((await lecGet(l.id)) || {}).text === 'words before the crash'; }, ev), 'a recording cut off by a closed app is saved the next time it opens');
+  // Back up and restore keep the lectures' words.
+  const file = await again.evaluate(async () => { let out = null; window.download = async b => { out = await b.text(); }; await backup(); await new Promise(r => setTimeout(r, 50)); return out; });
+  check(Object.keys(JSON.parse(file).lectures || {}).length === 2 && JSON.parse(file).keys.sb_mine, 'the backup file holds the classes and both lectures\' words');
+  await again.evaluate(async () => { await lecIdb('text', 'readwrite', s => s.clear()); });
+  await again.setInputFiles('#restoreFile', { name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(file) });
+  await again.waitForEvent('load', { timeout: 10000 }).catch(() => {}); await again.waitForFunction(() => typeof lecGet === 'function');
+  check(await again.evaluate(async () => (await lecAll()).length === 2), 'restoring the backup brings the words back');
+  await quiet(again);
+  // Sync: turn it on here, link a phone, everything arrives; a big lecture and big data go through.
+  await again.evaluate(() => { showTab('setup'); syncStart(syncMakeCode(), 'on'); });
+  await again.waitForFunction(() => /Synced/.test(document.getElementById('syncStatus').textContent), null, { timeout: 15000 });
+  const code = await again.evaluate(() => syncCfg().code);
+  const phone = await device(browser, 'phone');
+  await phone.evaluate(c => syncStart(c, 'linked'), code);
+  await phone.waitForFunction(() => M.classes.length === 3 && M.cards.length === 2 && M.essays.length === 2, null, { timeout: 15000 });
+  check(true, 'classes, cards and writing reach the linked phone');
+  await until(again, async () => { if (!lecCloudBusy) lecCloudRun(); return (await lecAll()).every(r => r.sentTo); }, undefined, 90000, 700).catch(() => {});
+  check(await again.evaluate(async () => (await lecAll()).every(r => r.sentTo)), 'the laptop sends its lectures\' words');
+  await until(phone, async () => { if (!lecCloudBusy) { lecTried = {}; lecCloudRun(); } const all = await lecAll(); return all.length === 2; }, undefined, 90000, 700).catch(() => {});
+  check(await phone.evaluate(async () => (await lecAll()).length === 2), 'the lectures\' words reach the phone');
+  const big = 'word '.repeat(90000);   // ~450,000 characters: more than one lecture part
+  await again.evaluate(async t => { const c = M.classes[0], id = mUid(); await lecPut({ id, text: t, savedAt: now(), live: false }); M.lectures.push(mTouch({ id, cls: c.id, title: 'Long lecture', start: now(), min: 180, words: 90000, live: false })); mSave(); await syncRun('devices'); lecCloudSoon(10); }, big);
+  await until(phone, async () => { await syncRun('devices'); if (!lecCloudBusy) { lecTried = {}; lecCloudRun(); } const l = M.lectures.find(x => x.title === 'Long lecture'); return l && ((await lecGet(l.id)) || {}).text && (await lecGet(l.id)).text.length === 450000; }, undefined, 30000, 1500).catch(() => {});
+  check(await phone.evaluate(async () => { const l = M.lectures.find(x => x.title === 'Long lecture'); return !!l && (((await lecGet(l.id)) || {}).text || '').length === 450000; }), 'a 3-hour lecture (450,000 characters) reaches the phone in parts');
+  // Main data past one record: 1.2 million characters of notes are split over parts and come back whole.
+  await again.evaluate(async () => { const c = M.classes[0]; c.notes = 'n'.repeat(1200000); mTouch(c); mSave(); await syncRun('devices'); });
+  check(await again.evaluate(() => /Synced/.test(document.getElementById('syncStatus').textContent)), 'sync still works with more than 1 MB of data (it used to stop for good)');
+  await phone.evaluate(() => syncRun('devices')); await phone.waitForFunction(() => (M.classes.find(c => (c.notes || '').length === 1200000)), null, { timeout: 15000 }).catch(() => {});
+  check(await phone.evaluate(() => !!M.classes.find(c => (c.notes || '').length === 1200000)), 'the big data arrives whole on the phone');
+  check(maxDoc < 900000, 'no single stored record is over the 900,000-character limit (largest ' + maxDoc + ')');
+  // Delete on the phone reaches the laptop
+  const lid = await phone.evaluate(() => M.lectures.find(x => x.title === 'Long lecture').id);
+  await phone.evaluate(async id => { mRemove('lectures', id); lecForget(id); await syncRun('devices'); }, lid);
+  await until(again, async id => { await syncRun('devices'); return !M.lectures.some(l => l.id === id) && !(await lecGet(id)); }, lid, 15000, 1000).catch(() => {});
+  check(await again.evaluate(async id => !M.lectures.some(l => l.id === id) && !(await lecGet(id)), lid), 'deleting a lecture on the phone removes it and its words on the laptop');
+  // Erase everything removes the lectures' words too
+  await again.evaluate(() => { showTab('setup'); }); await again.click('#resetBtn'); await again.click('#resetBtn');
+  await again.waitForEvent('load', { timeout: 10000 }).catch(() => {}); await again.waitForFunction(() => typeof lecAll === 'function');
+  check(await again.evaluate(async () => !M.classes.length && (await lecAll()).length === 0), 'Erase everything removes classes and lecture words');
+  await soundTests();
+} catch (e) { problems.push('test stopped: ' + (e.stack || e)); }
+finally { await browser.close(); server.close(); }
+if (problems.length) { console.log('\n' + problems.join('\n')); process.exit(1); }
+console.log('\nAll study page checks passed.');

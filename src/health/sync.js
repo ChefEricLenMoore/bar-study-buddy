@@ -14,7 +14,9 @@ function syncNorm(c){ return String(c || '').toUpperCase().replace(/[^0-9A-Z]/g,
 function syncPretty(c){ return syncNorm(c).match(/.{1,4}/g).join('-'); }
 function syncMakeCode(){ const b = crypto.getRandomValues(new Uint8Array(16)); return Array.from(b, x => B32[x & 31]).join(''); }   // 16 chars = 80 bits
 function syncGuessName(){ const u = navigator.userAgent; return /iPad|Tablet/i.test(u) || (/Android/i.test(u) && !/Mobile/i.test(u)) ? 'Tablet' : /iPhone|Android|Mobile/i.test(u) ? 'Phone' : 'Computer'; }
-const b64 = buf => btoa(String.fromCharCode.apply(null, new Uint8Array(buf)));
+// In pieces (1.8.3): one String.fromCharCode call with a very large list of numbers stops with "Maximum call stack size
+// exceeded", which would stop sync for good once the data grew past roughly 100 KB.
+const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function syncKeys(code){ if (syncCrypto && syncCrypto.code === code) return syncCrypto;
   const enc = new TextEncoder(), h = await crypto.subtle.digest('SHA-256', enc.encode('gregs-study-buddy-sync-id:' + code));
@@ -22,22 +24,49 @@ async function syncKeys(code){ if (syncCrypto && syncCrypto.code === code) retur
   const base = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveKey']);
   const key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: enc.encode('gregs-study-buddy-sync-key'), iterations: 150000, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
   return syncCrypto = {code, id, key}; }
+// every call to the storage server has a time limit, so a connection that never answers can't freeze sync (1.8.3)
+function syncFetch(url, o){ const ac = typeof AbortController === 'function' ? new AbortController() : null, t = setTimeout(() => ac && ac.abort(), 60e3);
+  return Promise.race([fetch(url, Object.assign({}, o || {}, ac ? {signal: ac.signal} : {})), new Promise((ok, no) => setTimeout(() => no(new Error('no answer from the server')), 61e3))]).finally(() => clearTimeout(t)); }
 function syncUrl(id){ return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(SYNC_CFG.projectId)}/databases/(default)/documents/sync/${id}?key=${encodeURIComponent(SYNC_CFG.apiKey)}`; }
-async function syncGet(k){ const r = await fetch(syncUrl(k.id), {cache: 'no-store'});
+// Big data (Health Monitor 1.8.3, like the study page's 1.10.0 and Greg's/Jacen's 1.7.0): one storage record holds at most ~900,000 characters. When the locked data
+// is bigger, it is split over extra records ("parts"), and the main record only says "parts:<version>:<count>". The parts
+// are written first and the main record last, with the same only-if-nobody-else-wrote check as before, so a reader always
+// sees one whole version. Old parts are emptied once a newer version is in. Unchanged big data isn't downloaded again.
+const SYNC_PART = 700000;
+let syncGetCache = null;
+async function syncPartSlot(code, ver, i){ const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('family-health-monitor-part:' + code + ':' + ver + ':' + i)); return Array.from(new Uint8Array(h), x => x.toString(16).padStart(2, '0')).join(''); }
+async function syncRaw(id){ const r = await syncFetch(syncUrl(id), {cache: 'no-store'}); if (r.status === 404) return {f: null, time: null}; if (!r.ok) throw new Error('get ' + r.status); const d = await r.json(); return {f: d.fields || {}, time: d.updateTime}; }
+function syncPartsOf(f){ const m = f && f.d && /^parts:([0-9A-Za-z]{8,40}):(\d{1,4})$/.exec(f.d.stringValue || ''); return m ? {ver: m[1], n: +m[2]} : null; }
+async function syncGet(k){ const r = await syncFetch(syncUrl(k.id), {cache: 'no-store'});
   if (r.status === 404) return {data: null, time: null};
   if (!r.ok) throw new Error('get ' + r.status);
   const doc = await r.json(), f = doc.fields || {};
   if (!f.d || !f.d.stringValue) return {data: null, time: doc.updateTime, moved: !!(f.moved && f.moved.booleanValue)};
-  const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(f.iv.stringValue)}, k.key, unb64(f.d.stringValue));
-  return {data: JSON.parse(new TextDecoder().decode(plain)), time: doc.updateTime}; }
-async function syncPut(k, data, time, moved){ const fields = {v: {integerValue: '1'}, at: {timestampValue: now()}};
+  let text = f.d.stringValue; const parts = syncPartsOf(f);
+  if (parts && syncGetCache && syncGetCache.id === k.id && syncGetCache.time === doc.updateTime) return {data: JSON.parse(syncGetCache.json), time: doc.updateTime, parts};   // nothing new: big data isn't fetched again
+  if (parts) { text = ''; for (let i = 0; i < parts.n; i++) { const p = await syncRaw(await syncPartSlot(k.code, parts.ver, i));
+      if (!p.f || !p.f.d || !p.f.d.stringValue || (p.f.iv || {}).stringValue !== 'part') throw new Error('the data changed while reading; trying again'); text += p.f.d.stringValue; } }
+  const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(f.iv.stringValue)}, k.key, unb64(text));
+  const json = new TextDecoder().decode(plain); syncGetCache = parts ? {id: k.id, time: doc.updateTime, json} : null;
+  return {data: JSON.parse(json), time: doc.updateTime, parts}; }
+async function syncPut(k, data, time, moved, oldParts){ const fields = {v: {integerValue: '1'}, at: {timestampValue: now()}}; let mine = null;
   if (moved) { fields.d = {stringValue: ''}; fields.iv = {stringValue: ''}; fields.moved = {booleanValue: true}; }
-  else { const iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, k.key, new TextEncoder().encode(JSON.stringify(data)));
-    fields.d = {stringValue: b64(ct)}; fields.iv = {stringValue: b64(iv)}; fields.moved = {booleanValue: false}; }
-  return syncPatch(k.id, fields, time); }
+  else { const iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, k.key, new TextEncoder().encode(JSON.stringify(data))), s = b64(ct);
+    if (s.length > SYNC_PART) { const ver = syncMakeCode(), n = Math.ceil(s.length / SYNC_PART); mine = {ver, n};
+      try { for (let i = 0; i < n; i++) { const slot = await syncPartSlot(k.code, ver, i), cur = await syncRaw(slot);
+          if (!await syncPatch(slot, {v: {integerValue: '1'}, at: {timestampValue: now()}, d: {stringValue: s.slice(i * SYNC_PART, (i + 1) * SYNC_PART)}, iv: {stringValue: 'part'}, moved: {booleanValue: false}}, cur.time)) throw new Error('busy'); } }
+      catch(e) { syncPartsEmpty(k, mine).catch(() => {}); throw e; }   // a half-written new version is cleared away
+      fields.d = {stringValue: 'parts:' + ver + ':' + n}; }
+    else fields.d = {stringValue: s};
+    fields.iv = {stringValue: b64(iv)}; fields.moved = {booleanValue: false}; }
+  let ok; try { ok = await syncPatch(k.id, fields, time); } catch(e) { if (mine) syncPartsEmpty(k, mine).catch(() => {}); throw e; }
+  const gone = ok ? oldParts : mine;   // written: the old version's parts are no longer needed; not written: ours aren't
+  if (gone) syncPartsEmpty(k, gone).catch(() => {});
+  return ok; }
+async function syncPartsEmpty(k, p){ for (let i = 0; i < p.n; i++) { const slot = await syncPartSlot(k.code, p.ver, i), cur = await syncRaw(slot); if (cur.f && cur.f.d && cur.f.d.stringValue) await syncPatch(slot, {v: {integerValue: '1'}, at: {timestampValue: now()}, d: {stringValue: ''}, iv: {stringValue: ''}, moved: {booleanValue: true}}, cur.time); } }
 // only write if nobody else wrote since we read (else re-read and merge again); false = someone else did
 async function syncPatch(id, fields, time){ const pre = time ? '&currentDocument.updateTime=' + encodeURIComponent(time) : '&currentDocument.exists=false';
-  const r = await fetch(syncUrl(id) + pre, {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({fields})});
+  const r = await syncFetch(syncUrl(id) + pre, {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({fields})});
   if (r.status === 400 || r.status === 409 || r.status === 412) { const t = await r.text(); if (/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND|ABORTED/.test(t)) return false; throw new Error('put ' + r.status + ' ' + t.slice(0, 200)); }
   if (!r.ok) throw new Error('put ' + r.status); return true; }
 function syncLocal(){ const keys = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (OURS(k) && !NO_SYNC(k)) keys[k] = localStorage.getItem(k); } return keys; }
@@ -53,7 +82,7 @@ function syncMergeKeys(local, remote){ const out = Object.assign({}, remote, loc
 const INVITE_MS = 30 * 60e3, sleep = ms => new Promise(r => setTimeout(r, ms));
 function inviteNewCode(){ return String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, '0'); }
 async function inviteSlot(c){ const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('family-health-monitor-invite:' + c)); return Array.from(new Uint8Array(h), x => x.toString(16).padStart(2, '0')).join(''); }
-async function invGet(id){ const r = await fetch(syncUrl(id), {cache: 'no-store'}); if (r.status === 404) return {msg: null, time: null}; if (!r.ok) throw new Error('get ' + r.status);
+async function invGet(id){ const r = await syncFetch(syncUrl(id), {cache: 'no-store'}); if (r.status === 404) return {msg: null, time: null}; if (!r.ok) throw new Error('get ' + r.status);
   const doc = await r.json(), f = doc.fields || {}; let msg = null;
   try { if (f.iv && f.iv.stringValue === 'invite' && f.d && f.d.stringValue) msg = JSON.parse(f.d.stringValue); } catch(e) {}
   return {msg, time: doc.updateTime}; }
@@ -134,7 +163,7 @@ async function syncRun(why){ const cfg = syncCfg(); if (!cfg || !syncReady() || 
       const onCards = false; let changedHere = false, srsChanged = false;
       for (const [kk, v] of Object.entries(merged)) if (local[kk] !== v) { if (/^(bar_srs|fc_missed)/.test(kk)) { if (onCards) continue; srsChanged = true; } ls.set(kk, v); changedHere = true; }
       const sameAsCloud = remote.data && JSON.stringify(rdata.keys) === JSON.stringify(merged);
-      const ok = sameAsCloud && why !== 'devices' && (Date.now() - new Date((rdata.devices || {})[cfg.device] && rdata.devices[cfg.device].at || 0)) < 6 * 3600e3 ? true : await syncPut(k, {keys: merged, devices}, remote.time);
+      const ok = sameAsCloud && why !== 'devices' && (Date.now() - new Date((rdata.devices || {})[cfg.device] && rdata.devices[cfg.device].at || 0)) < 6 * 3600e3 ? true : await syncPut(k, {keys: merged, devices}, remote.time, false, remote.parts);
       if (!ok) continue;   // someone else wrote first: read again and merge again
       syncLastSent = JSON.stringify(syncLocal()); cfg.last = now(); ls.set(SYNC_KEY, JSON.stringify(cfg));
       if (changedHere) syncApply();
@@ -176,7 +205,7 @@ function syncInit(){ syncDraw();
   $('syncStop').onclick = () => { inviteClose(); ls.del(SYNC_KEY); clearInterval(syncTimer); syncCrypto = null; syncDraw(); $('syncMsg').textContent = 'Sync is off on this device. Your progress stays here.'; };
   $('syncRekey').onclick = async () => { const old = syncCfg(); if (!old || syncBusy) return; $('syncMsg').textContent = 'Making a new code…';
     try { await syncRun('devices'); const ok = await syncKeys(old.code), cur = await syncGet(ok); const code = syncMakeCode(), nk = await syncKeys(code);
-      await syncPut(nk, {keys: syncLocal(), devices: {[old.device]: {name: old.name, at: now()}}}, null); await syncPut(ok, null, cur.time, true);   // old slot now just says "moved"
+      await syncPut(nk, {keys: syncLocal(), devices: {[old.device]: {name: old.name, at: now()}}}, null); await syncPut(ok, null, cur.time, true, cur.parts);   // old slot now just says "moved"
       old.code = code; ls.set(SYNC_KEY, JSON.stringify(old)); syncDraw(); $('syncMsg').textContent = '✔ Done. Your other devices no longer sync with this one. Add the ones you still use with + Add a device.'; }
     catch(e) { syncCrypto = null; $('syncMsg').style.color = 'var(--bad)'; $('syncMsg').textContent = 'Could not make a new code right now. Try again when online.'; } };
   const fromLink = () => { const m = location.hash.match(/sync=([0-9A-Za-z-]{16,24})/); if (!m || !syncReady()) return; history.replaceState(null, '', location.pathname + location.search);

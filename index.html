@@ -165,6 +165,25 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:1.5rem 1rem 
 @media (max-width:600px){main{padding:.7rem}.card{padding:.85rem}.hello h2{font-size:1.3rem}.timerbox{top:0;position:static}#appSub{display:none}.logo{width:34px;height:34px;font-size:19px}.brand{gap:.5rem;flex-wrap:nowrap}.brand .grow{min-width:0}#appTitle{font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#jurisPick{display:none}.top{padding:.45rem .7rem 0}.tabs button{padding:.55rem .65rem}}
 @media (max-width:600px){.steps li{flex-wrap:wrap}.steps li button{margin-left:44px}}
 body.cardsmode main{padding:.5rem;max-width:none}body.cardsmode footer{display:none}
+/* My classes, lectures, flashcards from her own AI, writing helper (1.10.0, from Jacen's 1.7.0) */
+.big{font-size:1.05rem;padding:.75rem 1rem}
+.mc-cls{border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem;margin:.6rem 0;background:var(--card)}
+.mc-btns{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-top:.4rem}.mc-btns button{font-size:.9rem;padding:.5rem .4rem}
+.rec-dot{display:inline-block;width:.9rem;height:.9rem;border-radius:50%;background:#c62828;margin-right:.5rem;vertical-align:middle;animation:recblink 1.4s infinite}
+.rec-dot.off{background:var(--muted);animation:none}
+@keyframes recblink{50%{opacity:.25}}html.calm .rec-dot{animation:none}@media (prefers-reduced-motion:reduce){.rec-dot{animation:none}}
+.rec-live{border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;max-height:40vh;min-height:6rem;overflow:auto;white-space:pre-wrap;background:var(--brand-soft)}
+.rec-live i{color:var(--muted)}
+button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{background:#c62828;border-color:#c62828;color:#fff;width:100%}
+.lec-text{border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;max-height:45vh;overflow:auto;white-space:pre-wrap}
+.sem-opt{text-align:left;font-size:1.02rem;padding:.8rem 1rem;width:100%}.sem-opt[aria-checked="true"]{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft);font-weight:700}
+.sem-opt .ct{display:block;font-weight:700;font-size:1.08rem;margin-bottom:.15rem}
+.mc-big{font:700 2.2rem ui-monospace,Consolas,monospace;color:var(--brand-dark);text-align:center}
+.mc-flash{border:2px solid var(--brand);border-radius:16px;min-height:180px;display:grid;place-items:center;text-align:center;padding:1.2rem;font-size:1.2rem;cursor:pointer;background:var(--card);white-space:pre-wrap}
+.mc-ok{border-left:4px solid var(--ok);background:var(--ok-bg);padding:.55rem .7rem;border-radius:8px}
+.mc-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(1rem,env(safe-area-inset-bottom));z-index:90;background:var(--card);color:var(--text);border:2px solid var(--brand);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.2);padding:.8rem 1.1rem;max-width:94vw;font-weight:600}
+.modal .card{max-height:92vh;overflow:auto}
+.msg-bad{color:var(--bad)}
 @media print{.top,.tabs,footer,button{display:none!important}}
 </style>
 </head>
@@ -185,6 +204,7 @@ body.cardsmode main{padding:.5rem;max-width:none}body.cardsmode footer{display:n
   </div>
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button role="tab" aria-selected="true" data-tab="today">🏠 Today</button>
+    <button role="tab" aria-selected="false" data-tab="classes">🎓 My classes</button>
     <button role="tab" aria-selected="false" data-tab="plan">📅 Plan</button>
     <button role="tab" aria-selected="false" data-tab="cards">🗂️ Flashcards</button>
     <button role="tab" aria-selected="false" data-tab="mbe">✅ MBE &amp; MPRE</button>
@@ -240,6 +260,41 @@ body.cardsmode main{padding:.5rem;max-width:none}body.cardsmode footer{display:n
 </section>
 
 <!-- ============ PLAN ============ -->
+<!-- ============ MY CLASSES (1.10.0, from Jacen's 1.7.0) ============ -->
+<section class="tab" id="tab-classes" role="tabpanel" hidden>
+  <div class="stack" style="max-width:760px;margin:0 auto">
+    <div class="card stack">
+      <h2>🎓 My classes and subjects</h2>
+      <p class="small muted">Your bar review subjects, or a law school term. Every one can record a lecture and make its own flashcards with your own AI.</p>
+      <button class="primary big" id="semAdd">+ Add my classes or subjects</button>
+      <p class="small muted" style="margin:0">Say them 🎤 or type / paste them all at once. Ones you already have are never added twice.</p>
+      <details><summary><b>❓ How this works</b></summary>
+        <ol class="small" style="padding-left:1.3rem;margin:.5rem 0 0">
+          <li><b>Add your classes:</b> tap <b>+ Add my classes or subjects</b>. Pick what they're for, then say them or paste the list.</li>
+          <li><b>Record a lecture:</b> tap <b>🎙 Record a lecture</b> on the class. Keep the screen open. The words are saved as they're spoken. Tap <b>Stop and save</b> at the end.</li>
+          <li><b>Read it later:</b> tap <b>📝 Lectures and notes</b>. No internet while recording? Keep going: the sound is saved too. Afterwards open the lecture and tap <b>📝 Turn the sound into words</b>.</li>
+          <li><b>Make flashcards:</b> tap <b>🗂️ Make flashcards</b>, copy the request, paste it into your AI app (Claude or ChatGPT), then paste the answer back. Cards you already have are skipped.</li>
+          <li><b>Practice:</b> tap <b>▶ Practice</b> and tick the parts you want.</li>
+          <li><b>Writing:</b> in <b>✍️ Essays › Writing helper</b>. Pick <b>School</b> (your AI coaches you) or <b>Work</b> (your AI drafts it for you to check).</li>
+          <li><b>Your other devices:</b> turn on <b>Sync my devices</b> once (Setup). After that, everything reaches your phone, tablet and computer by itself.</li>
+          <li><b>Folders on your computer:</b> on a computer with Chrome or Edge, tap <b>📁 Also save my classes as folders on this computer</b> and pick a folder (for example Documents). Each class gets its own folder with its lectures, flashcards, notes and writing. It stays up to date by itself while the app is open.</li>
+        </ol></details>
+      <details><summary class="small">Add just one</summary>
+        <div class="row" style="margin-top:.5rem"><input type="text" id="classNew" placeholder="Class or subject name" maxlength="120" style="flex:1;min-width:12rem"><button id="classAdd">Add</button></div></details>
+    </div>
+    <div class="card stack hidden" id="mcPractice" aria-live="polite">
+      <div class="row" style="justify-content:space-between"><h2 id="mcPracticeH" style="margin:0">▶ Practice</h2><button id="mcPracticeX">✕ Close</button></div>
+      <div class="mc-flash" id="mcFace" role="button" tabindex="0"></div>
+      <div class="row" style="justify-content:center" id="mcBtns"></div>
+      <p class="small muted" id="mcLeft" style="text-align:center;margin:0"></p>
+    </div>
+    <div id="mcFolder" class="hidden"></div>
+    <div id="classList"></div>
+    <div id="lecOrphans"></div>
+    <p class="small mc-ok">☁ With <b>Sync my devices</b> on (Setup), your classes, lectures, cards and notes reach your laptop, phone and tablet by themselves. No copying.</p>
+  </div>
+</section>
+
 <section class="tab" id="tab-plan" role="tabpanel" hidden>
   <div class="grid">
     <div class="card">
@@ -346,6 +401,12 @@ body.cardsmode main{padding:.5rem;max-width:none}body.cardsmode footer{display:n
       </div>
     </div>
     <div class="card hidden" id="checkView" style="margin-top:1rem"><div class="row"><label>Subject <select id="checkSubj"></select></label><button id="checkClose">Close</button></div><div id="checkBody"></div></div>
+    <div class="card stack" id="wrCard" style="margin-top:1rem">
+      <h2>✍️ Writing helper</h2>
+      <p class="small muted">For school or bar study, and for your real work. You write in your own word editor (Word or Pages). <b>School:</b> your AI is your tutor: it helps you plan, can show a model on a <i>different</i> topic, and gives feedback, but never writes your essay. <b>Work:</b> your AI is your assistant and can write a first draft for you to check.</p>
+      <button class="primary big" id="wrNew">+ Start writing</button>
+      <div id="wrList" class="stack"></div>
+    </div>
     <div class="elist" id="elist" style="margin-top:1rem"></div>
   </div>
 
@@ -603,6 +664,109 @@ body.cardsmode main{padding:.5rem;max-width:none}body.cardsmode footer{display:n
 </main>
 <footer>Paulina's Study Buddy · version <span id="verFoot"></span> · works offline · your progress stays on your devices</footer>
 
+<!-- My classes (1.10.0): add many at once, one question per screen -->
+<div class="modal hidden" id="semModal" role="dialog" aria-modal="true" aria-labelledby="semH">
+  <div class="card stack">
+    <div id="semStep1" class="stack">
+      <p class="small muted" style="margin:0">Step 1 of 3</p>
+      <h2 id="semH">What are these for?</h2>
+      <div class="stack" id="semTerms" role="radiogroup" aria-labelledby="semH"></div>
+      <input type="text" id="semOther" class="hidden" placeholder="Name it (for example: Evening bar course)" maxlength="40" aria-label="Name of the term or course">
+      <div class="row"><button id="semCancel">Cancel</button><button class="primary big" id="semNext1" style="flex:1">Next ›</button></div>
+    </div>
+    <div id="semStep2" class="stack hidden">
+      <p class="small muted" style="margin:0">Step 2 of 3</p>
+      <h2>Which classes or subjects?</h2>
+      <p class="small" style="margin:0">For: <b id="semFor"></b></p>
+      <button class="primary big" id="semSay">🎤 Say a subject</button>
+      <p class="small muted" id="semSayHelp" style="margin:0"></p>
+      <button id="semBar">⚖️ Fill in the bar exam subjects</button>
+      <textarea id="semText" rows="8" placeholder="One per line" aria-label="Your classes or subjects, one per line"></textarea>
+      <p class="small muted" style="margin:0">Pasting a list from your AI? Bullets and numbers are cleaned off for you.</p>
+      <div class="msg small" id="semMsg"></div>
+      <div class="row"><button id="semBack2">‹ Back</button><button class="primary big" id="semNext2" style="flex:1">Next: check the list ›</button></div>
+    </div>
+    <div id="semStep3" class="stack hidden">
+      <p class="small muted" style="margin:0">Step 3 of 3</p>
+      <h2 id="semQ3">Add these?</h2>
+      <div id="semList"></div>
+      <div class="row"><button id="semBack3">‹ Back</button><button class="primary big" id="semSave" style="flex:1">✔ Add</button></div>
+    </div>
+  </div>
+</div>
+<!-- Recording a lecture. Locked: Esc or a stray tap must never end a recording. -->
+<div class="modal hidden" id="recModal" role="dialog" aria-modal="true" aria-labelledby="recH" data-locked="1">
+  <div class="card stack">
+    <div class="small muted" id="recCls" style="text-align:center"></div>
+    <h2 id="recH" style="margin:0;text-align:center"><span class="rec-dot" aria-hidden="true"></span><span id="recState">Recording</span></h2>
+    <div class="mc-big" id="recClock" aria-live="off">0:00:00</div>
+    <div class="rec-live" id="recLive" aria-live="off"></div>
+    <div class="msg small" id="recMsg"></div>
+    <p class="small mc-ok" id="recNote">✓ Every sentence is saved right away. The screen stays on, and it keeps listening after pauses or if the internet drops. Keep this screen open. Ask before recording a class; many schools require it.</p>
+    <button class="big rec-stop" id="recStop">⏹ Stop and save</button>
+  </div>
+</div>
+<!-- Lectures and notes of one class, and one saved lecture -->
+<div class="modal hidden" id="lecModal" role="dialog" aria-modal="true" aria-labelledby="lecH">
+  <div class="card stack">
+    <div class="small muted" id="lecCls"></div>
+    <h2 id="lecH" style="margin:0"></h2>
+    <div id="lecBody" class="stack"></div>
+    <div class="row"><button class="primary" id="lecClose">Close</button></div>
+  </div>
+</div>
+<!-- Make flashcards for a class with her own AI: one step per screen -->
+<div class="modal hidden" id="fcModal" role="dialog" aria-modal="true" aria-labelledby="fcH">
+  <div class="card stack">
+    <div class="small muted" id="fcCls"></div>
+    <div id="fcStep1" class="stack">
+      <p class="small muted" style="margin:0">Make flashcards · Step 1 of 3</p>
+      <h2 id="fcH">What should the cards come from?</h2>
+      <div class="stack" id="fcFrom" role="radiogroup" aria-labelledby="fcH"></div>
+      <div class="row"><button id="fcCancel">Cancel</button><button class="primary big" id="fcNext1" style="flex:1">Next ›</button></div>
+    </div>
+    <div id="fcStep2" class="stack hidden">
+      <p class="small muted" style="margin:0">Make flashcards · Step 1 of 3</p>
+      <h2 id="fcH2"></h2>
+      <p class="small muted" id="fcHelp2"></p>
+      <textarea id="fcInfo" rows="7" maxlength="200000"></textarea>
+      <div class="msg small" id="fcMsg2"></div>
+      <div class="row"><button id="fcBack2">‹ Back</button><button class="primary big" id="fcNext2" style="flex:1">Next ›</button></div>
+    </div>
+    <div id="fcStep3" class="stack hidden">
+      <p class="small muted" style="margin:0">Make flashcards · Step 2 of 3</p>
+      <h2>Ask your own AI</h2>
+      <p class="small" id="fcMade" style="margin:0"></p>
+      <button class="primary big" id="fcCopy">📋 Copy the request</button>
+      <p class="small muted" style="margin:0" id="fcCopyHelp">Paste it into Claude (or ChatGPT) and send. It already lists the cards you have, so it only makes new ones.</p>
+      <div class="msg small" id="fcCopyMsg"></div>
+      <details><summary class="small">See the words</summary><textarea class="prompt" id="fcPrompt" readonly rows="8" aria-label="The request for your AI"></textarea></details>
+      <div class="row"><button id="fcBack3">‹ Back</button><button class="primary big" id="fcNext3" style="flex:1">I have the answer ›</button></div>
+    </div>
+    <div id="fcStep4" class="stack hidden">
+      <p class="small muted" style="margin:0">Make flashcards · Step 3 of 3</p>
+      <h2>Paste the answer here</h2>
+      <textarea id="fcAnswer" rows="9" placeholder="Paste here" aria-label="Your AI's answer"></textarea>
+      <div id="fcPreview" class="small"></div>
+      <div class="row"><button id="fcBack4">‹ Back</button><button class="primary big" id="fcSave" style="flex:1">✔ Add these cards</button></div>
+    </div>
+    <div id="fcStep5" class="stack hidden">
+      <h2 id="fcH5">▶ Practice: which parts?</h2>
+      <div class="stack" id="fcParts"></div>
+      <div class="msg small" id="fcMsg5"></div>
+      <div class="row"><button id="fcCancel5">Cancel</button><button class="primary big" id="fcGo" style="flex:1">▶ Start practicing</button></div>
+    </div>
+  </div>
+</div>
+<!-- Writing helper: her own AI tutors (school) or assists (work); she writes in her own word editor -->
+<div class="modal hidden" id="esModal" role="dialog" aria-modal="true" aria-labelledby="esH">
+  <div class="card stack">
+    <div class="small muted" id="esCls"></div>
+    <h2 id="esH" style="margin:0"></h2>
+    <div id="esBody" class="stack"></div>
+    <div class="row"><button class="primary" id="esClose">Close</button></div>
+  </div>
+</div>
 <div class="modal hidden" id="ownModal" role="dialog" aria-modal="true" aria-labelledby="ownH">
   <div class="card stack">
     <h2 id="ownH">Add my own essay question</h2>
@@ -2971,6 +3135,7 @@ const LAW_UPDATES = [
 // ===================== APP CHANGES (add new ones at the top) =====================
 // Shown once in the same "What's new" box after an update (not law changes: those go in LAW_UPDATES).
 const APP_NEWS = [
+  {v: '1.10.0', title: 'My classes, lectures, flashcards and a writing helper', items: ['🎓 My classes: add your bar subjects or a law school term all at once. Say them 🎤, paste a list, or tap "Fill in the bar exam subjects". One you already have is never added twice.', '🎙 Record a lecture on any class. The words show up as they are said, and every sentence is saved right away. Keep the screen open.', 'Nothing is lost without internet: the lecture\'s sound is saved on this device too. Tap 📝 Turn the sound into words afterwards; it works on the device, free, and the first time it downloads once (about 40 MB on a phone, 80 MB on a computer).', '📝 Lectures and notes: read a lecture, copy it, hear it read out loud, rename it or delete it.', '🗂️ Make flashcards with your own AI (Claude or another): copy the request, paste the answer back. Cards you already have are skipped. ▶ Practice: tick which parts to cover.', '✍️ Essays › Writing helper: for school or bar study your AI tutors you and never writes it for you; for work your AI drafts it for you to check. You write in Word or Pages.', '📁 On a computer with Chrome or Edge: also save each class as a folder (lectures with their sound, flashcards, notes, writing).', 'With Sync my devices on, all of it reaches your phone, tablet and computer by itself, even a full term of lectures.', 'Ask before recording a class. Many schools require it.']},
   {v: '1.9.1', title: 'Install page', items: ['A simple install page (the link in your install email) with one big Install button, or the exact steps for your phone, tablet or computer.']},
   {v: '1.9.0', title: 'Clearer terms and text colour', items: [
     'Before you start now shows the full terms, with the tick box and Continue at the bottom, in clear dark text.',
@@ -3007,7 +3172,7 @@ const JURIS = {
     glance: 'Day 1: five 1-hour essays + one 90-minute Performance Test. Day 2: 200 MBE questions. Written and MBE count 50% each. Passing: 1390 of 2000. Graders score each essay 40–100 in 5-point steps.',
     essaySubjects: ['Business Associations','Civil Procedure','Community Property','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Professional Responsibility','Real Property','Remedies','Torts','Trusts','Wills & Succession']}
 };
-const APP_VERSION = '1.9.4', CONTENT_DATE = '2026-12-14';
+const APP_VERSION = '1.10.0', CONTENT_DATE = '2026-12-14';
 const HOME_URL = 'https://chefericlenmoore.github.io/bar-study-buddy/';
 const UPDATE_URL = HOME_URL + 'version.json';   // {version, date, notes}
 const HOSTED = /^https?:/.test(location.protocol);
@@ -3049,7 +3214,7 @@ const J = () => JURIS[S.profile.juris] ? S.profile.juris : 'CA';
 let current = 'today';
 function showTab(t){ current = t; document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
   document.querySelectorAll('.tab').forEach(s => s.hidden = s.id !== 'tab-' + t); document.body.classList.toggle('cardsmode', t === 'cards');
-  if (t === 'cards') loadCards(); if (t === 'pt' && $('ptWork').classList.contains('hidden')) renderPtList(); if (t === 'plan') renderPlan(); if (t === 'today') renderToday(); if (t === 'progress') renderProgress(); if (t === 'mbe') mbeRefresh(); if (t === 'essays' && !$('essayWork').classList.contains('hidden')) {} else if (t === 'essays') renderEssayList();
+  if (t === 'cards') loadCards(); if (t === 'pt' && $('ptWork').classList.contains('hidden')) renderPtList(); if (t === 'plan') renderPlan(); if (t === 'today') renderToday(); if (t === 'classes') mineRender(); if (t === 'progress') renderProgress(); if (t === 'mbe') mbeRefresh(); if (t === 'essays' && !$('essayWork').classList.contains('hidden')) {} else if (t === 'essays') renderEssayList();
   ls.set('sb_tab', t); window.scrollTo(0, 0); }
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
 
@@ -3508,7 +3673,11 @@ function showUpdateBar(){ if ($('updBar')) return; const d = document.createElem
 function showLastBackup(){ $('lastBackup').textContent = S.lastBackup ? 'Last backup: ' + new Date(S.lastBackup).toLocaleString() : 'No backup yet.'; }
 const OURS = k => /^(sb_|bar_|fc_)/.test(k);
 function download(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
-function backup(){ S.lastBackup = now(); save(); const data = {app: 'study-buddy', version: 1, saved: now(), keys: {}};
+async function backup(){ const data = {app: 'study-buddy', version: 1, saved: now(), keys: {}, lectures: {}};
+  // the lectures' words live in this device's database, not in localStorage: they go into the same backup file
+  if (M.lectures.length) { try { (await lecAll() || []).forEach(r => { if (r.text && M.lectures.some(l => l.id === r.id)) data.lectures[r.id] = r.text; }); }
+    catch(e) { $('bkMsg').textContent = "✗ Couldn't read the lectures on this device, so no backup was made. Try again."; return; } }
+  S.lastBackup = now(); save();
   for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (OURS(key) && key !== SYNC_KEY) data.keys[key] = localStorage.getItem(key); }
   download(new Blob([JSON.stringify(data)], {type: 'application/json'}), `${(S.profile.name || 'Paulina').replace(/\W+/g, '')}-study-buddy-backup-${today()}.json`);
   $('bkMsg').textContent = '✔ Backup saved to your Downloads folder.'; showLastBackup(); if (current === 'today') renderToday(); }
@@ -3526,14 +3695,19 @@ function mergeState(a, b){ // combine two sb_state objects, keeping the newest o
   out.lastBackup = [a.lastBackup, b.lastBackup].filter(Boolean).sort().pop() || null; return out; }
 function mergeSrs(a, b){ const out = Object.assign({}, a); for (const [id, r] of Object.entries(b)) { const o = out[id]; if (!o || (r.seen || 0) > (o.seen || 0)) out[id] = r; } return out; }
 $('restoreFile').addEventListener('change', ev => { const f = ev.target.files[0]; if (!f) return; const rd = new FileReader();
-  rd.onload = () => { try { const d = JSON.parse(rd.result); let keys;
+  rd.onload = async () => { try { const d = JSON.parse(rd.result); let keys;
       if (d.app === 'study-buddy' && d.keys) keys = d.keys;
       else if (d.app === 'bar-flashcards' && d.srs) keys = {['bar_srs|' + (d.juris || 'CA')]: JSON.stringify(d.srs), ['fc_missed|' + (d.juris || 'CA')]: JSON.stringify(d.missed || {})};
       else throw 0;
       const merge = $('mergeRestore').checked;
+      // lecture words first: if they can't be written, nothing else is changed
+      const lec = d.lectures && typeof d.lectures === 'object' ? Object.entries(d.lectures).filter(([id, x]) => id && typeof x === 'string') : [];
+      try { if (!merge) await lecIdb('text', 'readwrite', s => s.clear()); for (const [id, text] of lec) { const cur = merge ? await lecGet(id) : null; if (!cur || !cur.text) await lecPut({id, text, savedAt: now(), live: false}); } }
+      catch(e) { if (lec.length || !merge) { $('bkMsg').textContent = "✗ Couldn't save the lectures on this device (it may be full). Nothing was restored."; $('bkMsg').style.color = 'var(--bad)'; return; } }
       if (!merge) { const del = []; for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (OURS(key) && key !== SYNC_KEY) del.push(key); } del.forEach(k => ls.del(k)); }
       for (const [k, v] of Object.entries(keys)) { if (k === SYNC_KEY) continue;
         if (merge && k === KEY && ls.get(KEY)) { ls.set(KEY, JSON.stringify(mergeState(JSON.parse(ls.get(KEY)), JSON.parse(v)))); }
+        else if (merge && k === MKEY && ls.get(k)) { ls.set(k, JSON.stringify(mineMerge(JSON.parse(ls.get(k)), JSON.parse(v)))); }
         else if (merge && k.startsWith('bar_srs') && ls.get(k)) { ls.set(k, JSON.stringify(mergeSrs(JSON.parse(ls.get(k)), JSON.parse(v)))); }
         else if (merge && ls.get(k) !== null && !k.startsWith('fc_missed')) { /* keep this device's setting */ }
         else ls.set(k, v); }
@@ -3542,7 +3716,8 @@ $('restoreFile').addEventListener('change', ev => { const f = ev.target.files[0]
   rd.readAsText(f); ev.target.value = ''; });
 let resetArm = false;
 $('resetBtn').onclick = () => { if (!resetArm) { resetArm = true; $('resetBtn').textContent = 'Press again within 5 seconds to erase everything'; setTimeout(() => { resetArm = false; $('resetBtn').textContent = 'Erase all progress on this device'; }, 5000); return; }
-  const del = []; for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (OURS(key)) del.push(key); } del.forEach(k => ls.del(k)); location.reload(); };
+  const del = []; for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (OURS(key)) del.push(key); } del.forEach(k => ls.del(k));
+  const done = () => location.reload(); lecDb().then(db => db.close(), () => {}).then(() => { lecDbP = null; const q = indexedDB.deleteDatabase(LEC_DB); q.onsuccess = q.onerror = q.onblocked = done; }).catch(done); };
 
 // ===================== SYNC: encrypted cloud sync between her devices =====================
 // Pairing works like ELM Computer View's "Add a device" (Dec 2026): a synced device shows a 6-digit code + QR (30 minutes,
@@ -3552,7 +3727,7 @@ $('resetBtn').onclick = () => { if (!resetArm) { resetArm = true; $('resetBtn').
 // (2) an AES-GCM key (PBKDF2). Firestore only ever stores ciphertext. Merging reuses the Restore logic.
 const SYNC_CFG = {"projectId": "study-buddy-sync", "apiKey": "AIzaSyC5F1fuQOkEoqSY29JM0TgDBYAmA0F_Rmc"};   // {projectId, apiKey}, filled in by build.py from firebase.json
 const SYNC_KEY = 'sb_sync', B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-const NO_SYNC = k => /^(sb_sync|sb_tab|sb_open|sb_schedFired)/.test(k);   // per-device keys that never sync
+const NO_SYNC = k => /^(sb_sync|sb_tab|sb_open|sb_schedFired|sb_rechb|sb_fcoff_)/.test(k);   // per-device keys that never sync
 let syncFails = 0, syncRetry = null, syncBusy = false, syncTimer = null, syncCrypto = null, syncLastSent = null;
 const syncCfg = () => { try { return JSON.parse(ls.get(SYNC_KEY) || 'null') } catch(e) { return null } };
 const syncReady = () => !!(SYNC_CFG && SYNC_CFG.projectId && SYNC_CFG.apiKey && window.crypto && crypto.subtle);
@@ -3560,7 +3735,9 @@ function syncNorm(c){ return String(c || '').toUpperCase().replace(/[^0-9A-Z]/g,
 function syncPretty(c){ return syncNorm(c).match(/.{1,4}/g).join('-'); }
 function syncMakeCode(){ const b = crypto.getRandomValues(new Uint8Array(16)); return Array.from(b, x => B32[x & 31]).join(''); }   // 16 chars = 80 bits
 function syncGuessName(){ const u = navigator.userAgent; return /iPad|Tablet/i.test(u) || (/Android/i.test(u) && !/Mobile/i.test(u)) ? 'Tablet' : /iPhone|Android|Mobile/i.test(u) ? 'Phone' : 'Laptop'; }
-const b64 = buf => btoa(String.fromCharCode.apply(null, new Uint8Array(buf)));
+// In pieces (1.10.0): one String.fromCharCode call with a very large list of numbers stops with "Maximum call stack size
+// exceeded", which would stop sync for good once her data grew past roughly 100 KB.
+const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function syncKeys(code){ if (syncCrypto && syncCrypto.code === code) return syncCrypto;
   const enc = new TextEncoder(), h = await crypto.subtle.digest('SHA-256', enc.encode('study-buddy-sync-id:' + code));
@@ -3568,22 +3745,48 @@ async function syncKeys(code){ if (syncCrypto && syncCrypto.code === code) retur
   const base = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveKey']);
   const key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: enc.encode('study-buddy-sync-key'), iterations: 150000, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
   return syncCrypto = {code, id, key}; }
+function syncFetch(url, o){ const ac = typeof AbortController === 'function' ? new AbortController() : null, t = setTimeout(() => ac && ac.abort(), 60e3);
+  return Promise.race([fetch(url, Object.assign({}, o || {}, ac ? {signal: ac.signal} : {})), new Promise((ok, no) => setTimeout(() => no(new Error('no answer from the server')), 61e3))]).finally(() => clearTimeout(t)); }
 function syncUrl(id){ return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(SYNC_CFG.projectId)}/databases/(default)/documents/sync/${id}?key=${encodeURIComponent(SYNC_CFG.apiKey)}`; }
-async function syncGet(k){ const r = await fetch(syncUrl(k.id), {cache: 'no-store'});
+// Big data (1.10.0, like Greg's/Jacen's 1.7.0): one storage record holds at most ~900,000 characters. When the locked data
+// is bigger, it is split over extra records ("parts"), and the main record only says "parts:<version>:<count>". The parts
+// are written first and the main record last, with the same only-if-nobody-else-wrote check as before, so a reader always
+// sees one whole version. Old parts are emptied once a newer version is in. Unchanged big data isn't downloaded again.
+const SYNC_PART = 700000;
+let syncGetCache = null;
+async function syncPartSlot(code, ver, i){ const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('study-buddy-part:' + code + ':' + ver + ':' + i)); return Array.from(new Uint8Array(h), x => x.toString(16).padStart(2, '0')).join(''); }
+async function syncRaw(id){ const r = await syncFetch(syncUrl(id), {cache: 'no-store'}); if (r.status === 404) return {f: null, time: null}; if (!r.ok) throw new Error('get ' + r.status); const d = await r.json(); return {f: d.fields || {}, time: d.updateTime}; }
+function syncPartsOf(f){ const m = f && f.d && /^parts:([0-9A-Za-z]{8,40}):(\d{1,4})$/.exec(f.d.stringValue || ''); return m ? {ver: m[1], n: +m[2]} : null; }
+async function syncGet(k){ const r = await syncFetch(syncUrl(k.id), {cache: 'no-store'});
   if (r.status === 404) return {data: null, time: null};
   if (!r.ok) throw new Error('get ' + r.status);
   const doc = await r.json(), f = doc.fields || {};
   if (!f.d || !f.d.stringValue) return {data: null, time: doc.updateTime, moved: !!(f.moved && f.moved.booleanValue)};
-  const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(f.iv.stringValue)}, k.key, unb64(f.d.stringValue));
-  return {data: JSON.parse(new TextDecoder().decode(plain)), time: doc.updateTime}; }
-async function syncPut(k, data, time, moved){ const fields = {v: {integerValue: '1'}, at: {timestampValue: now()}};
+  let text = f.d.stringValue; const parts = syncPartsOf(f);
+  if (parts && syncGetCache && syncGetCache.id === k.id && syncGetCache.time === doc.updateTime) return {data: JSON.parse(syncGetCache.json), time: doc.updateTime, parts};   // nothing new: big data isn't fetched again
+  if (parts) { text = ''; for (let i = 0; i < parts.n; i++) { const p = await syncRaw(await syncPartSlot(k.code, parts.ver, i));
+      if (!p.f || !p.f.d || !p.f.d.stringValue || (p.f.iv || {}).stringValue !== 'part') throw new Error('the data changed while reading; trying again'); text += p.f.d.stringValue; } }
+  const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(f.iv.stringValue)}, k.key, unb64(text));
+  const json = new TextDecoder().decode(plain); syncGetCache = parts ? {id: k.id, time: doc.updateTime, json} : null;
+  return {data: JSON.parse(json), time: doc.updateTime, parts}; }
+async function syncPut(k, data, time, moved, oldParts){ const fields = {v: {integerValue: '1'}, at: {timestampValue: now()}}; let mine = null;
   if (moved) { fields.d = {stringValue: ''}; fields.iv = {stringValue: ''}; fields.moved = {booleanValue: true}; }
-  else { const iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, k.key, new TextEncoder().encode(JSON.stringify(data)));
-    fields.d = {stringValue: b64(ct)}; fields.iv = {stringValue: b64(iv)}; fields.moved = {booleanValue: false}; }
-  return syncPatch(k.id, fields, time); }
+  else { const iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, k.key, new TextEncoder().encode(JSON.stringify(data))), s = b64(ct);
+    if (s.length > SYNC_PART) { const ver = syncMakeCode(), n = Math.ceil(s.length / SYNC_PART); mine = {ver, n};
+      try { for (let i = 0; i < n; i++) { const slot = await syncPartSlot(k.code, ver, i), cur = await syncRaw(slot);
+          if (!await syncPatch(slot, {v: {integerValue: '1'}, at: {timestampValue: now()}, d: {stringValue: s.slice(i * SYNC_PART, (i + 1) * SYNC_PART)}, iv: {stringValue: 'part'}, moved: {booleanValue: false}}, cur.time)) throw new Error('busy'); } }
+      catch(e) { syncPartsEmpty(k, mine).catch(() => {}); throw e; }   // a half-written new version is cleared away
+      fields.d = {stringValue: 'parts:' + ver + ':' + n}; }
+    else fields.d = {stringValue: s};
+    fields.iv = {stringValue: b64(iv)}; fields.moved = {booleanValue: false}; }
+  let ok; try { ok = await syncPatch(k.id, fields, time); } catch(e) { if (mine) syncPartsEmpty(k, mine).catch(() => {}); throw e; }
+  const gone = ok ? oldParts : mine;   // written: the old version's parts are no longer needed; not written: ours aren't
+  if (gone) syncPartsEmpty(k, gone).catch(() => {});
+  return ok; }
+async function syncPartsEmpty(k, p){ for (let i = 0; i < p.n; i++) { const slot = await syncPartSlot(k.code, p.ver, i), cur = await syncRaw(slot); if (cur.f && cur.f.d && cur.f.d.stringValue) await syncPatch(slot, {v: {integerValue: '1'}, at: {timestampValue: now()}, d: {stringValue: ''}, iv: {stringValue: ''}, moved: {booleanValue: true}}, cur.time); } }
 // only write if nobody else wrote since we read (else re-read and merge again); false = someone else did
 async function syncPatch(id, fields, time){ const pre = time ? '&currentDocument.updateTime=' + encodeURIComponent(time) : '&currentDocument.exists=false';
-  const r = await fetch(syncUrl(id) + pre, {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({fields})});
+  const r = await syncFetch(syncUrl(id) + pre, {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({fields})});
   if (r.status === 400 || r.status === 409 || r.status === 412) { const t = await r.text(); if (/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND|ABORTED/.test(t)) return false; throw new Error('put ' + r.status + ' ' + t.slice(0, 200)); }
   if (!r.ok) throw new Error('put ' + r.status); return true; }
 function syncLocal(){ const keys = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (OURS(k) && !NO_SYNC(k)) keys[k] = localStorage.getItem(k); } return keys; }
@@ -3592,6 +3795,7 @@ function syncMergeKeys(local, remote){ const out = Object.assign({}, remote, loc
     const a = J2(lv), b = J2(rv); if (!a || !b) continue;
     if (k === KEY) out[k] = JSON.stringify(mergeState(Object.assign(DEFAULT(), a), Object.assign(DEFAULT(), b)));
     else if (k.startsWith('bar_srs')) out[k] = JSON.stringify(mergeSrs(a, b));
+    else if (k === MKEY) out[k] = JSON.stringify(mineMerge(a, b));
     else if (k === 'sb_schedule') out[k] = String(b.at || '') > String(a.at || '') ? rv : lv;
     else if (k.startsWith('fc_missed') && typeof a === 'object' && typeof b === 'object') out[k] = JSON.stringify(Object.assign({}, b, a)); }
   return out; }
@@ -3601,7 +3805,7 @@ function syncMergeKeys(local, remote){ const out = Object.assign({}, remote, loc
 const INVITE_MS = 30 * 60e3, sleep = ms => new Promise(r => setTimeout(r, ms));
 function inviteNewCode(){ return String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, '0'); }
 async function inviteSlot(c){ const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('study-buddy-invite:' + c)); return Array.from(new Uint8Array(h), x => x.toString(16).padStart(2, '0')).join(''); }
-async function invGet(id){ const r = await fetch(syncUrl(id), {cache: 'no-store'}); if (r.status === 404) return {msg: null, time: null}; if (!r.ok) throw new Error('get ' + r.status);
+async function invGet(id){ const r = await syncFetch(syncUrl(id), {cache: 'no-store'}); if (r.status === 404) return {msg: null, time: null}; if (!r.ok) throw new Error('get ' + r.status);
   const doc = await r.json(), f = doc.fields || {}; let msg = null;
   try { if (f.iv && f.iv.stringValue === 'invite' && f.d && f.d.stringValue) msg = JSON.parse(f.d.stringValue); } catch(e) {}
   return {msg, time: doc.updateTime}; }
@@ -3682,11 +3886,11 @@ async function syncRun(why){ const cfg = syncCfg(); if (!cfg || !syncReady() || 
       const onCards = current === 'cards' && cardsLoaded; let changedHere = false, srsChanged = false;
       for (const [kk, v] of Object.entries(merged)) if (local[kk] !== v) { if (/^(bar_srs|fc_missed)/.test(kk)) { if (onCards) continue; srsChanged = true; } ls.set(kk, v); changedHere = true; }
       const sameAsCloud = remote.data && JSON.stringify(rdata.keys) === JSON.stringify(merged);
-      const ok = sameAsCloud && why !== 'devices' && (Date.now() - new Date((rdata.devices || {})[cfg.device] && rdata.devices[cfg.device].at || 0)) < 6 * 3600e3 ? true : await syncPut(k, {keys: merged, devices}, remote.time);
+      const ok = sameAsCloud && why !== 'devices' && (Date.now() - new Date((rdata.devices || {})[cfg.device] && rdata.devices[cfg.device].at || 0)) < 6 * 3600e3 ? true : await syncPut(k, {keys: merged, devices}, remote.time, false, remote.parts);
       if (!ok) continue;   // someone else wrote first: read again and merge again
       syncLastSent = JSON.stringify(syncLocal()); cfg.last = now(); ls.set(SYNC_KEY, JSON.stringify(cfg));
       if (changedHere) syncApply(srsChanged);
-      syncFails = 0; syncDrawDevices(devices); syncSetStatus('✔ Synced ' + new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) + (changedHere ? ' · got updates from your other devices' : ''));
+      syncFails = 0; lecCloudSoon(); syncDrawDevices(devices); syncSetStatus('✔ Synced ' + new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) + (changedHere ? ' · got updates from your other devices' : ''));
       return; }
     syncSetStatus('Busy, will try again shortly.'); }
   catch(e) { console.warn('sync', e); syncFails++;
@@ -3700,7 +3904,7 @@ async function syncRun(why){ const cfg = syncCfg(); if (!cfg || !syncReady() || 
 function syncApply(srsChanged){ // bring merged data into the running app without disturbing what she is doing
   try { const n = JSON.parse(ls.get(KEY) || '{}'); S = Object.assign(DEFAULT(), n); S.profile = Object.assign(DEFAULT().profile, n.profile || {}); } catch(e) {}
   if (srsChanged && cardsLoaded && current !== 'cards') { cardsLoaded = false; $('fcFrame').srcdoc = ''; }
-  header(); if (['today', 'plan', 'progress'].includes(current)) showTab(current); if (typeof schedDraw === 'function') schedDraw(); }
+  mineReload(); header(); if (['today', 'plan', 'progress'].includes(current)) showTab(current); if (typeof schedDraw === 'function') schedDraw(); }
 function syncDrawDevices(devs){ const e = $('syncDevices'); if (!e) return; const me = (syncCfg() || {}).device;
   const list = Object.entries(devs || {}).sort((a, b) => (b[1].at || '') < (a[1].at || '') ? -1 : 1);
   e.innerHTML = '<div class="small"><b>Linked devices</b></div>' + list.map(([id, d]) => `<div class="small">• ${esc(d.name || 'Device')}${id === me ? ' <span class="muted">(this one)</span>' : ''} <span class="muted">· last synced ${esc(new Date(d.at).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}))}</span></div>`).join(''); }
@@ -3725,7 +3929,7 @@ function syncInit(){ syncDraw();
   $('syncStop').onclick = () => { inviteClose(); ls.del(SYNC_KEY); clearInterval(syncTimer); syncCrypto = null; syncDraw(); $('syncMsg').textContent = 'Sync is off on this device. Your progress stays here.'; };
   $('syncRekey').onclick = async () => { const old = syncCfg(); if (!old || syncBusy) return; $('syncMsg').textContent = 'Making a new code…';
     try { await syncRun('devices'); const ok = await syncKeys(old.code), cur = await syncGet(ok); const code = syncMakeCode(), nk = await syncKeys(code);
-      await syncPut(nk, {keys: syncLocal(), devices: {[old.device]: {name: old.name, at: now()}}}, null); await syncPut(ok, null, cur.time, true);   // old slot now just says "moved"
+      await syncPut(nk, {keys: syncLocal(), devices: {[old.device]: {name: old.name, at: now()}}}, null); await syncPut(ok, null, cur.time, true, cur.parts);   // old slot now just says "moved"
       old.code = code; ls.set(SYNC_KEY, JSON.stringify(old)); syncDraw(); $('syncMsg').textContent = '✔ Done. Your other devices no longer sync with this one. Add the ones you still use with + Add a device.'; }
     catch(e) { syncCrypto = null; $('syncMsg').style.color = 'var(--bad)'; $('syncMsg').textContent = 'Could not make a new code right now. Try again when online.'; } };
   const fromLink = () => { const m = location.hash.match(/sync=([0-9A-Za-z-]{16,24})/); if (!m || !syncReady()) return; history.replaceState(null, '', location.pathname + location.search);
@@ -3738,6 +3942,56 @@ function syncInit(){ syncDraw();
   if (syncCfg() && syncReady()) { syncRun('open'); syncSchedule(); }
   document.addEventListener('visibilitychange', () => { if (!syncCfg()) return; if (document.hidden) { if (JSON.stringify(syncLocal()) !== syncLastSent) syncRun('hide'); } else syncRun('show'); });
   window.addEventListener('online', () => syncRun('online')); }
+
+// ----- Lecture words: their own locked records, one lecture at a time (1.10.0, same as Greg's/Jacen's 1.7.0) -----
+// Each lecture's words go in slots named by a hash of the sync code + the lecture's id + a part number, locked with the
+// same key as everything else. Long lectures are split in parts of 200,000 characters (each part well under the
+// storage's 900,000-character limit). The device that recorded a lecture sends it; the others fetch what they don't have.
+// A deleted lecture's slots are emptied. Every step can fail on a bad connection and is simply tried again later.
+const LEC_PART = 200000;
+let lecCloudBusy = false, lecCloudT = 0, lecTried = {};   // lecTried: when each missing lecture was last asked for
+let lecCloudForce = false;   // she opened a lecture whose words aren't here yet: ask again right away
+let lecCloudWhen = 0;   // when the next run is due; a new ask never pushes an earlier run back (so frequent syncs can't keep putting it off)
+function lecCloudSoon(ms, force){ if (force) lecCloudForce = true; const due = Date.now() + (ms == null ? 1500 : ms);
+  if (lecCloudT && lecCloudWhen <= due) return; clearTimeout(lecCloudT); lecCloudWhen = due; lecCloudT = setTimeout(() => { lecCloudT = 0; lecCloudRun(); }, due - Date.now()); }
+async function lecSlot(code, id, i){ const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('study-buddy-lecture:' + code + ':' + id + ':' + i)); return Array.from(new Uint8Array(h), x => x.toString(16).padStart(2, '0')).join(''); }
+async function lecDocGet(slot){ const r = await syncFetch(syncUrl(slot), {cache: 'no-store'}); if (r.status === 404) return {f: null, time: null}; if (!r.ok) throw new Error('get ' + r.status);
+  const d = await r.json(); return {f: d.fields || {}, time: d.updateTime}; }
+function lecPieces(text){ const out = []; for (let i = 0; i < text.length; ) { let j = Math.min(text.length, i + LEC_PART); const c = text.charCodeAt(j - 1); if (j < text.length && c >= 0xD800 && c <= 0xDBFF) j--; out.push(text.slice(i, j)); i = j; } return out.length ? out : ['']; }
+async function lecUp(k, code, id, text){ const parts = lecPieces(text);
+  for (let i = 0; i < parts.length; i++) { const slot = await lecSlot(code, id, i), body = new TextEncoder().encode(JSON.stringify({id, i, n: parts.length, t: parts[i]}));
+    for (let tries = 0; ; tries++) { const cur = await lecDocGet(slot), iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, k.key, body);
+      if (await syncPatch(slot, {v: {integerValue: '1'}, at: {timestampValue: now()}, d: {stringValue: b64(ct)}, iv: {stringValue: b64(iv)}, moved: {booleanValue: false}}, cur.time)) break;
+      if (tries >= 3) throw new Error('busy'); } }
+  return parts.length; }
+async function lecDown(k, code, id){ let n = 1, text = '';
+  for (let i = 0; i < n; i++) { const cur = await lecDocGet(await lecSlot(code, id, i)), f = cur.f;
+    if (!f || !f.d || !f.d.stringValue) return null;   // not sent yet
+    const o = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(f.iv.stringValue)}, k.key, unb64(f.d.stringValue))));
+    if (o.id !== id || o.i !== i) return null; if (i === 0) n = Math.max(1, Math.min(500, +o.n || 1)); text += o.t || ''; }
+  return text; }
+async function lecCloudRun(){ const cfg = syncCfg(); if (!cfg || !syncReady() || !navigator.onLine) return;
+  if (lecCloudBusy) { lecCloudSoon(5000); return; }   // asked while a run is going: run again after it, so nothing new is missed
+  lecCloudBusy = true; let fails = 0, got = 0;
+  try { const k = await syncKeys(cfg.code);
+    let blanks = []; try { blanks = await lecIdb('blank', 'readonly', s => s.getAll()) || []; } catch(e) { return; }
+    for (const b of blanks) { try { for (let i = 0; i < 500; i++) { const slot = await lecSlot(cfg.code, b.id, i), cur = await lecDocGet(slot); if (!cur.f || !cur.f.d || !cur.f.d.stringValue) break;
+          await syncPatch(slot, {v: {integerValue: '1'}, at: {timestampValue: now()}, d: {stringValue: ''}, iv: {stringValue: ''}, moved: {booleanValue: true}}, cur.time); }
+        await lecIdb('blank', 'readwrite', s => s.delete(b.id)); } catch(e) { fails++; } }
+    for (const l of [...M.lectures]) { if (l.live || M.gone[l.id]) continue; let rec; try { rec = await lecGet(l.id); } catch(e) { return; }
+      try { if (rec && rec.live) continue;
+        if (rec && rec.text) { if (rec.sentTo === k.id && rec.sentAt === rec.savedAt) continue;   // already sent with this link
+          const sent = rec.savedAt; await lecUp(k, cfg.code, l.id, rec.text); const cur = await lecGet(l.id);
+          if (cur && cur.savedAt === sent && M.lectures.some(x => x.id === l.id)) await lecPut(Object.assign(cur, {sentTo: k.id, sentAt: sent})); }
+        else { if (Date.now() - (lecTried[l.id] || 0) < 5 * 60e3 && !lecCloudForce) continue; lecTried[l.id] = Date.now();
+          const text = await lecDown(k, cfg.code, l.id); if (text == null) continue;
+          if (M.lectures.some(x => x.id === l.id) && !(await lecGet(l.id))) { const t = l.textAt || now(); await lecPut({id: l.id, text, savedAt: t, sentTo: k.id, sentAt: t, live: false}); got++;
+            if ($('lecBody').dataset.lec === 'wait:' + l.id && !$('lecModal').classList.contains('hidden')) lecOpen(l.id); } } }   // the words arrived while waiting for them
+      catch(e) { console.warn('lecture sync', e); fails++; } }
+    lecPrune(); lecCloudForce = false; if (got) folderSoon(); }
+  catch(e) { fails++; }
+  finally { lecCloudBusy = false; }
+  if (fails) lecCloudSoon(Math.min(10 * 60e3, 60e3 * fails)); }
 
 // ===================== MY STUDY SCHEDULE (like ELM Computer View's "My schedule", Dec 2026) =====================
 // sb_schedule = {on, list: [{id, what, time 'HH:MM', days '0123456'}], at}; syncs to her other devices (newest wins).
@@ -3799,16 +4053,774 @@ function schedInit(){ const dbox = $('schedDays'); dbox.innerHTML = [1, 2, 3, 4,
   $('schedLater').onclick = () => { $('schedBanner').classList.add('hidden'); $('schedGo').classList.remove('hidden'); $('schedLater').textContent = 'Later'; };
   schedOpen(null); schedDraw(); setInterval(schedCheck, 20e3); document.addEventListener('visibilitychange', () => { if (!document.hidden) schedCheck(); }); setTimeout(schedCheck, 1500); }
 
+// ===================== MY CLASSES, LECTURES, FLASHCARDS FROM HER OWN AI, WRITING HELPER (1.10.0) =====================
+// Ported from Jacen's copy (Greg's Study Buddy 1.7.0, Eric 2026-12-17: "the same concept ... pushed to mine, Paulina's,
+// Greg's and Jacen's"). Paulina's subjects are bar subjects or a law school term instead of a college semester.
+// Her own list data lives in one synced key, sb_mine = {classes, cards, lectures, essays, gone}: every list is an array of
+// objects with an id and an "at" time, so two devices are combined item by item (mineMerge), and a deleted item leaves a
+// "gone" mark so it doesn't come back from another device. Older app versions keep the whole key as it is (they never
+// throw away a key they don't know).
+const MKEY = 'sb_mine', M_LISTS = ['classes', 'cards', 'lectures', 'essays'];
+const MIC_SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+function mineFill(n){ const o = Object.assign({}, n && typeof n === 'object' ? n : {}); M_LISTS.forEach(k => { if (!Array.isArray(o[k])) o[k] = []; }); if (!o.gone || typeof o.gone !== 'object') o.gone = {}; return o; }
+let M; try { M = mineFill(JSON.parse(ls.get(MKEY) || '{}')); } catch(e) { M = mineFill(null); }
+const mUid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const mTouch = x => { x.at = now(); return x; };
+function mSave(){ M.updated = now(); return ls.set(MKEY, JSON.stringify(M)); }
+function mRemove(list, id){ M[list] = M[list].filter(x => x.id !== id); M.gone[id] = now(); mSave(); }
+function mineMerge(a, b){ a = mineFill(a); b = mineFill(b); const out = mineFill(JSON.parse(JSON.stringify(a)));
+  for (const [id, t] of Object.entries(b.gone)) if (!out.gone[id] || String(t) > String(out.gone[id])) out.gone[id] = t;
+  // every list, also ones a newer version adds later, is combined item by item (newest "at" wins)
+  for (const k of new Set([...M_LISTS, ...Object.keys(a), ...Object.keys(b)])) { if (!(Array.isArray(a[k]) || Array.isArray(b[k]))) continue;
+    const xs = [...(Array.isArray(a[k]) ? a[k] : []), ...(Array.isArray(b[k]) ? b[k] : [])]; if (!xs.every(x => x && typeof x === 'object' && x.id)) continue;
+    const m = new Map(); xs.forEach(x => { const o = m.get(x.id); if (!o || String(x.at || '') > String(o.at || '')) m.set(x.id, x); });
+    out[k] = [...m.values()].filter(x => !out.gone[x.id] || String(x.at || '') > out.gone[x.id]); }
+  out.updated = [a.updated, b.updated].filter(Boolean).sort().pop() || null; return out; }
+function mineReload(){ try { M = mineFill(JSON.parse(ls.get(MKEY) || '{}')); } catch(e) {} if (current === 'classes') mineRender(); renderWriting(); }
+let mToastT = 0;
+function mToast(html, ms){ let d = $('mcToast'); if (!d) { d = document.createElement('div'); d.id = 'mcToast'; d.className = 'mc-toast'; d.setAttribute('role', 'status'); document.body.appendChild(d); }
+  d.innerHTML = html; d.classList.remove('hidden'); clearTimeout(mToastT); mToastT = setTimeout(() => d.classList.add('hidden'), Math.max(8000, ms || 0)); d.onclick = () => d.classList.add('hidden'); }
+function mMsg(id, t, bad){ const e = $(id); if (!e) return; e.textContent = t; e.classList.toggle('msg-bad', !!bad); clearTimeout(e._t); e._t = setTimeout(() => { e.textContent = ''; }, 8000); }
+const mWhen = (iso, o) => new Date(iso).toLocaleString([], Object.assign({month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}, o || {}));
+function mClsName(c){ return c ? c.name + (c.term ? ' · ' + c.term : '') : ''; }
+
+// ----- the class list -----
+function mineRender(){ const box = $('classList'); if (!box) return;
+  box.innerHTML = M.classes.length ? M.classes.map(c => { const nl = lecOf(c.id).length, nc = fcOf(c).length;   // every class gets the buttons by itself, also ones added later
+    return `<div class="mc-cls" data-clsbox="${esc(c.id)}"><b style="font-size:1.08rem">${esc(c.name)}</b>${c.term ? ` <span class="small muted">· ${esc(c.term)}</span>` : ''}
+      <div class="mc-btns"><button class="rec" data-lecrec>🎙 Record a lecture</button><button data-leclist>📝 Lectures and notes (${nl})</button>
+      <button data-fcmake>🗂️ Make flashcards</button><button data-fcgo ${nc ? '' : 'disabled'}>▶ Practice (${nc} card${nc === 1 ? '' : 's'})</button></div>
+      <details class="small" style="margin-top:.4rem"><summary>More</summary><div class="row" style="margin-top:.4rem"><button data-esopen>✍️ Writing for this class (${M.essays.filter(e => e.cls === c.id).length})</button><button data-clsren>✏️ Rename</button><button class="danger" data-clsdel>Delete</button></div></details></div>`; }).join('')
+    : '<p class="empty">No classes or subjects yet. Tap <b>+ Add my classes or subjects</b>.</p>';
+  box.querySelectorAll('[data-clsbox]').forEach(card => { const c = M.classes.find(x => x.id === card.dataset.clsbox); if (!c) return; const B = s => card.querySelector(s);
+    B('[data-lecrec]').onclick = () => recStart(c.id); B('[data-leclist]').onclick = () => lecOpenList(c.id); B('[data-fcmake]').onclick = () => fcOpen(c.id); B('[data-fcgo]').onclick = () => fcPractice(c.id); B('[data-esopen]').onclick = () => esList(c.id);
+    B('[data-clsren]').onclick = () => { const v = (prompt('New name for ' + c.name, c.name) || '').trim().replace(/\s+/g, ' ').slice(0, 120); if (!v || v === c.name) return;
+      const x = M.classes.find(y => y.id === c.id); if (x) { x.name = v; mTouch(x); M.cards.forEach(k => { if (k.cls === c.id && k.deck !== v) { k.deck = v; mTouch(k); } }); mSave(); mineRender(); } };
+    // A class's saved lectures are never deleted with it: they move to "Lectures from removed classes".
+    const del = B('[data-clsdel]'); del.onclick = () => { if (del.dataset.arm) { mRemove('classes', c.id); mineRender(); return; } del.dataset.arm = 1; const n = lecOf(c.id).length;
+      del.textContent = n ? 'Tap again to delete (its ' + n + ' lecture' + (n === 1 ? '' : 's') + ' are kept)' : 'Tap again to delete'; setTimeout(() => { if (del.isConnected) { delete del.dataset.arm; del.textContent = 'Delete'; } }, 4000); }; });
+  const orph = lecOf(null).length; $('lecOrphans').innerHTML = orph ? `<button data-lecorph>📝 Lectures from removed classes (${orph})</button>` : '';
+  if (orph) $('lecOrphans').querySelector('button').onclick = () => lecOpenList(null);
+  folderDraw(); }
+$('classAdd').onclick = () => { const n = $('classNew').value.trim().replace(/\s+/g, ' ').slice(0, 120); if (!n) return;
+  if (M.classes.some(c => !c.term && c.name.toLowerCase() === n.toLowerCase())) { mToast('You already have ' + esc(n) + '.'); return; }
+  M.classes.push(mTouch({id: mUid(), name: n, term: ''})); mSave(); $('classNew').value = ''; mineRender(); };
+$('classNew').addEventListener('keydown', e => { if (e.key === 'Enter') $('classAdd').click(); });
+
+// ----- add many at once: what they're for, then say or type them, check, add (one question per screen) -----
+const SEM_SEASONS = [['Winter', 0, 5], ['Spring', 0, 15], ['Summer', 5, 1], ['Fall', 7, 20]];   // law school terms (usual first day: month 0-11, day)
+function semChoices(){ const out = [], ex = new Date((S.profile.examDate || '') + 'T09:00:00');
+  if (!isNaN(ex) && ex > new Date(Date.now() - 30 * 864e5)) out.push('Bar review (' + ex.toLocaleDateString([], {month: 'long', year: 'numeric'}) + ' exam)');
+  const from = new Date(Date.now() - 21 * 864e5), y = from.getFullYear(), all = [];   // a term under way for less than 3 weeks still counts
+  for (let yy = y; yy <= y + 2; yy++) SEM_SEASONS.forEach(([n, m, d]) => all.push({name: n + ' ' + yy, start: new Date(yy, m, d)}));
+  return out.concat(all.filter(x => x.start > from).slice(0, 3).map(x => x.name)); }
+let semPick = '', semRec = null;
+function semOpen(){ semSayStop(); const ch = semChoices(); semPick = ch[0];
+  $('semTerms').innerHTML = [...ch, 'other'].map(n => `<button type="button" class="sem-opt" role="radio" data-sem="${esc(n)}" aria-checked="${n === semPick}">${n === 'other' ? 'Something else (type it)' : esc(n)}</button>`).join('');
+  $('semTerms').querySelectorAll('[data-sem]').forEach(b => b.onclick = () => { semPick = b.dataset.sem; $('semTerms').querySelectorAll('[data-sem]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
+    $('semOther').classList.toggle('hidden', semPick !== 'other'); if (semPick === 'other') $('semOther').focus(); });
+  $('semOther').value = ''; $('semOther').classList.add('hidden'); $('semText').value = ''; $('semMsg').textContent = '';
+  $('semSay').classList.toggle('hidden', !MIC_SR); $('semSayHelp').textContent = MIC_SR ? 'Tap, say one subject, and it goes on the list. Tap again for the next one. Or type or paste them below, one per line.' : 'Type or paste them below, one per line.';
+  semStep(1); $('semModal').classList.remove('hidden'); }
+function semStep(n){ [1, 2, 3].forEach(i => $('semStep' + i).classList.toggle('hidden', i !== n)); }
+function semClose(){ semSayStop(); $('semModal').classList.add('hidden'); }
+function semTermName(){ return semPick === 'other' ? $('semOther').value.trim().replace(/\s+/g, ' ').slice(0, 40) : semPick; }
+// One per line. Bullets and numbering from an AI or a copied list are taken off; headings (ending in ":") are skipped.
+function semLines(text){ const seen = new Set();
+  return String(text).replace(/\r/g, '').split('\n').map(l => l.trim().replace(/^(?:[-*•▪◦]\s*)?(?:\d+[.)]\s+)?/, '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim())
+    .filter(l => l && !/:$/.test(l) && !/^(title|semester|term|courses?|classes?|subjects?)\s*:/i.test(l)).map(l => l.slice(0, 120))
+    .filter(l => { const k = l.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }); }
+function semSayStop(){ if (semRec) { const r = semRec; semRec = null; try { r.abort(); } catch(e) {} } const b = $('semSay'); b.textContent = '🎤 Say a subject'; b.setAttribute('aria-pressed', 'false'); }
+function semSay(){ if (semRec) { semSayStop(); return; } if (!MIC_SR) return;
+  const r = new MIC_SR(); semRec = r; r.lang = navigator.language || 'en-US'; r.continuous = false; r.interimResults = false;
+  r.onresult = e => { let s = [...e.results].filter(x => x.isFinal).map(x => x[0].transcript.trim()).join(' ').trim().replace(/[.!?]+$/, ''); if (!s) return;
+    s = s.charAt(0).toUpperCase() + s.slice(1); const ta = $('semText'); ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n' : '') + s;
+    mMsg('semMsg', '✔ Added: ' + s + '. Tap 🎤 for the next one.'); };
+  r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') mMsg('semMsg', 'Allow the microphone for this app, then try again. Or type them.', true);
+    else if (e.error === 'network') mMsg('semMsg', 'Speaking needs the internet. You can type them instead.', true);
+    else if (e.error === 'no-speech') mMsg('semMsg', "Didn't hear anything. Tap 🎤 and try again.", true);
+    else if (e.error !== 'aborted') mMsg('semMsg', "Didn't catch that. Tap 🎤 and try again.", true); };
+  r.onend = () => { if (semRec === r) semSayStop(); };
+  try { r.start(); } catch(e) { semRec = null; mMsg('semMsg', "Couldn't start listening. Tap 🎤 again.", true); return; }
+  $('semSay').textContent = '⏹ Listening… say one subject'; $('semSay').setAttribute('aria-pressed', 'true'); }
+function semBar(){ const subs = (JURIS[J()] || JURIS.CA).essaySubjects || [], all = [...new Set([...subs, ...MBE_SUBJECTS])], ta = $('semText'), have = new Set(semLines(ta.value).map(x => x.toLowerCase()));
+  const add = all.filter(s => !have.has(s.toLowerCase())); ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n' : '') + add.join('\n');
+  mMsg('semMsg', add.length ? '✔ Added ' + add.length + ' bar exam subjects. Take out any you don\'t want.' : 'They are all on the list already.'); }
+function semReview(){ semSayStop(); const term = semTermName(), lines = semLines($('semText').value);
+  if (!lines.length) { mMsg('semMsg', 'Add at least one first.', true); return; }
+  if (lines.length > 40) { mMsg('semMsg', 'That is ' + lines.length + ' lines. Put one class or subject on each line and take out the rest.', true); return; }
+  const have = new Set(M.classes.filter(c => (c.term || '') === term).map(c => c.name.trim().toLowerCase())), add = lines.filter(l => !have.has(l.toLowerCase())), skip = lines.filter(l => have.has(l.toLowerCase()));
+  $('semQ3').textContent = add.length ? `Add ${add.length === 1 ? 'this one' : 'these ' + add.length} to ${term}?` : `You already have ${lines.length === 1 ? 'this one' : 'all of these'} in ${term}.`;
+  $('semList').innerHTML = (add.length ? '<ol style="margin:0;padding-left:1.3rem">' + add.map(l => `<li>${esc(l)}</li>`).join('') + '</ol>' : '') + (skip.length ? `<p class="small muted">Already there, so skipped: ${skip.map(esc).join(', ')}</p>` : '');
+  $('semSave').classList.toggle('hidden', !add.length); $('semSave').textContent = '✔ Add ' + add.length; $('semSave')._add = add; $('semSave')._term = term;
+  semStep(3); }
+$('semAdd').onclick = semOpen; $('semCancel').onclick = semClose; $('semSay').onclick = semSay; $('semBar').onclick = semBar;
+$('semNext1').onclick = () => { if (!semTermName()) { $('semOther').classList.remove('hidden'); $('semOther').focus(); return; } $('semFor').textContent = semTermName(); semStep(2); };
+$('semNext2').onclick = semReview; $('semBack2').onclick = () => { semSayStop(); semStep(1); }; $('semBack3').onclick = () => semStep(2);
+$('semSave').onclick = () => { const add = $('semSave')._add || [], term = $('semSave')._term || ''; if (!add.length) return;
+  add.forEach(n => M.classes.push(mTouch({id: mUid(), name: n, term}))); mSave(); semClose(); showTab('classes');
+  mToast('✔ Added ' + add.length + ' for ' + esc(term) + '. Each one has 🎙 Record a lecture.', 6000); };
+
+// ----- where the lecture words are kept on this device: its own database (IndexedDB), not the small localStorage -----
+const LEC_DB = 'sb_lectures';
+let lecDbP = null;
+function lecDb(){ if (lecDbP) return lecDbP;
+  const p = lecDbP = new Promise((ok, no) => { try { const r = indexedDB.open(LEC_DB, 2);   // 2: the lectures' sound (aud, chunk)
+    r.onupgradeneeded = () => { const db = r.result; ['text', 'blank', 'misc', 'aud'].forEach(n => { if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, {keyPath: 'id'}); });
+      if (!db.objectStoreNames.contains('chunk')) db.createObjectStore('chunk', {keyPath: ['id', 'seg', 'part']}); };
+    r.onsuccess = () => { const db = r.result; db.onversionchange = () => { db.close(); if (lecDbP === p) lecDbP = null; }; db.onclose = () => { if (lecDbP === p) lecDbP = null; }; ok(db); };
+    r.onerror = () => no(r.error || new Error('no database')); r.onblocked = () => no(new Error('database blocked')); } catch(e) { no(e); } });
+  p.catch(() => { if (lecDbP === p) lecDbP = null; }); return p; }
+// Every step has a time limit: a database step that never answers (it happens on some devices) must not hold up the
+// next saves or the lecture sync forever. The connection is opened again for the next step.
+async function lecIdb(store, mode, fn){ const p = lecDbP, db = await Promise.race([lecDb(), new Promise((ok, no) => setTimeout(() => no(new Error('database did not open')), 15e3))]).catch(e => { if (lecDbP === p || !p) lecDbP = null; throw e; });
+  return new Promise((ok, no) => { let out, done = false; const end = (f, v) => { if (done) return; done = true; clearTimeout(t); f(v); };
+    const t = setTimeout(() => { end(no, new Error('database step timed out')); if (lecDbP) { lecDbP.then(d => { try { d.close(); } catch(e) {} }, () => {}); lecDbP = null; } }, 20e3);
+    try { const tx = db.transaction(store, mode), q = fn(tx.objectStore(store)); if (q) q.onsuccess = () => { out = q.result; };
+      tx.oncomplete = () => end(ok, out); tx.onerror = () => end(no, tx.error || new Error('save failed')); tx.onabort = () => end(no, tx.error || new Error('save failed')); } catch(e) { lecDbP = null; end(no, e); } }); }
+const lecGet = id => lecIdb('text', 'readonly', s => s.get(id));
+const lecPut = rec => lecIdb('text', 'readwrite', s => s.put(rec));
+const lecDel = id => lecIdb('text', 'readwrite', s => s.delete(id));
+const lecAll = () => lecIdb('text', 'readonly', s => s.getAll());
+// A deleted lecture's words are also blanked in the cloud; if that can't happen now it is remembered and done later.
+function lecForget(id){ lecDel(id).catch(() => {}); audDel(id).catch(() => {}); if (syncCfg()) lecIdb('blank', 'readwrite', s => s.put({id})).then(() => lecCloudSoon()).catch(() => {}); }
+function lecOf(cls){ const have = new Set(M.classes.map(c => c.id)); return M.lectures.filter(l => cls ? l.cls === cls : !have.has(l.cls)).sort((a, b) => a.start < b.start ? 1 : -1); }
+const lecWords = t => (String(t || '').match(/\S+/g) || []).length;
+const fmtClock = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+// Words that a removed lecture left on this device (deleted here or on a linked device) are cleared out.
+async function lecPrune(){ let all; try { all = await lecAll(); } catch(e) { return; }
+  for (const r of all || []) if (M.gone[r.id] && !M.lectures.some(l => l.id === r.id) && !(REC && REC.lec.id === r.id)) await lecDel(r.id).catch(() => {});
+  let am = []; try { am = await audMetaAll() || []; } catch(e) {}
+  for (const a of am) if (M.gone[a.id] && !M.lectures.some(l => l.id === a.id) && !(REC && REC.lec.id === a.id)) await audDel(a.id).catch(() => {}); }
+
+// ----- recording -----
+// Safeguards: every sentence is saved the moment it is heard; the screen is kept on; listening restarts by itself after
+// pauses, dropouts and the app going to the background; a recording cut off by a crash or a closed app is finished from
+// what was saved on the next open; a recording stops and saves by itself after 4 hours.
+let REC = null;
+const REC_MAX_MS = 4 * 3600e3, REC_HB = 'sb_rechb';   // heartbeat: another window of the app is recording (never synced)
+const REC_FATAL = {'not-allowed': 'The microphone is blocked for this app. Allow it (tap the lock or ⓘ next to the web address › Microphone › Allow), then tap 🎙 Record a lecture again. Everything heard so far is saved.',
+  'service-not-allowed': "This browser won't let the app listen. Open Study Buddy in Chrome, Edge or Safari and try again. Everything heard so far is saved.",
+  'audio-capture': 'No microphone was found, or another app is using it. Everything heard so far is saved.',
+  'language-not-supported': "Speech to text doesn't work in this device's language. Everything heard so far is saved."};
+function lecInfo(title, html){ lecStopSpeak(); $('lecCls').textContent = ''; $('lecH').textContent = title; $('lecBody').innerHTML = `<p>${html}</p>`; $('lecModal').classList.remove('hidden'); }
+async function recStart(clsId){ if (REC) { $('recModal').classList.remove('hidden'); return; }
+  const c = M.classes.find(x => x.id === clsId); if (!c) return;
+  if (!MIC_SR && !AUD_OK) { lecInfo("This browser can't record", "This browser can't use the microphone. Open Study Buddy in Chrome, Edge, Safari or Firefox to record a lecture. Saved lectures can be read in any browser."); return; }
+  if (+(ls.get(REC_HB) || 0) > Date.now() - 15e3) { lecInfo('Already recording', 'A lecture is being recorded in another Study Buddy window on this device. Stop that one first.'); return; }
+  try { await lecDb(); } catch(e) { lecInfo("Can't save recordings here", "This browser won't let Study Buddy save recordings (a private window does this). Open Study Buddy normally and try again."); return; }
+  semSayStop(); lecStopSpeak(); audPlayStop();
+  const d = new Date(), lec = mTouch({id: mUid(), cls: c.id, title: 'Lecture · ' + d.toLocaleDateString([], {weekday: 'short', month: 'short', day: 'numeric'}), start: d.toISOString(), min: 0, words: 0, live: true});
+  try { await lecPut({id: lec.id, text: '', savedAt: now(), live: true}); }
+  catch(e) { lecInfo("Can't save recordings here", 'This device is out of room, so a recording could not be saved. Free up some space and try again.'); return; }
+  M.lectures.push(lec); mSave(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  const live = $('recLive'); live.innerHTML = '<span></span><i></i>'; live.firstChild.appendChild(document.createTextNode('')); live.lastChild.appendChild(document.createTextNode('Listening… start talking and the words show up here.'));
+  const clock = $('recClock'); clock.textContent = ''; clock.appendChild(document.createTextNode('0:00:00'));
+  REC = {lec, cls: c.id, done: '', sess: '', interim: '', t0: Date.now(), r: null, wake: null, backoff: 0, startedAt: 0, err: '', stopping: false, finished: false, waitT: 0, saving: Promise.resolve(), saveFail: false,
+    gap: !MIC_SR, mr: null, stream: null, audSaving: Promise.resolve(), am: null};
+  const R = REC; $('recCls').textContent = mClsName(c); $('recMsg').textContent = ''; $('recStop').disabled = false; recState('Starting…', true);
+  $('recModal').classList.remove('hidden'); REC.tick = setInterval(recTick, 1000); recTick(); recWake();
+  await audOpen(R);   // the sound is saved too, so nothing is lost when live words can't be made
+  if (REC !== R || R.stopping) return;
+  if (!MIC_SR && !R.am) { REC = null; clearInterval(R.tick); ls.del(REC_HB); $('recModal').classList.add('hidden'); mRemove('lectures', lec.id); lecDel(lec.id).catch(() => {});
+    lecInfo('The microphone is blocked', 'Allow the microphone for this app (tap the lock or ⓘ next to the web address › Microphone › Allow), then tap 🎙 Record a lecture again.'); return; }
+  if (MIC_SR) recListen(); else { recState('Recording the sound', true); recSay("This browser can't show the words while you record. The sound is being saved: after you stop, tap 📝 Turn the sound into words."); recDraw(); } }
+function recState(t, on){ const R = REC, snd = R && R.am && !R.audDead; if (!on && snd && !(R && R.stopping)) { t = 'Recording the sound'; on = true; }
+  $('recState').textContent = t; document.querySelector('#recH .rec-dot').classList.toggle('off', !on); }
+const recSnd = () => REC && REC.am && !REC.audDead;   // the sound is still being saved
+function recSay(t, bad){ const m = $('recMsg'); if (m.textContent !== t) m.textContent = t; m.classList.toggle('msg-bad', !!bad); }
+// Some Android phones send each sentence again with all the earlier ones in front of it: keep the longer one, never the same words twice.
+function recMergeSess(a, b){ b = String(b || '').trim(); if (!b) return a; if (!a) return b; const n = s => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  return n(b).startsWith(n(a)) ? b : a + ' ' + b; }
+const recCat = (a, b) => { b = String(b || '').trim(); return !b ? a : !a ? b : a + '\n\n' + b; };   // a pause starts a new paragraph
+const recText = R => recCat(R.done, R.sess);
+function recDraw(){ const R = REC; if (!R) return; const live = $('recLive'), t = recText(R);
+  live.firstChild.firstChild.data = t.length > 1500 ? '…' + t.slice(-1500) : t; live.lastChild.firstChild.data = R.interim ? (t ? ' ' : '') + R.interim : (t ? '' : MIC_SR ? 'Listening… start talking and the words show up here.' : '🔊 Recording the sound…');
+  live.scrollTop = live.scrollHeight; }
+function recSave(){ const R = REC; if (!R) return; const rec = {id: R.lec.id, text: recText(R), savedAt: now(), live: true};
+  R.saving = R.saving.then(() => lecPut(rec)).then(() => { if (R.saveFail) { R.saveFail = false; recSay(''); } })
+    .catch(() => { R.saveFail = true; recSay("Couldn't save on this device (it may be full). Keep this screen open: when you stop, the words are shown so you can copy them.", true); }); }
+function recTick(){ const R = REC; if (!R) return; const ms = Date.now() - R.t0; $('recClock').firstChild.data = fmtClock(ms / 1000); ls.set(REC_HB, String(Date.now()));
+  if (!R.wake && !document.hidden) recWake();
+  if (R.mr && !R.stopping && Date.now() - R.segT0 >= AUD_SEG_MS) audSeg(R);   // a new piece every few minutes: each piece plays on its own, so a cut-off loses little
+  if (ms >= REC_MAX_MS && !R.stopping) { R.auto = true; recStop(); } }
+function recWake(){ const R = REC; if (!R || R.wakeAsk || !('wakeLock' in navigator) || document.hidden) return; R.wakeAsk = true;
+  navigator.wakeLock.request('screen').then(w => { R.wakeAsk = false; if (REC !== R) { w.release().catch(() => {}); return; } R.wake = w; w.addEventListener('release', () => { if (R.wake === w) R.wake = null; }); }).catch(() => { R.wakeAsk = false; }); }
+function recListen(){ const R = REC; if (!R || R.stopping || R.fatal || R.r) return; clearTimeout(R.waitT);
+  if (!navigator.onLine) { R.gap = true; recState('Waiting for the internet…', false);
+    recSay(recSnd() ? 'No internet, so no live words right now. The sound is still being saved, so nothing is lost: after you stop, tap 📝 Turn the sound into words. Live words come back by themselves when you are online.'
+      : 'Turning speech into words needs the internet. Recording picks up again by itself when you are back online. Everything so far is saved.'); return; }
+  const r = new MIC_SR(); R.r = r; r.lang = navigator.language || 'en-US'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+  r.onstart = () => { if (REC === R && R.r === r) { recState('Recording', true); if (!R.saveFail) recSay(''); } };
+  r.onresult = e => { if (REC !== R || R.r !== r) return; let interim = '', heard = false;
+    for (let i = e.resultIndex; i < e.results.length; i++) { const res = e.results[i], said = (res[0] && res[0].transcript || '').trim(); if (!said) continue;
+      if (res.isFinal) { R.sess = recMergeSess(R.sess, said); heard = true; } else interim += (interim ? ' ' : '') + said; }
+    R.interim = interim; recDraw(); if (heard) { R.backoff = 0; recSave(); } };
+  r.onerror = e => { if (REC !== R || R.r !== r) return; R.err = e.error || ''; if (REC_FATAL[R.err]) { R.fatal = true; R.gap = true; recState('Stopped listening', false);
+      recSay(recSnd() ? 'Live words stopped on this device, but the sound is still being saved, so nothing is lost. After you stop, tap 📝 Turn the sound into words.' : REC_FATAL[R.err], !recSnd()); } };
+  r.onend = () => { if (REC !== R || R.r !== r) return; R.r = null; if (document.hidden) R.gap = true;   // the device stopped listening while the app was out of sight
+    R.done = recCat(R.done, recCat(R.sess, R.interim)); R.sess = ''; R.interim = ''; recDraw(); recSave();   // words not yet final are kept too
+    if (R.stopping) { recFinish(); return; } if (R.fatal) return;
+    const quick = Date.now() - R.startedAt < 4000; R.backoff = quick ? Math.min(8000, (R.backoff || 250) * 2) : 0;
+    if (!navigator.onLine) { recListen(); return; }
+    if (R.backoff >= 4000) { R.gap = true; recState(document.hidden ? 'Paused' : 'Trying to listen again…', false); if (!R.saveFail) recSay(document.hidden ? 'Listening starts again when Study Buddy is back on the screen.' : 'Having trouble hearing. Still trying by itself. Everything so far is saved.'); }
+    R.err = ''; R.waitT = setTimeout(recListen, R.backoff || 120); };
+  R.startedAt = Date.now(); R.err = '';
+  try { r.start(); } catch(e) { R.r = null; R.backoff = Math.min(8000, (R.backoff || 250) * 2); R.waitT = setTimeout(recListen, R.backoff); } }
+function recStop(){ const R = REC; if (!R || R.stopping) return; R.stopping = true; clearTimeout(R.waitT); recState('Saving…', false); $('recStop').disabled = true;
+  if (R.r) { try { R.r.stop(); } catch(e) {} R.stopT = setTimeout(() => { if (REC === R && !R.finished) { const r = R.r; R.r = null; try { r && r.abort(); } catch(e) {} R.done = recCat(R.done, recCat(R.sess, R.interim)); R.sess = R.interim = ''; recFinish(); } }, 2500); }
+  else recFinish(); }
+async function recFinish(){ const R = REC; if (!R || R.finished) return; R.finished = true; clearTimeout(R.stopT); clearTimeout(R.waitT); clearInterval(R.tick);
+  R.done = recCat(R.done, recCat(R.sess, R.interim)); R.sess = R.interim = '';
+  try { R.wake && R.wake.release().catch(() => {}); } catch(e) {}
+  await R.saving.catch(() => {}); await audClose(R); REC = null; ls.del(REC_HB); $('recModal').classList.add('hidden'); $('recStop').disabled = false;
+  await lecFinal(R.lec.id, R.done.trim(), Date.now() - R.t0, {cls: R.cls, start: R.lec.start, title: R.lec.title, auto: R.auto, sound: !!(R.am && R.am.bytes), gap: R.gap}); }
+// Finish a lecture: save its words, fill in its length and word count, show it. Used by Stop and by the cut-off check.
+async function lecFinal(id, text, ms, o){ o = o || {}; let l = M.lectures.find(x => x.id === id);
+  if (!text && !o.sound) { if (l) mRemove('lectures', id); lecDel(id).catch(() => {}); if (current === 'classes') mineRender(); if (!o.quiet) mToast('Nothing was heard, so no lecture was saved.', 6000); return; }
+  let saved = true; try { await lecPut({id, text, savedAt: now(), live: false}); } catch(e) { saved = false; }
+  l = M.lectures.find(x => x.id === id);   // the list may have been refreshed by a sync meanwhile
+  if (!l) { l = {id, cls: o.cls, title: o.title || 'Lecture', start: o.start || now()}; M.lectures.push(l); delete M.gone[id]; }   // removed elsewhere while recording: words are never thrown away
+  Object.assign(l, {live: false, min: Math.max(1, Math.round(ms / 60000)), words: lecWords(text), textAt: now()}); if (o.sound) l.needWords = !text || !!o.gap; mTouch(l); mSave();
+  if (o.sound) audMetaSet(id, {gap: !!o.gap, rec: false}).catch(() => {});
+  if (current === 'classes') mineRender(); folderSoon();
+  if (o.quiet) return;
+  if (!saved) { lecShow(l, text, '⚠ This device is out of room, so these words could not be saved. Tap 📋 Copy and paste them somewhere safe (an email to yourself or a note).'); return; }
+  const sn = !o.sound ? '' : !text ? ' No words yet, but the sound is saved on this device. Tap 📝 Turn the sound into words below.' : o.gap ? ' Part of the lecture had no live words, but the sound is saved. Tap 📝 Turn the sound into words below to get the whole lecture.' : '';
+  await lecOpen(id, (o.auto ? 'Stopped by itself after 4 hours and saved.' : '✔ Saved.') + sn); lecCloudSoon(); }
+// A recording that was cut off (the app or the phone closed while recording) is finished from what was saved.
+async function lecRecover(){ if (REC) return; if (+(ls.get(REC_HB) || 0) > Date.now() - 15e3) { setTimeout(lecRecover, 20e3); return; } let n = 0;   // fresh heartbeat: maybe another window is recording; look again soon
+  for (const l of M.lectures.filter(x => x.live)) { let rec; try { rec = await lecGet(l.id); } catch(e) { return; }
+    if (!rec || !rec.live) continue;   // being recorded on another device
+    const am = await audMetaGet(l.id).catch(() => null), snd = !!(am && am.bytes), end = Math.max(new Date(rec.savedAt) - 0, am && am.savedAt ? new Date(am.savedAt) - 0 : 0);
+    await lecFinal(l.id, (rec.text || '').trim(), end - new Date(l.start), {quiet: true, cls: l.cls, start: l.start, title: l.title, sound: snd, gap: snd}); if ((rec.text || '').trim() || snd) n++; }
+  // words of a cut-off recording whose details went missing here (for example a restore in between) get their details back
+  let all = []; try { all = await lecAll() || []; } catch(e) {}
+  for (const r of all) { if (!r.live || M.lectures.some(l => l.id === r.id) || M.gone[r.id] || !(r.text || '').trim()) continue;
+    const t0 = new Date(r.savedAt || Date.now()); await lecFinal(r.id, r.text.trim(), 60e3, {quiet: true, cls: null, start: t0.toISOString(), title: 'Lecture · ' + t0.toLocaleDateString([], {weekday: 'short', month: 'short', day: 'numeric'})}); n++; }
+  let am = []; try { am = await audMetaAll() || []; } catch(e) {}
+  for (const a of am) { if (!a.rec || !a.bytes || M.lectures.some(l => l.id === a.id) || M.gone[a.id]) continue;   // sound of a cut-off recording whose details went missing
+    const t0 = new Date(a.start || a.savedAt || Date.now()); await lecFinal(a.id, '', new Date(a.savedAt || Date.now()) - t0, {quiet: true, cls: a.cls || null, start: t0.toISOString(), title: 'Lecture · ' + t0.toLocaleDateString([], {weekday: 'short', month: 'short', day: 'numeric'}), sound: true, gap: true}); n++; }
+  ls.del(REC_HB); if (n) mToast('A lecture recording was cut off when the app closed. Everything heard until then was saved under its class.', 9000); }
+$('recStop').onclick = recStop;
+document.addEventListener('visibilitychange', () => { const R = REC; if (!R || document.hidden) return; recWake(); audRevive(R); if (!R.r && !R.stopping && !R.fatal) { R.backoff = 0; recListen(); } });
+window.addEventListener('online', () => { const R = REC; if (R && !R.r && !R.stopping && !R.fatal) { R.backoff = 0; recListen(); } });
+window.addEventListener('beforeunload', e => { if (REC) { recSave(); try { REC.mr && REC.mr.state === 'recording' && REC.mr.requestData(); } catch(x) {} e.preventDefault(); e.returnValue = ''; } });
+
+// ----- reading saved lectures, and the class's notes -----
+let lecSpeakTok = 0;
+function lecStopSpeak(){ lecSpeakTok++; try { speechSynthesis.cancel(); } catch(e) {} const b = document.querySelector('[data-lecread]'); if (b) b.textContent = '🗣 Read aloud'; }
+// Long text is read in short pieces, one after another (browsers stop reading one very long piece part way).
+function lecChunks(t){ const out = []; let cur = '';
+  for (const w of String(t).split(/\s+/)) { if (!w) continue; if (cur && (cur + ' ' + w).length > 200) { out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w;
+    if (/[.!?]$/.test(w) && cur.length > 60) { out.push(cur); cur = ''; } }
+  if (cur) out.push(cur); return out; }
+function lecRead(text, btn){ if (btn.textContent.startsWith('⏹')) { lecStopSpeak(); return; } lecStopSpeak();
+  if (!window.speechSynthesis) { mToast('This browser cannot read out loud.', 6000); return; }
+  const tok = lecSpeakTok, parts = lecChunks(text); let i = 0; btn.textContent = '⏹ Stop reading';
+  const next = () => { if (tok !== lecSpeakTok) return; if (i >= parts.length) { btn.textContent = '🗣 Read aloud'; return; }
+    const u = new SpeechSynthesisUtterance(parts[i++]); u.rate = .95; u.onend = next; u.onerror = () => { if (tok === lecSpeakTok) btn.textContent = '🗣 Read aloud'; }; speechSynthesis.speak(u); };
+  next(); }
+function lecClsName(cls){ const c = M.classes.find(x => x.id === cls); return c ? mClsName(c) : 'Removed class'; }
+function lecOpenList(cls){ lecStopSpeak(); $('lecBody').dataset.lec = ''; const list = lecOf(cls), c = cls && M.classes.find(x => x.id === cls);
+  $('lecCls').textContent = c ? (c.term || '') : ''; $('lecH').textContent = c ? c.name : 'Lectures from removed classes';
+  $('lecBody').innerHTML = (c ? '<button class="rec big" data-lecnew>🎙 Record a lecture</button>' : '') + (list.length ? list.map(l => `<button style="text-align:left" data-lecone="${esc(l.id)}"><b>${esc(l.title || 'Lecture')}</b><br><span class="small muted">${esc(mWhen(l.start))}${l.live ? ' · being recorded' : ' · ' + (l.min || 0) + ' min · ' + (l.words || 0).toLocaleString() + ' words'}${l.cards ? ' · cards made ✓' : ''}</span></button>`).join('') : '<p class="empty">No lectures yet.</p>')
+    + (c && (c.notes || '').trim() ? '<details><summary><b>📒 My notes for this class</b></summary><div class="lec-text" data-lecnotes></div><div class="row"><button data-notescopy>📋 Copy</button></div></details>' : '');
+  const nb = $('lecBody').querySelector('[data-lecnew]'); if (nb) nb.onclick = () => { $('lecModal').classList.add('hidden'); recStart(cls); };
+  const nt = $('lecBody').querySelector('[data-lecnotes]'); if (nt) { nt.textContent = c.notes; $('lecBody').querySelector('[data-notescopy]').onclick = () => copyText(c.notes).then(() => mToast('✔ Copied.')); }
+  $('lecBody').querySelectorAll('[data-lecone]').forEach(b => b.onclick = () => lecOpen(b.dataset.lecone));
+  $('lecModal').classList.remove('hidden'); }
+async function lecOpen(id, note){ const l = M.lectures.find(x => x.id === id); if (!l) return; let rec = null, am = null; try { rec = await lecGet(id); } catch(e) {}
+  if (!(REC && REC.lec.id === id)) am = await audMetaGet(id).catch(() => null); if (am && !am.bytes) am = null;
+  if (rec && !rec.live && (rec.text || am)) { lecShow(l, rec.text || '', note, am); return; }
+  if (REC && REC.lec.id === id) { $('lecModal').classList.add('hidden'); $('recModal').classList.remove('hidden'); return; }
+  lecShow(l, null, l.live ? 'This lecture is still being recorded on another device. The words come here after it is stopped and your devices sync.'
+    : l.needWords && !l.words ? "This lecture's words haven't been made yet. Its sound is on the device that recorded it: open the lecture there and tap 📝 Turn the sound into words."
+    : syncCfg() ? 'The words are coming from your other device. Check again in a minute (both devices need to be online).' : "The words for this lecture aren't on this device.");
+  if (syncCfg() && !l.live) lecCloudSoon(200, true); }
+function lecShow(l, text, note, am){ lecStopSpeak(); audPlayStop(); $('lecBody').dataset.lec = text == null ? 'wait:' + l.id : l.id; $('lecCls').textContent = lecClsName(l.cls); $('lecH').textContent = l.title || 'Lecture';
+  $('lecBody').innerHTML = (note ? `<p class="small" style="${/^⚠/.test(note) ? 'color:var(--bad);font-weight:700' : ''}">${esc(note)}</p>` : '') + `<p class="small muted" style="margin:0">${esc(mWhen(l.start, {weekday: 'short'}))}${text != null ? ' · ' + (l.min || 0) + ' min · ' + lecWords(text).toLocaleString() + ' words' : ''}</p>`
+    + (text ? `<div class="lec-text" tabindex="0" aria-label="The lecture's words"></div><div class="row"><button data-leccopy>📋 Copy</button><button data-lecread>🗣 Read aloud</button><button data-leccards>🗂️ Make flashcards from it</button></div>` : '')
+    + (am ? `<div class="stack" id="lecSnd" style="border-top:1px solid var(--line);padding-top:.6rem"></div>` : '')
+    + `<div class="row"><button data-lecren>✏️ Rename</button><button class="danger" data-lecdel>🗑 Delete</button><button data-lecback>← All lectures</button></div>`;
+  const B = s => $('lecBody').querySelector(s);
+  if (am) audDraw(l, am, !text);
+  if (text) { B('.lec-text').textContent = text; B('[data-leccopy]').onclick = () => copyText(text).then(() => mToast('✔ Copied. You can paste it into your AI to make notes or flashcards.', 6000)); B('[data-lecread]').onclick = e => lecRead(text, e.currentTarget);
+    const mc = B('[data-leccards]'); if (M.classes.some(c => c.id === l.cls)) mc.onclick = () => { $('lecModal').classList.add('hidden'); fcOpen(l.cls, 'lecture:' + l.id); }; else mc.remove(); }
+  B('[data-lecback]').onclick = () => lecOpenList(M.classes.some(c => c.id === l.cls) ? l.cls : null);
+  B('[data-lecren]').onclick = () => { const h = $('lecH'), inp = document.createElement('input'); inp.type = 'text'; inp.value = l.title || ''; inp.maxLength = 80; inp.setAttribute('aria-label', 'Lecture name'); inp.style.width = '100%';
+    const ok = document.createElement('button'); ok.className = 'primary'; ok.textContent = 'Save name'; h.textContent = ''; h.append(inp, ok); inp.focus();
+    const done = () => { const v = inp.value.trim().slice(0, 80); const x = M.lectures.find(y => y.id === l.id); if (v && x) { x.title = v; mTouch(x); mSave(); if (current === 'classes') mineRender(); folderSoon(); } lecShow(x || l, text, '', am); };
+    ok.onclick = done; inp.addEventListener('keydown', e => { if (e.key === 'Enter') done(); }); };
+  const del = B('[data-lecdel]'); del.onclick = () => { if (!del.dataset.arm) { del.dataset.arm = 1; del.textContent = 'Tap again to delete for good'; setTimeout(() => { if (del.isConnected) { delete del.dataset.arm; del.textContent = '🗑 Delete'; } }, 4000); return; }
+    lecStopSpeak(); const cls = l.cls; mRemove('lectures', l.id); lecForget(l.id); if (current === 'classes') mineRender(); lecOpenList(M.classes.some(c => c.id === cls) ? cls : null); mToast('Lecture deleted.', 4000); };
+  $('lecModal').classList.remove('hidden'); }
+$('lecClose').onclick = () => { lecStopSpeak(); audPlayStop(); $('lecModal').classList.add('hidden'); };
+function lecInit(){ lecDb().then(() => lecRecover()).then(() => lecPrune()).catch(() => {}); }
+// ===================== THE LECTURE'S SOUND, AND TURNING IT INTO WORDS ON THIS DEVICE (Eric 2026-12-17; same as Greg's/Jacen's 1.7.0) =====================
+// While a lecture is recorded, its sound is saved on this device too, in pieces of a few minutes (each piece plays on its own).
+// So nothing is lost when live words can't be made: no internet, the phone or browser blocks speech to text, or the app was
+// out of sight. "Turn the sound into words" then runs a free speech-to-text model (Whisper) right on the device: no paid AI,
+// the sound never leaves the device; the model is downloaded once (then it works without internet).
+// The sound stays on the device that recorded it (too big to sync); the words it makes sync like any lecture.
+const ASR_WORKER = 'asr/worker.js';   // the preview copy (demo/) points one folder up
+const AUD_OK = !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+const AUD_SEG_MS = 5 * 60e3, AUD_SLICE_MS = 10e3, AUD_BPS = 32000;
+const audMetaGet = id => lecIdb('aud', 'readonly', s => s.get(id));
+const audMetaAll = () => lecIdb('aud', 'readonly', s => s.getAll());
+const audMetaPut = m => lecIdb('aud', 'readwrite', s => s.put(m));
+async function audMetaSet(id, ch){ const m = await audMetaGet(id); if (!m) return null; Object.assign(m, ch); await audMetaPut(m); return m; }
+const audRange = id => IDBKeyRange.bound([id, 0, 0], [id, Infinity, Infinity]);
+function audDel(id){ return lecIdb('chunk', 'readwrite', s => { s.delete(audRange(id)); }).then(() => lecIdb('aud', 'readwrite', s => s.delete(id))); }
+const audExt = mime => /mp4|m4a|aac/.test(mime || '') ? 'm4a' : /ogg/.test(mime || '') ? 'ogg' : 'webm';
+const fmtMB = b => b < 104858 ? '0.1 MB' : (b / 1048576 < 10 ? (b / 1048576).toFixed(1) : Math.round(b / 1048576)) + ' MB';
+// the pieces of the sound, each a file that plays on its own
+async function audPieces(id){ const m = await audMetaGet(id); if (!m) return [];
+  const rows = await lecIdb('chunk', 'readonly', s => s.getAll(audRange(id))) || [], by = [];
+  rows.forEach(r => { (by[r.seg] = by[r.seg] || []).push(r); });
+  return by.filter(Boolean).map(a => new Blob(a.sort((x, y) => x.part - y.part).map(r => r.blob), {type: (m.mime || 'audio/webm').split(';')[0]})); }
+function audMime(){ const ok = m => { try { return MediaRecorder.isTypeSupported(m); } catch(e) { return false; } };
+  return ['audio/webm;codecs=opus', 'audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus'].find(ok) || ''; }
+async function audOpen(R){ if (!AUD_OK) return false;
+  try { R.stream = await navigator.mediaDevices.getUserMedia({audio: {channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true}}); }
+  catch(e) { R.audErr = e && e.name || 'error'; return false; }
+  if (REC !== R || R.stopping) { R.stream.getTracks().forEach(x => x.stop()); return false; }
+  R.mime = audMime(); R.seg = -1;
+  R.am = {id: R.lec.id, cls: R.cls, start: R.lec.start, mime: R.mime, segs: 0, bytes: 0, rec: true, gap: false, savedAt: now(), done: []};
+  try { await audMetaPut(R.am); } catch(e) { R.am = null; R.stream.getTracks().forEach(x => x.stop()); R.stream = null; return false; }
+  R.stream.getAudioTracks().forEach(tr => tr.addEventListener('ended', () => audLost(R)));
+  audSeg(R); return true; }
+function audLost(R){ if (REC !== R || R.stopping) return; R.audDead = true;
+  if (!document.hidden) audRevive(R); }
+// a new piece: the old recorder is stopped (its last bit is saved) and a new one starts on the same microphone
+function audSeg(R){ const old = R.mr; if (old && old.state !== 'inactive') { try { old.stop(); } catch(e) {} }
+  R.mr = null; if (!R.stream || R.stopping) return;
+  let mr; try { mr = new MediaRecorder(R.stream, Object.assign({audioBitsPerSecond: AUD_BPS}, R.mime ? {mimeType: R.mime} : {})); } catch(e) { try { mr = new MediaRecorder(R.stream); } catch(x) { R.audDead = true; return; } }
+  const seg = ++R.seg; let part = 0;
+  mr.ondataavailable = e => { if (!e.data || !e.data.size) return; const row = {id: R.am.id, seg, part: part++, blob: e.data};
+    R.audSaving = R.audSaving.then(() => lecIdb('chunk', 'readwrite', s => s.put(row))).then(() => {
+      R.am.bytes += e.data.size; R.am.segs = Math.max(R.am.segs, seg + 1); R.am.savedAt = now(); if (!R.am.mime && e.data.type) R.am.mime = e.data.type;
+      if (R.audFail) { R.audFail = false; if (!R.saveFail) recSay(''); } return audMetaPut(R.am); })
+    .catch(() => { if (!R.audFail) { R.audFail = true; recSay("This device is full, so the sound can't be saved right now. Live words are still being saved.", true); } }); };
+  mr.onerror = () => { if (R.mr === mr) { R.audDead = true; audRevive(R); } };
+  try { mr.start(AUD_SLICE_MS); } catch(e) { R.audDead = true; return; }
+  if (!R.am.mime && mr.mimeType) R.am.mime = mr.mimeType;
+  R.mr = mr; R.segT0 = Date.now(); R.audDead = false; }
+// The device stopped the microphone (a call came in, the app went out of sight on a phone): start again when possible.
+async function audRevive(R){ if (!R.am || R.stopping || R.reviving) return;
+  const live = R.stream && R.stream.getAudioTracks().some(x => x.readyState === 'live');
+  if (live && !R.audDead && R.mr && R.mr.state === 'recording') return;
+  R.reviving = true; R.gap = true;
+  try { if (R.stream) R.stream.getTracks().forEach(x => x.stop());
+    R.stream = await navigator.mediaDevices.getUserMedia({audio: {channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true}});
+    if (REC !== R || R.stopping) { R.stream.getTracks().forEach(x => x.stop()); return; }
+    R.stream.getAudioTracks().forEach(tr => tr.addEventListener('ended', () => audLost(R))); audSeg(R); }
+  catch(e) { R.audDead = true; recSay('The device stopped the microphone. Live words still save if they can; tap ⏹ Stop and record again if needed.', true); }
+  finally { R.reviving = false; } }
+// stop: the last bit of sound is saved before the lecture is finished
+async function audClose(R){ const mr = R.mr; R.mr = null;
+  if (mr && mr.state !== 'inactive') await new Promise(ok => { const t = setTimeout(ok, 3000); mr.addEventListener('stop', () => { clearTimeout(t); setTimeout(ok, 0); }, {once: true}); try { mr.stop(); } catch(e) { clearTimeout(t); ok(); } });
+  if (R.stream) R.stream.getTracks().forEach(x => x.stop()); R.stream = null;
+  await R.audSaving.catch(() => {});
+  if (R.am) { R.am.rec = false; R.am.gap = !!R.gap; await audMetaPut(R.am).catch(() => {}); if (!R.am.bytes) await audDel(R.am.id).catch(() => {}); } }
+
+// ----- listening to the saved sound -----
+let AP = null;   // {urls, i, el}
+function audPlayStop(){ if (!AP) return; try { AP.el.pause(); } catch(e) {} AP.urls.forEach(u => URL.revokeObjectURL(u)); AP = null; }
+async function audListen(id, box){ audPlayStop(); const pcs = await audPieces(id).catch(() => []); if (!pcs.length) { mToast("The sound isn't on this device any more.", 6000); return; }
+  const el = document.createElement('audio'); el.controls = true; el.preload = 'metadata'; el.style.width = '100%';
+  const lbl = document.createElement('p'); lbl.className = 'small muted'; lbl.style.margin = '0';
+  AP = {urls: pcs.map(b => URL.createObjectURL(b)), i: 0, el};
+  const go = i => { AP.i = i; el.src = AP.urls[i]; lbl.textContent = pcs.length > 1 ? 'Part ' + (i + 1) + ' of ' + pcs.length + ' (about ' + Math.round(AUD_SEG_MS / 60000) + ' minutes each). The next part plays by itself.' : ''; };
+  el.onended = () => { if (AP && AP.el === el && AP.i + 1 < AP.urls.length) { go(AP.i + 1); el.play().catch(() => {}); } };
+  go(0); box.replaceChildren(el, lbl); el.play().catch(() => {}); }
+function audDraw(l, am, noWords){ const box = $('lecSnd'); if (!box) return;
+  const run = ASR && ASR.id === l.id;
+  box.innerHTML = `<p class="small" style="margin:0"><b>🔊 The sound</b> <span class="muted">· on this device only · ${fmtMB(am.bytes)}</span></p><div id="lecSndPlay"></div>`
+    + `<div class="row"><button data-sndplay>▶ Listen</button><button class="${noWords || am.gap || l.needWords ? 'primary' : ''}" data-sndwords ${run ? 'disabled' : ''}>${noWords ? '📝 Turn the sound into words' : l.needWords || am.gap ? '📝 Turn the sound into words (the whole lecture)' : '🔁 Make the words again from the sound'}</button><button class="danger" data-snddel>🗑 Delete the sound only</button></div><p class="small muted" id="asrMsg" style="margin:0" aria-live="polite"></p>`
+    + `<p class="small muted" style="margin:0">The sound stays on this device only. The first time you turn sound into words, the free word maker downloads once (about ${asrModel().mb} MB). After that it works without the internet, and the sound never leaves this device.</p>`;
+  const B = s => box.querySelector(s);
+  B('[data-sndplay]').onclick = () => audListen(l.id, B('#lecSndPlay'));
+  B('[data-sndwords]').onclick = e => { const b = e.currentTarget;
+    if (!noWords && !(l.needWords || am.gap) && !b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Tap again: the words are made again from the sound and replace these'; setTimeout(() => { if (b.isConnected && !b.disabled) audDraw(l, am, noWords); }, 6000); return; }
+    asrRun(l.id); };
+  const del = B('[data-snddel]'); del.onclick = () => { if (!del.dataset.arm) { del.dataset.arm = 1; del.textContent = noWords ? 'Tap again: no words were made yet, the sound is gone for good' : 'Tap again to delete the sound (the words stay)'; setTimeout(() => { if (del.isConnected) { delete del.dataset.arm; del.textContent = '🗑 Delete the sound only'; } }, 5000); return; }
+    if (ASR && ASR.id === l.id) ASR.stop = true; audPlayStop(); audDel(l.id).then(() => { folderSoon(); mToast('The sound was deleted. ' + (noWords ? '' : 'The words are kept.'), 5000); lecOpen(l.id); }).catch(() => mToast("Couldn't delete the sound. Try again.", 6000)); };
+  if (run) asrShow(); }
+
+// ----- turning the sound into words, on this device -----
+let ASR = null, ASRW = null;   // the job; the worker that holds the speech-to-text model
+function asrModel(){ const en = /^en\b/i.test(navigator.language || 'en'), small = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)) || (navigator.deviceMemory && navigator.deviceMemory <= 4);
+  return {name: 'Xenova/whisper-' + (small ? 'tiny' : 'base') + (en ? '.en' : ''), mb: small ? 40 : 80}; }
+function asrShow(){ const m = document.getElementById('asrMsg'); if (m && ASR && $('lecBody').dataset.lec === ASR.id) m.textContent = ASR.msg || ''; }
+function asrSay(t){ if (ASR) { ASR.msg = t; asrShow(); } }
+function asrWorker(){ if (ASRW) return ASRW;
+  const w = new Worker(ASR_WORKER, {type: 'module'}), wait = new Map(); let n = 0, up = false;
+  ASRW = {w, ask: (msg, onProgress) => new Promise((ok, no) => { const job = ++n; wait.set(job, {ok, no, onProgress}); w.postMessage(Object.assign({job}, msg), msg.audio ? [msg.audio.buffer] : []); }),
+    end(why){ try { w.terminate(); } catch(e) {} wait.forEach(x => x.no(new Error(why || 'stopped'))); wait.clear(); if (ASRW === this) ASRW = null; }};
+  w.onmessage = e => { const m = e.data || {}, x = wait.get(m.job); if (!x) return;
+    if (m.type === 'dl') { x.onProgress && x.onProgress(m); return; }
+    if (m.type === 'ready') up = true; wait.delete(m.job); m.type === 'err' ? x.no(new Error(m.msg || 'failed')) : x.ok(m); };
+  w.onerror = e => { e.preventDefault && e.preventDefault(); const a = ASRW; if (a) a.end(up ? 'crash' : 'wfail'); };
+  return ASRW; }
+// one piece of sound → 16,000 samples a second, one channel (what Whisper reads)
+async function asrDecode(blob){ const AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
+  try { const buf = await blob.arrayBuffer(), ab = await new Promise((ok, no) => { const p = ac.decodeAudioData(buf, ok, no); if (p && p.then) p.then(ok, no); });
+    if (!ab.length) return new Float32Array(0);
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, off = new OAC(1, Math.max(1, Math.ceil(ab.duration * 16000)), 16000);
+    const src = off.createBufferSource(); src.buffer = ab; src.connect(off.destination); src.start(0); const r = await off.startRendering(); return new Float32Array(r.getChannelData(0)); }
+  finally { try { ac.close(); } catch(e) {} } }
+async function asrRun(id){ if (ASR) { mToast(ASR.id === id ? 'Already turning this sound into words.' : 'Another lecture is being turned into words. Wait for it to finish.', 6000); return; }
+  if (REC && REC.lec.id === id) return;
+  if (typeof Worker !== 'function' || !(window.AudioContext || window.webkitAudioContext)) { mToast("This browser can't turn sound into words. Try Chrome, Edge or Safari.", 8000); return; }
+  const l = M.lectures.find(x => x.id === id); let am = await audMetaGet(id).catch(() => null); if (!l || !am) return;
+  const model = asrModel(); ASR = {id, msg: '', stop: false, wake: null};
+  const J = ASR; audDraw(l, am, !l.words); if ('wakeLock' in navigator) navigator.wakeLock.request('screen').then(w => { if (ASR === J) J.wake = w; else w.release().catch(() => {}); }).catch(() => {});
+  try {
+    asrSay('Getting the word maker ready…'); const W = asrWorker();
+    await W.ask({type: 'load', model: model.name}, p => { if (p.total) asrSay('Downloading the word maker, one time only (about ' + model.mb + ' MB): ' + Math.min(100, Math.round(p.loaded / p.total * 100)) + '%. After this it works without the internet.'); });
+    if (J.stop) throw new Error('stopped');
+    const pcs = await audPieces(id); if (!pcs.length) throw new Error('nosound');
+    if (am.model !== model.name || !Array.isArray(am.done) || am.done.length > pcs.length) am.done = [];   // pieces done earlier are kept (it goes on where it stopped)
+    for (let i = 0; i < pcs.length; i++) { if (typeof am.done[i] === 'string') continue; if (J.stop) throw new Error('stopped');
+      asrSay('Turning the sound into words: part ' + (i + 1) + ' of ' + pcs.length + '… Keep Study Buddy open on the screen.' + (pcs.length > 1 ? ' Parts done so far are kept.' : ''));
+      let text = ''; try { const pcm = await asrDecode(pcs[i]); if (pcm.length > 8000) text = ((await W.ask({type: 'run', audio: pcm})).text || '').trim(); }
+      catch(e) { if (J.stop || /stopped/.test(e.message)) throw e; if (!ASRW) throw new Error('crash'); text = '[Part ' + (i + 1) + ' of the sound could not be read.]'; }
+      am = await audMetaGet(id); if (!am) throw new Error('nosound'); am.done = am.done || []; am.done[i] = text.replace(/\s*\[(BLANK_AUDIO|MUSIC|Music|NO SPEECH)\]\s*/g, ' ').trim(); am.model = model.name; await audMetaPut(am); }
+    const text = am.done.filter(Boolean).join('\n\n').trim(), x = M.lectures.find(y => y.id === id);
+    if (!x) throw new Error('gone');
+    if (!text) { asrSay(''); am.done = []; await audMetaPut(am); mToast('No speech was found in the sound.', 8000); return; }
+    await lecPut({id, text, savedAt: now(), live: false});
+    am.done = []; am.gap = false; await audMetaPut(am);
+    Object.assign(x, {words: lecWords(text), textAt: now(), needWords: false}); delete x.cards; mTouch(x); mSave(); if (current === 'classes') mineRender(); lecCloudSoon();
+    ASR = null; if (!$('lecModal').classList.contains('hidden') && $('lecBody').dataset.lec === id) lecOpen(id, '✔ Done. These words were made from the saved sound.');
+    else mToast('✔ The words for “' + esc(x.title || 'Lecture') + '” are ready.', 8000); }
+  catch(e) { const m = e && e.message || '';
+    const say = /stopped/.test(m) ? '' : m === 'wfail' ? "The word maker couldn't start in this browser. Update the browser, or use Chrome, Edge or Safari. Your sound is safe." : m === 'nosound' ? "The sound isn't on this device any more." : m === 'gone' ? 'This lecture was deleted.'
+      : m === 'crash' || /memory|OOM|Aborted/i.test(m) ? "This device ran out of memory while making the words. Close other apps and try again; parts already done are kept. A computer is faster for long lectures."
+      : !navigator.onLine || /fetch|network|load|download|Failed/i.test(m) ? 'The word maker needs the internet once to download (about ' + model.mb + ' MB). Connect to Wi-Fi and tap again. Your sound is safe.'
+      : "Couldn't make the words (" + m.slice(0, 120) + '). Your sound is safe; try again.';
+    if (ASRW && (/stopped|crash/.test(m) || /memory/i.test(m))) ASRW.end();
+    if (ASR === J) ASR = null; const l2 = M.lectures.find(y => y.id === id); if (l2 && $('lecBody').dataset.lec === id) { await lecOpen(id); const mm = document.getElementById('asrMsg'); if (mm) { mm.textContent = say; mm.style.color = say ? 'var(--bad)' : ''; } }
+    else if (say) mToast(say, 9000); }
+  finally { if (ASR === J) ASR = null; try { J.wake && J.wake.release().catch(() => {}); } catch(e) {} } }
+document.addEventListener('visibilitychange', () => { if (ASR && !document.hidden && 'wakeLock' in navigator && !ASR.wake) { const J = ASR; navigator.wakeLock.request('screen').then(w => { if (ASR === J) J.wake = w; else w.release().catch(() => {}); }).catch(() => {}); } });
+
+
+// ===================== FLASHCARDS FOR A CLASS, FROM HER OWN AI =====================
+// No paid AI inside the app: the app writes the request, her own AI chatbot (Claude or another) writes the cards, and the
+// answer is pasted back. Starter cards from the class's name and description; then NEW cards from one lecture (its saved
+// words) or from notes, with the cards the class already has listed so the AI doesn't repeat them. Pasted cards that match
+// one already there are skipped. The AI's study notes are kept on the class.
+const fcKey = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+function fcOf(c){ return M.cards.filter(x => x.cls === c.id); }
+let FC = null;   // {cls, from: 'starter' | 'lecture:<id>' | 'notes', info, lecText}
+function fcCourse(){ return FC && M.classes.find(c => c.id === FC.cls); }
+function fcStep(n){ [1, 2, 3, 4, 5].forEach(i => $('fcStep' + i).classList.toggle('hidden', i !== n)); }
+function fcOpen(cls, pick){ const c = M.classes.find(x => x.id === cls); if (!c) return; semSayStop();
+  FC = {cls, from: pick || (fcOf(c).length ? '' : 'starter'), info: '', lecText: ''};
+  const lecs = lecOf(cls).filter(l => !l.live).slice(0, 8); if (pick && pick.startsWith('lecture:') && !lecs.some(l => 'lecture:' + l.id === pick)) { const l = M.lectures.find(x => 'lecture:' + x.id === pick); if (l) lecs.unshift(l); }
+  const opts = [['starter', fcOf(c).length ? '🌱 More starter cards for this class' : '🌱 Starter cards for this class']]
+    .concat(lecs.map(l => ['lecture:' + l.id, '🎙 ' + (l.title || 'Lecture') + (l.cards ? ' (cards made ✓)' : '')]), [['notes', '✍️ My own notes or outline (type or paste them)']]);
+  if (!FC.from) { const fresh = lecs.find(l => !l.cards); FC.from = fresh ? 'lecture:' + fresh.id : 'starter'; }
+  $('fcFrom').innerHTML = opts.map(([v, lbl]) => `<button type="button" class="sem-opt" role="radio" data-fc="${esc(v)}" aria-checked="${v === FC.from}">${esc(lbl)}</button>`).join('');
+  $('fcFrom').querySelectorAll('[data-fc]').forEach(b => b.onclick = () => { FC.from = b.dataset.fc; $('fcFrom').querySelectorAll('[data-fc]').forEach(x => x.setAttribute('aria-checked', String(x === b))); });
+  $('fcCls').textContent = mClsName(c); $('fcAnswer').value = ''; $('fcPrompt').value = ''; $('fcPreview').innerHTML = ''; $('fcMsg2').textContent = ''; $('fcCopyMsg').textContent = '';
+  fcStep(1); $('fcModal').classList.remove('hidden'); }
+async function fcNext1(){ const c = fcCourse(); if (!c) return;
+  if (FC.from === 'starter') { $('fcH2').textContent = 'What is this class or subject about?'; $('fcHelp2').textContent = 'A sentence or two, or paste the description from the syllabus or your bar course outline. It helps your AI make the right cards. You can leave it empty.';
+    $('fcInfo').value = c.about || ''; $('fcInfo').placeholder = 'For example: California community property: characterizing assets, quasi-community property, and division at divorce and death'; fcStep(2); return; }
+  if (FC.from === 'notes') { $('fcH2').textContent = 'Type or paste your notes'; $('fcHelp2').textContent = 'Notes from class, an outline, or a study guide. New cards are made from these only.'; $('fcInfo').value = ''; $('fcInfo').placeholder = 'Your notes'; fcStep(2); return; }
+  const id = FC.from.slice(8); let rec = null; try { rec = await lecGet(id); } catch(e) {}
+  if (!rec || !rec.text || rec.live) { mToast("This lecture's words aren't on this device yet. Try again after your devices sync.", 8000); if (syncCfg()) lecCloudSoon(200, true); return; }
+  FC.lecText = rec.text; fcMakePrompt(); fcStep(3); }
+function fcNext2(){ const v = $('fcInfo').value.trim(), c = fcCourse(); if (!c) return;
+  if (FC.from === 'notes' && !v) { mMsg('fcMsg2', 'Type or paste your notes first.', true); return; }
+  if (FC.from === 'starter' && v !== (c.about || '')) { c.about = v.slice(0, 4000); mTouch(c); mSave(); }
+  FC.info = v; fcMakePrompt(); fcStep(3); }
+function fcMakePrompt(){ const c = fcCourse(), have = fcOf(c).map(x => x.front).slice(-300), l = FC.from.startsWith('lecture:') && M.lectures.find(x => x.id === FC.from.slice(8));
+  $('fcMade').innerHTML = 'Made from: <b>' + esc(FC.from === 'starter' ? 'Starter cards' : FC.from === 'notes' ? 'My notes' : l ? (l.title || 'Lecture') + ' (' + new Date(l.start).toLocaleDateString([], {month: 'short', day: 'numeric'}) + ')' : 'A lecture') + '</b>';
+  $('fcCopyHelp').textContent = 'Paste it into Claude (or ChatGPT) and send.' + (have.length ? ' It already lists your ' + fcOf(c).length + ' ' + c.name + ' cards, so it only makes new ones.' : '');
+  let src = FC.from === 'starter' ? 'Make starter flashcards on the most important rules and ideas of this subject, the ones I need first.'
+    : FC.from === 'notes' ? 'Make flashcards only from these notes of mine:\n"""\n' + FC.info + '\n"""'
+    : 'Make flashcards only from what was taught in this lecture' + (l ? ' (' + (l.title || 'lecture') + ', ' + new Date(l.start).toLocaleDateString() + ')' : '') + '. The words were written down by speech-to-text, so some words may be wrong; use the meaning.\n"""\n' + FC.lecText + '\n"""';
+  $('fcPrompt').value = 'Please make flashcards for my law studies, for my Study Buddy app.\nClass or subject: ' + c.name + (c.term ? ' (' + c.term + ')' : '') + (c.about ? '\nAbout it: ' + c.about : '') + '\n\n' + src
+    + '\n\nFor rules of law, put the rule on the answer side in the words a bar grader expects, with its elements. Only use rules you are sure of; do not make up cases or citations.'
+    + '\n\nUse exactly this format and nothing else:\nCards:\nquestion | answer\n(one card per line, with | between the question and the answer, 15 to 40 cards)\nNotes:\n- (5 to 15 short study notes, one per line)'
+    + (have.length ? '\n\nI already have these cards. Do not repeat them or ask the same thing again:\n' + have.map(f => '- ' + f).join('\n') : ''); }
+// The AI's answer: lines with | are cards (a table works too), lines under "Notes:" are notes. Headings and table borders are skipped.
+function fcParse(text){ const cards = [], notes = []; let part = '';
+  for (let raw of String(text).replace(/\r/g, '').split('\n')) { let l = raw.trim().replace(/\*\*/g, ''); if (!l) continue;
+    const head = l.replace(/^#+\s*/, '').replace(/:$/, '').trim().toLowerCase(); if (/^(cards?|flash ?cards?)$/.test(head)) { part = 'cards'; continue; } if (/^(notes?|study notes?)$/.test(head)) { part = 'notes'; continue; }
+    if (/^\|?[\s:-]+\|[\s|:-]*$/.test(l)) continue;   // table border
+    if (l.includes('|')) { const cells = l.replace(/^\|/, '').replace(/\|$/, '').split('|').map(x => x.trim()); const front = cells[0].replace(/^(?:[-*•]\s*)?(?:\d+[.)]\s+)?/, '').replace(/^(q|question)\s*[:.]\s*/i, '').trim(), back = cells.slice(1).join(' | ').replace(/^(a|answer)\s*[:.]\s*/i, '').trim();
+      if (front && back && !(/^question$/i.test(front) && /^answer$/i.test(back))) cards.push({front: front.slice(0, 500), back: back.slice(0, 2000)}); continue; }
+    if (part === 'notes') notes.push(l.replace(/^(?:[-*•]\s*)?(?:\d+[.)]\s+)?/, '').slice(0, 1000)); }
+  return {cards, notes}; }
+function fcReview(){ const c = fcCourse(); if (!c) return null; const r = fcParse($('fcAnswer').value), have = new Set(fcOf(c).map(x => fcKey(x.front))), seen = new Set();
+  const fresh = r.cards.filter(x => { const k = fcKey(x.front); if (!k || have.has(k) || seen.has(k)) return false; seen.add(k); return true; }), old = r.cards.filter(x => have.has(fcKey(x.front))).length;
+  $('fcPreview').innerHTML = !$('fcAnswer').value.trim() ? '' : !r.cards.length ? '<span style="color:var(--bad)">No cards found. Each card needs a | between the question and the answer. Paste the whole answer.</span>'
+    : `<b>${fresh.length} new card${fresh.length === 1 ? '' : 's'}</b>${old ? ` · ${old} you already had ${old === 1 ? 'was' : 'were'} skipped` : ''}${r.notes.length ? ` · ${r.notes.length} note${r.notes.length === 1 ? '' : 's'}` : ''}` + (fresh[0] ? `<br><span class="muted">First: ${esc(fresh[0].front)}</span>` : '');
+  $('fcSave').textContent = fresh.length ? '✔ Add ' + fresh.length + ' card' + (fresh.length === 1 ? '' : 's') : r.notes.length ? '✔ Add the notes' : '✔ Add these cards';
+  return {fresh, notes: r.notes}; }
+function fcSave(){ const c = fcCourse(), r = fcReview(); if (!c || !r) return; if (!r.fresh.length && !r.notes.length) { if (!$('fcAnswer').value.trim()) $('fcPreview').innerHTML = '<span style="color:var(--bad)">Paste your AI\'s answer first.</span>'; return; }
+  const from = FC.from; r.fresh.forEach(x => M.cards.push(mTouch({id: mUid(), deck: c.name, cls: c.id, front: x.front, back: x.back, box: 1, next: null, from})));
+  const l = from.startsWith('lecture:') && M.lectures.find(x => x.id === from.slice(8)); if (l) { l.cards = true; mTouch(l); }
+  if (r.notes.length) { const label = from === 'starter' ? 'Starter notes' : l ? (l.title || 'Lecture') : 'From my notes'; c.notes = ((c.notes || '') + (c.notes ? '\n\n' : '') + label + ' (' + new Date().toLocaleDateString() + ')\n' + r.notes.map(n => '• ' + n).join('\n')).slice(-200000); }
+  mTouch(c); mSave(); $('fcModal').classList.add('hidden'); FC = null; mineRender(); folderSoon();
+  mToast('✔ Added ' + r.fresh.length + ' flashcard' + (r.fresh.length === 1 ? '' : 's') + ' to ' + esc(c.name) + (r.notes.length ? ', and the notes' : '') + '. Tap ▶ Practice on the class.', 8000); }
+// Practice: first tick which parts to cover (starter cards, each lecture, notes, other cards). Remembered per class on this device.
+function fcParts(c){ const groups = new Map(); fcOf(c).forEach(x => { const f = x.from || 'other'; if (!groups.has(f)) groups.set(f, []); groups.get(f).push(x.id); });
+  const name = f => { if (f === 'starter') return '🌱 Starter cards'; if (f === 'notes') return '✍️ From my notes'; if (f.startsWith('lecture:')) { const l = M.lectures.find(x => x.id === f.slice(8)); return '🎙 ' + (l ? (l.title || 'Lecture') : 'A deleted lecture'); } return '🗂️ Other cards'; };
+  const order = f => f === 'starter' ? '0' : f.startsWith('lecture:') ? '1' + ((M.lectures.find(x => x.id === f.slice(8)) || {}).start || '') : f === 'notes' ? '2' : '3';
+  return [...groups.entries()].sort((a, b) => order(a[0]) < order(b[0]) ? -1 : 1).map(([f, ids]) => ({f, ids, name: name(f)})); }
+function fcPractice(cls){ const c = M.classes.find(x => x.id === cls); if (!c || !fcOf(c).length) return; FC = {cls, from: ''};
+  const parts = fcParts(c), off = (() => { try { return JSON.parse(ls.get('sb_fcoff_' + c.id) || '[]'); } catch(e) { return []; } })();
+  $('fcCls').textContent = mClsName(c); $('fcH5').textContent = '▶ Practice ' + c.name + ': which parts?';
+  $('fcParts').innerHTML = parts.map(p => `<label class="chk"><input type="checkbox" data-fcpart="${esc(p.f)}" ${off.includes(p.f) ? '' : 'checked'}><span>${esc(p.name)} <span class="small muted">(${p.ids.length} card${p.ids.length === 1 ? '' : 's'})</span></span></label>`).join('')
+    + (parts.length > 1 ? '<div class="row"><button type="button" data-fcall="1">Tick all</button><button type="button" data-fcall="0">Untick all</button></div>' : '');
+  $('fcParts').querySelectorAll('[data-fcall]').forEach(b => b.onclick = () => $('fcParts').querySelectorAll('[data-fcpart]').forEach(x => { x.checked = b.dataset.fcall === '1'; }));
+  $('fcMsg5').textContent = ''; $('fcGo')._parts = parts; fcStep(5); $('fcModal').classList.remove('hidden'); }
+function fcGo(){ const c = fcCourse(); if (!c) return; const parts = $('fcGo')._parts || [], on = new Set([...$('fcParts').querySelectorAll('[data-fcpart]:checked')].map(x => x.dataset.fcpart));
+  const ids = new Set(parts.filter(p => on.has(p.f)).flatMap(p => p.ids)); if (!ids.size) { mMsg('fcMsg5', 'Tick at least one part.', true); return; }
+  ls.set('sb_fcoff_' + c.id, JSON.stringify(parts.filter(p => !on.has(p.f)).map(p => p.f)));
+  $('fcModal').classList.add('hidden'); FC = null; mcStart(c, ids); }
+$('fcNext1').onclick = fcNext1; $('fcNext2').onclick = fcNext2; $('fcNext3').onclick = () => { fcStep(4); fcReview(); setTimeout(() => $('fcAnswer').focus(), 30); };
+$('fcBack2').onclick = () => fcStep(1); $('fcBack3').onclick = () => fcStep(FC && (FC.from === 'starter' || FC.from === 'notes') ? 2 : 1); $('fcBack4').onclick = () => fcStep(3);
+$('fcCancel').onclick = () => { $('fcModal').classList.add('hidden'); FC = null; };
+$('fcCopy').onclick = () => copyText($('fcPrompt').value).then(ok => mMsg('fcCopyMsg', ok === false ? 'Could not copy. Open "See the words", select all and copy.' : '✔ Copied. Now paste it in your AI app and send.', ok === false));
+$('fcAnswer').addEventListener('input', fcReview); $('fcSave').onclick = fcSave; $('fcGo').onclick = fcGo; $('fcCancel5').onclick = () => { $('fcModal').classList.add('hidden'); FC = null; };
+// The practice box (Leitner boxes: 1 = every day ... 5 = every 2 weeks). Cards due first, then the rest.
+const MC_BOX_DAYS = [0, 1, 2, 4, 7, 14];
+let mcDeck = [], mcI = 0, mcFlipped = false, mcCls = null;
+function mcStart(c, ids){ mcCls = c.id; const pool = M.cards.filter(x => ids.has(x.id)), due = pool.filter(x => !x.next || x.next <= today());
+  mcDeck = (due.length ? due : pool).sort(() => Math.random() - .5); mcI = 0; showTab('classes'); $('mcPracticeH').textContent = '▶ ' + c.name; $('mcPractice').classList.remove('hidden'); mcShow(); $('mcPractice').scrollIntoView({behavior: 'smooth', block: 'start'}); }
+function mcShow(){ mcFlipped = false; if (mcI >= mcDeck.length) { $('mcFace').textContent = '🎉 All done for now!'; $('mcBtns').innerHTML = '<button class="primary" id="mcAgain">Practice again</button>'; $('mcAgain').onclick = () => { const c = M.classes.find(x => x.id === mcCls); if (c) fcPractice(c.id); }; $('mcLeft').textContent = ''; return; }
+  const c = mcDeck[mcI]; $('mcFace').textContent = c.front; $('mcBtns').innerHTML = '<button id="mcFlip" class="primary big">Show answer</button>'; $('mcFlip').onclick = mcFlip; $('mcLeft').textContent = (mcDeck.length - mcI) + ' left'; }
+function mcFlip(){ if (mcI >= mcDeck.length) return; mcFlipped = true; const c = mcDeck[mcI]; $('mcFace').textContent = c.back;
+  $('mcBtns').innerHTML = '<button class="danger big" id="mcMiss">✗ Missed it</button><button class="primary big" id="mcGot">✓ Got it</button>'; $('mcMiss').onclick = () => mcGrade(false); $('mcGot').onclick = () => mcGrade(true); }
+function mcGrade(ok){ const c = M.cards.find(x => x.id === mcDeck[mcI].id); if (c) { c.box = ok ? Math.min(5, (c.box || 1) + 1) : 1; c.next = dstr(new Date(Date.now() + MC_BOX_DAYS[c.box] * 864e5)); mTouch(c); mSave(); }
+  if (!ok) mcDeck.push(mcDeck[mcI]); mcI++; mcShow(); }
+$('mcFace').onclick = () => { if (!mcFlipped) mcFlip(); };
+$('mcFace').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !mcFlipped) { e.preventDefault(); mcFlip(); } });
+$('mcPracticeX').onclick = () => { $('mcPractice').classList.add('hidden'); mineRender(); };
+
+// ===================== WRITING HELPER (Essays tab, and each class) =====================
+// Eric 2026-12-17 (Study Buddy core rule): a helper, never a way to cheat. It asks School or Work first.
+// School or bar study: her AI is a TUTOR. It explains what the question asks, helps her outline (IRAC for law), gives
+// feedback without rewriting, and may show a worked example on a DIFFERENT made-up topic so she sees how it is done well.
+// It never writes her essay. Work: her AI is her ASSISTANT and may draft the document (for example a memo on a client's
+// legal issue) for her to review; it marks [CHECK] on anything to confirm and must not invent cases or citations, and the
+// app reminds her to leave out names and private details. She writes in her own word editor (Word or Pages): "Open in my
+// editor" makes a real .docx. Kept (synced): the assignment, the plan and the last 10 feedback. The draft itself is not kept.
+const ES_MAX = 20000;
+let ES = null;   // {id, cls}
+function esOf(cls){ return M.essays.filter(e => cls == null || e.cls === cls).sort((a, b) => (a.made || '') < (b.made || '') ? 1 : -1); }
+const esWork = e => e.kind === 'work';
+function esWhat(e){ const c = M.classes.find(x => x.id === e.cls); return esWork(e) ? '💼 Work' : '🎓 ' + (c ? c.name : 'School or bar study'); }
+function renderWriting(){ const box = $('wrList'); if (!box) return; const list = esOf(null);
+  box.innerHTML = list.length ? list.map(e => `<button style="text-align:left" data-wrone="${esc(e.id)}"><b>${esc(e.title || 'Writing')}</b><br><span class="small muted">${esc(esWhat(e))} · ${e.outline ? 'plan saved' : 'no plan yet'} · ${(e.feedback || []).length} feedback</span></button>`).join('') : '';
+  box.querySelectorAll('[data-wrone]').forEach(b => b.onclick = () => esOpen(b.dataset.wrone)); }
+$('wrNew').onclick = () => esKind();
+function esKind(){ ES = {cls: null};
+  esShow('What is this for?', `<button class="sem-opt" data-eskind="essay"><span class="ct">🎓 School or bar study</span>Your AI is your <b>tutor</b>. It helps you plan, asks questions, and gives feedback. It can show a model answer on a <i>different</i> topic so you can see how it is done. It never writes your essay.</button>
+    <button class="sem-opt" data-eskind="work"><span class="ct">💼 Work</span>Your AI is your <b>assistant</b>. It can write a first draft for you, for example a memo on a client's legal issue. You check every line before you use it.</button>
+    <div class="row"><button data-esback>Cancel</button></div>`, null);
+  $('esBody').querySelector('[data-esback]').onclick = () => $('esModal').classList.add('hidden');
+  $('esBody').querySelector('[data-eskind="work"]').onclick = () => esNew('', 'work');
+  $('esBody').querySelector('[data-eskind="essay"]').onclick = () => { if (!M.classes.length) { esNew('', 'essay'); return; }
+    esShow('Which class or subject is it for?', M.classes.map(c => `<button class="sem-opt" data-escls="${esc(c.id)}">${esc(c.name)}${c.term ? ` <span class="small muted">· ${esc(c.term)}</span>` : ''}</button>`).join('') + '<button class="sem-opt" data-escls="">Not for one of these</button><div class="row"><button data-esback>‹ Back</button></div>', null);
+    $('esBody').querySelectorAll('[data-escls]').forEach(b => b.onclick = () => esNew(b.dataset.escls, 'essay')); $('esBody').querySelector('[data-esback]').onclick = esKind; }; }
+function esShow(h, html, cls){ const c = M.classes.find(x => x.id === cls); $('esCls').textContent = c ? mClsName(c) : ''; $('esH').textContent = h; $('esBody').innerHTML = html; $('esModal').classList.remove('hidden'); }
+function esList(cls){ ES = {cls}; const list = esOf(cls);
+  esShow('Writing for this class', '<button class="primary big" data-esnew>+ Start writing</button>' + (list.length ? list.map(e => `<button style="text-align:left" data-esone="${esc(e.id)}"><b>${esc(e.title || 'Essay')}</b><br><span class="small muted">${e.outline ? 'Plan saved' : 'No plan yet'} · ${(e.feedback || []).length} feedback</span></button>`).join('') : '<p class="empty">Nothing yet.</p>'), cls);
+  $('esBody').querySelector('[data-esnew]').onclick = () => esNew(cls, 'essay');
+  $('esBody').querySelectorAll('[data-esone]').forEach(b => b.onclick = () => esOpen(b.dataset.esone)); }
+function esNew(cls, kind){ const work = kind === 'work';
+  esShow(work ? 'What are you writing?' : 'What is the essay?', `<label>${work ? 'Title (for example: Memo: landlord kept the security deposit)' : 'Title (you can change it later)'}<br><input type="text" id="esTitle" maxlength="120" style="width:100%"></label>
+  <label>${work ? 'What it is for: who will read it, the issue, and what it needs to cover' : 'The question or assignment: paste or type it'}<br><textarea id="esAsk" rows="7" maxlength="${ES_MAX}" style="width:100%"></textarea></label>
+  ${work ? '<p class="small notice">🔒 For work: leave out real names, case numbers and private details when you paste into your AI. Use "Client A" instead.</p>' : ''}<div class="msg small" id="esMsg"></div>
+  <div class="row"><button data-esback>‹ Back</button><button class="primary big" data-essave style="flex:1">Next ›</button></div>`, cls);
+  $('esBody').querySelector('[data-esback]').onclick = () => cls ? esList(cls) : esKind();
+  $('esBody').querySelector('[data-essave]').onclick = () => { const title = $('esTitle').value.trim(), ask = $('esAsk').value.trim(); if (!title && !ask) { mMsg('esMsg', work ? 'Type a title or what it is for first.' : 'Type a title or paste the question first.', true); return; }
+    const e = mTouch({id: mUid(), cls: cls || '', kind: work ? 'work' : 'essay', title: (title || ask.split('\n')[0]).slice(0, 120), ask: ask.slice(0, ES_MAX), outline: '', feedback: [], made: now()}); M.essays.push(e); mSave(); renderWriting(); folderSoon(); esOpen(e.id); }; }
+function esOpen(id){ const e = M.essays.find(x => x.id === id); if (!e) return; ES = {id, cls: e.cls}; const fb = e.feedback || [];
+  esShow(e.title || 'Writing', `<p class="small muted" style="margin:0">${esc(esWhat(e))}</p><button class="primary big" data-esplan>1 · ${esWork(e) ? 'Plan and first draft with my AI' : 'Plan it with my AI'}</button><button class="primary big" data-esedit>2 · 📄 Open in my editor (Word)</button><button class="primary big" data-esfb>3 · 📋 Get feedback on my draft</button>
+    <p class="small muted">${esWork(e) ? 'Your AI drafts and reviews as your assistant. You check every line and finish it in your own word editor.' : 'The essay is yours: you write it in your own word editor. Your AI tutors you: it helps you plan, can show a model on a different topic, and gives feedback.'}</p>
+    ${esWork(e) ? '<p class="small notice">🔒 Leave out real names, case numbers and private details when you paste into your AI. Check every rule and citation yourself.</p>' : ''}
+    ${e.ask ? `<details><summary class="small"><b>${esWork(e) ? 'What it is for' : 'The question'}</b></summary><div class="lec-text"></div></details>` : ''}
+    ${e.outline ? `<details open><summary class="small"><b>${esWork(e) ? 'Plan and draft from my AI' : 'My plan'}</b></summary><div class="lec-text"></div></details>` : ''}
+    ${fb.length ? `<details><summary class="small"><b>Feedback (${fb.length})</b></summary>${fb.map(() => '<div class="lec-text" style="margin:.3rem 0"></div>').join('')}</details>` : ''}
+    <div class="row"><button data-esren>✏️ Rename</button><button class="danger" data-esdel>🗑 Delete</button><button data-esback>← ${e.cls && M.classes.some(c => c.id === e.cls) ? 'This class' : 'Close'}</button></div>`, e.cls);
+  const boxes = [...$('esBody').querySelectorAll('.lec-text')]; let i = 0;   // text goes in as text, never as page code
+  if (e.ask) boxes[i++].textContent = e.ask; if (e.outline) boxes[i++].textContent = e.outline; fb.forEach(f => { boxes[i++].textContent = new Date(f.at).toLocaleDateString() + '\n' + f.text; });
+  const B = s => $('esBody').querySelector(s);
+  B('[data-esplan]').onclick = () => esPlan(e.id); B('[data-esedit]').onclick = () => esEditor(e.id); B('[data-esfb]').onclick = () => esFeedback(e.id);
+  B('[data-esback]').onclick = () => e.cls && M.classes.some(c => c.id === e.cls) ? esList(e.cls) : $('esModal').classList.add('hidden');
+  B('[data-esren]').onclick = () => { const h = $('esH'), inp = document.createElement('input'); inp.type = 'text'; inp.value = e.title || ''; inp.maxLength = 120; inp.style.width = '100%'; inp.setAttribute('aria-label', 'Title');
+    const ok = document.createElement('button'); ok.className = 'primary'; ok.textContent = 'Save name'; h.textContent = ''; h.append(inp, ok); inp.focus();
+    const done = () => { const v = inp.value.trim(); const x = M.essays.find(y => y.id === e.id); if (v && x) { x.title = v; mTouch(x); mSave(); renderWriting(); folderSoon(); } esOpen(e.id); }; ok.onclick = done; inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') done(); }); };
+  const del = B('[data-esdel]'); del.onclick = () => { if (!del.dataset.arm) { del.dataset.arm = 1; del.textContent = 'Tap again to delete for good'; setTimeout(() => { if (del.isConnected) { delete del.dataset.arm; del.textContent = '🗑 Delete'; } }, 4000); return; }
+    mRemove('essays', e.id); renderWriting(); if (current === 'classes') mineRender(); if (e.cls && M.classes.some(c => c.id === e.cls)) esList(e.cls); else $('esModal').classList.add('hidden'); }; }
+function esNotes(c){ const n = (c && c.notes || '').trim(); return n ? '\n\nMy class notes:\n"""\n' + n.slice(-8000) + '\n"""' : ''; }
+// One step: copy the request, ask the AI, paste its answer back. Used for the plan and for feedback.
+function esAskAi(title, help, prompt, label, onSave, back){ const e = M.essays.find(x => x.id === ES.id); if (!e) return;
+  esShow(title, `<p class="small">${help}</p><ol class="small" style="margin:0;padding-left:1.2rem"><li>Tap <b>Copy the request</b>.</li><li>Open your AI app (Claude or another), paste, and send.</li><li>Copy its answer, come back, and paste it below.</li></ol>
+    <button class="primary big" data-escopy>📋 Copy the request</button><div class="msg small" id="esCopyMsg"></div>
+    <details><summary class="small">See the words</summary><textarea class="prompt" readonly rows="8" id="esPrompt" aria-label="The request for your AI"></textarea></details>
+    <label><b>${label}</b><br><textarea id="esAnswer" rows="8" maxlength="${ES_MAX}" style="width:100%" placeholder="Paste here"></textarea></label><div class="msg small" id="esMsg"></div>
+    <div class="row"><button data-esback>‹ Back</button><button class="primary big" data-essave style="flex:1">✔ Save it</button></div>`, e.cls);
+  $('esPrompt').value = prompt; const B = s => $('esBody').querySelector(s);
+  B('[data-escopy]').onclick = () => copyText(prompt).then(ok => mMsg('esCopyMsg', ok === false ? 'Could not copy. Open "See the words", select all and copy.' : '✔ Copied. Now paste it in your AI app and send.', ok === false));
+  B('[data-esback]').onclick = back; B('[data-essave]').onclick = () => { const v = $('esAnswer').value.trim(); if (!v) { mMsg('esMsg', "Paste your AI's answer first.", true); return; } const x = M.essays.find(y => y.id === e.id); if (!x) return; onSave(x, v.slice(0, ES_MAX)); mTouch(x); mSave(); renderWriting(); folderSoon(); esOpen(x.id); }; }
+function esFor(e){ const c = M.classes.find(x => x.id === e.cls); return esWork(e) ? {c: null, what: 'a document for my work', task: 'What it is for'} : {c, what: 'an essay' + (c ? ' for ' + c.name : ''), task: 'The question or assignment'}; }
+function esPlan(id){ const e = M.essays.find(x => x.id === id); if (!e) return; const F = esFor(e);
+  esAskAi(esWork(e) ? 'Plan and first draft with my AI' : 'Plan it with my AI', esWork(e) ? 'Your AI drafts it as your assistant. You check it, fix it and finish it in your editor.' : 'Your AI explains what is asked, helps you outline, and shows a model on a different topic. You write your essay yourself.',
+    esWork(e)   // work: the AI is a real assistant and may draft it, for her to review and edit
+    ? 'I am writing ' + F.what + (e.title ? ' titled "' + e.title + '"' : '') + '. Please be my writing assistant. (Names and private details have been left out on purpose.)\n\n' + F.task + ':\n"""\n' + (e.ask || e.title) + '\n"""\n\nPlease give me:\n1. What this document needs to do, in one or two sentences.\n2. A short outline.\n3. A first draft I can review and edit. Mark with [CHECK] anything I need to confirm or fill in (facts, dates, names, figures, and every legal rule, statute, case or citation). Do not make up facts, cases or citations; if you are not sure a rule applies in my state, say so.'
+    : 'I am writing ' + F.what + (e.title ? ' titled "' + e.title + '"' : '') + '. Please help me plan it, as a tutor. Do NOT write my essay or any paragraph of it for me: I write it myself.\n\n' + F.task + ':\n"""\n' + (e.ask || e.title) + '\n"""' + esNotes(F.c)
+      + '\n\nPlease give me:\n1. What the question is really asking, in one or two sentences.\n2. The issues I should spot (just name them, with the rule each one needs, in a few words).\n3. A simple outline in IRAC order (Issue, Rule, Analysis, Conclusion) for each issue: short bullet points only, no finished sentences.\n4. A short worked example so I can see how it is done well: one model IRAC paragraph on a DIFFERENT, made-up fact pattern (not my question), with a note on what makes it good.\n5. Two questions I should think about before I start writing.',
+    "Paste your AI's answer here", (x, v) => { x.outline = v; }, () => esOpen(id)); }
+function esFeedback(id){ const e = M.essays.find(x => x.id === id); if (!e) return;
+  esShow('Get feedback on my draft', `<p class="small">Paste your draft from your editor (select all, copy, paste), or pick the file.</p>
+    <textarea id="esDraft" rows="9" style="width:100%" placeholder="Paste your draft here" aria-label="Your draft"></textarea>
+    <div class="row"><button data-espick>📎 Pick my draft file (.docx or .txt)</button><input type="file" id="esFile" accept=".docx,.txt,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden"></div><div class="msg small" id="esMsg"></div>
+    <div class="row"><button data-esback>‹ Back</button><button class="primary big" data-esnext style="flex:1">Next ›</button></div>`, e.cls);
+  const B = s => $('esBody').querySelector(s); B('[data-esback]').onclick = () => esOpen(id); B('[data-espick]').onclick = () => $('esFile').click();
+  $('esFile').onchange = async ev => { const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+    try { if (f.size > 20e6) throw new Error('too big'); const txt = /\.docx$/i.test(f.name) ? await docxText(await f.arrayBuffer()) : await f.text(); if (!txt.trim()) throw new Error('empty'); $('esDraft').value = txt.trim(); mMsg('esMsg', '✔ Read ' + f.name + '.'); }
+    catch(x) { mMsg('esMsg', "Couldn't read that file. Open it in your editor, select all, copy, and paste it here instead.", true); } };
+  B('[data-esnext]').onclick = () => { const d = $('esDraft').value.trim(); if (!d) { mMsg('esMsg', 'Paste your draft or pick the file first.', true); return; }
+    const F = esFor(e);
+    esAskAi('Get feedback on my draft', esWork(e) ? 'Your AI reviews it as your assistant and can suggest better wording. You decide what to change.' : 'Your AI gives feedback as a tutor. You make the changes yourself in your editor.',
+      (esWork(e) ? 'Please review my draft of ' + F.what + ', as an experienced colleague and assistant would. Point out problems and suggest better wording where it helps (show the sentence and your version). Mark with [CHECK] anything I should confirm, especially legal rules and citations. Do not make up cases or citations.\n\n'
+        : 'Please give me feedback on my draft of ' + F.what + ', as a tutor or bar grader would. Do NOT rewrite my essay or write new paragraphs for me; tell me what to fix and why, and I will make the changes myself.\n\n') + F.task + ':\n"""\n' + (e.ask || e.title) + '\n"""' + (e.outline ? '\n\nMy plan:\n"""\n' + e.outline + '\n"""' : '')
+      + '\n\nMy draft:\n"""\n' + d.slice(0, 60000) + '\n"""\n\nPlease tell me:\n1. What works well (2 or 3 points).\n2. The 3 to 5 most important things to improve (' + (esWork(e) ? 'accuracy, structure, clarity, tone' : 'issues missed, rule statements, analysis, organization') + '), each with where in the draft and why.\n3. Any spelling or grammar patterns to watch.\n4. Whether it ' + (esWork(e) ? 'does what it is for and is clear to its reader' : 'answers the question, and roughly what score a bar grader might give it out of 100') + '.',
+      "Paste your AI's feedback here", (x, v) => { x.feedback = [...(x.feedback || []), {at: now(), text: v.slice(0, 12000)}].slice(-10); }, () => esFeedback(id)); }; }
+function mWhere(){ const u = navigator.userAgent; if (/iPhone|iPad|iPod/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios'; if (/Android/.test(u)) return 'android'; return 'computer'; }
+function esDocParas(e, when){ const c = M.classes.find(x => x.id === e.cls);
+  const paras = [['title', e.title || 'Essay'], ['', c ? mClsName(c) : esWork(e) ? 'Work document' : ''], ['', (when || new Date()).toLocaleDateString([], {year: 'numeric', month: 'long', day: 'numeric'})]];
+  if (e.ask) { paras.push(['h', esWork(e) ? 'What it is for' : 'The question']); e.ask.split('\n').forEach(l => paras.push(['', l])); }
+  if (e.outline) { paras.push(['h', esWork(e) ? 'Plan and draft from my AI (check and edit)' : 'My plan']); e.outline.split('\n').forEach(l => paras.push(['', l])); }
+  paras.push(['h', esWork(e) ? 'My document' : 'My essay'], ['', '']); return paras; }
+const esFileName = e => ((e.title || 'Essay').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim().slice(0, 60) || 'Essay') + '.docx';
+// "Open in my editor": a real Word file. On iPhone, iPad and Android it goes to the Share sheet (pick Pages or Word); elsewhere it downloads.
+async function esEditor(id){ const e = M.essays.find(x => x.id === id); if (!e) return;
+  const name = esFileName(e), blob = docxMake(esDocParas(e)), file = typeof File === 'function' ? new File([blob], name, {type: blob.type}) : null, w = mWhere();
+  if (file && w !== 'computer' && navigator.canShare && navigator.canShare({files: [file]})) {
+    try { await navigator.share({files: [file], title: e.title || 'Essay'}); mToast('✔ Pick Pages or Word to open it. Save your work there.', 8000); return; } catch(x) { if (x && x.name === 'AbortError') return; } }
+  download(blob, name); mToast('✔ ' + esc(name) + ' is in your Downloads. Open it to write in your editor.', 8000); }
+$('esClose').onclick = () => { $('esModal').classList.add('hidden'); ES = null; };
+// ----- tiny Word (.docx) writer and reader: a zip holding three small XML files, no outside code -----
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u){ let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC_T[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files){ const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  for (const f of files) { const name = enc.encode(f.name), data = typeof f.data === 'string' ? enc.encode(f.data) : f.data, crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, 0, true); h.setUint16(12, 0x21, true);
+    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true); c.setUint16(12, 0, true); c.setUint16(14, 0x21, true);
+    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    parts.push(h.buffer, name, data); cen.push(c.buffer, name); off += 30 + name.length + data.length; }
+  const size = cen.reduce((a, b) => a + (b.byteLength || b.length), 0), end = new DataView(new ArrayBuffer(22)); end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, size, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, end.buffer], {type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}); }
+function docxMake(paras){ const x = s => String(s).replace(/[^\u0009\u000a\u000d\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const p = ([k, s]) => `<w:p>${k === 'title' ? '<w:pPr><w:spacing w:after="120"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="36"/></w:rPr>' : k === 'h' ? '<w:pPr><w:spacing w:before="240"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="28"/></w:rPr>' : '<w:r>'}<w:t xml:space="preserve">${x(s)}</w:t></w:r></w:p>`;
+  return zipStore([
+    {name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'},
+    {name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+    {name: 'word/document.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + paras.map(p).join('') + '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>'}]); }
+async function docxText(buf){ const u = new Uint8Array(buf), dv = new DataView(buf); let eocd = -1;
+  for (let i = u.length - 22; i >= Math.max(0, u.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('not a docx'); let p = dv.getUint32(eocd + 16, true); const n = dv.getUint16(eocd + 10, true), dec = new TextDecoder();
+  for (let k = 0; k < n; k++) { if (p + 46 > u.length || dv.getUint32(p, true) !== 0x02014b50) break; const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true), name = dec.decode(u.subarray(p + 46, p + 46 + nl));
+    if (name === 'word/document.xml') { const start = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), raw = u.subarray(start, start + csize); let xml;
+      if (method === 0) xml = dec.decode(raw); else if (method === 8 && typeof DecompressionStream === 'function') xml = await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(); else throw new Error('cannot unpack');
+      const un = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+      return xml.replace(/<w:tab\/>/g, '\t').replace(/<w:br[^>]*\/>/g, '\n').replace(/<\/w:p>/g, '\n').replace(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g, (m, s) => '\u0001' + s + '\u0002').replace(/<[^>]+>/g, '').replace(/[^\u0001\u0002\n\t]*?\u0001([^\u0002]*)\u0002/g, '$1').split('\n').map(un).join('\n').replace(/\n{3,}/g, '\n\n'); }
+    p += 46 + nl + xl + cl; }
+  throw new Error('no text'); }
+// ===================== SAVE MY CLASSES AS FOLDERS ON THIS COMPUTER (Eric 2026-12-17: for anyone on a desktop or laptop) =====================
+// Same layout as Greg's/Jacen's copy. On a computer with Chrome or Edge she picks a folder once; each class then has its
+// own folder there: <class (term)>/Lectures/<date> <title>.txt, Flashcards.txt ("front | back" per line), Notes.txt and
+// Writing/<title>.docx. It is a one-way copy of what the app holds (never read back), rewritten about 3 seconds after a
+// change, and only files whose words changed are written again. A file for a deleted item is removed only if the app
+// wrote it and nobody changed it since. A renamed class gets a new folder; the old one stays. Problems show a quiet
+// note and never stop the app from saving. Browsers without folder access (phones, Safari, Firefox) don't show the button.
+const FOLDER_OK = typeof window.showDirectoryPicker === 'function' && mWhere() === 'computer';
+let folderT = 0, folderBusy = false, folderAgain = false, folderState = 'off';   // off | on | ask | err
+const folderMisc = id => lecIdb('misc', 'readonly', s => s.get(id)).catch(() => null);
+const folderMiscPut = rec => lecIdb('misc', 'readwrite', s => s.put(rec));
+const fName = s => String(s || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').replace(/[. ]+$/, '').trim().slice(0, 80) || 'Untitled';
+function folderSoon(){ if (!FOLDER_OK || folderState !== 'on') return; clearTimeout(folderT); folderT = setTimeout(folderRun, 3000); }
+async function folderHandle(){ const r = await folderMisc('folder'); return r && r.h || null; }
+async function folderCheck(){ if (!FOLDER_OK) return; let h; try { h = await folderHandle(); } catch(e) { h = null; }
+  if (!h) { folderState = 'off'; folderDraw(); return; }
+  try { const p = await h.queryPermission({mode: 'readwrite'}); folderState = p === 'granted' ? 'on' : 'ask'; } catch(e) { folderState = 'ask'; }
+  folderDraw(); if (folderState === 'on') folderSoon(); }
+function folderDraw(){ const box = $('mcFolder'); if (!box) return; if (!FOLDER_OK) { box.classList.add('hidden'); return; } box.classList.remove('hidden');
+  folderHandle().then(h => { const nm = h ? esc(h.name) : '';
+    box.innerHTML = folderState === 'on' ? `<p class="small mc-ok" style="margin:0">📁 Each class is also saved as a folder on this computer, in <b>${nm}</b>. <button class="link" data-fstop style="min-height:0;padding:0 .3rem">Stop</button></p><span class="msg small" id="folderMsg"></span>`
+      : folderState === 'ask' ? `<button class="primary" data-fask>📁 Reconnect my Study Buddy folder (${nm})</button><span class="msg small" id="folderMsg"></span>`
+      : folderState === 'err' ? `<p class="small notice" style="margin:0">📁 Couldn't save to the folder ${nm} last time. Your work is safe in the app. <button data-fask>Try again</button> <button data-fpick>Pick another folder</button></p>`
+      : `<button data-fpick>📁 Also save my classes as folders on this computer</button><p class="small muted" style="margin:.3rem 0 0">Pick a folder once. Each class gets its own folder with its lectures, flashcards, notes and writing, kept up to date by itself. It's a copy: everything stays in Study Buddy and keeps syncing.</p>`;
+    const B = s => box.querySelector(s);
+    if (B('[data-fpick]')) B('[data-fpick]').onclick = folderPick;
+    if (B('[data-fask]')) B('[data-fask]').onclick = async () => { try { const h2 = await folderHandle(); if (h2 && await h2.requestPermission({mode: 'readwrite'}) === 'granted') { folderState = 'on'; folderDraw(); folderRun(); } else folderPick(); } catch(e) { folderPick(); } };
+    if (B('[data-fstop]')) B('[data-fstop]').onclick = async () => { await lecIdb('misc', 'readwrite', s => s.delete('folder')).catch(() => {}); folderState = 'off'; folderDraw(); mToast('Stopped. The folders already saved stay on this computer.'); }; }); }
+async function folderPick(){ let h; try { h = await window.showDirectoryPicker({id: 'studybuddy', mode: 'readwrite', startIn: 'documents'}); } catch(e) { return; }   // cancelled
+  try { await folderMiscPut({id: 'folder', h}); await folderMiscPut({id: 'fidx', files: {}}); } catch(e) { mToast("Couldn't remember that folder in this browser. Try again.", 8000); return; }
+  folderState = 'on'; folderDraw(); await folderRun(); if (folderState === 'on') mToast('✔ Your classes are saved in the folder ' + esc(h.name) + '. It stays up to date by itself while the app is open.', 8000); }
+async function folderDir(root, parts){ let d = root; for (const p of parts) d = await d.getDirectoryHandle(p, {create: true}); return d; }
+// is the file still exactly what the app wrote there? (sound files by size, others by their check number)
+async function folderSame(fh, sig){ const f = await fh.getFile(); if (/^snd:/.test(sig)) return 'snd:' + f.size === sig;
+  const cur = new Uint8Array(await f.arrayBuffer()); return crc32(cur) + ':' + cur.length === sig; }
+async function folderRun(){ if (!FOLDER_OK || folderState !== 'on') return; if (folderBusy) { folderAgain = true; return; } folderBusy = true;
+  try { const root = await folderHandle(); if (!root) { folderState = 'off'; return; }
+    if (await root.queryPermission({mode: 'readwrite'}) !== 'granted') { folderState = 'ask'; return; }
+    const idx = (await folderMisc('fidx')) || {id: 'fidx', files: {}}, old = idx.files || {}, want = [], W = (k, v) => want.push([k, v]);   // path -> crc of what the app wrote there
+    const dirName = c => fName(c.name + (c.term ? ' (' + c.term + ')' : ''));
+    for (const c of M.classes) { const d = dirName(c);
+      for (const l of lecOf(c.id).filter(x => !x.live)) { const base = d + '/Lectures/' + fName(String(l.start).slice(0, 10) + ' ' + (l.title || 'Lecture'));
+        let rec = null; try { rec = await lecGet(l.id); } catch(e) {}
+        if (rec && rec.text && !rec.live) W(base + '.txt', (l.title || 'Lecture') + '\n' + mWhen(l.start, {year: 'numeric'}) + '\n\n' + rec.text + '\n');
+        // the lecture's sound (kept only on the device that recorded it), one file per piece of a few minutes
+        let am = null; try { am = await audMetaGet(l.id); } catch(e) {}
+        if (am && am.bytes && !am.rec && !(REC && REC.lec.id === l.id)) { let pcs = []; try { pcs = await audPieces(l.id); } catch(e) {}
+          pcs.forEach((b, i) => W(base + (pcs.length > 1 ? ' sound part ' + (i + 1) : ' sound') + '.' + audExt(am.mime), b)); } }
+      const cards = fcOf(c); if (cards.length) W(d + '/Flashcards.txt', cards.map(x => x.front.replace(/\s*\n\s*/g, ' ') + ' | ' + x.back.replace(/\s*\n\s*/g, ' ')).join('\n') + '\n');
+      if ((c.notes || '').trim() || (c.about || '').trim()) W(d + '/Notes.txt', (c.about ? 'About: ' + c.about + '\n\n' : '') + (c.notes || '') + '\n');
+      for (const e of M.essays.filter(x => x.cls === c.id)) W(d + '/Writing/' + fName(e.title || 'Essay') + '.docx', e); }
+    for (const e of M.essays.filter(x => !M.classes.some(c => c.id === x.cls))) W((esWork(e) ? 'Work writing' : 'Other writing') + '/' + fName(e.title || 'Writing') + '.docx', e);
+    const enc = new TextEncoder(), files = {};
+    const put = (path, v) => { let p = path, n = 2; while (low.has(p.toLowerCase())) p = path.replace(/(\.[a-z]+)$/, ' (' + n++ + ')$1'); low.add(p.toLowerCase()); want2[p] = v; }, want2 = {}, low = new Set();   // Windows doesn't tell upper and lower case apart
+    want.forEach(([k, v]) => put(k, v));
+    for (const [path, v] of Object.entries(want2)) { const snd = v instanceof Blob;   // sound: known by its size (it never changes once recorded), not read through
+      if (snd) { const sig = 'snd:' + v.size; files[path] = sig; if (old[path] === sig) continue; }
+      const bytes = snd ? v : typeof v === 'string' ? enc.encode(v) : new Uint8Array(await docxMake(esDocParas(v, new Date(v.made || 0))).arrayBuffer());
+      const crc = snd ? files[path] : crc32(bytes) + ':' + bytes.length; files[path] = crc; if (old[path] === crc) continue;
+      const parts = path.split('/'), dir = await folderDir(root, parts.slice(0, -1)), fh = await dir.getFileHandle(parts[parts.length - 1], {create: true});
+      if (old[path]) { try { if (!await folderSame(fh, old[path])) { files[path] = old[path]; continue; } } catch(e) {} }   // changed by her since: keep her version
+      const w = await fh.createWritable(); await w.write(bytes); await w.close(); }
+    // Files for things deleted in the app: removed only if the app wrote them and nobody changed them since.
+    for (const [path, crc] of Object.entries(old)) { if (files[path]) continue; const parts = path.split('/');
+      try { let dir = root; for (const p of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(p); const fh = await dir.getFileHandle(parts[parts.length - 1]);
+        if (await folderSame(fh, crc)) await dir.removeEntry(parts[parts.length - 1]); } catch(e) {} }
+    await folderMiscPut({id: 'fidx', files}); }
+  catch(e) { console.warn('folder', e); folderState = 'err'; }
+  finally { folderBusy = false; folderDraw(); if (folderAgain) { folderAgain = false; folderSoon(); } } }
+
+
 // ===================== START =====================
 (function start(){ if (!ls.get('bar_juris')) ls.set('bar_juris', J()); setEasy(!!S.profile.easy); header(); setupInit(); mbeInit(); renderEssayList(); lawInit();
   lastSeen = fcSeenTotal();
-  const t = ls.get('sb_tab'); showTab(['today','plan','pt','cards','mbe','essays','progress','setup'].includes(t) ? t : 'today');
+  const t = ls.get('sb_tab'); showTab(['today','classes','plan','pt','cards','mbe','essays','progress','setup'].includes(t) ? t : 'today');
   const oe = ls.get('sb_openEssay'); if (t === 'essays' && oe && findEssay(oe)) openEssay(oe);
   const op = ls.get('sb_openPt'); if (t === 'pt' && op && PTS.find(x => x.id === op)) openPt(op);
   window.addEventListener('beforeunload', () => { if (PT) ptSaveDraft(); });
   window.addEventListener('beforeunload', () => { if (E) saveDraft(); });
   if (!S.profile.welcomed) { S.profile.welcomed = true; save(); }
   syncInit(); schedInit();
+  for (const [n, f] of [['lectures', lecInit], ['writing', renderWriting], ['folders', folderCheck]]) { try { f(); } catch(e) { console.warn('start ' + n, e); } }
 })();
 
 // Health Monitor (1.7.0): one for each person, in the health/ folder. Opens in a window of its own (installed app on a

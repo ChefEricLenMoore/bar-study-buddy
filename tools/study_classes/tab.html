@@ -1,0 +1,35 @@
+<!-- ============ MY CLASSES (1.10.0, from Jacen's 1.7.0) ============ -->
+<section class="tab" id="tab-classes" role="tabpanel" hidden>
+  <div class="stack" style="max-width:760px;margin:0 auto">
+    <div class="card stack">
+      <h2>🎓 My classes and subjects</h2>
+      <p class="small muted">Your bar review subjects, or a law school term. Every one can record a lecture and make its own flashcards with your own AI.</p>
+      <button class="primary big" id="semAdd">+ Add my classes or subjects</button>
+      <p class="small muted" style="margin:0">Say them 🎤 or type / paste them all at once. Ones you already have are never added twice.</p>
+      <details><summary><b>❓ How this works</b></summary>
+        <ol class="small" style="padding-left:1.3rem;margin:.5rem 0 0">
+          <li><b>Add your classes:</b> tap <b>+ Add my classes or subjects</b>. Pick what they're for, then say them or paste the list.</li>
+          <li><b>Record a lecture:</b> tap <b>🎙 Record a lecture</b> on the class. Keep the screen open. The words are saved as they're spoken. Tap <b>Stop and save</b> at the end.</li>
+          <li><b>Read it later:</b> tap <b>📝 Lectures and notes</b>. No internet while recording? Keep going: the sound is saved too. Afterwards open the lecture and tap <b>📝 Turn the sound into words</b>.</li>
+          <li><b>Make flashcards:</b> tap <b>🗂️ Make flashcards</b>, copy the request, paste it into your AI app (Claude or ChatGPT), then paste the answer back. Cards you already have are skipped.</li>
+          <li><b>Practice:</b> tap <b>▶ Practice</b> and tick the parts you want.</li>
+          <li><b>Writing:</b> in <b>✍️ Essays › Writing helper</b>. Pick <b>School</b> (your AI coaches you) or <b>Work</b> (your AI drafts it for you to check).</li>
+          <li><b>Your other devices:</b> turn on <b>Sync my devices</b> once (Setup). After that, everything reaches your phone, tablet and computer by itself.</li>
+          <li><b>Folders on your computer:</b> on a computer with Chrome or Edge, tap <b>📁 Also save my classes as folders on this computer</b> and pick a folder (for example Documents). Each class gets its own folder with its lectures, flashcards, notes and writing. It stays up to date by itself while the app is open.</li>
+        </ol></details>
+      <details><summary class="small">Add just one</summary>
+        <div class="row" style="margin-top:.5rem"><input type="text" id="classNew" placeholder="Class or subject name" maxlength="120" style="flex:1;min-width:12rem"><button id="classAdd">Add</button></div></details>
+    </div>
+    <div class="card stack hidden" id="mcPractice" aria-live="polite">
+      <div class="row" style="justify-content:space-between"><h2 id="mcPracticeH" style="margin:0">▶ Practice</h2><button id="mcPracticeX">✕ Close</button></div>
+      <div class="mc-flash" id="mcFace" role="button" tabindex="0"></div>
+      <div class="row" style="justify-content:center" id="mcBtns"></div>
+      <p class="small muted" id="mcLeft" style="text-align:center;margin:0"></p>
+    </div>
+    <div id="mcFolder" class="hidden"></div>
+    <div id="classList"></div>
+    <div id="lecOrphans"></div>
+    <p class="small mc-ok">☁ With <b>Sync my devices</b> on (Setup), your classes, lectures, cards and notes reach your laptop, phone and tablet by themselves. No copying.</p>
+  </div>
+</section>
+

@@ -1,0 +1,103 @@
+<!-- My classes (1.10.0): add many at once, one question per screen -->
+<div class="modal hidden" id="semModal" role="dialog" aria-modal="true" aria-labelledby="semH">
+  <div class="card stack">
+    <div id="semStep1" class="stack">
+      <p class="small muted" style="margin:0">Step 1 of 3</p>
+      <h2 id="semH">What are these for?</h2>
+      <div class="stack" id="semTerms" role="radiogroup" aria-labelledby="semH"></div>
+      <input type="text" id="semOther" class="hidden" placeholder="Name it (for example: Evening bar course)" maxlength="40" aria-label="Name of the term or course">
+      <div class="row"><button id="semCancel">Cancel</button><button class="primary big" id="semNext1" style="flex:1">Next ›</button></div>
+    </div>
+    <div id="semStep2" class="stack hidden">
+      <p class="small muted" style="margin:0">Step 2 of 3</p>
+      <h2>Which classes or subjects?</h2>
+      <p class="small" style="margin:0">For: <b id="semFor"></b></p>
+      <button class="primary big" id="semSay">🎤 Say a subject</button>
+      <p class="small muted" id="semSayHelp" style="margin:0"></p>
+      <button id="semBar">⚖️ Fill in the bar exam subjects</button>
+      <textarea id="semText" rows="8" placeholder="One per line" aria-label="Your classes or subjects, one per line"></textarea>
+      <p class="small muted" style="margin:0">Pasting a list from your AI? Bullets and numbers are cleaned off for you.</p>
+      <div class="msg small" id="semMsg"></div>
+      <div class="row"><button id="semBack2">‹ Back</button><button class="primary big" id="semNext2" style="flex:1">Next: check the list ›</button></div>
+    </div>
+    <div id="semStep3" class="stack hidden">
+      <p class="small muted" style="margin:0">Step 3 of 3</p>
+      <h2 id="semQ3">Add these?</h2>
+      <div id="semList"></div>
+      <div class="row"><button id="semBack3">‹ Back</button><button class="primary big" id="semSave" style="flex:1">✔ Add</button></div>
+    </div>
+  </div>
+</div>
+<!-- Recording a lecture. Locked: Esc or a stray tap must never end a recording. -->
+<div class="modal hidden" id="recModal" role="dialog" aria-modal="true" aria-labelledby="recH" data-locked="1">
+  <div class="card stack">
+    <div class="small muted" id="recCls" style="text-align:center"></div>
+    <h2 id="recH" style="margin:0;text-align:center"><span class="rec-dot" aria-hidden="true"></span><span id="recState">Recording</span></h2>
+    <div class="mc-big" id="recClock" aria-live="off">0:00:00</div>
+    <div class="rec-live" id="recLive" aria-live="off"></div>
+    <div class="msg small" id="recMsg"></div>
+    <p class="small mc-ok" id="recNote">✓ Every sentence is saved right away. The screen stays on, and it keeps listening after pauses or if the internet drops. Keep this screen open. Ask before recording a class; many schools require it.</p>
+    <button class="big rec-stop" id="recStop">⏹ Stop and save</button>
+  </div>
+</div>
+<!-- Lectures and notes of one class, and one saved lecture -->
+<div class="modal hidden" id="lecModal" role="dialog" aria-modal="true" aria-labelledby="lecH">
+  <div class="card stack">
+    <div class="small muted" id="lecCls"></div>
+    <h2 id="lecH" style="margin:0"></h2>
+    <div id="lecBody" class="stack"></div>
+    <div class="row"><button class="primary" id="lecClose">Close</button></div>
+  </div>
+</div>
+<!-- Make flashcards for a class with her own AI: one step per screen -->
+<div class="modal hidden" id="fcModal" role="dialog" aria-modal="true" aria-labelledby="fcH">
+  <div class="card stack">
+    <div class="small muted" id="fcCls"></div>
+    <div id="fcStep1" class="stack">
+      <p class="small muted" style="margin:0">Make flashcards · Step 1 of 3</p>
+      <h2 id="fcH">What should the cards come from?</h2>
+      <div class="stack" id="fcFrom" role="radiogroup" aria-labelledby="fcH"></div>
+      <div class="row"><button id="fcCancel">Cancel</button><button class="primary big" id="fcNext1" style="flex:1">Next ›</button></div>
+    </div>
+    <div id="fcStep2" class="stack hidden">
+      <p class="small muted" style="margin:0">Make flashcards · Step 1 of 3</p>
+      <h2 id="fcH2"></h2>
+      <p class="small muted" id="fcHelp2"></p>
+      <textarea id="fcInfo" rows="7" maxlength="200000"></textarea>
+      <div class="msg small" id="fcMsg2"></div>
+      <div class="row"><button id="fcBack2">‹ Back</button><button class="primary big" id="fcNext2" style="flex:1">Next ›</button></div>
+    </div>
+    <div id="fcStep3" class="stack hidden">
+      <p class="small muted" style="margin:0">Make flashcards · Step 2 of 3</p>
+      <h2>Ask your own AI</h2>
+      <p class="small" id="fcMade" style="margin:0"></p>
+      <button class="primary big" id="fcCopy">📋 Copy the request</button>
+      <p class="small muted" style="margin:0" id="fcCopyHelp">Paste it into Claude (or ChatGPT) and send. It already lists the cards you have, so it only makes new ones.</p>
+      <div class="msg small" id="fcCopyMsg"></div>
+      <details><summary class="small">See the words</summary><textarea class="prompt" id="fcPrompt" readonly rows="8" aria-label="The request for your AI"></textarea></details>
+      <div class="row"><button id="fcBack3">‹ Back</button><button class="primary big" id="fcNext3" style="flex:1">I have the answer ›</button></div>
+    </div>
+    <div id="fcStep4" class="stack hidden">
+      <p class="small muted" style="margin:0">Make flashcards · Step 3 of 3</p>
+      <h2>Paste the answer here</h2>
+      <textarea id="fcAnswer" rows="9" placeholder="Paste here" aria-label="Your AI's answer"></textarea>
+      <div id="fcPreview" class="small"></div>
+      <div class="row"><button id="fcBack4">‹ Back</button><button class="primary big" id="fcSave" style="flex:1">✔ Add these cards</button></div>
+    </div>
+    <div id="fcStep5" class="stack hidden">
+      <h2 id="fcH5">▶ Practice: which parts?</h2>
+      <div class="stack" id="fcParts"></div>
+      <div class="msg small" id="fcMsg5"></div>
+      <div class="row"><button id="fcCancel5">Cancel</button><button class="primary big" id="fcGo" style="flex:1">▶ Start practicing</button></div>
+    </div>
+  </div>
+</div>
+<!-- Writing helper: her own AI tutors (school) or assists (work); she writes in her own word editor -->
+<div class="modal hidden" id="esModal" role="dialog" aria-modal="true" aria-labelledby="esH">
+  <div class="card stack">
+    <div class="small muted" id="esCls"></div>
+    <h2 id="esH" style="margin:0"></h2>
+    <div id="esBody" class="stack"></div>
+    <div class="row"><button class="primary" id="esClose">Close</button></div>
+  </div>
+</div>

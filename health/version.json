@@ -1,1 +1,1 @@
-{"version": "1.8.2", "date": "2026-12-17", "notes": "1.8.2: fuller terms"}
+{"version": "1.8.3", "date": "2026-12-17", "notes": "1.8.3: sync keeps working with big data (split over several records, fixed a crash past about 100 KB), and a stuck connection can't freeze it"}
