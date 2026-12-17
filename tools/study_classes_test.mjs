@@ -9,6 +9,12 @@ import { extname, join, normalize, resolve } from 'node:path';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const root = resolve(process.argv[2] || '.');
+// Same browser choice as load_test.mjs: Playwright's own Chromium, else Chrome, else Edge (or CHROME_PATH).
+async function launch(opts = {}) {
+  const tries = process.env.CHROME_PATH ? [{ executablePath: process.env.CHROME_PATH }] : [{}, { channel: 'chrome' }, { channel: 'msedge' }];
+  let last; for (const t of tries) { try { return await chromium.launch({ ...opts, ...t }); } catch (e) { last = e; } }
+  throw last;
+}
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const server = createServer(async (req, res) => {
   const p = decodeURIComponent(new URL(req.url || '/', 'http://x').pathname), file = normalize(join(root, p.endsWith('/') ? p + 'index.html' : p));
@@ -66,7 +72,7 @@ const quiet = p => p.evaluate(() => document.querySelectorAll('#termsModal,#news
 
 // The lecture's sound (same as Greg's/Jacen's soundTests): a second browser with a pretend microphone and a pretend word maker.
 async function soundTests() {
-  const b2 = await chromium.launch({ channel: 'chromium', args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
+  const b2 = await launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
   try {
     const ctx = await b2.newContext({ viewport: { width: 1100, height: 900 }, permissions: ['microphone'] });
     await ctx.route(u => !u.href.startsWith(base), r => r.abort());
@@ -144,7 +150,7 @@ async function soundTests() {
 }
 
 // The full Chromium (new headless), not the bare headless shell: the folder part needs the browser's real file-permission code.
-const browser = await chromium.launch({ channel: 'chromium' });
+const browser = await launch();
 browser.on('disconnected', () => console.log('   (the browser closed)'));
 try {
   // Fun name and ℹ️ About This App (Eric 2026-12-17, same as Greg's/Jacen's 1.7.3): own device, so the rest is untouched.
