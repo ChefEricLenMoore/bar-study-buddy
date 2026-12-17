@@ -58,7 +58,7 @@ const quiet = p => p.evaluate(() => document.querySelectorAll('#termsModal,#news
 
 // The lecture's sound (same as Greg's/Jacen's soundTests): a second browser with a pretend microphone and a pretend word maker.
 async function soundTests() {
-  const b2 = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
+  const b2 = await chromium.launch({ channel: 'chromium', args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
   try {
     const ctx = await b2.newContext({ viewport: { width: 1100, height: 900 }, permissions: ['microphone'] });
     await ctx.route(u => !u.href.startsWith(base), r => r.abort());
@@ -134,7 +134,8 @@ async function soundTests() {
   } finally { await b2.close(); }
 }
 
-const browser = await chromium.launch();
+// The full Chromium (new headless), not the bare headless shell: the folder part needs the browser's real file-permission code.
+const browser = await chromium.launch({ channel: 'chromium' });
 browser.on('disconnected', () => console.log('   (the browser closed)'));
 try {
   const page = await device(browser, 'laptop'); const ctx = page.context();
