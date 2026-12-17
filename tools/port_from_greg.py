@@ -87,7 +87,7 @@ t = rep(t, "add('manifest', 'manifest.webmanifest'); add('apple-touch-icon', 'ic
 t = rep(t, "  if (WIN_MODE === 'tabs') showTab('today');",
            "  if (WIN_MODE === 'tabs' && h) { showTab(h.tab); if (h.part) subShow(h.tab, h.part); }   // opened from Paulina's Study Buddy with #w=health\n  else if (WIN_MODE === 'tabs') showTab('today');")
 # A way back to Paulina's Study Buddy, in the top bar
-t = rep(t, '<span aria-hidden="true">▾</span></button></h1>', '<span aria-hidden="true">▾</span></button></h1><a class="small" id="psbLink" href="../">📚 Paulina\'s Study Buddy</a>')
+t = rep(t, '<span aria-hidden="true">▾</span></button></h1>', '<span aria-hidden="true">▾</span></button></h1><a class="small" id="psbLink" href="../" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📚 Paulina\'s Study Buddy</a>')
 # The Health Monitor window is where each person starts here, so the terms notice shows there too (Greg's skips section windows)
 t = rep(t, "if (SOLO || (a && a.v >= TERMS_V)) return;", "if (a && a.v >= TERMS_V) return;")
 # Share into the app (Google Lens -> Share): keep ?who= when the share words are taken off the address

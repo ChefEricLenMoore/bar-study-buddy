@@ -59,6 +59,8 @@ body.hm .hm-bar{display:flex;align-items:flex-start;gap:8px;padding:8px 6px;back
 .hm-pair button,.hm-stack button{font-size:.82em;padding:3px 11px;min-height:26px;border-radius:8px}
 .hm-stack{display:flex;flex-direction:column;gap:3px}
 .hm-bar button.active{background:var(--brand);color:var(--on-brand,#fff);border-color:var(--brand)}
+/* Phone (2026-12-17): Health Monitor's top row is one row of same-size buttons that slides sideways, not a pile that covers half the screen. */
+@media (max-width:600px){body.hm .hm-bar{flex-wrap:nowrap;align-items:center;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:6px}body.hm .hm-bar::-webkit-scrollbar{display:none}.hm-tabs,.hm-right{flex:0 0 auto;flex-wrap:nowrap;margin-left:0}.hm-pair,.hm-stack{flex-direction:row;gap:6px}.hm-bar button,.hm-pair button,.hm-stack button{flex:0 0 auto;font-size:.9rem;padding:6px 12px;min-height:40px;border-radius:999px}.hm-acct-menu{position:fixed;right:8px;left:auto;max-height:70vh;overflow-y:auto}.hm-bar.more-r{-webkit-mask-image:linear-gradient(to right,#000 85%,transparent);mask-image:linear-gradient(to right,#000 85%,transparent)}.hm-bar.more-l{-webkit-mask-image:linear-gradient(to right,transparent,#000 12%);mask-image:linear-gradient(to right,transparent,#000 12%)}.hm-bar.more-l.more-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 12%,#000 85%,transparent);mask-image:linear-gradient(to right,transparent,#000 12%,#000 85%,transparent)}}
 html:not(.easy) .hm-bar button.active{color:var(--on-brand)}
 .trk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 12px;align-items:start}.trk-group{border:1px solid var(--line);border-radius:8px;padding:2px 6px}.trk-sub{margin-left:1.4rem}.trk-sub input:disabled+span{opacity:.5}@media (max-width:800px){.trk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hm-people{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.hm-person{padding:4px 10px;font-size:.9em}.hm-person[aria-pressed=true]{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
@@ -148,7 +150,7 @@ button.mic{min-width:44px;min-height:44px;padding:.2rem .5rem;font-size:1.15rem;
 .tabs button[aria-selected=true]{color:var(--brand);border-bottom-color:var(--brand)}
 main{padding:1.1rem;max-width:1200px;margin:0 auto}
 .tab[hidden]{display:none}
-.grid{display:grid;gap:1rem}.grid.two{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.grid{display:grid;gap:1rem}.grid.two{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}.grid>*{min-width:0}select{max-width:100%}.row>label{max-width:100%}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1rem 1.1rem;box-shadow:var(--shadow)}
 button,.btn{font:inherit;cursor:pointer;padding:.55rem 1rem;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);text-decoration:none;display:inline-block;min-height:44px}
 button:hover,.btn:hover{border-color:var(--brand)}button:disabled{opacity:.45;cursor:default}
@@ -222,6 +224,7 @@ table.res th{color:var(--muted);font-weight:600}
 .joy-up{grid-column:2;grid-row:1}.joy-left{grid-column:1;grid-row:2}.joy-right{grid-column:3;grid-row:2}.joy-down{grid-column:2;grid-row:3}
 .joy-pad .joy-center{grid-column:2;grid-row:2;background:#16a34a;color:#fff;font-size:.95rem;font-weight:800}
 .joy-hi{outline:4px solid #f59e0b!important;outline-offset:3px!important;box-shadow:0 0 0 8px rgba(245,158,11,.25)!important}
+body.teaching{padding-top:var(--teach-h,0px)}body.teaching .top{top:var(--teach-h,0px)}@media screen and (max-width:800px){body.teaching.hm .hm-bar{top:var(--teach-h,0px)}}@media screen and (min-width:801px){body.teaching.hm{padding-top:0;--ftop:calc(var(--topbar-h,60px) + 2 * var(--fgap) + var(--teach-h,0px))}body.teaching.hm .hm-bar{top:calc(var(--fgap) + var(--teach-h,0px))}}
 .teach-bar{position:fixed;left:0;right:0;top:0;z-index:95;background:#fef3c7;color:#1f2937;border-bottom:3px solid #f59e0b;padding:.7rem 1rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;justify-content:center;font-weight:600}
 .dark-cover{position:fixed;inset:0;background:#000;z-index:100;display:grid;place-items:center;color:#333;font-size:.9rem}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(1rem,env(safe-area-inset-bottom));z-index:90;background:var(--card);border:2px solid var(--brand);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.2);padding:.8rem 1.1rem;max-width:94vw;font-weight:600;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
@@ -229,7 +232,10 @@ table.res th{color:var(--muted);font-weight:600}
 .modal .card{max-width:560px;width:100%;max-height:92vh;overflow:auto}
 footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem 2.5rem}
 @media (max-width:600px){.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0}.tabs button{padding:.5rem .2rem;font-size:.9rem;border-bottom-width:3px}.subnav{grid-template-columns:1fr 1fr}#hdrTimer{font-size:.75rem}}
-@media (max-width:600px){main{padding:.7rem}.card{padding:.85rem}.hello h2{font-size:1.3rem}#appSub{display:none}.logo{width:36px;height:36px;font-size:20px}.top{padding:.45rem .7rem 0}.tabs button{padding:.6rem .7rem}}
+@media (max-width:600px){main{padding:.7rem}.card{padding:.85rem}.hello h2{font-size:1.3rem}#appSub{display:none}.logo{width:36px;height:36px;font-size:20px}.top{padding:.45rem .7rem 0}}
+/* Phone top row (2026-12-17): the name keeps room for itself (the timer moves to its own line when needed); 3 tabs a row, narrow padding, "…" if a name still doesn't fit. */
+@media (max-width:600px){.brand{flex-wrap:wrap;gap:.35rem .5rem}.brand .grow{flex:1 1 150px}.navarrows button{min-width:36px}#hdrTimer{margin-left:auto}.app-h1{font-size:1.15rem;line-height:1.2}.tabs button{min-width:0;padding:.55rem .2rem;overflow:hidden;text-overflow:ellipsis}.hm-range{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:100%;margin-left:0}.hm-range button{padding:6px 2px;white-space:nowrap}}
+@media (orientation:landscape) and (max-height:520px){.top{position:static}#appSub{display:none}}
 @media print{.top,.tabs,footer,button,.noprint{display:none!important}.card{box-shadow:none;border:0}}
 </style>
 </head>
@@ -260,7 +266,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     <span class="navarrows"><button type="button" data-nav="back" aria-label="Back">◀</button><button type="button" data-nav="fwd" aria-label="Forward">▶</button></span>
     <button type="button" class="logo" id="appLogo" aria-label="Study Buddy menu">G</button>
     <div class="grow">
-      <h1 class="app-h1"><button type="button" id="appMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="appMenu"><span id="appTitle">Health Monitor</span> <span aria-hidden="true">▾</span></button></h1><a class="small" id="psbLink" href="../">📚 Paulina's Study Buddy</a>
+      <h1 class="app-h1"><button type="button" id="appMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="appMenu"><span id="appTitle">Health Monitor</span> <span aria-hidden="true">▾</span></button></h1><a class="small" id="psbLink" href="../" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📚 Paulina's Study Buddy</a>
       <div class="app-menu hidden" id="appMenu" role="menu">
         <button type="button" role="menuitem" data-am="news">📰 What's new</button>
         <button type="button" role="menuitem" data-am="today:report">🗓 My to-do report</button>
@@ -3252,6 +3258,8 @@ var qrcode = function() {
 'use strict';
 // ===================== APP CHANGES (add new ones at the top) =====================
 const APP_NEWS = [
+  {v: '1.8.5', title: 'Tidier on a phone', items: ['On a narrow phone the name at the top no longer squeezes into a thin column: the study timer moves to its own line when there isn\'t room.', 'The tab names along the top fit again ("My projects" was cut off).', 'Health: the row of buttons at the top (Home, Today, Appointments, Doctor report, Settings ...) is one tidy row on a phone. Slide it sideways to see the rest.', 'With the phone turned sideways, the top part scrolls away so you see more.', 'Nothing is wider than the screen any more (the meal plan table, a long drop-down list, boxes on a small phone), so the page never zooms out.', 'Making a remote: the yellow bar at the top no longer covers the buttons you want to teach.']},
+  {v: '1.8.4', title: 'Remote control after the internet drops', items: ['When the internet comes back, a device that lets your other devices control it listens again at once.', 'The remote says plainly when this device has no internet, and tries again by itself when both devices write at the same moment.']},
   {v: '1.8.2', title: 'Make a new list, and steadier saving', items: ['Today › ➕ Make a new list: name it and it is ready. The same button is in 📋 My projects. Your to-do lists also show on your Study Buddy.', 'If this device ever runs out of room, the app now tells you your last change was not saved, instead of losing it quietly.']},
   {v: '1.8.0', title: 'A better remote control', items: ['My devices › Remote control: pick a device, then pick one of its remotes from its short Controls list.', 'Every remote has a joystick: four arrows around Select. The arrows move a highlight on the other device, Select presses it.', 'Home on the remote takes you back to Today on the device in your hand. It sends nothing to the other device.', '➕ Make a remote for this device: show it once on that device, test it, then name your button and pick its colour. Hold a button to rename it, teach it again or delete it.', 'Screen off and Screen on are now one button that says what a tap will do.']},
   {v: '1.7.0', title: 'Allergies and food reactions', items: ['A list of your allergies (foods, medicines and other), added from a photo, by speaking, or by typing.', 'When a meal you log mentions a food on your list, the app warns you. It only checks the words, so it can miss things.', 'Symptoms now have quick choices for stomach trouble and reactions, how bad, and when it started.', 'Your doctor report shows your allergies and which meals came in the 8 hours before each symptom.', 'Turn it on or off in Settings, What to track. The app can\'t find or test for allergies; only a doctor can.']},
@@ -3267,7 +3275,7 @@ const APP_NEWS = [
   {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];
-const APP_VERSION = '1.8.3', BUILD_DATE = '2026-12-17';
+const APP_VERSION = '1.8.5', BUILD_DATE = '2026-12-17';
 const HOME_URL = 'https://chefericlenmoore.github.io/bar-study-buddy/health/';
 const UPDATE_URL = HOME_URL + 'version.json';
 const HOSTED = /^https?:/.test(location.protocol);
@@ -3688,7 +3696,9 @@ function hmRender(){ if (!$('hmBar')) return; const gs = hmGroups(), byId = id =
   $('hmTerms').onclick = () => { $('hmAcctMenu').classList.add('hidden'); termsShow(); };
   $('hmEdit').onclick = () => { hmNav.edit = !hmNav.edit; if (hmNav.edit) document.body.classList.add('hm-open'); hmRender(); };
   if ($('hmBackSB')) $('hmBackSB').onclick = () => go('today');
-  $('hmAcct').onclick = e => { e.stopPropagation(); const m = $('hmAcctMenu'), on = m.classList.toggle('hidden'); $('hmAcct').setAttribute('aria-expanded', String(!on)); };
+  $('hmAcct').onclick = e => { e.stopPropagation(); const m = $('hmAcctMenu'), on = m.classList.toggle('hidden'); $('hmAcct').setAttribute('aria-expanded', String(!on));
+    if (!on && getComputedStyle(m).position === 'fixed') m.style.top = Math.round($('hmBar').getBoundingClientRect().bottom + 4) + 'px'; };   // phone: the row slides sideways, so the menu opens just under it
+  hmBarEdges(true);
   $('hmBar').querySelectorAll('[data-whom]').forEach(b => b.onclick = () => whoPick(b.dataset.whom));
   $('hmAddPerson').onclick = () => { $('hmAcctMenu').classList.add('hidden'); hmGo('settings'); setTimeout(() => { const i = $('whoNew'); if (i) { i.scrollIntoView({block: 'center'}); i.focus(); } }, 50); };
   $('hmLogout').onclick = () => { if (solo) window.close(); else go('today'); };
@@ -3724,6 +3734,11 @@ function hmRender(){ if (!$('hmBar')) return; const gs = hmGroups(), byId = id =
   const visits = newest(S.appts).filter(a => (a.ask || '').trim());
   $('hmQ').innerHTML = visits.length ? visits.map(a => `<div class="item"><span class="t"><b>${esc(a.doc)}</b> <span class="small muted">${esc(fmtWhen(a.when))}</span><br>${esc(a.ask).replace(/\n/g, '<br>')}</span></div>`).join('') : '<p class="muted">No questions yet.</p>'; }
 document.addEventListener('click', e => { const m = $('hmAcctMenu'); if (m && !m.classList.contains('hidden') && !e.target.closest('.hm-acct')) m.classList.add('hidden'); });
+// Phone (2026-12-17): Health Monitor's top row slides sideways. Fade the side that has more, keep the open button in view.
+function hmBarEdges(toActive){ const n = $('hmBar'); if (!n) return; if (toActive && n.scrollWidth > n.clientWidth) { const b = n.querySelector('button.active'); if (b) { const l = b.getBoundingClientRect().left - n.getBoundingClientRect().left + n.scrollLeft, r = l + b.offsetWidth;
+    if (l < n.scrollLeft + 24) n.scrollLeft = Math.max(0, l - 24); else if (r > n.scrollLeft + n.clientWidth - 24) n.scrollLeft = r - n.clientWidth + 24; } }
+  const max = n.scrollWidth - n.clientWidth; n.classList.toggle('more-l', max > 2 && n.scrollLeft > 2); n.classList.toggle('more-r', max > 2 && n.scrollLeft < max - 2); }
+if ($('hmBar')) { $('hmBar').addEventListener('scroll', () => { hmBarEdges(false); const m = $('hmAcctMenu'); if (m) m.classList.add('hidden'); }, {passive: true}); window.addEventListener('resize', () => hmBarEdges(true)); }
 $('hmBurger').onclick = () => document.body.classList.add('hm-open'); $('hmScrim').onclick = () => document.body.classList.remove('hm-open');
 $('hmQPrint').onclick = () => { $('docBody').innerHTML = '<h2>Questions for my doctors</h2>' + $('hmQ').innerHTML; $('docModal').classList.remove('hidden'); };
 if (ls.get(PFX + 'hmcol') === '1') document.body.classList.add('hm-col');
@@ -4497,7 +4512,7 @@ function renderHealth(){ ['bpAt', 'gluAt', 'insAt', 'mealAt', 'apAt'].forEach(i 
   $('mealToday').innerHTML = mt.length ? mt.map(m => `<div class="item">${m.photo && ls.get(PHOTO + m.photo) ? `<img class="mealpic sm" data-pic="${esc(m.photo)}" src="${ls.get(PHOTO + m.photo)}" alt="Photo of ${esc(m.what)}">` : ''}<span class="t"><b>${esc(m.slot)}</b> · ${esc(m.what)}${m.carbs ? ' <span class="small muted">· ' + esc(m.carbs) + ' g carbs</span>' : ''}${m.cal ? ' <span class="small muted">· ' + (m.est ? 'about ' : '') + esc(m.cal) + ' calories</span>' : ''}${m.desc ? '<br><span class="small muted">' + esc(m.desc) + '</span>' : ''}${(h => h.length ? '<br><span class="chip small bad">⚠ mentions ' + esc(h.map(x => x.word).join(', ')) + '</span>' : '')(allergyHits(m.what + ' ' + (m.desc || ''), ['food']))}</span>${xBtn(m.id)}</div>`).join('') + (mt.some(m => m.carbs) ? `<p class="small">Carbs today: <b>${mt.reduce((s, m) => s + (+m.carbs || 0), 0)} g</b></p>` : '') : '<p class="small muted">No meals saved today.</p>';
   wireDeletes($('mealToday'), 'meals');
   const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], SLOTS = ['Breakfast', 'Lunch', 'Dinner'];
-  $('mealPlan').innerHTML = `<table class="res"><tr><th></th>${SLOTS.map(s => `<th>${s}</th>`).join('')}</tr>${DAYS.map(d => `<tr><td><b>${d}</b></td>${SLOTS.map(s => { const p = S.mealPlan.find(x => x.id === 'plan-' + d + '-' + s); return `<td><input type="text" data-plan="${d}-${s}" value="${esc(p ? p.text : '')}" style="width:100%;min-width:7rem"></td>`; }).join('')}</tr>`).join('')}</table>`;
+  $('mealPlan').innerHTML = `<div style="overflow-x:auto"><table class="res"><tr><th></th>${SLOTS.map(s => `<th>${s}</th>`).join('')}</tr>${DAYS.map(d => `<tr><td><b>${d}</b></td>${SLOTS.map(s => { const p = S.mealPlan.find(x => x.id === 'plan-' + d + '-' + s); return `<td><input type="text" data-plan="${d}-${s}" value="${esc(p ? p.text : '')}" style="width:100%;min-width:5.5rem"></td>`; }).join('')}</tr>`).join('')}</table></div>`;
   $('mealPlan').querySelectorAll('[data-plan]').forEach(i => i.addEventListener('change', () => { const id = 'plan-' + i.dataset.plan; let p = S.mealPlan.find(x => x.id === id); if (!p) S.mealPlan.push(p = {id}); p.text = i.value.trim(); touch(p); save(); }));
   // Exercise
   const ws = weekStart(), exw = S.exercise.filter(x => dstr(new Date(x.when)) >= ws); $('exWeek').textContent = fmtMin(exw.reduce((s, x) => s + (+x.min || 0), 0));
@@ -5284,8 +5299,12 @@ function rmButtonMenu(r, bid){ const b = r.buttons.find(x => x.id === bid); if (
 function syncSoon(){ try { if (syncCfg() && syncReady()) syncRun('devices'); } catch(e) {} }
 // opts: to (default: the open remote's device), quiet (no "Sending…" / "Done"), out (where messages show, default remoteMsg).
 async function remoteSend(c, a, opts){ opts = opts || {}; const to = opts.to || (rmOpen && rmOpen.to), cfg = syncCfg(), out = $(opts.out || 'remoteMsg'), quiet = !!opts.quiet; if (!to || !cfg) return false; const id = uid(), name = rmName(to);
+  // No internet on this device: say so plainly instead of a technical error (ELM RULES 38, 2026-12-17).
+  if (!navigator.onLine) { out.style.color = 'var(--bad)'; out.textContent = 'This device has no internet right now. Try again when it is back.'; return false; }
   if (!quiet) { out.style.color = ''; out.textContent = 'Sending…'; }
-  try { await ctlWrite(d => d.cmds.push({id, to, from: cfg.name || syncGuessName(), c, a: a || '', t: Date.now()}));
+  try { // Both devices writing at once ("busy"): wait a moment and try again, a few times, before giving up.
+    for (let tries = 0; ; tries++) { try { await ctlWrite(d => d.cmds.push({id, to, from: cfg.name || syncGuessName(), c, a: a || '', t: Date.now()})); break; }
+      catch(e) { if (String(e && e.message) !== 'busy' || tries >= 3) throw e; await sleep(800 + 700 * tries); } }
     for (let i = 0; i < 15; i++) { await sleep(1200); const k = await ctlSlot(), {d} = await ctlRead(k); if (d.acks[id]) { rmState[to] = d.state[to] || {}; rmDarkLabel(); if (!quiet) out.textContent = '✔ Done on ' + name + '.'; return true; } }
     out.style.color = 'var(--bad)'; out.textContent = 'No answer from ' + name + '. Is the Health Monitor open there, with "Let my other devices control this one" ticked?'; }
   catch(e) { out.style.color = 'var(--bad)'; out.textContent = "Couldn't send: " + (e.message || e); }
@@ -5380,8 +5399,11 @@ function teachRecStart(cmd){ let a = {}; try { a = JSON.parse(cmd.a); } catch(e)
   const bar = document.createElement('div'); bar.className = 'teach-bar'; bar.setAttribute('role', 'alert');
   bar.innerHTML = `<span>🎓 <b>${esc(cmd.from || 'Your other device')}</b> is making a remote${a.name ? ' for <b>' + esc(a.name) + '</b>' : ''}. Tap what the button should do. Taps: <b class="teach-n">0</b></span><button type="button" class="primary" data-t="done">✓ Stop, I'm done</button><button type="button" data-t="cancel">Cancel</button>`;
   document.body.appendChild(bar); teachRec = {id: a.id, steps: [], bar, timer: setTimeout(() => teachRecEnd('cancel'), TEACH_WAIT)};
+  teachMakeRoom(bar);   // the page moves down by the bar's height, so nothing at the top is covered
   bar.querySelector('[data-t=done]').onclick = () => teachRecEnd('done'); bar.querySelector('[data-t=cancel]').onclick = () => teachRecEnd('cancel'); }
-function teachRecEnd(how){ if (!teachRec) return; const r = teachRec; teachRec = null; clearTimeout(r.timer); r.bar.remove(); if (!how || !r.id) return;
+function teachMakeRoom(bar){ const fit = () => { if (!bar.isConnected) return window.removeEventListener('resize', fit); document.body.style.setProperty('--teach-h', bar.offsetHeight + 'px'); };
+  document.body.classList.add('teaching'); fit(); window.addEventListener('resize', fit); }
+function teachRecEnd(how){ if (!teachRec) return; const r = teachRec; teachRec = null; clearTimeout(r.timer); r.bar.remove(); document.body.classList.remove('teaching'); document.body.style.removeProperty('--teach-h'); if (!how || !r.id) return;
   ctlWrite(d => { d.results[r.id] = how === 'done' ? {steps: r.steps, t: Date.now()} : {cancel: true, t: Date.now()}; }).catch(() => {});
   toast(how === 'done' ? '✔ Sent ' + r.steps.length + ' tap' + (r.steps.length === 1 ? '' : 's') + ' to your other device. Check it there.' : 'Stopped.', 5000); }
 document.addEventListener('click', ctlTap, true);
@@ -5402,11 +5424,13 @@ function ctlRun(cmd){ const from = esc(cmd.from || 'Your other device');
   else if (cmd.c === 'joy') String(cmd.a).split(',').slice(0, 40).forEach(d => { if (['up', 'down', 'left', 'right', 'center'].includes(d)) joyMove(d); });
   else if (cmd.c === 'teach') teachRecStart(cmd);
   else if (cmd.c === 'play') { let s = []; try { s = JSON.parse(cmd.a); } catch(e) {} ctlPlay(s); } }
-async function ctlPoll(){ clearTimeout(ctlTimer); if (SOLO || ls.get(PFX + 'ctl') !== '1' || !syncCfg()) return;
-  if (!document.hidden && navigator.onLine) { try { const me = syncCfg().device, k = await ctlSlot(), {d} = await ctlRead(k);
+// One look at a time: a second call while one is running (back online, back on screen) would start a second loop.
+let ctlPolling = false;
+async function ctlPoll(){ if (ctlPolling) return; clearTimeout(ctlTimer); if (SOLO || ls.get(PFX + 'ctl') !== '1' || !syncCfg()) return;
+  if (!document.hidden && navigator.onLine) { ctlPolling = true; try { const me = syncCfg().device, k = await ctlSlot(), {d} = await ctlRead(k);
       const mine = d.cmds.filter(c => c.to === me && !d.acks[c.id] && !ctlSeen.has(c.id));
       if (mine.length) { ctlFastUntil = Date.now() + CTL_FAST_FOR; mine.forEach(c => { ctlSeen.add(c.id); try { ctlRun(c); } catch(e) { console.error('remote: ' + c.c + ' failed', e); } });
-        await ctlWrite(x => { mine.forEach(c => { x.acks[c.id] = me; }); x.state[me] = {dark: !!darkEl, t: Date.now()}; }).catch(() => {}); } } catch(e) {} }
+        await ctlWrite(x => { mine.forEach(c => { x.acks[c.id] = me; }); x.state[me] = {dark: !!darkEl, t: Date.now()}; }).catch(() => {}); } } catch(e) {} finally { ctlPolling = false; } }
   ctlTimer = setTimeout(ctlPoll, Date.now() < ctlFastUntil ? CTL_FAST_MS : CTL_MS); }
 function remoteInit(){
   $('remotePad').querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => remoteSend(b.dataset.cmd, b.dataset.arg));
@@ -5419,7 +5443,9 @@ function remoteInit(){
   $('remoteTeachMore').onclick = () => { const r = rmOpen && S.remotes.find(x => x.id === rmOpen.remoteId); if (r) teachStart(r.device, r, null); };
   $('remoteDelete').onclick = () => { const r = rmOpen && S.remotes.find(x => x.id === rmOpen.remoteId); if (!r || !confirm('Delete the remote for ' + r.name + ' and all its buttons?')) return; remove('remotes', r.id); syncSoon(); rmClose(); remoteDrawTargets(); };
   $('ctlAllow').addEventListener('change', () => { ls.set(PFX + 'ctl', $('ctlAllow').checked ? '1' : '0'); remoteDrawTargets(); ctlPoll(); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) ctlPoll(); }); }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) ctlPoll(); });
+  // The internet came back: listen for the other device at once, not after the next wait (ELM RULES 38, 2026-12-17).
+  window.addEventListener('online', () => ctlPoll()); }
 
 // ===================== BACK AND FORWARD (Eric 2026-12-16) =====================
 // An installed app has no browser arrows, so each window keeps its own list of screens. ◀ steps back through them and

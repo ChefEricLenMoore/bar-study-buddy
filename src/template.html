@@ -39,9 +39,11 @@ p{margin:.3rem 0 .75rem}a{color:var(--brand)}.muted{color:var(--muted)}.small{fo
 .tabs{display:flex;gap:.15rem;margin-top:.45rem;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}
 .tabs button{border:0;background:none;padding:.6rem .85rem;border-bottom:3px solid transparent;color:var(--muted);font-weight:600;border-radius:0;white-space:nowrap}
 .tabs button[aria-selected=true]{color:var(--brand);border-bottom-color:var(--brand)}
+/* 1.10.1: tabs keep their full size and slide sideways on a phone (min-width:24px above let them squeeze on top of each other) */
+.tabs button{flex:0 0 auto;min-width:max-content}.tabs.more-r{-webkit-mask-image:linear-gradient(to right,#000 82%,transparent);mask-image:linear-gradient(to right,#000 82%,transparent)}.tabs.more-l{-webkit-mask-image:linear-gradient(to right,transparent,#000 14%);mask-image:linear-gradient(to right,transparent,#000 14%)}.tabs.more-l.more-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 14%,#000 82%,transparent);mask-image:linear-gradient(to right,transparent,#000 14%,#000 82%,transparent)}
 main{padding:1.1rem;max-width:1280px;margin:0 auto}
 .tab[hidden]{display:none}
-.grid{display:grid;gap:1rem}.grid.two{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.grid{display:grid;gap:1rem}.grid.two{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}.grid>*{min-width:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1rem 1.1rem;box-shadow:var(--shadow)}
 button,.btn{font:inherit;cursor:pointer;padding:.5rem .9rem;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);text-decoration:none;display:inline-block;min-height:40px}
 button:hover,.btn:hover{border-color:var(--brand)}button:disabled{opacity:.45;cursor:default}
@@ -52,7 +54,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 input[type=text],input[type=number],input[type=date],select,textarea{font:inherit;padding:.45rem .6rem;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text)}
 textarea{width:100%;resize:vertical}
 .row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
-.stack>*+*{margin-top:.6rem}
+.stack>*+*{margin-top:.6rem}.stack>label:not(.chk){display:block}
 /* Today */
 .hmbtns{display:flex;flex-wrap:wrap;gap:.5rem}.hmbtns .hmp{flex:1 1 14rem;display:flex;gap:.3rem}.hmbtns .hmp button.primary{flex:1}.hmadd{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.7rem}.hmadd input{flex:1 1 12rem}
 /* Accessibility (1.8.0, like Greg's 1.3.0): skip link, clear focus, calm motion, big enough targets, colour-blind modes */
@@ -163,6 +165,8 @@ html.easy #answer{font-size:19px}
 .chipw.weak{background:var(--bad-bg);color:var(--bad)}.chipw.mid{background:var(--warn-bg);color:var(--warn)}.chipw.strong{background:var(--ok-bg);color:var(--ok)}.chipw.none{background:var(--line);color:var(--muted)}
 footer{text-align:center;color:var(--muted);font-size:.8rem;padding:1.5rem 1rem 2.5rem}
 @media (max-width:600px){main{padding:.7rem}.card{padding:.85rem}.hello h2{font-size:1.3rem}.timerbox{top:0;position:static}#appSub{display:none}.logo{width:34px;height:34px;font-size:19px}.brand{gap:.5rem;flex-wrap:nowrap}.brand .grow{min-width:0}#appTitle{font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#jurisPick{display:none}.top{padding:.45rem .7rem 0}.tabs button{padding:.55rem .65rem}}
+@media (max-width:600px){.hdr-tx{display:none}#hdrTerms{padding:.4rem .6rem}#appTitle{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15}.hdr-right{flex-shrink:0}}
+@media (orientation:landscape) and (max-height:520px){#appSub{display:none}.top{padding-top:max(.3rem,env(safe-area-inset-top))}.logo{width:34px;height:34px;font-size:19px}.tabs{margin-top:.2rem}.tabs button{padding:.4rem .75rem}}
 @media (max-width:600px){.steps li{flex-wrap:wrap}.steps li button{margin-left:44px}}
 body.cardsmode main{padding:.5rem;max-width:none}body.cardsmode footer{display:none}
 /* My classes, lectures, flashcards from her own AI, writing helper (1.10.0, from Jacen's 1.7.0) */
@@ -198,7 +202,7 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
     </div>
     <div class="hdr-right">
       <span class="pill" id="hdrCount" title="Days until your exam (change the date in Setup)">…</span>
-      <button type="button" id="hdrTerms" title="Terms and disclaimer">📜 Terms</button>
+      <button type="button" id="hdrTerms" title="Terms and disclaimer" aria-label="Terms and disclaimer">📜<span class="hdr-tx"> Terms</span></button>
       <select id="jurisPick" aria-label="Which bar exam" title="Which bar exam you are studying for"></select>
     </div>
   </div>
@@ -875,7 +879,7 @@ const JURIS = {
     glance: 'Day 1: five 1-hour essays + one 90-minute Performance Test. Day 2: 200 MBE questions. Written and MBE count 50% each. Passing: 1390 of 2000. Graders score each essay 40–100 in 5-point steps.',
     essaySubjects: ['Business Associations','Civil Procedure','Community Property','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Professional Responsibility','Real Property','Remedies','Torts','Trusts','Wills & Succession']}
 };
-const APP_VERSION = '1.10.0', CONTENT_DATE = '/*__BUILD_DATE__*/';
+const APP_VERSION = '1.10.1', CONTENT_DATE = '/*__BUILD_DATE__*/';
 const HOME_URL = 'https://chefericlenmoore.github.io/bar-study-buddy/';
 const UPDATE_URL = HOME_URL + 'version.json';   // {version, date, notes}
 const HOSTED = /^https?:/.test(location.protocol);
@@ -918,8 +922,14 @@ let current = 'today';
 function showTab(t){ current = t; document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
   document.querySelectorAll('.tab').forEach(s => s.hidden = s.id !== 'tab-' + t); document.body.classList.toggle('cardsmode', t === 'cards');
   if (t === 'cards') loadCards(); if (t === 'pt' && $('ptWork').classList.contains('hidden')) renderPtList(); if (t === 'plan') renderPlan(); if (t === 'today') renderToday(); if (t === 'classes') mineRender(); if (t === 'progress') renderProgress(); if (t === 'mbe') mbeRefresh(); if (t === 'essays' && !$('essayWork').classList.contains('hidden')) {} else if (t === 'essays') renderEssayList();
-  ls.set('sb_tab', t); window.scrollTo(0, 0); }
+  ls.set('sb_tab', t); window.scrollTo(0, 0); tabsInView(); }
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+// 1.10.1: on a phone the tabs slide sideways. Keep the open tab in view and fade the side that has more tabs.
+function tabsEdges(){ const n = document.querySelector('.tabs'); if (!n) return; const max = n.scrollWidth - n.clientWidth;
+  n.classList.toggle('more-l', n.scrollLeft > 2); n.classList.toggle('more-r', n.scrollLeft < max - 2); }
+function tabsInView(){ const n = document.querySelector('.tabs'), b = n && n.querySelector('button[aria-selected=true]'); if (!b) return;
+  const l = b.offsetLeft - n.offsetLeft, r = l + b.offsetWidth; if (l < n.scrollLeft + 24) n.scrollLeft = Math.max(0, l - 24); else if (r > n.scrollLeft + n.clientWidth - 24) n.scrollLeft = r - n.clientWidth + 24; tabsEdges(); }
+{ const n = document.querySelector('.tabs'); if (n) { n.addEventListener('scroll', tabsEdges, {passive: true}); window.addEventListener('resize', tabsInView); } }
 
 // ===================== HEADER, EASY READ =====================
 function setEasy(v){ S.profile.easy = v; document.documentElement.classList.toggle('easy', v); ls.set('fc_easy', v ? '1' : '0'); $('setEasy').checked = v; }
