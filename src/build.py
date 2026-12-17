@@ -49,6 +49,9 @@ print(out, len(t)//1024, 'KB', len(essays), 'essays', len(mbe), 'mbe')
 # PWA files next to the output, when building the site
 import re
 if os.path.basename(out) == 'index.html':
+    import shutil   # the free on-device word maker for lecture sound (vendor/asr + src/asr-worker.js), served as asr/
+    shutil.copytree(os.path.join(os.path.dirname(HERE), 'vendor', 'asr'), os.path.join(os.path.dirname(out), 'asr'), dirs_exist_ok=True)
+    shutil.copy(os.path.join(HERE, 'asr-worker.js'), os.path.join(os.path.dirname(out), 'asr', 'worker.js'))
     ver = re.search(r"APP_VERSION = '([^']+)'", t).group(1)
     d = os.path.dirname(out)
     open(os.path.join(d, 'sw.js'), 'w').write(open(os.path.join(HERE, 'sw.template.js')).read().replace('__VERSION__', ver + '-' + datetime.date.today().isoformat()))
