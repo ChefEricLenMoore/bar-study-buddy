@@ -934,6 +934,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 'use strict';
 // ===================== APP CHANGES (add new ones at the top) =====================
 const APP_NEWS = [
+  {v: '1.8.4', title: 'Remote control after the internet drops', items: ['When the internet comes back, a device that lets your other devices control it listens again at once.', 'The remote says plainly when this device has no internet, and tries again by itself when both devices write at the same moment.']},
   {v: '1.8.2', title: 'Make a new list, and steadier saving', items: ['Today › ➕ Make a new list: name it and it is ready. The same button is in 📋 My projects. Your to-do lists also show on your Study Buddy.', 'If this device ever runs out of room, the app now tells you your last change was not saved, instead of losing it quietly.']},
   {v: '1.8.0', title: 'A better remote control', items: ['My devices › Remote control: pick a device, then pick one of its remotes from its short Controls list.', 'Every remote has a joystick: four arrows around Select. The arrows move a highlight on the other device, Select presses it.', 'Home on the remote takes you back to Today on the device in your hand. It sends nothing to the other device.', '➕ Make a remote for this device: show it once on that device, test it, then name your button and pick its colour. Hold a button to rename it, teach it again or delete it.', 'Screen off and Screen on are now one button that says what a tap will do.']},
   {v: '1.7.0', title: 'Allergies and food reactions', items: ['A list of your allergies (foods, medicines and other), added from a photo, by speaking, or by typing.', 'When a meal you log mentions a food on your list, the app warns you. It only checks the words, so it can miss things.', 'Symptoms now have quick choices for stomach trouble and reactions, how bad, and when it started.', 'Your doctor report shows your allergies and which meals came in the 8 hours before each symptom.', 'Turn it on or off in Settings, What to track. The app can\'t find or test for allergies; only a doctor can.']},
@@ -949,7 +950,7 @@ const APP_NEWS = [
   {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];
-const APP_VERSION = '1.8.3', BUILD_DATE = '/*__BUILD_DATE__*/';
+const APP_VERSION = '1.8.4', BUILD_DATE = '/*__BUILD_DATE__*/';
 const HOME_URL = '/*__HOME_URL__*/';
 const UPDATE_URL = HOME_URL + 'version.json';
 const HOSTED = /^https?:/.test(location.protocol);
@@ -2745,8 +2746,12 @@ function rmButtonMenu(r, bid){ const b = r.buttons.find(x => x.id === bid); if (
 function syncSoon(){ try { if (syncCfg() && syncReady()) syncRun('devices'); } catch(e) {} }
 // opts: to (default: the open remote's device), quiet (no "Sending…" / "Done"), out (where messages show, default remoteMsg).
 async function remoteSend(c, a, opts){ opts = opts || {}; const to = opts.to || (rmOpen && rmOpen.to), cfg = syncCfg(), out = $(opts.out || 'remoteMsg'), quiet = !!opts.quiet; if (!to || !cfg) return false; const id = uid(), name = rmName(to);
+  // No internet on this device: say so plainly instead of a technical error (ELM RULES 38, 2026-12-17).
+  if (!navigator.onLine) { out.style.color = 'var(--bad)'; out.textContent = 'This device has no internet right now. Try again when it is back.'; return false; }
   if (!quiet) { out.style.color = ''; out.textContent = 'Sending…'; }
-  try { await ctlWrite(d => d.cmds.push({id, to, from: cfg.name || syncGuessName(), c, a: a || '', t: Date.now()}));
+  try { // Both devices writing at once ("busy"): wait a moment and try again, a few times, before giving up.
+    for (let tries = 0; ; tries++) { try { await ctlWrite(d => d.cmds.push({id, to, from: cfg.name || syncGuessName(), c, a: a || '', t: Date.now()})); break; }
+      catch(e) { if (String(e && e.message) !== 'busy' || tries >= 3) throw e; await sleep(800 + 700 * tries); } }
     for (let i = 0; i < 15; i++) { await sleep(1200); const k = await ctlSlot(), {d} = await ctlRead(k); if (d.acks[id]) { rmState[to] = d.state[to] || {}; rmDarkLabel(); if (!quiet) out.textContent = '✔ Done on ' + name + '.'; return true; } }
     out.style.color = 'var(--bad)'; out.textContent = 'No answer from ' + name + '. Is the Health Monitor open there, with "Let my other devices control this one" ticked?'; }
   catch(e) { out.style.color = 'var(--bad)'; out.textContent = "Couldn't send: " + (e.message || e); }
@@ -2863,11 +2868,13 @@ function ctlRun(cmd){ const from = esc(cmd.from || 'Your other device');
   else if (cmd.c === 'joy') String(cmd.a).split(',').slice(0, 40).forEach(d => { if (['up', 'down', 'left', 'right', 'center'].includes(d)) joyMove(d); });
   else if (cmd.c === 'teach') teachRecStart(cmd);
   else if (cmd.c === 'play') { let s = []; try { s = JSON.parse(cmd.a); } catch(e) {} ctlPlay(s); } }
-async function ctlPoll(){ clearTimeout(ctlTimer); if (SOLO || ls.get(PFX + 'ctl') !== '1' || !syncCfg()) return;
-  if (!document.hidden && navigator.onLine) { try { const me = syncCfg().device, k = await ctlSlot(), {d} = await ctlRead(k);
+// One look at a time: a second call while one is running (back online, back on screen) would start a second loop.
+let ctlPolling = false;
+async function ctlPoll(){ if (ctlPolling) return; clearTimeout(ctlTimer); if (SOLO || ls.get(PFX + 'ctl') !== '1' || !syncCfg()) return;
+  if (!document.hidden && navigator.onLine) { ctlPolling = true; try { const me = syncCfg().device, k = await ctlSlot(), {d} = await ctlRead(k);
       const mine = d.cmds.filter(c => c.to === me && !d.acks[c.id] && !ctlSeen.has(c.id));
       if (mine.length) { ctlFastUntil = Date.now() + CTL_FAST_FOR; mine.forEach(c => { ctlSeen.add(c.id); try { ctlRun(c); } catch(e) { console.error('remote: ' + c.c + ' failed', e); } });
-        await ctlWrite(x => { mine.forEach(c => { x.acks[c.id] = me; }); x.state[me] = {dark: !!darkEl, t: Date.now()}; }).catch(() => {}); } } catch(e) {} }
+        await ctlWrite(x => { mine.forEach(c => { x.acks[c.id] = me; }); x.state[me] = {dark: !!darkEl, t: Date.now()}; }).catch(() => {}); } } catch(e) {} finally { ctlPolling = false; } }
   ctlTimer = setTimeout(ctlPoll, Date.now() < ctlFastUntil ? CTL_FAST_MS : CTL_MS); }
 function remoteInit(){
   $('remotePad').querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => remoteSend(b.dataset.cmd, b.dataset.arg));
@@ -2880,7 +2887,9 @@ function remoteInit(){
   $('remoteTeachMore').onclick = () => { const r = rmOpen && S.remotes.find(x => x.id === rmOpen.remoteId); if (r) teachStart(r.device, r, null); };
   $('remoteDelete').onclick = () => { const r = rmOpen && S.remotes.find(x => x.id === rmOpen.remoteId); if (!r || !confirm('Delete the remote for ' + r.name + ' and all its buttons?')) return; remove('remotes', r.id); syncSoon(); rmClose(); remoteDrawTargets(); };
   $('ctlAllow').addEventListener('change', () => { ls.set(PFX + 'ctl', $('ctlAllow').checked ? '1' : '0'); remoteDrawTargets(); ctlPoll(); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) ctlPoll(); }); }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) ctlPoll(); });
+  // The internet came back: listen for the other device at once, not after the next wait (ELM RULES 38, 2026-12-17).
+  window.addEventListener('online', () => ctlPoll()); }
 
 // ===================== BACK AND FORWARD (Eric 2026-12-16) =====================
 // An installed app has no browser arrows, so each window keeps its own list of screens. ◀ steps back through them and
