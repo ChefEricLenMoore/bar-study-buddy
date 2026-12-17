@@ -228,6 +228,15 @@ body.teaching{padding-top:var(--teach-h,0px)}body.teaching .top{top:var(--teach-
 .teach-bar{position:fixed;left:0;right:0;top:0;z-index:95;background:#fef3c7;color:#1f2937;border-bottom:3px solid #f59e0b;padding:.7rem 1rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;justify-content:center;font-weight:600}
 .dark-cover{position:fixed;inset:0;background:#000;z-index:100;display:grid;place-items:center;color:#333;font-size:.9rem}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(1rem,env(safe-area-inset-bottom));z-index:90;background:var(--card);border:2px solid var(--brand);border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.2);padding:.8rem 1.1rem;max-width:94vw;font-weight:600;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.fold-h{cursor:pointer;user-select:none}
+.fold-h::after{content:' ▾';font-size:.9em;color:var(--muted);padding:0 .2rem}
+.fold-h.folded::after{content:' ▸'}
+.fold-h:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:6px}
+.card.folded > :not(.fold-h),.fold-hid{display:none!important}
+.lookdef{min-height:0;padding:3px 10px;font-size:.85rem}
+.bxc-list{display:grid;gap:6px}.bxc-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+.bxc-row b{min-width:11rem}.bxc-row input[type=color]{width:2.4rem;height:1.8rem;padding:0;border:1px solid var(--line)}
+.bxc-row .lookdef{font-size:.8rem}
 .modal{position:fixed;inset:0;background:rgba(5,20,30,.55);display:grid;place-items:center;z-index:50;padding:1rem}
 .modal .card{max-width:560px;width:100%;max-height:92vh;overflow:auto}
 footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem 2.5rem}
@@ -942,6 +951,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 // ===================== APP CHANGES (add new ones at the top) =====================
 const APP_NEWS = [
   {v: '1.9.0', title: 'Pictures for every exercise, and your own workouts', items: ['Weight › My workouts: Chair Tai Chi is ready for you, free. Tap its box to open it.', 'Every move has a small moving picture on the right. Tap it to see it big, tap the big one to make it small again.', 'Inside Chair Tai Chi are more kinds of moves: stretch, strength, seated cardio, balance, breathing, and hands and feet. Chair yoga has its own box.', '＋ Build my own workout: name it and add moves of any kind, in your order. It shows up as a new box. Rename or delete it any time. ✓ I did it today saves it to your exercise log.', '⚙ Arrange my list: tick which boxes to show and put them in your order. Unticking only hides a box; Bring back the defaults shows them all again.', '💡 More moves: write your own moves, search hundreds of free exercises (needs the internet), and 🎬 find videos of any move or workout.', 'Not medical advice: check with your doctor or physical therapist before you start new exercises.']},
+  {v: '1.8.6', title: 'A new home address', items: ['The Health Monitor now lives at paulinas-study-buddy.web.app/health/. What you saved at the old address comes over when the Study Buddy brings your things over.']},
   {v: '1.8.5', title: 'Tidier on a phone', items: ['On a narrow phone the name at the top no longer squeezes into a thin column: the study timer moves to its own line when there isn\'t room.', 'The tab names along the top fit again ("My projects" was cut off).', 'Health: the row of buttons at the top (Home, Today, Appointments, Doctor report, Settings ...) is one tidy row on a phone. Slide it sideways to see the rest.', 'With the phone turned sideways, the top part scrolls away so you see more.', 'Nothing is wider than the screen any more (the meal plan table, a long drop-down list, boxes on a small phone), so the page never zooms out.', 'Making a remote: the yellow bar at the top no longer covers the buttons you want to teach.']},
   {v: '1.8.4', title: 'Remote control after the internet drops', items: ['When the internet comes back, a device that lets your other devices control it listens again at once.', 'The remote says plainly when this device has no internet, and tries again by itself when both devices write at the same moment.']},
   {v: '1.8.2', title: 'Make a new list, and steadier saving', items: ['Today › ➕ Make a new list: name it and it is ready. The same button is in 📋 My projects. Your to-do lists also show on your Study Buddy.', 'If this device ever runs out of room, the app now tells you your last change was not saved, instead of losing it quietly.']},
@@ -1004,6 +1014,13 @@ const KEY = PFX + 'state';
 const LISTS = ['projects', 'classes', 'dues', 'cards', 'sessions', 'bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms', 'ideas', 'people', 'dx', 'allergies', 'remotes'];
 const DEFAULT = () => { const o = {v: 1, profile: {name: HMP_NAME, easy: false, welcomed: false, at: null}, gone: {}, updated: null}; LISTS.forEach(k => o[k] = []); return o; };
 function fill(n){ const d = DEFAULT(), o = Object.assign(d, n || {}); o.profile = Object.assign(DEFAULT().profile, (n || {}).profile || {}); LISTS.forEach(k => { if (!Array.isArray(o[k])) o[k] = []; }); o.gone = o.gone || {}; return o; }
+// Moved to a new address (1.8.6, 2026-12-17): the Study Buddy brought this person's Health Monitor over from the old
+// address. If this device already had some here, the old copy waits in hm_movein and is combined now (newest of each wins).
+try { const mv = JSON.parse(localStorage.getItem('hm_movein') || '{}') || {};
+  if (typeof mv[KEY] === 'string') { const here = ls.get(KEY), it = JSON.parse(mv[KEY]);
+    if (ls.set(KEY, JSON.stringify(here ? mergeState(JSON.parse(here), it) : fill(it)))) { delete mv[KEY];
+      if (Object.keys(mv).length) ls.set('hm_movein', JSON.stringify(mv)); else localStorage.removeItem('hm_movein'); } } }
+catch(e) { console.warn('move in', e); }
 let S; try { S = fill(JSON.parse(ls.get(KEY) || '{}')); } catch(e) { S = DEFAULT(); }
 // Starter study material that comes with this person's copy (build.py fills it in from src/starter.<person>.json; none for the family Health Monitor).
 // Added once. Fixed ids, so two linked devices that both add it end up with one copy, and anything the person deletes stays deleted.
@@ -1177,7 +1194,8 @@ function lookKit(L){ const same = (a, b) => String(a || '').toLowerCase() === St
   const grp = (title, inner) => `<div class="lookgrp"><b>${title}</b>${inner}</div>`;
   const picker = (k, label, list, defName) => `<div class="lookgrp"><b>${label}: <span class="muted">${esc(isHex(L[k]) ? (list.find(c => same(c[0], L[k])) || [0, 'My own colour'])[1] : defName)}</span>${isHex(L[k]) ? `<span class="looknow" style="background:${L[k]}"></span>` : ''}</b>
     <div class="swatches"><button type="button" class="def" data-lk="${k}" data-v="" aria-pressed="${!isHex(L[k])}">${esc(defName)}</button>${list.map(([c, n]) => `<button type="button" data-lk="${k}" data-v="${c}" style="background:${c}" title="${esc(n)}" aria-label="${esc(n)}" aria-pressed="${same(c, L[k])}"></button>`).join('')}
-    <label class="small">Any colour: <input type="color" data-lkc="${k}" value="${isHex(L[k]) ? L[k] : '#1d5f7a'}" aria-label="${esc(label)}: any colour"></label></div></div>`;
+    <label class="small">Any colour: <input type="color" data-lkc="${k}" value="${isHex(L[k]) ? L[k] : '#1d5f7a'}" aria-label="${esc(label)}: any colour"></label>
+    <button type="button" class="lookdef" data-lk="${k}" data-v="" ${isHex(L[k]) ? '' : 'disabled'} aria-label="${esc(label)}: back to default">↺ Back to default</button></div></div>`;
   const num = (k, label, unit) => `<label>${label} <input type="number" data-lkn="${k}" value="${L[k]}" style="width:6.5em"> ${unit}</label>`;
   return {seg, grp, picker, num}; }
 // The look and feel controls, the same for the Health Monitor and for the rest of Study Buddy.
@@ -1248,11 +1266,12 @@ function renderLook(){ const box = $('lookBox'); if (!box) return; const L = LOO
        <p class="small muted">Your sensor sign-in stays on this device only.</p>`) +
     fold('look', '🎨 Look and feel <span class="small muted">(changes show right away and save by themselves)</span>',
       lookFeel(LOOK, true)) +
+    fold('boxcol', '🖌 Colour of each box', bxcCard()) +
     fold('layout', '🧭 Menus and layout',
       `<p class="small">Use <b>✎ Edit layout</b> in the top bar to hide, show and move the items in the left menu.</p>
        <div class="row"><button id="hmEditGo">✎ Edit layout</button><button id="hmNavStd">↺ Put the menus back to the standard</button></div>`);
   box.querySelectorAll('details.hm-fold').forEach(d => d.addEventListener('toggle', () => { openF[d.dataset.fold] = d.open; ls.set(PFX + 'hmfold', JSON.stringify(openF)); }));
-  bindLook(box, lookSet);
+  bindLook(box, lookSet); bxcBind(box);
   $('hmSetName').onchange = () => { S.profile.name = $('hmSetName').value.trim() || HMP_NAME; touch(S.profile); save(); header(); hmRender(); flashMsg('lookMsg', '✔ Saved'); };
   box.querySelectorAll('[data-trkk]').forEach(c => c.onchange = () => { S.profile.track = Object.assign({}, S.profile.track || {}, {[c.dataset.trkk]: c.checked}); touch(S.profile); save(); hmRender(); renderHealth(); renderLook(); flashMsg('lookMsg', '✔ Saved'); });
   $('hmSetDob').onchange = () => { S.profile.dob = $('hmSetDob').value; touch(S.profile); save(); hmRender(); flashMsg('lookMsg', '✔ Saved'); };
@@ -1359,7 +1378,7 @@ function hmGo(view, anchor, fromHome){ if (!HM_VIEWS[view]) view = 'main'; hmVie
   if (view !== 'settings') ls.set(PFX + 'hmview', view);
   const show = HM_VIEWS[view], box = $('tab-health').querySelector('.parts'); show.forEach(pt => { const c = box.querySelector(`:scope > [data-part="${pt}"]`); if (c) box.appendChild(c); });
   box.querySelectorAll(':scope > [data-part]').forEach(c => c.classList.toggle('hidden', !show.includes(c.dataset.part)));
-  document.body.classList.remove('hm-open'); hmRender();
+  document.body.classList.remove('hm-open'); hmRender(); if (typeof bxcApply === 'function') bxcApply(); if (typeof foldApply === 'function') foldApply();
   const el = anchor && ($(anchor) || $('tab-health').querySelector(`.parts > [data-part="${anchor}"]`));
   if (el && el.tagName === 'DETAILS') el.open = true;
   const fc = el && el.closest('.card.folded'), fh = fc && fc.querySelector(':scope > .fold-h');
@@ -3325,6 +3344,63 @@ if (!syncReady()) { $('remoteWrap').classList.add('hidden'); }
 safeStart('back and forward', navReset);
 if (!SOLO) safeStart('share', shareInit);
 setTimeout(() => safeStart('due alert', dueAlert), 1500);
+
+// ===== Roll up / roll down (Eric 2026-12-17, every copy): every box, the parts inside it, and the Health side menu groups.
+// The way a person leaves each one is how it opens next time (kept per Health Monitor person). =====
+function foldEmpty(){ return {glu: ['glucose', 'insulin'], wt: ['weight'], move: ['exercise'], appts: ['appts']}; }   // Health: starts rolled up while nothing is saved
+function foldKey(){ return 'hm_fold:' + (typeof WHO !== 'undefined' && WHO ? WHO : 'me'); }
+function foldGet(){ try { return JSON.parse(localStorage.getItem(foldKey()) || '{}') || {}; } catch(e) { return {}; } }
+function foldSet(id, v){ const o = foldGet(); o[id] = v; try { localStorage.setItem(foldKey(), JSON.stringify(o)); } catch(e) {} }
+function foldText(h){ return h.textContent.replace(/[▾▸]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40); }
+function foldWire(h, id, run){ h.dataset.fold = id; if (h.classList.contains('fold-h')) return; h.classList.add('fold-h'); h.setAttribute('role', 'button'); h.tabIndex = 0; h.title = 'Tap to roll this up or down';
+  const flip = e => { if (e.target !== h && e.target.closest('button, a, input, select, label, summary')) return; foldSet(h.dataset.fold, !h.classList.contains('folded')); foldApply(); };
+  h.addEventListener('click', flip); h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(e); } }); }
+function foldSibs(h, stop){ const out = []; for (let n = h.nextElementSibling; n && !stop(n); n = n.nextElementSibling) out.push(n); return out; }
+function foldApply(){ const saved = foldGet();
+  const want = (id, def) => saved[id] !== undefined ? !!saved[id] : def;
+  const mark = (h, f) => { h.classList.toggle('folded', f); h.setAttribute('aria-expanded', String(!f)); };
+  document.querySelectorAll('section.tab').forEach(tab => tab.querySelectorAll('.card').forEach(c => {
+    if (c.tagName === 'DETAILS' || c.closest('.modal, details, .tb-pick')) return;
+    const kids = [...c.children], first = kids[0];
+    if (first && /^H[23]$/.test(first.tagName)) { const id = tab.id + ':' + (c.dataset.part || c.id || '') + ':' + foldText(first); foldWire(first, id);
+      let def = false; if (tab.id === 'tab-health') { const L = foldEmpty()[c.dataset.part]; def = !!L && L.every(k => !((typeof S !== 'undefined' && S[k]) || []).length); }
+      const f = want(id, def); c.classList.toggle('folded', f); mark(first, f); }
+    kids.slice(1).filter(k => k.tagName === 'H3').forEach(h => { const id = tab.id + ':' + (c.dataset.part || c.id || '') + ':' + foldText(h); foldWire(h, id);
+      const f = want(id, false); mark(h, f); foldSibs(h, n => /^H[23]$/.test(n.tagName)).forEach(n => n.classList.toggle('fold-hid', f)); }); }));
+  document.querySelectorAll('.hm-side h2').forEach(h => { const id = 'side:' + foldText(h); foldWire(h, id); const f = want(id, false); mark(h, f); foldSibs(h, n => n.tagName === 'H2').forEach(n => n.classList.toggle('fold-hid', f)); }); }
+document.addEventListener('click', () => setTimeout(foldApply, 0), true);   // menus and pages that draw themselves again keep their roll-ups
+foldApply();
+
+// ===== Colour of each box (Eric 2026-12-17, every copy): a box can have its own colour; its side menu item shows the same
+// colour unless the person gives the side menu item a colour of its own. "↺ Back to default" undoes each one. =====
+function bxcItems(){ const seen = new Set(), out = [];
+  HM_NAV().filter(g => g.id !== 'home').forEach(g => g.items.forEach(x => { const id = x.a || x.v; if (!x.a && x.v !== 'appointments') return; if (seen.has(id)) return; seen.add(id); out.push({id, icon: x.icon, label: x.label}); }));
+  return out; }
+function bxcGet(){ const o = LOOK.boxCol && typeof LOOK.boxCol === 'object' ? LOOK.boxCol : {}; const s = LOOK.sideCol && typeof LOOK.sideCol === 'object' ? LOOK.sideCol : {}; return {box: o, side: s}; }
+function bxcSet(kind, id, v){ const k = kind === 'side' ? 'sideCol' : 'boxCol'; const o = Object.assign({}, LOOK[k] || {}); if (v) o[id] = v; else delete o[id]; lookSet(k, o); bxcApply(); }
+function bxcTarget(id){ if (id === 'appointments') return document.querySelector('#tab-health .card[data-part="appts"]');
+  return document.querySelector('#tab-health .card[data-part="' + id + '"]') || document.getElementById(id); }
+function bxcApply(){ const {box, side} = bxcGet();
+  document.querySelectorAll('[data-bxc]').forEach(el => { el.style.background = ''; el.style.color = ''; el.style.padding = ''; el.style.borderRadius = ''; delete el.dataset.bxc; });
+  bxcItems().forEach(({id}) => { const c = box[id]; if (!isHex(c)) return; const el = bxcTarget(id); if (!el) return; const t = textOn(c);
+    el.dataset.bxc = '1'; el.style.background = c; el.style.color = t.fg; if (!el.classList.contains('card')) { el.style.padding = '4px 8px'; el.style.borderRadius = '8px'; } });
+  document.querySelectorAll('#hmSide [data-hmk]').forEach(a => { const k = a.dataset.hmk, id = k.split(':')[1] || k.split(':')[0]; const c = isHex(side[id]) ? side[id] : box[id]; if (!isHex(c)) return;
+    const t = textOn(c); a.dataset.bxc = '1'; a.style.background = c; a.style.color = t.fg; a.querySelectorAll('b, small').forEach(n => { n.dataset.bxc = '1'; n.style.color = t.fg; }); }); }
+function bxcCard(){ const {box, side} = bxcGet();
+  const row = x => { const b = box[x.id], s = side[x.id];
+    return `<div class="bxc-row"><b>${x.icon} ${esc(x.label)}</b>
+      <label class="small">Box <input type="color" data-bxcset="box" data-id="${esc(x.id)}" value="${isHex(b) ? b : '#ffffff'}" aria-label="${esc(x.label)} box colour"></label>
+      <button type="button" class="lookdef" data-bxcdef="box" data-id="${esc(x.id)}" ${isHex(b) ? '' : 'disabled'}>↺ Back to default</button>
+      <label class="small">Side menu <input type="color" data-bxcset="side" data-id="${esc(x.id)}" value="${isHex(s) ? s : isHex(b) ? b : '#ffffff'}" aria-label="${esc(x.label)} side menu colour"></label>
+      <span class="small muted">${isHex(s) ? 'its own colour' : isHex(b) ? 'same as the box' : 'standard'}</span>
+      <button type="button" class="lookdef" data-bxcdef="side" data-id="${esc(x.id)}" ${isHex(s) ? '' : 'disabled'}>↺ Back to default</button></div>`; };
+  return `<p class="small"><b>How to colour a box, step by step:</b> 1. Find the box in the list below. 2. Tap the colour square next to <b>Box</b> and pick a colour. 3. The box and its side menu item change right away. 4. To give the side menu item a different colour, tap the square next to <b>Side menu</b>. 5. Tap <b>↺ Back to default</b> to undo either one.</p>
+    <div class="bxc-list">${bxcItems().map(row).join('')}</div>
+    <div class="row"><button type="button" class="lookdef" id="bxcAllDef" ${Object.keys(box).length || Object.keys(side).length ? '' : 'disabled'}>↺ Put every box back to default</button></div>`; }
+function bxcBind(root){ root.querySelectorAll('[data-bxcset]').forEach(i => i.onchange = () => bxcSet(i.dataset.bxcset, i.dataset.id, i.value));
+  root.querySelectorAll('[data-bxcdef]').forEach(b => b.onclick = () => bxcSet(b.dataset.bxcdef, b.dataset.id, ''));
+  const all = root.querySelector('#bxcAllDef'); if (all) all.onclick = () => { lookSet('boxCol', {}); lookSet('sideCol', {}); bxcApply(); }; }
+document.addEventListener('click', () => setTimeout(bxcApply, 0), true);
 </script>
 <div id="exBig" class="hidden" role="dialog" aria-modal="true" aria-label="Bigger picture"><div id="exBigIn"></div></div>
 </body>

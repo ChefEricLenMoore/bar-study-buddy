@@ -1,5 +1,5 @@
 # Page load test before anything goes live (like ELM Computer View, 2026-12-16).
-# GitHub Pages serves main, so this runs on every pull request (and on main) and must pass before a merge.
+# Since 2026-12-17 the app is uploaded to Firebase Hosting from the laptop (GitHub Pages serves only docs/, the old-address mover). This runs on every pull request (and on main) and must pass before a merge.
 # Public repository: GitHub Actions minutes are free here.
 name: Load test
 on:
@@ -22,5 +22,7 @@ jobs:
         run: node tools/load_test.mjs . --plain
       - name: Study page's My classes, lectures, flashcards, writing helper, folders and big-data sync (fake storage)
         run: node tools/study_classes_test.mjs
+      - name: Moving from the old address to the new one (two pretend addresses, nothing online)
+        run: node tools/move_test.mjs
       - name: Preview copies
         run: node tools/load_test.mjs demo --plain && node tools/load_test.mjs demo --start 'health/?who=paulina' --plain

@@ -6,6 +6,7 @@ NEWS = '  {v: \'1.11.0\', title: \'Where to start, Health Monitor on the top row
 for f in ('src/template.html', 'index.html'):
     p = os.path.join(ROOT, f); s = open(p, encoding='utf-8', newline='').read()
     if "APP_VERSION = '1.11.0'" in s: continue
-    assert s.count("const APP_VERSION = '1.10.2'") == 1 and s.count("const APP_NEWS = [\n") == 1
-    s = s.replace("const APP_VERSION = '1.10.2'", "const APP_VERSION = '1.11.0'").replace("const APP_NEWS = [\n", "const APP_NEWS = [\n" + NEWS + "\n", 1)
+    old = '1.10.3' if "const APP_VERSION = '1.10.3'" in s else '1.10.2'
+    assert s.count("const APP_VERSION = '" + old + "'") == 1 and s.count("const APP_NEWS = [\n") == 1
+    s = s.replace("const APP_VERSION = '" + old + "'", "const APP_VERSION = '1.11.0'").replace("const APP_NEWS = [\n", "const APP_NEWS = [\n" + NEWS + "\n", 1)
     open(p, 'w', encoding='utf-8', newline='').write(s); print('patched', f)

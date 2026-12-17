@@ -14,11 +14,18 @@ One standard layout for every copy (Eric). tools/patch_standard_start.py, using 
 - **Two name options** (Setup › 🏷): the main name (the words before "Study Buddy") and the extra name beside it, with numbered steps.
 - tools/study_classes_test.mjs: first-open order, About hints, Install button, Health Monitor on the top row and its fresh window, the ▾ menu, My top bar, nothing pops up the second time.
 ## Health Monitor 1.9.0 (2026-12-17, not live yet)
-Pictures for every exercise and your own workouts (Eric 2026-12-17; the same as Greg's and Jacen's 1.8.0, made by tools/patch_exercise_pictures.py).
+Pictures for every exercise and your own workouts (Eric 2026-12-17; the same as Greg's and Jacen's 1.9.0, made by tools/patch_exercise_pictures.py).
 - Weight › My workouts: ☯ Chair Tai Chi box (7 moves with moving pictures; drop-downs inside for Stretch, Strength, Seated cardio, Balance, Breathing and calm, Hands and feet), 🪷 Chair yoga box, ＋ Build my own workout (new box, mixed kinds with tags, order, rename, delete), ✓ I did it today per box.
 - Small picture on the right of each move: tap = big with steps, Read it, Pause, Videos; tap the big one = small.
 - ⚙ Arrange my list: checkboxes hide (never delete), order arrows, Bring back the defaults.
 - 💡 More moves: own moves, the Free exercise library (Free Exercise DB v1.1.0, public-domain words, loaded only when opened, 20 s limit per try), Find videos.
+## Study Buddy 1.10.3 and Health Monitor 1.8.6 (2026-12-17; not live until Eric says yes)
+A new home address (Eric: move her whole app to Firebase, like Greg's and Jacen's).
+- The app now lives at **https://paulinas-study-buddy.web.app/** (Firebase Hosting site `paulinas-study-buddy` in `study-buddy-sync`). HOME_URL, the update check, the pairing QR (`?join=`) and the Health Monitor's home address point there. Uploaded from the laptop: `npx firebase-tools deploy --only hosting:paulina` (load tests run first).
+- **Her things come with her.** A browser keeps each address's saved things apart, so the old address (GitHub Pages, now served from `docs/`) is a small mover page: it reads what the device saved there (study progress, flashcards, classes, lecture words and sound, Health Monitor, sync code) and hands it to the new address window to window. Both sides check each other's address. Nothing is deleted at the old address. A brand-new copy at the new address takes the old one as it is (so the exam date and settings aren't replaced by the defaults); a used one is combined like sync (newest of each item wins); Health Monitor data is combined by the Health Monitor itself (`hm_movein`). If the new tab is blocked or doesn't answer in 30 s, it says so, offers Try again and a backup file.
+- The new address shows a box at the top: "Bring my things over" (opens the old address, which closes itself when done) or "No thanks". Setup › Back up keeps the button.
+- Old links keep working: the old address, `health/?who=...`, the preview and any other old page land on the same place at the new address (after moving things, if there are any). The old offline copy (service worker and its caches) removes itself.
+- tools/patch_move_in.py (study page + Health Monitor), docs/ (mover), firebase.json/.firebaserc/package.json, tools/move_test.mjs (old-first, new-first, combine, old links, Health link; runs in CI).
 
 ## Study Buddy 1.10.2 (2026-12-17)
 A fun name, and About This App (Eric: every copy has both, like his own Study Buddy and Greg's/Jacen's 1.7.3).
