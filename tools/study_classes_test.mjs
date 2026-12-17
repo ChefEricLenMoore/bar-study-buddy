@@ -52,7 +52,7 @@ async function device(browser, name, seed) {
   page.on('dialog', d => d.accept('Contracts I'));
   page.on('crash', () => problems.push(name + ': the page crashed'));
   await page.goto(base, { waitUntil: 'load' }); await page.waitForFunction(() => typeof mineRender === 'function');
-  await page.evaluate(() => document.querySelectorAll('#termsModal,#newsModal,#instPage').forEach(e => e.classList.add('hidden')));
+  await page.evaluate(() => document.querySelectorAll('#termsModal,#newsModal,#wtsModal,#hmPick,#instPage').forEach(e => e.classList.add('hidden')));
   return page; }
 // On GitHub's test machines Chrome closes when it reads back a stored handle of its private test folder (OPFS), which the
 // pretend "Pick a folder" uses. A folder a person really picks is not that kind of folder. So there, the picked folder is
@@ -62,7 +62,7 @@ async function folderInMemory(pg) { if (!process.env.CI) return;
     window.lecIdb = (store, mode, fn) => orig(store, mode, s => fn(store !== 'misc' ? s : new Proxy(s, { get: (o, k) => k === 'put'
       ? r => { if (r && r.h) { window.__fh = r.h; r = Object.assign({}, r); delete r.h; } return o.put(r); } : typeof o[k] === 'function' ? o[k].bind(o) : o[k] })));
     window.folderHandle = async () => window.__fh || null; }); }
-const quiet = p => p.evaluate(() => document.querySelectorAll('#termsModal,#newsModal,#instPage').forEach(e => e.classList.add('hidden')));
+const quiet = p => p.evaluate(() => document.querySelectorAll('#termsModal,#newsModal,#wtsModal,#hmPick,#instPage').forEach(e => e.classList.add('hidden')));
 
 // The lecture's sound (same as Greg's/Jacen's soundTests): a second browser with a pretend microphone and a pretend word maker.
 async function soundTests() {
@@ -147,6 +147,70 @@ async function soundTests() {
 const browser = await chromium.launch({ channel: 'chromium' });
 browser.on('disconnected', () => console.log('   (the browser closed)'));
 try {
+  // First open (Eric 2026-12-17, every copy): Terms › What's new › Where to start; Health Monitor on the top row; My top bar.
+  { const f = await device(browser, 'first'); await f.evaluate(() => ['sb_terms', 'sb_lawSeen', 'sb_wtsSeen'].forEach(k => localStorage.removeItem(k))); await f.reload({ waitUntil: 'load' }); await f.waitForTimeout(400);   // device() agrees for the other tests; start fresh
+    const vis = id => f.evaluate(i => !document.getElementById(i).classList.contains('hidden'), id);
+    check(await vis('termsModal') && !(await vis('newsModal')) && !(await vis('wtsModal')), 'first open: the terms come first, alone');
+    for (const id of ['termsModal', 'newsModal', 'wtsModal']) check(await f.evaluate(i => /About This App/.test(document.querySelector('#' + i + ' .about-hint')?.textContent || ''), id), id + ' says everything is in About This App');
+    await f.check('#termsTick'); await f.click('#termsGo');
+    check(await vis('newsModal') && !(await vis('wtsModal')), "then What's new");
+    check(await f.evaluate(() => document.querySelectorAll('#appNewsBody .card').length) <= 3, "What's new shows at most the newest three app notes on the first open");
+    await f.click('#newsOk');
+    check(await vis('wtsModal') && (await f.$$('#wtsList li')).length >= 7, 'then Where to start, with its steps');
+    await f.click('#wtsOk');
+    check(await f.isVisible('.hdr-inst'), 'Install this app shows in the header while not installed');
+    check(await f.evaluate(() => !document.querySelector('.hmcard') || !!document.querySelector('#hmPick .hmcard')), 'the Health Monitor box is no longer on Today');
+    const tabs = await f.$$eval('.tabs button', bs => bs.map(b => b.textContent.trim()));
+    check(tabs.includes('❤️ Health Monitor'), 'Health Monitor is on the top row');
+    await f.click('.tabs [data-tab="health"]');
+    check(await vis('hmPick') && (await f.$$('#hmPick [data-hm]')).length >= 3, 'the heart asks whose Health Monitor (Paulina, Noah, Jacen)');
+    const [pop] = await Promise.all([f.waitForEvent('popup'), f.click('#hmPick [data-hm="paulina"]')]);
+    check(/health\/\?who=paulina/.test(pop.url()) && !(await vis('hmPick')), "a computer opens Paulina's in a fresh window"); await pop.close();
+    await f.click('#appMenuBtn'); check(await vis('appMenu') && (await f.$$('#appMenu [data-am]')).length >= 7, 'the ▾ menu on the name opens');
+    await f.click('#appMenu [data-am="cards"]'); check(!(await vis('appMenu')) && await f.evaluate(() => !document.getElementById('tab-cards').hidden), 'a menu item goes to its part');
+    await f.click('#aboutBtn'); await f.click('#abWts');
+    check(await vis('wtsModal'), 'About This App › Where to start opens it again'); await f.click('#wtsOk');
+    // Name row (Eric 2026-12-17, every copy): ◀ ▶, the name, the extra-name list, then a separate ▾
+    const order = await f.evaluate(() => [...document.querySelector('.title-row').children].map(e => e.matches('.navarrows') ? 'arrows' : e.matches('h1') ? 'name' : e.id === 'hdrBuddy' ? 'nick' : e.matches('.app-menu-wrap') ? 'menu' : '').filter(Boolean).join());
+    check(order === 'arrows,name,nick,menu', 'name row: arrows, name, extra-name list, then ▾ (' + order + ')');
+    await f.evaluate(() => showTab('plan')); await f.click('[data-nav="back"]'); check(await f.evaluate(() => current) === 'cards', '◀ goes back to the last screen');
+    await f.click('[data-nav="fwd"]'); check(await f.evaluate(() => current) === 'plan', '▶ goes forward again');
+    // 📝 Schoolwork task fly-out, Essay writing ▸ docs, ✍️ Write it here
+    await f.click('#appMenuBtn'); await f.click('#swBtn'); check(await vis('swFly') && await vis('appMenu'), 'menu: Schoolwork task opens its fly-out');
+    await f.click('#swBtn'); check(!(await vis('swFly')) && await vis('appMenu'), 'menu: clicking Schoolwork task again closes only the fly-out');
+    await f.click('#swBtn'); await f.click('#swDocBtn'); check(await f.isVisible('#swDocs [data-swdoc=""]'), 'menu: Essay writing ▸ shows + New essay');
+    await f.click('#swDocs [data-swdoc=""]'); await f.waitForTimeout(150); check(await vis('esModal') && !(await vis('appMenu')), 'menu: + New essay starts one (School or Work first)');
+    await f.click('#esBody [data-eskind="work"]'); await f.fill('#esTitle', 'Pad test'); await f.click('#esBody [data-essave]'); await f.waitForTimeout(150);
+    check(await f.isVisible('#esPad') && await f.getAttribute('#esPad', 'spellcheck') === 'true', 'writing: a fresh page to write on, spell check on');
+    await f.fill('#esPad', 'The cat sat on the mat. It was a nice day.\n\nSecond part.'); await f.waitForTimeout(900);
+    check(/13 words/.test(await f.textContent('#esStats')) && /grade/.test(await f.textContent('#esStats')), 'writing: word count and reading level show');
+    check(await f.evaluate(() => /Second part/.test((M.essays.find(e => e.title === 'Pad test') || {}).draft || '')), 'writing: what you type is saved by itself');
+    await f.click('#esBody [data-escopyfb]'); check((await f.inputValue('#esDraft')).includes('The cat sat'), "writing: Copy it for my AI's feedback brings the draft along");
+    await f.click('#esClose');
+    await f.click('#appMenuBtn'); await f.click('#swBtn'); await f.click('#swDocBtn');
+    const pid = await f.evaluate(() => M.essays.find(e => e.title === 'Pad test').id);
+    check(await f.isVisible(`#swDocs [data-swdoc="${pid}"]`), 'menu: Essay writing ▸ lists the essays already written'); await f.click(`#swDocs [data-swdoc="${pid}"]`);
+    check(await f.isVisible('#esModal') && /Pad test/.test(await f.textContent('#esH')), 'menu: a saved one opens from the fly-out'); await f.click('#esClose');
+    await f.evaluate(() => { M.essays = M.essays.filter(e => e.title !== 'Pad test'); mSave(); });
+    // top bar: My to-dos from the start, and each class / Health person can get a button
+    check((await f.$$eval('.tabs .tb-own', bs => bs.map(b => b.textContent.trim()))).includes('✅ My to-dos'), 'top bar: My to-dos is on the bar from the start');
+    const cls = await f.evaluate(() => { M.classes.push(mTouch({id: 'tc1', name: 'Torts', term: ''})); mSave(); return 'course:tc1'; });
+    for (const v of [cls, 'hm:noah']) { await f.evaluate(() => tbOpen()); await f.click('#tbBody [data-v="add"]'); await f.click('#tbBody [data-v="app"]'); await f.click('#tbNext');
+      check(await f.isVisible(`#tbBody .tb-pick [data-v="${v}"]`), `top bar: "${v}" can be picked`); await f.click(`#tbBody .tb-pick [data-v="${v}"]`); await f.click('#tbNext'); await f.click('#tbNext'); await f.click('#tbNext'); }
+    await f.click('.tabs .tb-own:has-text("Torts")'); await f.waitForTimeout(150); check(await f.evaluate(() => current === 'classes'), 'top bar: a class button opens My classes at that class');
+    const [hp] = await Promise.all([f.waitForEvent('popup'), f.click('.tabs .tb-own:has-text("Noah")')]); check(/who=noah/.test(hp.url()), "top bar: a person's Health button opens their own window on a computer"); await hp.close();
+    await f.evaluate(() => { M.classes = M.classes.filter(c => c.id !== 'tc1'); mSave(); });
+    // My top bar: add a web button, then back to standard
+    await f.evaluate(() => { showTab('setup'); tbOpen(); });
+    await f.click('#tbBody [data-v="add"]'); await f.click('#tbBody [data-v="web"]'); await f.click('#tbNext');
+    await f.fill('#tbUrl', 'calbar.ca.gov'); await f.click('#tbNext'); await f.fill('#tbName', 'State Bar'); await f.click('#tbBody [data-i="⭐"]'); await f.click('#tbNext'); await f.click('#tbNext');
+    check((await f.$$eval('.tabs .tb-own', bs => bs.map(b => b.textContent.trim()))).includes('⭐ State Bar'), 'My top bar: a new button is added step by step');
+    check(await f.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'the page still fits the screen');
+    await f.evaluate(() => tbOpen()); await f.click('#tbBody [data-v="reset"]'); await f.click('#tbNext');
+    check((await f.$$eval('.tabs .tb-own', bs => bs.map(b => b.textContent.trim()))).join() === '✅ My to-dos', 'My top bar: back to the standard bar (with My to-dos)');
+    await f.reload({ waitUntil: 'load' }); await f.waitForTimeout(400);
+    check(!(await vis('termsModal')) && !(await vis('newsModal')) && !(await vis('wtsModal')), 'second open: nothing pops up');
+    await f.context().close(); }
   // Fun name and ℹ️ About This App (Eric 2026-12-17, same as Greg's/Jacen's 1.7.3): own device, so the rest is untouched.
   { const ab = await device(browser, 'about'); await quiet(ab);
     await ab.selectOption('#hdrBuddy', 'Honeybunny');
@@ -249,6 +313,7 @@ try {
   check((await page.$$('#esBody [data-eskind]')).length === 2 && /tutor/.test(await page.textContent('#esBody')) && /assistant/.test(await page.textContent('#esBody')), 'the Writing helper asks School or Work first');
   await page.click('#esBody [data-eskind="essay"]'); await page.click(`#esBody [data-escls="${con}"]`);
   await page.fill('#esTitle', 'Bakery ovens'); await page.fill('#esAsk', 'Discuss the rights of Rosa and Valley.'); await page.click('#esBody [data-essave]');
+  check(await page.isVisible('#esPad'), 'a new essay opens on a fresh page to write on'); await page.click('#esBody [data-esback]');
   await page.click('#esBody [data-esplan]');
   const ep = await page.inputValue('#esPrompt');
   check(ep.includes('Do NOT write my essay') && ep.includes('DIFFERENT, made-up fact pattern') && ep.includes('IRAC') && ep.includes('Firm offers max 3 months'), 'school: tutor only, a model on a different made-up fact pattern, IRAC, her class notes');
@@ -265,7 +330,7 @@ try {
   await page.fill('#esAnswer', 'Good. Add the UCC rule.'); await page.click('#esBody [data-essave]'); await page.click('#esClose');
   await page.click('#wrNew'); await page.click('#esBody [data-eskind="work"]');
   check(/leave out real names/i.test(await page.textContent('#esBody')), 'work: a reminder to leave out names and private details');
-  await page.fill('#esTitle', 'Memo: security deposit'); await page.fill('#esAsk', 'Client A: landlord kept the deposit.'); await page.click('#esBody [data-essave]'); await page.click('#esBody [data-esplan]');
+  await page.fill('#esTitle', 'Memo: security deposit'); await page.fill('#esAsk', 'Client A: landlord kept the deposit.'); await page.click('#esBody [data-essave]'); await page.click('#esBody [data-esback]'); await page.click('#esBody [data-esplan]');
   const wp = await page.inputValue('#esPrompt');
   check(wp.includes('a document for my work') && wp.includes('A first draft I can review') && wp.includes('[CHECK]') && /Do not make up facts, cases or citations/.test(wp) && !wp.includes('Do NOT write'), 'work: the AI drafts it for review, marks [CHECK], no made-up citations');
   await page.click('#esClose');

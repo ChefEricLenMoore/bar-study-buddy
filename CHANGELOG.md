@@ -1,5 +1,25 @@
 # Changelog
 
+## Study Buddy 1.11.0 (2026-12-17)
+- **Every box rolls up and down** (tap its heading, ▾ / ▸): the way it is left is how it opens next time. Health Monitor too, per person. **↺ Back to default** next to every colour. Health Monitor › Settings › 🖌 Colour of each box, side menu items follow.
+- ◀ ▶ back/forward just left of the name; separate ▾ at the end of the name row opens the full menu.
+- 📝 Schoolwork task fly-out in the ▾ menu: Essay writing ▸ (+ New essay, essays already written), Quiz me, Flashcards, Notes.
+- ✍️ Write it here: write in the app, saves as you type, word count, spell check, reading level, latest AI feedback beside it.
+- Top bar: ✅ My to-dos on from the start; buttons for any to-do list, class or Health Monitor person.
+One standard layout for every copy (Eric). tools/patch_standard_start.py, using Greg's patch_where_to_start.py, patch_top_bar.py and patch_app_name.py.
+- **First open: Terms › What's new › 📍 Where to start.** What's new used to show on top of the terms; it now waits until they are agreed, and the first open shows only the newest three app notes. Where to start: 8 first steps with Show me and a tick. Each of these screens says everything is in ℹ️ About This App ▾, which now starts with 📍 Where to start.
+- **❤️ Health Monitor on the top row** (it was a box on Today). It asks whose; a computer opens each person in a fresh window of their own, a phone or tablet on the same screen.
+- **▾ menu on the app's name**, like Greg's and Jacen's: My to-dos, My classes, Flashcards, Essays, Health Monitor, Install, Settings, Back up.
+- **📲 Install this app** at the top until installed.
+- **🧭 My top bar** (Setup): add your own buttons (a part of the app or a web page), change, move, hide or remove them, step by step; Today and Setup always stay.
+- **Two name options** (Setup › 🏷): the main name (the words before "Study Buddy") and the extra name beside it, with numbered steps.
+- tools/study_classes_test.mjs: first-open order, About hints, Install button, Health Monitor on the top row and its fresh window, the ▾ menu, My top bar, nothing pops up the second time.
+## Health Monitor 1.9.0 (2026-12-17, not live yet)
+Pictures for every exercise and your own workouts (Eric 2026-12-17; the same as Greg's and Jacen's 1.9.0, made by tools/patch_exercise_pictures.py).
+- Weight › My workouts: ☯ Chair Tai Chi box (7 moves with moving pictures; drop-downs inside for Stretch, Strength, Seated cardio, Balance, Breathing and calm, Hands and feet), 🪷 Chair yoga box, ＋ Build my own workout (new box, mixed kinds with tags, order, rename, delete), ✓ I did it today per box.
+- Small picture on the right of each move: tap = big with steps, Read it, Pause, Videos; tap the big one = small.
+- ⚙ Arrange my list: checkboxes hide (never delete), order arrows, Bring back the defaults.
+- 💡 More moves: own moves, the Free exercise library (Free Exercise DB v1.1.0, public-domain words, loaded only when opened, 20 s limit per try), Find videos.
 ## Study Buddy 1.10.3 and Health Monitor 1.8.6 (2026-12-17; not live until Eric says yes)
 A new home address (Eric: move her whole app to Firebase, like Greg's and Jacen's).
 - The app now lives at **https://paulinas-study-buddy.web.app/** (Firebase Hosting site `paulinas-study-buddy` in `study-buddy-sync`). HOME_URL, the update check, the pairing QR (`?join=`) and the Health Monitor's home address point there. Uploaded from the laptop: `npx firebase-tools deploy --only hosting:paulina` (load tests run first).

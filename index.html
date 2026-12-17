@@ -152,6 +152,31 @@ html.easy #answer{font-size:19px}
 .invite-ask{margin-top:.6rem;padding:.8rem;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
 .notice{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:.6rem .8rem}
 .empty{text-align:center;padding:2rem 1rem;color:var(--muted)}
+.about-hint{border-top:1px solid var(--line);padding-top:.5rem;margin:.6rem 0 0}.wts-list{list-style:none;padding:0;margin:.4rem 0;display:grid;gap:.5rem}.wts-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.6rem;align-items:center;border:2px solid var(--line);border-radius:10px;padding:.55rem .7rem}.wts-row.done{opacity:.75}.wts-row input{width:1.35rem;height:1.35rem;margin:0}.wts-row label{cursor:pointer}.wts-row .wts-t{font-weight:700}.wts-row .wts-d{font-size:.88rem;color:var(--muted)}#aboutBtn[aria-expanded=true]{background:var(--brand-soft);border-color:var(--brand);color:var(--text)}.hdr-inst{white-space:nowrap;flex:none}@media (max-width:600px){.hdr-inst .hdr-tx{display:none}}.tabs.tb-wrap{flex-wrap:wrap;overflow-x:visible}.tabs .tb-own{color:var(--muted)}.tb-steps{font-size:.85rem;color:var(--muted);margin:0}.tb-pick{display:grid;gap:.45rem}.tb-pick button{text-align:left;font-weight:600;padding:.65rem .8rem}.tb-pick button[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft)}.tb-icons{display:flex;flex-wrap:wrap;gap:.35rem}.tb-icons button{font-size:1.3rem;min-width:2.8rem;padding:.35rem}.tb-icons button[aria-pressed=true]{outline:3px solid var(--brand)}.tb-preview{display:flex;flex-wrap:wrap;gap:.3rem;border:2px dashed var(--line);border-radius:10px;padding:.5rem}.tb-preview span{padding:.3rem .55rem;border-radius:8px;background:var(--brand-soft);font-weight:600;font-size:.9rem}.tb-preview span.off{opacity:.45;text-decoration:line-through}.tb-preview span.hi{outline:3px solid var(--brand)}.tb-row{display:flex;align-items:center;gap:.5rem;justify-content:space-between;border:2px solid var(--line);border-radius:10px;padding:.45rem .6rem}.hm-tab{color:var(--brand)!important}.app-h1{margin:0;position:relative}.app-h1>button{font:inherit;border:0;background:none;padding:0;color:inherit;cursor:pointer;text-align:left;min-height:0}.app-h1>button:hover,.app-h1>button[aria-expanded=true]{color:var(--brand)}.app-menu-wrap{position:relative;display:inline-flex}.navarrows{display:inline-flex;gap:4px;align-self:center}.navarrows button{min-width:40px;padding:.35rem .5rem;font-size:1rem;line-height:1}.navarrows button:disabled{opacity:.35;cursor:default}
+.app-menu-btn{font-size:1.05rem;font-weight:700;padding:.1rem .55rem;min-height:30px;border-radius:8px;line-height:1}.app-menu-btn[aria-expanded=true]{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+.sw-wrap{position:relative;display:flex;flex-direction:column}
+.sw-btn[aria-expanded=true]{background:var(--brand);color:#fff}
+.sw-fly{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px;margin:2px 0 4px 14px}
+.sw-fly button{border:0;border-radius:6px;text-align:left;background:none;font-weight:500}
+.sw-fly button:hover,.sw-fly button:focus-visible{background:var(--line)}
+.sw-docs{margin-left:10px}.sw-docs .sw-new{font-weight:700}
+.sw-note{font-size:.8rem;margin:2px 8px 4px;color:var(--muted,#666)}
+@media (min-width:700px){.sw-fly{position:absolute;left:100%;top:0;margin:0 0 0 4px;min-width:220px;z-index:61;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.sw-docs{position:absolute;left:100%;top:0;margin:0 0 0 4px;max-height:60vh;overflow:auto}}
+#esModal.es-wide .card{max-width:1100px}
+.es-pad{display:grid;grid-template-columns:1fr;gap:.6rem}
+@media (min-width:900px){.es-pad{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+.es-pad textarea{width:100%;min-height:45vh;font-size:1.05rem;line-height:1.55;font-family:Georgia,'Times New Roman',serif}
+.es-side{display:flex;flex-direction:column;gap:.4rem}
+.es-stats{display:flex;flex-wrap:wrap;gap:.35rem}.es-stats .pill{font-size:.85rem}
+.es-fb{white-space:pre-wrap;max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:.5rem;font-size:.92rem}
+@media (max-width:600px){.app-menu-wrap .app-menu{left:auto;right:0}}
+.app-menu{position:absolute;left:0;top:100%;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.2);padding:4px;min-width:260px;display:flex;flex-direction:column;font-size:1rem;font-weight:500}.app-menu.hidden{display:none}.app-menu button{border:0;border-radius:6px;text-align:left;background:none;font-weight:500}.app-menu button:hover{background:var(--brand-soft)}
+.fold-h{cursor:pointer;user-select:none}
+.fold-h::after{content:' ▾';font-size:.9em;color:var(--muted);padding:0 .2rem}
+.fold-h.folded::after{content:' ▸'}
+.fold-h:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:6px}
+.card.folded > :not(.fold-h),.fold-hid{display:none!important}
 .modal{position:fixed;inset:0;background:rgba(20,10,35,.55);display:grid;place-items:center;z-index:50;padding:1rem}
 .modal .card{max-width:520px;width:100%}
 .week{margin-bottom:1rem}.week h3{margin:.2rem 0 .5rem}
@@ -189,6 +214,7 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
 .modal .card{max-height:92vh;overflow:auto}
 .msg-bad{color:var(--bad)}
 @media print{.top,.tabs,footer,button{display:none!important}}
+@media (max-width:600px){.top .brand{flex-wrap:wrap;row-gap:.35rem}.top .brand .grow{flex:1 1 calc(100% - 3rem);min-width:0}.top .hdr-right{flex:1 1 100%;flex-shrink:1;min-width:0;max-width:100%;justify-content:flex-end;flex-wrap:wrap}.top .hdr-right .pill{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}.title-row{min-width:0}.hdr-buddy{max-width:100%}}
 </style>
 </head>
 <body>
@@ -197,13 +223,14 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
   <div class="brand">
     <div class="logo" aria-hidden="true">⚖</div>
     <div class="grow">
-      <div class="title-row"><h1 id="appTitle">Paulina's Study Buddy</h1><label for="hdrBuddy" class="sr-only">Your Study Buddy's name</label><select id="hdrBuddy" class="hdr-buddy" title="Your Study Buddy's name: pick a fun one (saved right away). Add your own in Setup › About you."></select></div>
+      <div class="title-row"><span class="navarrows"><button type="button" data-nav="back" aria-label="Back">◀</button><button type="button" data-nav="fwd" aria-label="Forward">▶</button></span><h1 class="app-h1"><span id="appTitle">Paulina's Study Buddy</span></h1><label for="hdrBuddy" class="sr-only">Your Study Buddy's name</label><select id="hdrBuddy" class="hdr-buddy" title="Your Study Buddy's name: pick a fun one (saved right away). Add your own in Setup › About you."></select><span class="app-menu-wrap"><button type="button" id="appMenuBtn" class="app-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="appMenu" aria-label="Menu" title="Menu: every part of the app">▾</button><span class="app-menu hidden" id="appMenu" role="menu"><button type="button" role="menuitem" data-am="todo">✅ My to-dos</button><button type="button" role="menuitem" data-am="classes">🎓 My classes</button><button type="button" role="menuitem" data-am="cards">🗂️ Flashcards</button><button type="button" role="menuitem" data-am="essays">✍️ Essays and Writing helper</button><div class="sw-wrap"><button type="button" role="menuitem" class="sw-btn" id="swBtn" aria-haspopup="true" aria-expanded="false" aria-controls="swFly">📝 Schoolwork task ▸</button><div class="sw-fly hidden" id="swFly" role="menu" aria-label="Schoolwork task"><button type="button" role="menuitem" data-swsub="writing" id="swDocBtn" aria-haspopup="true" aria-expanded="false" aria-controls="swDocs">✍️ Essay writing ▸</button><div class="sw-fly sw-docs hidden" id="swDocs" role="menu" aria-label="My writing"></div><button type="button" role="menuitem" data-sw="quiz">❓ Quiz me</button><button type="button" role="menuitem" data-sw="cards">🃏 Flashcards</button><button type="button" role="menuitem" data-sw="notes">🗒 Notes</button><p class="sw-note">Study Buddy coaches you. It never writes the work for you.</p></div></div><button type="button" role="menuitem" data-am="health">❤️ Health Monitor</button><button type="button" role="menuitem" data-inst class="inst-menu hidden">📲 Install this app</button><button type="button" role="menuitem" data-am="setup">⚙ Settings</button><button type="button" role="menuitem" data-am="backup">💾 Back up</button></span></span></div>
       <p class="muted" id="appSub">California Bar Exam · flashcards, MBE practice and essay writing</p>
     </div>
     <div class="hdr-right">
       <span class="pill" id="hdrCount" title="Days until your exam (change the date in Setup)">…</span>
       <select id="jurisPick" aria-label="Which bar exam" title="Which bar exam you are studying for"></select>
-      <div class="about-wrap" id="aboutWrap"><button type="button" id="aboutBtn" aria-haspopup="true" aria-expanded="false" aria-controls="aboutDrop" aria-label="About This App" title="About This App: version and updates">ℹ️<span class="hdr-tx"> About This App</span> ▾</button><div class="about-drop hidden" id="aboutDrop" role="group" aria-label="About This App"><div class="ab-ver" id="abVer"></div><button type="button" id="abUpgrade" disabled>⬆ Upgrade App</button><p class="ab-msg" id="abMsg" role="status" aria-live="polite">Checking for a newer version…</p><button type="button" class="ab-item" id="abNews">📰 What's new</button><button type="button" class="ab-item" id="abTerms">📜 Terms and disclaimer</button><button type="button" class="ab-item" id="abMore">ℹ️ More about this app</button></div></div>
+      <button type="button" class="primary hdr-inst hidden" data-inst title="Install this app on this device">📲<span class="hdr-tx"> Install this app</span></button>
+      <div class="about-wrap" id="aboutWrap"><button type="button" id="aboutBtn" aria-haspopup="true" aria-expanded="false" aria-controls="aboutDrop" aria-label="About This App" title="About This App: version and updates">ℹ️<span class="hdr-tx"> About This App</span> ▾</button><div class="about-drop hidden" id="aboutDrop" role="group" aria-label="About This App"><div class="ab-ver" id="abVer"></div><button type="button" id="abUpgrade" disabled>⬆ Upgrade App</button><p class="ab-msg" id="abMsg" role="status" aria-live="polite">Checking for a newer version…</p><button type="button" class="ab-item" id="abWts">📍 Where to start</button><button type="button" class="ab-item" id="abNews">📰 What's new</button><button type="button" class="ab-item" id="abTerms">📜 Terms and disclaimer</button><button type="button" class="ab-item" id="abMore">ℹ️ More about this app</button></div></div>
     </div>
   </div>
   <nav class="tabs" role="tablist" aria-label="Sections">
@@ -215,6 +242,7 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
     <button role="tab" aria-selected="false" data-tab="essays">✍️ Essays</button>
     <button role="tab" aria-selected="false" data-tab="pt">📄 Performance Tests</button>
     <button role="tab" aria-selected="false" data-tab="progress">📈 Progress</button>
+    <button role="tab" aria-selected="false" data-tab="health" class="hm-tab" title="Open a Health Monitor">❤️ Health Monitor</button>
     <button role="tab" aria-selected="false" data-tab="setup">⚙️ Setup</button>
   </nav>
 </header>
@@ -229,12 +257,6 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
         <p class="quote" id="quote"></p>
       </div>
       <div class="count"><b id="daysLeft">–</b><span id="daysLabel">days to the bar</span></div>
-    </div>
-    <div class="card hmcard">
-      <h2>❤️ Health Monitor</h2>
-      <p class="small muted" style="margin:.2rem 0 .6rem">Each person has their own, with their own settings. On a computer with the app installed, it opens in a window of its own.</p>
-      <div class="hmbtns" id="hmBtns"></div>
-      <form class="hmadd" id="hmAdd"><input type="text" id="hmAddName" placeholder="Their first name" maxlength="40" aria-label="Name of the person to add"><button type="submit">+ Add a person</button><span class="small muted" id="hmAddMsg"></span></form>
     </div>
     <div class="card" id="tdCard">
       <h2>✅ My to-dos</h2>
@@ -540,6 +562,12 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
     </div>
     <div class="card stack" id="buddyCard">
       <h2>🏷 Your Study Buddy's name</h2>
+      <p class="small">There are two names you can change.</p>
+      <h3 style="margin:.3rem 0 0">1. The main name</h3>
+      <ol class="small" style="margin:.2rem 0;padding-left:1.3rem"><li>Type the words you want <b>before "Study Buddy"</b>, for example <b>The Big Man's</b>.</li><li>Tap <b>Save the main name</b>. The top of the app changes right away.</li><li>To go back to your own name, empty the box and tap Save again.</li></ol>
+      <div class="row"><input type="text" id="appNameIn" maxlength="40" placeholder="for example: The Big Man's" aria-label="The words before Study Buddy" style="flex:1;min-width:10rem"><button type="button" class="primary" id="appNameGo">Save the main name</button></div>
+      <h3 style="margin:.6rem 0 0">2. The extra name beside it</h3>
+      <ol class="small" style="margin:.2rem 0;padding-left:1.3rem"><li><b>Pick one:</b> choose it in the list below (or in the small list at the top). "(no name)" leaves it out.</li><li><b>Add your own:</b> tap <b>➕ Add my own name</b>, type it, then tap <b>Add it</b>.</li><li><b>Remove one:</b> pick it in the list, tap <b>🗑 Remove this name</b>, then tap it again to be sure.</li><li><b>Show all names</b> brings back any built-in name you removed.</li></ol>
       <p class="small muted">Pick a fun name for your Study Buddy. It shows at the top, like <b id="buddyEx">"Your Honeybunny Study Buddy"</b>. The same list is next to the name at the top.</p>
       <label>Name<br><select id="setBuddy"></select></label>
       <p class="small muted" id="buddyDesc"></p>
@@ -639,6 +667,11 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
         <li><b>Laptop (Chrome or Edge):</b> click the install icon at the right end of the address bar.</li>
         <li>Each device keeps its own progress. Use <b>Back up</b> on one and <b>Restore</b> (combine) on the other to bring them together.</li>
       </ul>
+    </div>
+    <div class="card stack" id="tbCard">
+      <h2 style="margin:0">🧭 My top bar</h2>
+      <p class="small">Add your own buttons to the bar at the top, change them, move them, or hide the tabs you don't use. It walks you through it one step at a time. The bar can grow onto more lines.</p>
+      <div class="row"><button class="primary" id="tbOpen">🧭 Change my top bar</button><span class="msg" id="tbMsg"></span></div>
     </div>
     <div class="card" id="aboutCard">
       <h2>About</h2>
@@ -825,8 +858,23 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
 <h3>10. The rest of these terms</h3><p>If any part of these terms cannot be used, the rest still applies. These terms are the whole agreement between you and us about the app.</p>
     </div>
     <div class="terms-agree"><label class="chk"><input type="checkbox" id="termsTick"> <span>I have read this and I agree</span></label>
-    <div class="row"><button class="primary" id="termsGo" disabled>Continue</button><span class="small muted">You can read these again any time: 📜 Terms at the top, or Setup › Terms and disclaimer.</span></div></div>
+    <div class="row"><button class="primary" id="termsGo" disabled>Continue</button><span class="small muted">Step 1 of 3.</span></div><p class="about-hint small">📌 You can find this, and everything else (Where to start, What's new, the terms, help and ⬆ Upgrade App), any time in <b>ℹ️ About This App ▾</b> at the top.</p></div>
   </div>
+</div>
+<div class="modal hidden" id="hmPick" role="dialog" aria-modal="true" aria-labelledby="hmPickH">
+    <div class="card stack hmcard">
+      <h2 id="hmPickH">❤️ Whose Health Monitor?</h2>
+      <p class="small muted" style="margin:.2rem 0 .6rem">Each person has their own, with their own settings. On a computer with the app installed, it opens in a window of its own.</p>
+      <div class="hmbtns" id="hmBtns"></div>
+      <form class="hmadd" id="hmAdd"><input type="text" id="hmAddName" placeholder="Their first name" maxlength="40" aria-label="Name of the person to add"><button type="submit">+ Add a person</button><span class="small muted" id="hmAddMsg"></span></form>
+      <div class="row"><button id="hmPickClose">Close</button></div>
+    </div>
+</div>
+<div class="modal hidden" id="tbModal" role="dialog" aria-modal="true" aria-labelledby="tbH">
+  <div class="card stack"><h2 id="tbH">🧭 My top bar</h2><p class="tb-steps" id="tbStep"></p><div id="tbBody" class="stack"></div><div class="row"><button id="tbBack">← Back</button><button class="primary" id="tbNext">Next →</button><button id="tbCancel">Close</button></div></div>
+</div>
+<div class="modal hidden" id="wtsModal" role="dialog" aria-modal="true" aria-labelledby="wtsH">
+  <div class="card stack"><h2 id="wtsH">📍 Where to start</h2><p class="small muted" id="wtsStep">A few first steps. Tap <b>Show me</b> to go there, and tick each one when it is done.</p><ol class="wts-list" id="wtsList"></ol><p class="about-hint small">📌 You can find this, and everything else (Where to start, What's new, the terms, help and ⬆ Upgrade App), any time in <b>ℹ️ About This App ▾</b> at the top.</p><div class="row"><button class="primary" id="wtsOk">Close</button></div></div>
 </div>
 <div class="modal hidden" id="newsModal" role="dialog" aria-modal="true" aria-labelledby="newsH">
   <div class="card stack" style="max-height:90vh;overflow:auto">
@@ -835,6 +883,7 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
     <div id="lawNewsHead"><h3 style="margin:.6rem 0 .2rem">The law changed</h3>
     <p class="small muted">Your Study Buddy was updated so it teaches the current rules. Older outlines and practice books may still show the old version.</p></div>
     <div id="newsBody"></div>
+    <p class="about-hint small">📌 You can find this, and everything else (Where to start, What's new, the terms, help and ⬆ Upgrade App), any time in <b>ℹ️ About This App ▾</b> at the top.</p>
     <div class="row"><button class="primary" id="newsOk">Got it</button></div>
   </div>
 </div>
@@ -3154,6 +3203,7 @@ const LAW_UPDATES = [
 // ===================== APP CHANGES (add new ones at the top) =====================
 // Shown once in the same "What's new" box after an update (not law changes: those go in LAW_UPDATES).
 const APP_NEWS = [
+  {v: '1.11.0', title: 'Where to start, Health Monitor on the top row, your own top bar', items: ["First time it opens: the terms, then What's new, then 📍 Where to start, a short list of first steps with Show me and a tick. All three are always in ℹ️ About This App ▾.", "❤️ Health Monitor is on the top row now, like Greg's and Jacen's. Tap it, then pick whose: on a computer each person opens in a fresh window; on a phone or tablet on the same screen.", "The ▾ next to your app's name opens a menu: My to-dos, My classes, Flashcards, Essays, Health Monitor, Settings and Back up.", "📲 Install this app sits at the top until the app is installed.", "Setup › 🧭 My top bar: add your own buttons (a part of the app or a web page like the State Bar), move, rename, hide or remove them, one step at a time.", "Setup › 🏷 Your Study Buddy's name: change the main name and the extra name beside it, with numbered steps.", "◀ ▶ Back and forward arrows sit just left of your app's name. The ▾ at the end of the name row opens the full menu.", "📝 Schoolwork task in the ▾ menu: Essay writing (start a new essay or open one you wrote), Quiz me, Flashcards and Notes.", "✍️ Write it here: write your essay right in the app. It saves as you type and shows the word count, spell check, reading level and your AI's latest feedback beside it.", "Your top bar can also get a button for any to-do list, any class, or any person's Health Monitor."]},
   {v: '1.10.3', title: 'A new home address', items: ['Your Study Buddy now lives at paulinas-study-buddy.web.app (the same place as Greg\'s and Jacen\'s). Nothing else changes.', 'Opening the old address once on each device brings that device\'s things over (flashcards, practice, classes, lectures and the Health Monitor). Nothing is deleted at the old address.', 'If you open the new address first, the blue box at the top brings them over with one tap.']},
   {v: '1.10.2', title: 'A fun name, and About This App', items: ['Next to your name at the top there is a small list: pick a fun name like Honeybunny, and the top says "Paulina\'s, Honeybunny Study Buddy". Add your own in Setup.', 'At the top right there is now <b>ℹ️ About This App</b>: tap it to see your version and <b>⬆ Upgrade App</b>. The button is blue when a newer version is ready and gray when you already have the newest. What\'s new and the terms are in there too (the 📜 Terms button moved inside it).', 'It opens only when you tap it, and closes when you tap anywhere else.']},
   {v: '1.10.0', title: 'My classes, lectures, flashcards and a writing helper', items: ['🎓 My classes: add your bar subjects or a law school term all at once. Say them 🎤, paste a list, or tap "Fill in the bar exam subjects". One you already have is never added twice.', '🎙 Record a lecture on any class. The words show up as they are said, and every sentence is saved right away. Keep the screen open.', 'Nothing is lost without internet: the lecture\'s sound is saved on this device too. Tap 📝 Turn the sound into words afterwards; it works on the device, free, and the first time it downloads once (about 40 MB on a phone, 80 MB on a computer).', '📝 Lectures and notes: read a lecture, copy it, hear it read out loud, rename it or delete it.', '🗂️ Make flashcards with your own AI (Claude or another): copy the request, paste the answer back. Cards you already have are skipped. ▶ Practice: tick which parts to cover.', '✍️ Essays › Writing helper: for school or bar study your AI tutors you and never writes it for you; for work your AI drafts it for you to check. You write in Word or Pages.', '📁 On a computer with Chrome or Edge: also save each class as a folder (lectures with their sound, flashcards, notes, writing).', 'With Sync my devices on, all of it reaches your phone, tablet and computer by itself, even a full term of lectures.', 'Ask before recording a class. Many schools require it.']},
@@ -3193,7 +3243,7 @@ const JURIS = {
     glance: 'Day 1: five 1-hour essays + one 90-minute Performance Test. Day 2: 200 MBE questions. Written and MBE count 50% each. Passing: 1390 of 2000. Graders score each essay 40–100 in 5-point steps.',
     essaySubjects: ['Business Associations','Civil Procedure','Community Property','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Professional Responsibility','Real Property','Remedies','Torts','Trusts','Wills & Succession']}
 };
-const APP_VERSION = '1.10.3', CONTENT_DATE = '2026-12-14';
+const APP_VERSION = '1.11.0', CONTENT_DATE = '2026-12-14';
 const HOME_URL = 'https://paulinas-study-buddy.web.app/';
 const UPDATE_URL = HOME_URL + 'version.json';   // {version, date, notes}
 const HOSTED = /^https?:/.test(location.protocol);
@@ -3236,8 +3286,8 @@ let current = 'today';
 function showTab(t){ current = t; document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
   document.querySelectorAll('.tab').forEach(s => s.hidden = s.id !== 'tab-' + t); document.body.classList.toggle('cardsmode', t === 'cards');
   if (t === 'cards') loadCards(); if (t === 'pt' && $('ptWork').classList.contains('hidden')) renderPtList(); if (t === 'plan') renderPlan(); if (t === 'today') renderToday(); if (t === 'classes') mineRender(); if (t === 'progress') renderProgress(); if (t === 'mbe') mbeRefresh(); if (t === 'essays' && !$('essayWork').classList.contains('hidden')) {} else if (t === 'essays') renderEssayList();
-  ls.set('sb_tab', t); window.scrollTo(0, 0); tabsInView(); }
-document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  ls.set('sb_tab', t); window.scrollTo(0, 0); tabsInView(); if (typeof navNote === 'function') navNote(t); }
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => b.dataset.tab === 'health' ? hmPickOpen() : showTab(b.dataset.tab)));
 // 1.10.1: on a phone the tabs slide sideways. Keep the open tab in view and fade the side that has more tabs.
 function tabsEdges(){ const n = document.querySelector('.tabs'); if (!n) return; const max = n.scrollWidth - n.clientWidth;
   n.classList.toggle('more-l', n.scrollLeft > 2); n.classList.toggle('more-r', n.scrollLeft < max - 2); }
@@ -3258,7 +3308,15 @@ const buddyClean = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0
 function buddyList(){ const p = BUDDY_ME(), hid = new Set((p.hiddenNames || []).map(h => h.toLowerCase()));
   return [...BUDDY_NAMES.filter(n => !hid.has(n.name.toLowerCase())).map(n => Object.assign({own: false}, n)), ...(p.ownNames || []).map(n => Object.assign({own: true}, n))]; }
 function buddyNow(){ const b = BUDDY_ME().buddy || ''; return b && buddyList().some(n => n.name.toLowerCase() === b.toLowerCase()) ? b : ''; }
-function buddyTitle(n){ const b = buddyNow(); return b ? n + "'s, " + b + ' Study Buddy' : n + "'s Study Buddy"; }
+function buddyTitle(n){ const b = buddyNow(), own = String(BUDDY_ME().appName || '').trim(), base = own || n + "'s"; return b ? base + ', ' + b + ' Study Buddy' : base + ' Study Buddy'; }
+// Main name (Eric 2026-12-17): the words before "Study Buddy"; empty = the person's own name.
+function appNameInit(){ const i = document.getElementById('appNameIn'), g = document.getElementById('appNameGo'); if (!i || !g) return;
+  i.value = BUDDY_ME().appName || '';
+  g.onclick = () => { const v = String(i.value || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40).replace(/\s*study buddy$/i, '');
+    const p = BUDDY_ME(); p.appName = v; i.value = v; buddySet(p.buddy || ''); const m = document.getElementById('buddyMsg');
+    if (m) { m.style.color = ''; m.textContent = v ? '✔ Saved: "' + buddyTitle(BUDDY_ME().name || BUDDY_DEFAULT) + '"' : '✔ Back to your own name'; } };
+  i.addEventListener('keydown', e => { if (e.key === 'Enter') g.click(); }); }
+
 function buddyFill(){ const list = buddyList(), b = buddyNow();
   for (const [id, mine] of [['hdrBuddy', false], ['setBuddy', true]]) { const s = $(id); if (!s) continue;
     s.innerHTML = '<option value="">(no name)</option>' + list.map(n => `<option value="${esc(n.name)}"${n.name === b ? ' selected' : ''}>${esc(n.name)}${mine && n.own ? ' (mine)' : ''}</option>`).join(''); }
@@ -3281,6 +3339,7 @@ function buddyInit(){
     if (own.length !== (p.ownNames || []).length) p.ownNames = own; else p.hiddenNames = [...new Set([...(p.hiddenNames || []), name])];
     if ((p.buddy || '').toLowerCase() === key) p.buddy = ''; buddySet(p.buddy); buddyFlash('buddyMsg', '✔ Removed. Show all names brings the built-in ones back.'); };
   $('buddyAll').onclick = () => { const p = BUDDY_ME(); p.hiddenNames = []; buddySet(p.buddy); buddyFlash('buddyMsg', '✔ All the built-in names are back.'); };
+  try { appNameInit(); } catch(e) { console.warn("main name", e); }
   buddyFill(); }
 function buddyFlash(id, t, bad){ const e = $(id); e.textContent = t; e.style.color = bad ? 'var(--bad)' : ''; clearTimeout(e._t); e._t = setTimeout(() => { e.textContent = ''; }, 4000); }
 const BUDDY_ME = () => S.profile, BUDDY_DEFAULT = 'Paulina';
@@ -3759,7 +3818,7 @@ function abInit(){ $('abVer').textContent = 'Version ' + APP_VERSION + (/\d/.tes
   window.addEventListener('scroll', () => { if (!$('aboutDrop').classList.contains('hidden')) abPlace(); }, {passive: true});
   $('abUpgrade').onclick = abUpgrade;
   const hook = k => () => { abClose(); if (ABOUT_HOOKS[k]) ABOUT_HOOKS[k](); };
-  $('abNews').onclick = hook('news'); $('abTerms').onclick = hook('terms'); $('abMore').onclick = hook('more');
+  $('abWts').onclick = hook('wts'); $('abNews').onclick = hook('news'); $('abTerms').onclick = hook('terms'); $('abMore').onclick = hook('more');
   window.addEventListener('online', () => abCheck());
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - AB.at > 30 * 60e3) abCheck(); });
   setTimeout(abCheck, 4000); setInterval(() => { if (!document.hidden) abCheck(); }, 30 * 60e3); abDraw(); }
@@ -3767,14 +3826,16 @@ function lawInit(){ const newer = (a, b) => String(a).localeCompare(String(b), u
   $('lawList').innerHTML = LAW_UPDATES.length ? lawHtml(LAW_UPDATES) : '<p class="muted">No law changes yet.</p>';
   const newsHtml = list => list.map(n => `<div class="card" style="margin:.5rem 0;padding:.8rem 1rem"><b>${esc(n.title)}</b> <span class="muted small">(version ${esc(n.v)})</span><ul class="small" style="margin:.4rem 0 0">${n.items.map(i => `<li>${i}</li>`).join('')}</ul></div>`).join('');
   const open = (list, news) => { news = news || []; $('appNewsBody').innerHTML = newsHtml(news); $('lawNewsHead').classList.toggle('hidden', !list.length);
-    $('newsBody').innerHTML = lawHtml(list); $('newsModal').classList.remove('hidden'); };
+    $('newsBody').innerHTML = lawHtml(list); if (!$('termsModal').classList.contains('hidden') || termsDue()) $('newsModal')._wait = true; else $('newsModal').classList.remove('hidden'); };
+  // the terms show a moment later at start, so ask whether they are due rather than whether they are showing
+  function termsDue(){ try { const a = termsGet(); return !a || !(a.v >= TERMS_V); } catch(e) { return !ls.get('sb_terms'); } }
   $('lawBtn').onclick = () => open(LAW_UPDATES);
-  ABOUT_HOOKS.news = () => open(LAW_UPDATES, APP_NEWS);
+  ABOUT_HOOKS.news = () => open(LAW_UPDATES, APP_NEWS); ABOUT_HOOKS.wts = () => wtsOpen();
   ABOUT_HOOKS.more = () => { showTab('setup'); setTimeout(() => { const c = $('aboutCard'); if (c) c.scrollIntoView({block: 'start'}); }, 60); };
-  $('newsOk').onclick = () => { $('newsModal').classList.add('hidden'); ls.set('sb_lawSeen', APP_VERSION); };
-  const seen = ls.get('sb_lawSeen') || '0'; const fresh = LAW_UPDATES.filter(u => newer(u.v, seen));
-  const freshNews = APP_NEWS.filter(n => newer(n.v, seen));   // fixed text written with each update
-  if (fresh.length || freshNews.length) open(fresh, freshNews); }
+  $('newsOk').onclick = () => { $('newsModal').classList.add('hidden'); ls.set('sb_lawSeen', APP_VERSION); wtsMaybe(); };
+  const first = !ls.get('sb_lawSeen'), seen = ls.get('sb_lawSeen') || '0'; const fresh = LAW_UPDATES.filter(u => newer(u.v, seen));
+  const freshNews = first ? APP_NEWS.slice(0, 3) : APP_NEWS.filter(n => newer(n.v, seen));   // fixed text written with each update; the newest three on the first open
+  if (fresh.length || freshNews.length) open(fresh, freshNews); setTimeout(() => { if (typeof wtsMaybe === 'function') wtsMaybe(); }, 0); }
 function showUpdateBar(){ if ($('updBar')) return; const d = document.createElement('div'); d.id = 'updBar'; d.className = 'notice';
   d.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;box-shadow:0 4px 20px rgba(0,0,0,.2);display:flex;gap:.6rem;align-items:center';
   d.innerHTML = '✨ A new version of your Study Buddy is ready. <button class="primary">Reload</button>'; d.querySelector('button').onclick = () => { if (E) saveDraft(); location.reload(); }; document.body.appendChild(d); }
@@ -4739,7 +4800,7 @@ function esKind(){ ES = {cls: null};
   $('esBody').querySelector('[data-eskind="essay"]').onclick = () => { if (!M.classes.length) { esNew('', 'essay'); return; }
     esShow('Which class or subject is it for?', M.classes.map(c => `<button class="sem-opt" data-escls="${esc(c.id)}">${esc(c.name)}${c.term ? ` <span class="small muted">· ${esc(c.term)}</span>` : ''}</button>`).join('') + '<button class="sem-opt" data-escls="">Not for one of these</button><div class="row"><button data-esback>‹ Back</button></div>', null);
     $('esBody').querySelectorAll('[data-escls]').forEach(b => b.onclick = () => esNew(b.dataset.escls, 'essay')); $('esBody').querySelector('[data-esback]').onclick = esKind; }; }
-function esShow(h, html, cls){ const c = M.classes.find(x => x.id === cls); $('esCls').textContent = c ? mClsName(c) : ''; $('esH').textContent = h; $('esBody').innerHTML = html; $('esModal').classList.remove('hidden'); }
+function esShow(h, html, cls){ $('esModal').classList.remove('es-wide'); const c = M.classes.find(x => x.id === cls); $('esCls').textContent = c ? mClsName(c) : ''; $('esH').textContent = h; $('esBody').innerHTML = html; $('esModal').classList.remove('hidden'); }
 function esList(cls){ ES = {cls}; const list = esOf(cls);
   esShow('Writing for this class', '<button class="primary big" data-esnew>+ Start writing</button>' + (list.length ? list.map(e => `<button style="text-align:left" data-esone="${esc(e.id)}"><b>${esc(e.title || 'Essay')}</b><br><span class="small muted">${e.outline ? 'Plan saved' : 'No plan yet'} · ${(e.feedback || []).length} feedback</span></button>`).join('') : '<p class="empty">Nothing yet.</p>'), cls);
   $('esBody').querySelector('[data-esnew]').onclick = () => esNew(cls, 'essay');
@@ -4751,9 +4812,9 @@ function esNew(cls, kind){ const work = kind === 'work';
   <div class="row"><button data-esback>‹ Back</button><button class="primary big" data-essave style="flex:1">Next ›</button></div>`, cls);
   $('esBody').querySelector('[data-esback]').onclick = () => cls ? esList(cls) : esKind();
   $('esBody').querySelector('[data-essave]').onclick = () => { const title = $('esTitle').value.trim(), ask = $('esAsk').value.trim(); if (!title && !ask) { mMsg('esMsg', work ? 'Type a title or what it is for first.' : 'Type a title or paste the question first.', true); return; }
-    const e = mTouch({id: mUid(), cls: cls || '', kind: work ? 'work' : 'essay', title: (title || ask.split('\n')[0]).slice(0, 120), ask: ask.slice(0, ES_MAX), outline: '', feedback: [], made: now()}); M.essays.push(e); mSave(); renderWriting(); folderSoon(); esOpen(e.id); }; }
+    const e = mTouch({id: mUid(), cls: cls || '', kind: work ? 'work' : 'essay', title: (title || ask.split('\n')[0]).slice(0, 120), ask: ask.slice(0, ES_MAX), outline: '', feedback: [], made: now()}); M.essays.push(e); mSave(); renderWriting(); folderSoon(); esWrite(e.id); }; }
 function esOpen(id){ const e = M.essays.find(x => x.id === id); if (!e) return; ES = {id, cls: e.cls}; const fb = e.feedback || [];
-  esShow(e.title || 'Writing', `<p class="small muted" style="margin:0">${esc(esWhat(e))}</p><button class="primary big" data-esplan>1 · ${esWork(e) ? 'Plan and first draft with my AI' : 'Plan it with my AI'}</button><button class="primary big" data-esedit>2 · 📄 Open in my editor (Word)</button><button class="primary big" data-esfb>3 · 📋 Get feedback on my draft</button>
+  esShow(e.title || 'Writing', `<p class="small muted" style="margin:0">${esc(esWhat(e))}</p><button class="primary big" data-esplan>1 · ${esWork(e) ? 'Plan and first draft with my AI' : 'Plan it with my AI'}</button><button class="primary big" data-eswrite>2 · ✍️ Write it here</button><button data-esedit>📄 Or open it in Word or Pages</button><button class="primary big" data-esfb>3 · 📋 Get feedback on my draft</button>
     <p class="small muted">${esWork(e) ? 'Your AI drafts and reviews as your assistant. You check every line and finish it in your own word editor.' : 'The essay is yours: you write it in your own word editor. Your AI tutors you: it helps you plan, can show a model on a different topic, and gives feedback.'}</p>
     ${esWork(e) ? '<p class="small notice">🔒 Leave out real names, case numbers and private details when you paste into your AI. Check every rule and citation yourself.</p>' : ''}
     ${e.ask ? `<details><summary class="small"><b>${esWork(e) ? 'What it is for' : 'The question'}</b></summary><div class="lec-text"></div></details>` : ''}
@@ -4763,7 +4824,7 @@ function esOpen(id){ const e = M.essays.find(x => x.id === id); if (!e) return; 
   const boxes = [...$('esBody').querySelectorAll('.lec-text')]; let i = 0;   // text goes in as text, never as page code
   if (e.ask) boxes[i++].textContent = e.ask; if (e.outline) boxes[i++].textContent = e.outline; fb.forEach(f => { boxes[i++].textContent = new Date(f.at).toLocaleDateString() + '\n' + f.text; });
   const B = s => $('esBody').querySelector(s);
-  B('[data-esplan]').onclick = () => esPlan(e.id); B('[data-esedit]').onclick = () => esEditor(e.id); B('[data-esfb]').onclick = () => esFeedback(e.id);
+  B('[data-eswrite]').onclick = () => esWrite(e.id); B('[data-esplan]').onclick = () => esPlan(e.id); B('[data-esedit]').onclick = () => esEditor(e.id); B('[data-esfb]').onclick = () => esFeedback(e.id);
   B('[data-esback]').onclick = () => e.cls && M.classes.some(c => c.id === e.cls) ? esList(e.cls) : $('esModal').classList.add('hidden');
   B('[data-esren]').onclick = () => { const h = $('esH'), inp = document.createElement('input'); inp.type = 'text'; inp.value = e.title || ''; inp.maxLength = 120; inp.style.width = '100%'; inp.setAttribute('aria-label', 'Title');
     const ok = document.createElement('button'); ok.className = 'primary'; ok.textContent = 'Save name'; h.textContent = ''; h.append(inp, ok); inp.focus();
@@ -4789,12 +4850,12 @@ function esPlan(id){ const e = M.essays.find(x => x.id === id); if (!e) return; 
     : 'I am writing ' + F.what + (e.title ? ' titled "' + e.title + '"' : '') + '. Please help me plan it, as a tutor. Do NOT write my essay or any paragraph of it for me: I write it myself.\n\n' + F.task + ':\n"""\n' + (e.ask || e.title) + '\n"""' + esNotes(F.c)
       + '\n\nPlease give me:\n1. What the question is really asking, in one or two sentences.\n2. The issues I should spot (just name them, with the rule each one needs, in a few words).\n3. A simple outline in IRAC order (Issue, Rule, Analysis, Conclusion) for each issue: short bullet points only, no finished sentences.\n4. A short worked example so I can see how it is done well: one model IRAC paragraph on a DIFFERENT, made-up fact pattern (not my question), with a note on what makes it good.\n5. Two questions I should think about before I start writing.',
     "Paste your AI's answer here", (x, v) => { x.outline = v; }, () => esOpen(id)); }
-function esFeedback(id){ const e = M.essays.find(x => x.id === id); if (!e) return;
+function esFeedback(id, fromPad){ const e = M.essays.find(x => x.id === id); if (!e) return;
   esShow('Get feedback on my draft', `<p class="small">Paste your draft from your editor (select all, copy, paste), or pick the file.</p>
     <textarea id="esDraft" rows="9" style="width:100%" placeholder="Paste your draft here" aria-label="Your draft"></textarea>
     <div class="row"><button data-espick>📎 Pick my draft file (.docx or .txt)</button><input type="file" id="esFile" accept=".docx,.txt,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden"></div><div class="msg small" id="esMsg"></div>
     <div class="row"><button data-esback>‹ Back</button><button class="primary big" data-esnext style="flex:1">Next ›</button></div>`, e.cls);
-  const B = s => $('esBody').querySelector(s); B('[data-esback]').onclick = () => esOpen(id); B('[data-espick]').onclick = () => $('esFile').click();
+  if (e.draft) $('esDraft').value = e.draft; const B = s => $('esBody').querySelector(s); B('[data-esback]').onclick = () => fromPad ? esWrite(id) : esOpen(id); B('[data-espick]').onclick = () => $('esFile').click();
   $('esFile').onchange = async ev => { const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
     try { if (f.size > 20e6) throw new Error('too big'); const txt = /\.docx$/i.test(f.name) ? await docxText(await f.arrayBuffer()) : await f.text(); if (!txt.trim()) throw new Error('empty'); $('esDraft').value = txt.trim(); mMsg('esMsg', '✔ Read ' + f.name + '.'); }
     catch(x) { mMsg('esMsg', "Couldn't read that file. Open it in your editor, select all, copy, and paste it here instead.", true); } };
@@ -4818,7 +4879,7 @@ async function esEditor(id){ const e = M.essays.find(x => x.id === id); if (!e) 
   if (file && w !== 'computer' && navigator.canShare && navigator.canShare({files: [file]})) {
     try { await navigator.share({files: [file], title: e.title || 'Essay'}); mToast('✔ Pick Pages or Word to open it. Save your work there.', 8000); return; } catch(x) { if (x && x.name === 'AbortError') return; } }
   download(blob, name); mToast('✔ ' + esc(name) + ' is in your Downloads. Open it to write in your editor.', 8000); }
-$('esClose').onclick = () => { $('esModal').classList.add('hidden'); ES = null; };
+$('esClose').onclick = () => { esFlush(); $('esModal').classList.add('hidden'); ES = null; };
 // ----- tiny Word (.docx) writer and reader: a zip holding three small XML files, no outside code -----
 const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 function crc32(u){ let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC_T[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
@@ -5069,7 +5130,9 @@ function tdInit(){ if (!document.getElementById('tdCard')) return;
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tdDraw(); });
   tdDraw(); }
 try { tdInit(); } catch(e) { console.warn('my to-dos', e); }
-function openHealth(who){ const url = 'health/?who=' + who + '#w=health'; let w = null; try { w = window.open(url, 'hm-' + who + '-health'); } catch(e) {}
+// a computer: each person in a fresh window of their own; a phone or tablet: the same screen (Eric 2026-12-17)
+function openHealth(who){ const url = 'health/?who=' + who + '#w=health'; $('hmPick').classList.add('hidden'); if (HM_PHONE) { location.href = url; return; }
+  let w = null; try { w = window.open(url, 'hm-' + who + '-health', 'popup,width=' + Math.min(1100, (screen.availWidth || 1200) - 40) + ',height=' + Math.min(900, (screen.availHeight || 900) - 40)); } catch(e) {}
   if (w) { try { w.focus(); } catch(e) {} } else location.href = url; }
 
 // ===================== ACCESSIBILITY AND TERMS (1.8.0, like Greg's Study Buddy 1.3.0) =====================
@@ -5086,7 +5149,7 @@ document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; cons
 function termsGet(){ try { return JSON.parse(ls.get('sb_terms') || 'null'); } catch(e) { return null; } }
 function termsDraw(){ const a = termsGet(); $('termsWhen').textContent = a ? 'You agreed on ' + new Date(a.at).toLocaleDateString([], {year: 'numeric', month: 'long', day: 'numeric'}) + '.' : 'Not agreed yet.'; }
 $('termsTick').onchange = () => $('termsGo').disabled = !$('termsTick').checked;
-$('termsGo').onclick = () => { if (!$('termsTick').checked) return; const a = termsGet(); if (!(a && a.v >= TERMS_V)) ls.set('sb_terms', JSON.stringify({v: TERMS_V, at: new Date().toISOString()})); $('termsModal').classList.add('hidden'); termsDraw(); };
+$('termsGo').onclick = () => { if (!$('termsTick').checked) return; const a = termsGet(); if (!(a && a.v >= TERMS_V)) ls.set('sb_terms', JSON.stringify({v: TERMS_V, at: new Date().toISOString()})); $('termsModal').classList.add('hidden'); termsDraw(); const n = $('newsModal'); if (n._wait) { n._wait = false; n.classList.remove('hidden'); } else wtsMaybe(); };
 // Text colour (Eric 2026-12-16): standard black (white in dark mode); a warning when it is under 4.5:1 on the boxes.
 function hexLum(h){ const c = h.replace('#', '').match(/../g).map(x => { const v = parseInt(x, 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
 function rgbHex(s){ const m = String(s).match(/\d+/g); return m ? '#' + m.slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join('') : '#ffffff'; }
@@ -5123,6 +5186,268 @@ ABOUT_HOOKS.terms = () => termsShow();
   $i('instPage').classList.remove('hidden'); $i('ipSkip').onclick = close; draw(); setTimeout(() => $i('ipGo').focus(), 50); })();
 
 termsDraw(); { const a = termsGet(); if (!a || !(a.v >= TERMS_V)) { $('termsModal').classList.remove('hidden'); setTimeout(() => $('termsTick').focus(), 50); } }
+</script>
+<script>
+
+// 📲 Install this app (header, every copy): shown only while the app is not installed.
+const INSTALLED = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const HM_PHONE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+let instEvt2 = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEvt2 = e; });
+function instShow(){ document.querySelectorAll('[data-inst]').forEach(b => b.classList.toggle('hidden', !HOSTED || INSTALLED)); }
+async function instGo(){ if (instEvt2) { const e = instEvt2; instEvt2 = null; try { await e.prompt(); const r = await e.userChoice; if (r && r.outcome === 'accepted') return; } catch(err) {} }
+  location.search = '?install'; }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-inst]'); if (!b) return; e.preventDefault(); instGo(); });
+window.addEventListener('appinstalled', () => document.querySelectorAll('[data-inst]').forEach(b => b.classList.add('hidden')));
+instShow();
+// ❤️ Health Monitor on the top row (Eric 2026-12-17): pick the person; a computer opens each in a fresh window.
+function hmPickOpen(){ hmDraw(); $('hmPick').classList.remove('hidden'); const f = $('hmPick').querySelector('[data-hm]'); if (f) f.focus(); }
+$('hmPickClose').onclick = () => $('hmPick').classList.add('hidden');
+
+// The ▾ menu on the app's name (Eric 2026-12-17: the same as Greg's and Jacen's).
+(() => { const m = $('appMenu'), b = $('appMenuBtn'), close = () => { m.classList.add('hidden'); b.setAttribute('aria-expanded', 'false'); };
+  b.onclick = e => { e.stopPropagation(); const hid = m.classList.toggle('hidden'); b.setAttribute('aria-expanded', String(!hid)); };
+  document.addEventListener('click', e => { if (!e.target.closest || !e.target.closest('#appMenu')) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  const to = el => { if (el) setTimeout(() => el.scrollIntoView({block: 'start'}), 60); };
+  m.querySelectorAll('[data-am]').forEach(x => x.onclick = () => { close(); const a = x.dataset.am;
+    if (a === 'health') return hmPickOpen(); if (a === 'todo') { showTab('today'); return to($('tdCard')); }
+    if (a === 'backup') { showTab('setup'); return to($('backupBtn') && $('backupBtn').closest('.card')); } showTab(a); }); })();
+
+// Where to start, Paulina's: 8 steps; some tick by themselves.
+const WTS_KEY = 'sb_wts', WTS_SEEN = 'sb_wtsSeen';
+const WTS_STEPS = [
+  {id: 'me', icon: '⚙️', title: 'Check your name and exam date', text: 'Setup: your name, your bar exam date and how the app looks.', show: () => showTab('setup')},
+  {id: 'classes', icon: '🎓', title: 'Add your classes', text: 'My classes: your bar subjects or this term\'s law classes.', show: () => showTab('classes')},
+  {id: 'cards', icon: '🗂️', title: 'Practise with flashcards', text: 'Flashcards: a few minutes a day adds up.', show: () => showTab('cards')},
+  {id: 'todo', icon: '✅', title: 'Add a to-do', text: 'Today › My to-dos: the same lists as in your Health Monitor.', show: () => { showTab('today'); setTimeout(() => { const c = $('tdCard'); if (c) c.scrollIntoView({block: 'start'}); }, 60); }},
+  {id: 'health', icon: '❤️', title: 'Open your Health Monitor', text: 'The ❤️ Health Monitor button on the top row.', show: () => hmPickOpen()},
+  {id: 'install', icon: '📲', title: 'Put the app on your home screen', text: 'One tap installs it. It opens like any other app and works without internet.', show: () => instGo(), done: () => INSTALLED, when: () => HOSTED},
+  {id: 'topbar', icon: '🧭', title: 'Make the top bar yours', text: 'Setup › 🧭 My top bar: add your own buttons, move them, or hide tabs. It walks you through it step by step.', show: () => { showTab('setup'); setTimeout(tbOpen, 150); }, done: () => !!ls.get(TB_KEY)},
+  {id: 'link', icon: '🔗', title: 'Link your other devices', text: 'Setup › Sync my devices: one code links your phone, tablet and computer.', show: () => { showTab('setup'); setTimeout(() => { const c = $('syncCard'); if (c) c.scrollIntoView({block: 'start'}); }, 60); }}];
+
+// ===================== 📍 WHERE TO START (Eric 2026-12-17, every copy) =====================
+// First open: Terms › What's new › Where to start. Always in ℹ️ About This App ▾ › 📍 Where to start.
+function wtsTicks(){ try { const o = JSON.parse(localStorage.getItem(WTS_KEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch(e) { return {}; } }
+function wtsSet(id, v){ const t = wtsTicks(); t[id] = !!v; try { localStorage.setItem(WTS_KEY, JSON.stringify(t)); } catch(e) {} }
+function wtsDone(s){ const t = wtsTicks(); if (s.id in t) return !!t[s.id]; try { return !!(s.done && s.done()); } catch(e) { return false; } }
+function wtsDraw(){ const box = document.getElementById('wtsList'); if (!box) return;
+  const steps = WTS_STEPS.filter(s => !s.when || s.when());
+  box.innerHTML = steps.map((s, i) => { const d = wtsDone(s); return `<li class="wts-row${d ? ' done' : ''}"><input type="checkbox" id="wts-${s.id}" data-wts="${s.id}"${d ? ' checked' : ''}><label for="wts-${s.id}"><span class="wts-t">${i + 1}. ${s.icon} ${s.title}</span><br><span class="wts-d">${s.text}</span></label><button type="button" data-wtsgo="${s.id}">Show me</button></li>`; }).join('');
+  box.querySelectorAll('[data-wts]').forEach(c => c.onchange = () => { wtsSet(c.dataset.wts, c.checked); c.closest('li').classList.toggle('done', c.checked); });
+  box.querySelectorAll('[data-wtsgo]').forEach(b => b.onclick = () => { const s = WTS_STEPS.find(x => x.id === b.dataset.wtsgo); document.getElementById('wtsModal').classList.add('hidden'); try { s.show(); } catch(e) { console.warn('where to start', e); } }); }
+function wtsOpen(line){ wtsDraw(); document.getElementById('wtsStep').innerHTML = line || 'A few first steps. Tap <b>Show me</b> to go there, and tick each one when it is done.';
+  const m = document.getElementById('wtsModal'); m.classList.remove('hidden'); const b = document.getElementById('wtsOk'); if (b) b.focus(); }
+// Called when the terms or What's new close, and once at start: opens Where to start the first time only, and never on
+// top of another window.
+function wtsMaybe(){ if (typeof SOLO !== 'undefined' && SOLO) return; let seen = null; try { seen = localStorage.getItem(WTS_SEEN); } catch(e) {}
+  if (seen) return; if ([...document.querySelectorAll('.modal')].some(m => !m.classList.contains('hidden'))) return;
+  try { localStorage.setItem(WTS_SEEN, new Date().toISOString()); } catch(e) {} wtsOpen('Last step of 3. A few first steps: tap <b>Show me</b> to go there, and tick each one when it is done.'); }
+document.getElementById('wtsOk').onclick = () => document.getElementById('wtsModal').classList.add('hidden');
+
+// ===================== 🧭 MY TOP BAR (Eric 2026-12-17, every copy) =====================
+const TB_KEY = 'sb_topbar', TB_FIXED = ["today", "setup"];
+const TB_PLACES = [["today", "🏠 Today", "today", ""], ["classes", "🎓 My classes", "classes", ""], ["plan", "📅 Plan", "plan", ""], ["cards", "🗂️ Flashcards", "cards", ""], ["mbe", "✅ MBE & MPRE", "mbe", ""], ["essays", "✍️ Essays and Writing helper", "essays", ""], ["schoolwork", "📝 Schoolwork task", "essays", "writing"], ["quiz", "❓ Quiz me", "cards", ""], ["pt", "📄 Performance Tests", "pt", ""], ["progress", "📈 Progress", "progress", ""], ["todo", "✅ My to-dos", "today", "todo"], ["myhealth", "❤️ My Health Monitor", "health", "paulina"], ["sync", "🔗 Sync my devices", "setup", "sync"]];
+// Buttons every new top bar starts with (Eric 2026-12-17: the person's own to-do list, one tap away); removable like any other.
+const TB_DEFAULT_OWN = [{"id": "todos", "icon": "✅", "name": "My to-dos", "kind": "app", "to": "todo"}];
+const TB_ICONS = ['⭐', '📌', '📖', '🃏', '✍️', '⏱', '📅', '✅', '🩺', '💊', '🎮', '🔗', '🌐', '🎓', '💡', '🏃', '🍎', '🎵', '📰', '🛒'];
+const TB_BUILTIN = [...document.querySelectorAll('.tabs button[data-tab]')].map(b => ({id: b.dataset.tab, label: b.textContent.trim()}));
+function tbSay(m){ if (typeof toast === 'function') toast(esc(m), 6000); }
+function tbGo(tab, part){ if (part === 'writing') return swGo('writing'); if (tab === 'health') return openHealth(part || 'paulina'); showTab(tab); const c = part === 'todo' ? $('tdCard') : part === 'sync' ? $('syncCard') : null; if (c) setTimeout(() => c.scrollIntoView({block: 'start'}), 60); }
+// The person's own to-do lists and courses (Eric 2026-12-17): each can get its own top-bar button. Each copy sets TB_LISTS / tbOpenItem.
+function tbLists(){ try { return typeof TB_LISTS === 'function' ? TB_LISTS().filter(x => x && x[0] && x[1]) : []; } catch(e) { return []; } }
+function tbGet(){ let o = {}; try { o = JSON.parse(localStorage.getItem(TB_KEY) || '{}') || {}; } catch(e) {}
+  const ids = TB_BUILTIN.map(b => b.id), own = Array.isArray(o.own) ? o.own.filter(x => x && x.id && x.name) : TB_DEFAULT_OWN.map(x => Object.assign({}, x));   // first time: the copy's own default buttons
+  let order = Array.isArray(o.order) ? o.order.filter(id => ids.includes(id) || own.some(x => x.id === id)) : [];
+  ids.concat(own.map(x => x.id)).forEach(id => { if (!order.includes(id)) order.push(id); });
+  return {order, hide: Array.isArray(o.hide) ? o.hide.filter(id => !TB_FIXED.includes(id)) : [], own}; }
+function tbPut(o){ try { localStorage.setItem(TB_KEY, JSON.stringify(o)); } catch(e) { tbSay('✗ This device is full: the top bar was not saved.'); return false; } tbApply(); return true; }
+function tbLabel(o, id){ const b = TB_BUILTIN.find(x => x.id === id); if (b) return b.label; const w = o.own.find(x => x.id === id); return w ? w.icon + ' ' + w.name : id; }
+function tbUrl(u){ u = String(u || '').trim(); if (!u) return ''; if (!/^[a-z]+:/i.test(u)) u = 'https://' + u; try { const x = new URL(u); return /^https?:$/.test(x.protocol) && x.hostname.includes('.') ? x.href : ''; } catch(e) { return ''; } }
+function tbApply(){ const nav = document.querySelector('.tabs'); if (!nav) return; const o = tbGet();
+  nav.querySelectorAll('.tb-own').forEach(b => b.remove());
+  o.order.forEach(id => { let b = nav.querySelector(`button[data-tab="${id}"]`);
+    if (!b) { const w = o.own.find(x => x.id === id); if (!w) return; b = document.createElement('button'); b.type = 'button'; b.className = 'tb-own'; b.dataset.tb = w.id;
+      b.textContent = w.icon + ' ' + w.name; b.title = w.kind === 'web' ? 'Opens ' + w.to : 'Opens ' + ((TB_PLACES.find(p => p[0] === w.to) || [])[1] || w.name);
+      b.onclick = () => { if (w.kind === 'web') { const u = tbUrl(w.to); if (u) window.open(u, '_blank', 'noopener'); } else if (/^(list|course|hm):/.test(w.to)) { if (typeof tbOpenItem === 'function') tbOpenItem(w.to); } else { const p = TB_PLACES.find(x => x[0] === w.to); if (p) tbGo(p[2], p[3]); } }; }
+    b.hidden = o.hide.includes(id); nav.appendChild(b); });
+  nav.classList.toggle('tb-wrap', o.own.length > 0 || o.order.length > 6); }
+// The step-by-step walkthrough: TB.flow is a list of steps; each step draws itself and says if Next may go on.
+const TB = {flow: null, i: 0, d: {}};
+function tbPreview(o, hi){ return '<p class="small muted" style="margin:0">Your top bar:</p><div class="tb-preview">' + o.order.map(id => `<span class="${o.hide.includes(id) ? 'off' : ''}${id === hi ? ' hi' : ''}">${esc(tbLabel(o, id))}</span>`).join('') + '</div>'; }
+function tbPick(list, sel){ return '<div class="tb-pick">' + list.map(([v, l]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${v === sel}">${esc(l)}</button>`).join('') + '</div>'; }
+function tbDraw(){ const st = TB.flow[TB.i], body = document.getElementById('tbBody');
+  document.getElementById('tbStep').textContent = TB.flow.length > 1 ? 'Step ' + (TB.i + 1) + ' of ' + TB.flow.length : '';
+  body.innerHTML = st.draw(); if (st.wire) st.wire(body);
+  body.querySelectorAll('.tb-pick [data-v]').forEach(b => b.addEventListener('click', () => { body.querySelectorAll('.tb-pick [data-v]').forEach(x => x.setAttribute('aria-pressed', x === b)); if (st.pick) st.pick(b.dataset.v); tbNav(); }));
+  tbNav(); }
+function tbNav(){ const st = TB.flow[TB.i], last = TB.i === TB.flow.length - 1;
+  document.getElementById('tbBack').hidden = TB.i === 0 && !TB.d.sub;
+  const n = document.getElementById('tbNext'); n.hidden = !!st.noNext; n.textContent = last ? (st.done || '✔ Save') : 'Next →'; n.disabled = st.ok ? !st.ok() : false; }
+const TB_START = {draw: () => tbPreview(tbGet()) + '<p style="margin:.4rem 0 0"><b>What would you like to do?</b></p>' + tbPick([['add', '➕ Add a button'], ['edit', '✏️ Change or move a button'], ['show', '👁 Show or hide tabs'], ['del', '🗑 Remove a button I added'], ['reset', '↺ Back to the standard top bar']]),
+  noNext: true, pick: v => { TB.d = {sub: v}; TB.flow = TB_FLOWS[v](); TB.i = 0; tbDraw(); }};
+const TB_FLOWS = {
+  add: () => [
+    {draw: () => '<p><b>Where should your new button take you?</b></p>' + tbPick([['app', '📚 A part of this app'], ['web', '🌐 A web page (like your school\'s site)']], TB.d.kind), pick: v => { TB.d.kind = v; }, ok: () => !!TB.d.kind},
+    {draw: () => TB.d.kind === 'web'
+        ? '<p><b>Type or paste the web address.</b></p><input type="url" id="tbUrl" inputmode="url" placeholder="for example: canvas.myschool.edu" style="width:100%" value="' + esc(TB.d.to || '') + '"><p class="small muted" id="tbUrlMsg">Tip: open the page in your browser, copy the address at the top, and paste it here.</p>'
+        : '<p><b>Which part of the app?</b> Your own to-do lists, courses and Health Monitor people are at the end.</p>' + tbPick(TB_PLACES.map(p => [p[0], p[1]]).concat(tbLists()), TB.d.to),
+      wire: b => { const u = b.querySelector('#tbUrl'); if (u) u.oninput = () => { TB.d.to = u.value; const ok = !!tbUrl(u.value); b.querySelector('#tbUrlMsg').textContent = ok || !u.value ? 'Tip: open the page in your browser, copy the address at the top, and paste it here.' : 'That doesn\'t look like a web address yet (for example: canvas.myschool.edu).'; tbNav(); }; },
+      pick: v => { TB.d.to = v; const p = TB_PLACES.find(x => x[0] === v) || tbLists().find(x => x[0] === v); if (p && !TB.d.name) { TB.d.name = p[1].replace(/^\S+\s/, ''); TB.d.icon = p[1].split(' ')[0]; } },
+      ok: () => TB.d.kind === 'web' ? !!tbUrl(TB.d.to) : !!TB.d.to},
+    {draw: () => '<p><b>What should the button say?</b> Keep it short, one or two words.</p><input type="text" id="tbName" maxlength="24" style="width:100%" value="' + esc(TB.d.name || '') + '" placeholder="for example: Canvas"><p style="margin:.6rem 0 .3rem"><b>Pick a picture for it.</b></p><div class="tb-icons">' + TB_ICONS.map(i => `<button type="button" data-i="${i}" aria-pressed="${i === TB.d.icon}">${i}</button>`).join('') + '</div>',
+      wire: b => { const n = b.querySelector('#tbName'); n.oninput = () => { TB.d.name = n.value; tbNav(); }; b.querySelectorAll('[data-i]').forEach(x => x.onclick = () => { TB.d.icon = x.dataset.i; b.querySelectorAll('[data-i]').forEach(y => y.setAttribute('aria-pressed', y === x)); tbNav(); }); },
+      ok: () => !!String(TB.d.name || '').trim() && !!TB.d.icon},
+    {draw: () => { const o = tbGet(), id = 'own-new'; o.own.push({id, icon: TB.d.icon, name: TB.d.name.trim()}); o.order.push(id); return '<p><b>Check it.</b> Your new button goes at the end of the bar. You can move it later with ✏️ Change or move a button.</p>' + tbPreview(o, id); },
+      done: '✔ Add my button', save: () => { const o = tbGet(), id = 'own' + Date.now().toString(36); o.own.push({id, icon: TB.d.icon, name: String(TB.d.name).trim().slice(0, 24), kind: TB.d.kind, to: TB.d.kind === 'web' ? tbUrl(TB.d.to) : TB.d.to}); o.order.push(id); return tbPut(o) && '✔ Added "' + TB.d.name.trim() + '" to your top bar.'; }}],
+  edit: () => [
+    {draw: () => { const o = tbGet(); return '<p><b>Which button do you want to change or move?</b></p>' + tbPick(o.order.map(id => [id, tbLabel(o, id)]), TB.d.id); }, pick: v => { TB.d.id = v; TB.d.pos = null; TB.d.name = null; TB.d.icon = null; }, ok: () => !!TB.d.id},
+    {draw: () => { const o = tbGet(), w = o.own.find(x => x.id === TB.d.id); if (TB.d.pos == null) TB.d.pos = o.order.indexOf(TB.d.id); if (w && TB.d.name == null) { TB.d.name = w.name; TB.d.icon = w.icon; }
+        const p = o.order.filter(x => x !== TB.d.id); p.splice(TB.d.pos, 0, TB.d.id); const v = Object.assign({}, o, {order: p}); if (w) v.own = o.own.map(x => x.id === w.id ? Object.assign({}, x, {name: TB.d.name, icon: TB.d.icon}) : x);
+        return '<p><b>Move it:</b> tap ◀ or ▶ until it is where you want it.</p><div class="row"><button type="button" id="tbL">◀ Left</button><button type="button" id="tbR">Right ▶</button></div>' + tbPreview(v, TB.d.id)
+          + (w ? '<p style="margin:.6rem 0 .3rem"><b>Change its words</b> (optional):</p><input type="text" id="tbName" maxlength="24" style="width:100%" value="' + esc(TB.d.name) + '"><div class="tb-icons" style="margin-top:.4rem">' + TB_ICONS.map(i => `<button type="button" data-i="${i}" aria-pressed="${i === TB.d.icon}">${i}</button>`).join('') + '</div>' : '<p class="small muted">The words on the built-in tabs stay the same.</p>'); },
+      wire: b => { const n = tbGet().order.length - 1; b.querySelector('#tbL').onclick = () => { TB.d.pos = Math.max(0, TB.d.pos - 1); tbDraw(); }; b.querySelector('#tbR').onclick = () => { TB.d.pos = Math.min(n, TB.d.pos + 1); tbDraw(); };
+        const nm = b.querySelector('#tbName'); if (nm) nm.onchange = () => { TB.d.name = nm.value; tbDraw(); }; b.querySelectorAll('[data-i]').forEach(x => x.onclick = () => { TB.d.icon = x.dataset.i; tbDraw(); }); },
+      ok: () => TB.d.name == null || !!String(TB.d.name).trim(),
+      done: '✔ Save', save: () => { const o = tbGet(); o.order = o.order.filter(x => x !== TB.d.id); o.order.splice(TB.d.pos, 0, TB.d.id); const w = o.own.find(x => x.id === TB.d.id); if (w && TB.d.name != null) { w.name = String(TB.d.name).trim().slice(0, 24); w.icon = TB.d.icon; } return tbPut(o) && '✔ Saved.'; }}],
+  show: () => [
+    {draw: () => { const o = tbGet(); if (!TB.d.hide) TB.d.hide = o.hide.slice(); return '<p><b>Tick the tabs you want to see.</b> ' + TB_FIXED.map(id => tbLabel(o, id)).join(' and ') + ' always stay, so you can always come back here.</p>'
+        + o.order.map(id => `<label class="tb-row"><span>${esc(tbLabel(o, id))}</span><input type="checkbox" data-h="${esc(id)}"${TB.d.hide.includes(id) ? '' : ' checked'}${TB_FIXED.includes(id) ? ' disabled' : ''}></label>`).join(''); },
+      wire: b => b.querySelectorAll('[data-h]').forEach(c => c.onchange = () => { TB.d.hide = TB.d.hide.filter(x => x !== c.dataset.h); if (!c.checked) TB.d.hide.push(c.dataset.h); }),
+      done: '✔ Save', save: () => { const o = tbGet(); o.hide = TB.d.hide; return tbPut(o) && '✔ Saved. Hidden tabs come back any time from here.'; }}],
+  del: () => [
+    {draw: () => { const o = tbGet(); return o.own.length ? '<p><b>Which of your buttons should go?</b></p>' + tbPick(o.own.map(w => [w.id, w.icon + ' ' + w.name]), TB.d.id) : '<p>You haven\'t added any buttons yet. To hide a built-in tab, go back and pick 👁 Show or hide tabs.</p>'; },
+      pick: v => { TB.d.id = v; }, ok: () => !!TB.d.id},
+    {draw: () => { const o = tbGet(), w = o.own.find(x => x.id === TB.d.id); return '<p><b>Remove "' + esc(w ? w.name : '') + '"?</b> Only the button goes; nothing you saved in the app is deleted. You can add it again any time.</p>'; },
+      done: '🗑 Yes, remove it', save: () => { const o = tbGet(); o.own = o.own.filter(x => x.id !== TB.d.id); o.order = o.order.filter(x => x !== TB.d.id); return tbPut(o) && '✔ Removed.'; }}],
+  reset: () => [
+    {draw: () => '<p><b>Put the standard top bar back?</b> Your own buttons are removed and every tab shows again, in the usual order.</p>',
+      done: '↺ Yes, put it back', save: () => tbPut({}) && '✔ The standard top bar is back.'}]};
+function tbOpen(){ TB.flow = [TB_START]; TB.i = 0; TB.d = {}; document.getElementById('tbModal').classList.remove('hidden'); tbDraw(); }
+function tbClose(){ document.getElementById('tbModal').classList.add('hidden'); }
+document.getElementById('tbNext').onclick = () => { const st = TB.flow[TB.i]; if (st.ok && !st.ok()) return;
+  if (TB.i < TB.flow.length - 1) { TB.i++; return tbDraw(); }
+  const msg = st.save ? st.save() : ''; tbClose(); if (msg) { const m = document.getElementById('tbMsg'); if (m) { m.textContent = msg; setTimeout(() => { m.textContent = ''; }, 6000); } tbSay(msg); } };
+document.getElementById('tbBack').onclick = () => { if (TB.i > 0) { TB.i--; return tbDraw(); } TB.flow = [TB_START]; TB.i = 0; TB.d = {}; tbDraw(); };
+document.getElementById('tbCancel').onclick = tbClose;
+document.getElementById('tbOpen').onclick = tbOpen;
+window.addEventListener('storage', e => { if (e.key === TB_KEY) tbApply(); });
+tbApply();
+
+</script>
+<script>
+// ===== BACK AND FORWARD (Eric 2026-12-17, every copy): ◀ ▶ just left of the name. Each window keeps its own list of screens. =====
+var NAV = [], NAV_I = -1, NAV_BUSY = false;
+function navDraw(){ document.querySelectorAll('[data-nav=back]').forEach(b => { b.disabled = !(NAV_I > 0 || current !== 'today'); b.title = 'Back'; });
+  document.querySelectorAll('[data-nav=fwd]').forEach(b => { b.disabled = NAV_I >= NAV.length - 1; b.title = 'Forward'; }); }
+function navNote(t){ if (NAV_BUSY) return navDraw(); if (NAV[NAV_I] === t) return navDraw(); NAV = NAV.slice(0, NAV_I + 1); NAV.push(t); if (NAV.length > 60) NAV.shift(); NAV_I = NAV.length - 1; navDraw(); }
+function navGo(t){ NAV_BUSY = true; try { showTab(t); } finally { NAV_BUSY = false; } navDraw(); }
+function navBack(){ if (NAV_I > 0) { NAV_I--; return navGo(NAV[NAV_I]); } if (current !== 'today') showTab('today'); }
+function navFwd(){ if (NAV_I < NAV.length - 1) { NAV_I++; navGo(NAV[NAV_I]); } }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-nav]'); if (!b || b.disabled) return; if (b.dataset.nav === 'back') navBack(); else navFwd(); });
+document.addEventListener('keydown', e => { if (!e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowLeft') { e.preventDefault(); navBack(); } else if (e.key === 'ArrowRight') { e.preventDefault(); navFwd(); } });
+navNote(current); navDraw();
+// 📝 Schoolwork task fly-out (Eric 2026-12-17, every copy): click opens, click again closes; never on hover.
+(function(){ const b = document.getElementById('swBtn'), f = document.getElementById('swFly'); if (!b || !f) return;
+  const shut = () => { f.classList.add('hidden'); b.setAttribute('aria-expanded', 'false'); const d = document.getElementById('swDocs'); if (d) { d.classList.add('hidden'); const x = document.getElementById('swDocBtn'); if (x) x.setAttribute('aria-expanded', 'false'); } };
+  b.addEventListener('click', e => { e.stopPropagation(); const hid = f.classList.toggle('hidden'); b.setAttribute('aria-expanded', String(!hid)); });
+  // ✍️ Essay writing ▸ = a second fly-out: "+ New essay" and every piece this person already wrote in the app (Eric 2026-12-17)
+  const db = document.getElementById('swDocBtn'), dl = document.getElementById('swDocs');
+  const shutDocs = () => { if (dl) { dl.classList.add('hidden'); db.setAttribute('aria-expanded', 'false'); } };
+  const all = () => { shutDocs(); shut(); const m = document.getElementById('appMenu'); if (m) m.classList.add('hidden'); const mb = document.getElementById('appMenuBtn'); if (mb) mb.setAttribute('aria-expanded', 'false'); };
+  if (db && dl) db.addEventListener('click', e => { e.stopPropagation(); if (!dl.classList.contains('hidden')) { shutDocs(); return; }
+    let docs = []; try { docs = (typeof SW_DOCS === 'function' ? SW_DOCS() : []).slice(0, 12); } catch(er) {}
+    const h = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
+    dl.innerHTML = '<button type="button" role="menuitem" class="sw-new" data-swdoc="">📄 + New essay</button>' + docs.map(d => `<button type="button" role="menuitem" data-swdoc="${h(d[0])}">${h(d[1])}</button>`).join('')
+      + (docs.length ? '<button type="button" role="menuitem" data-swdoc="*">📚 All my writing</button>' : '<p class="sw-note">Nothing written yet. Start with + New essay.</p>');
+    dl.querySelectorAll('[data-swdoc]').forEach(x => x.addEventListener('click', ev => { ev.stopPropagation(); all(); const id = x.dataset.swdoc; if (id === '') swNewDoc(); else if (id === '*') swGo('writing'); else swDoc(id); }));
+    dl.classList.remove('hidden'); db.setAttribute('aria-expanded', 'true'); });
+  f.querySelectorAll('[data-sw]').forEach(x => x.addEventListener('click', e => { e.stopPropagation(); shut(); const m = document.getElementById('appMenu'); if (m) m.classList.add('hidden');
+    const mb = document.getElementById('appMenuBtn'); if (mb) mb.setAttribute('aria-expanded', 'false'); swGo(x.dataset.sw); }));
+  document.addEventListener('click', e => { if (!e.target.closest('.sw-wrap')) shut(); });
+})();
+function swGo(k){ const to = el => { if (el) setTimeout(() => el.scrollIntoView({block: 'start'}), 60); }; if (k === 'writing') { showTab('essays'); to($('wrCard')); } else if (k === 'cards') showTab('cards'); else if (k === 'notes') showTab('classes'); else if (k === 'quiz') { showTab('cards'); } }
+// Keep the ▾ menu and its fly-outs on the screen (a phone, or the name row near the edge): flip a fly-out to the other
+// side when there is no room, and slide anything still past the edge back in (Eric 2026-12-17: it must fit a phone).
+function swFit(){ const w = document.documentElement.clientWidth;
+  ['appMenu', 'swFly', 'swDocs'].forEach(id => { const el = document.getElementById(id); if (!el || el.classList.contains('hidden')) return;
+    el.style.transform = ''; el.style.left = ''; el.style.right = '';
+    let r = el.getBoundingClientRect(); if (id !== 'appMenu' && getComputedStyle(el).position === 'absolute' && (r.right > w - 4 || (id === 'swDocs' && document.getElementById('swFly').style.right === '100%'))) { el.style.left = 'auto'; el.style.right = '100%'; r = el.getBoundingClientRect(); }
+    let dx = r.right > w - 4 ? w - 4 - r.right : 0; if (r.left + dx < 4) dx = 4 - r.left; if (dx) el.style.transform = 'translateX(' + Math.round(dx) + 'px)'; }); }
+document.addEventListener('click', () => setTimeout(swFit, 0), true); window.addEventListener('resize', swFit);   // capture: the ▾ button stops its own click
+const SW_DOCS = () => esOf(null).map(e => [e.id, (esWork(e) ? '💼 ' : '🎓 ') + (e.title || 'Essay')]);
+function swDoc(id){ showTab('essays'); esOpen(id); }
+function swNewDoc(){ showTab('essays'); esKind(); }   // School (AI tutors) or Work (AI drafts for you to check)
+// Paulina's own items for the top bar (Eric 2026-12-17): every to-do list, every class, every Health Monitor person.
+const TB_LISTS = () => { let lists = []; try { lists = (tdRead().projects || []).filter(p => p && p.id); } catch(e) {}
+  let ppl = {}; try { ppl = Object.assign({}, HM_STD, hmAdded()); } catch(e) {}
+  return [].concat(lists.map(p => ['list:' + p.id, '📋 ' + (p.title || p.name || 'List')]),
+    (M.classes || []).map(c => ['course:' + c.id, '🎓 ' + (c.name || 'Class')]),
+    Object.entries(ppl).map(([k, n]) => ['hm:' + k, '❤️ Health: ' + n])); };
+function tbOpenItem(to){ const i = to.indexOf(':'), k = to.slice(0, i), id = to.slice(i + 1);
+  if (k === 'list') { const url = 'health/?who=' + TD_WHO + '#w=projects'; if (HM_PHONE) location.href = url; else if (!window.open(url, 'sb-hm-' + TD_WHO)) location.href = url; }
+  else if (k === 'course') { showTab('classes'); setTimeout(() => { const d = document.querySelector('[data-clsbox="' + CSS.escape(id) + '"]'); if (d) d.scrollIntoView({block: 'start'}); }, 80); }
+  else if (k === 'hm') openHealth(id); }   // computer: its own window; phone/tablet: same screen
+// ✍️ Write it here (Eric 2026-12-17, every copy): the essay itself, saved as you type, with feedback and checks beside it.
+const ES_DRAFT_MAX = 60000;
+function esSyl(w){ w = w.toLowerCase().replace(/[^a-z]/g, ''); if (!w) return 0; if (w.length <= 3) return 1;
+  w = w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '').replace(/^y/, ''); const m = w.match(/[aeiouy]{1,2}/g); return Math.max(1, m ? m.length : 1); }
+function esStats(t){ const words = (t.match(/[A-Za-z0-9'’-]+/g) || []), n = words.length, sents = Math.max(1, (t.match(/[.!?]+(\s|$)/g) || []).length), paras = t.split(/\n\s*\n/).filter(p => p.trim()).length;
+  const syl = words.reduce((a, w) => a + esSyl(w), 0), grade = n ? Math.max(1, Math.round(0.39 * (n / sents) + 11.8 * (syl / n) - 15.59)) : 0;
+  const longS = t.split(/(?<=[.!?])\s+/).filter(s => (s.match(/\S+/g) || []).length > 35).length;
+  return {n, sents, paras, grade, longS, mins: Math.max(1, Math.round(n / 200))}; }
+let ES_T = null;
+function esFlush(){ if (!ES_T) return; clearTimeout(ES_T.t); const x = M.essays.find(y => y.id === ES_T.id); if (x && x.draft !== ES_T.v) { x.draft = ES_T.v; mTouch(x); mSave(); } ES_T = null; }
+function esWrite(id){ const e = M.essays.find(x => x.id === id); if (!e) return; ES = {id, cls: e.cls}; const fb = e.feedback || [], last = fb[fb.length - 1];
+  const school = !esWork(e);
+  esShow(e.title || 'Writing', `<details class="small"><summary><b>How to use this page</b></summary><ol style="margin:.3rem 0;padding-left:1.2rem">
+      <li>Type your ${school ? 'essay' : 'document'} in the big box. It saves by itself as you type.</li>
+      <li>Words with a red line under them may be spelled wrong. Right-click (or press and hold) a word to see fixes.</li>
+      <li>Under <b>Checks</b> you see the word count and the reading level, plus a note if a sentence is very long.</li>
+      <li>When you want feedback, tap <b>📋 Copy it for my AI's feedback</b>. Paste the words into your AI app, then paste its answer back.</li>
+      <li>The latest feedback shows ${matchMedia('(min-width:900px)').matches ? 'on the right' : 'under the box'}. ${school ? 'You make the changes yourself: your AI coaches you, it never writes it for you.' : 'Check anything your AI suggests before you use it.'}</li>
+      <li>Want it in Word or Pages? Tap <b>📄 Open in Word or Pages</b>.</li></ol></details>
+    <div class="es-pad"><div><textarea id="esPad" spellcheck="true" lang="en" maxlength="${ES_DRAFT_MAX}" data-nomic aria-label="${school ? 'My essay' : 'My document'}" placeholder="Start writing here…"></textarea><div class="small muted" id="esSaved">Saved</div></div>
+      <div class="es-side"><b>Checks</b><div class="es-stats" id="esStats"></div><div class="small muted" id="esTip"></div>
+        <b>Latest feedback from my AI</b><div class="es-fb" id="esFbBox"></div></div></div>
+    <div class="row"><button class="primary" data-escopyfb>📋 Copy it for my AI's feedback</button><button data-esword>📄 Open in Word or Pages</button><button data-esback>← Steps (plan, feedback)</button></div>`, e.cls);
+  $('esModal').classList.add('es-wide');
+  const pad = $('esPad'), st = $('esStats'); pad.value = e.draft || '';
+  $('esFbBox').textContent = last ? new Date(last.at).toLocaleDateString() + '\n' + (last.text || '') : (school ? 'No feedback yet. When your draft is ready, tap 📋 Copy it for my AI\'s feedback.' : 'No feedback yet.');
+  const draw = () => { const s = esStats(pad.value); st.innerHTML = `<span class="pill">${s.n} words</span><span class="pill">${s.paras} paragraph${s.paras === 1 ? '' : 's'}</span><span class="pill">Reading level: grade ${s.grade || '–'}</span><span class="pill">About ${s.mins} min to read</span>`;
+    $('esTip').textContent = s.longS ? s.longS + (s.longS === 1 ? ' sentence is' : ' sentences are') + ' very long (over 35 words). Splitting it can make it easier to read.' : ''; };
+  draw(); pad.addEventListener('input', () => { draw(); $('esSaved').textContent = 'Saving…'; if (ES_T) clearTimeout(ES_T.t); ES_T = {id, v: pad.value, t: setTimeout(() => { esFlush(); const m = $('esSaved'); if (m) m.textContent = 'Saved'; }, 700)}; });
+  const B = s => $('esBody').querySelector(s);
+  B('[data-escopyfb]').onclick = () => { esFlush(); esFeedback(id, true); };
+  B('[data-esword]').onclick = () => { esFlush(); esEditor(id); };
+  B('[data-esback]').onclick = () => { esFlush(); $('esModal').classList.remove('es-wide'); esOpen(id); }; }
+document.addEventListener('visibilitychange', () => { if (document.hidden) esFlush(); }); window.addEventListener('pagehide', esFlush);
+
+// ===== Roll up / roll down (Eric 2026-12-17, every copy): every box, the parts inside it, and the Health side menu groups.
+// The way a person leaves each one is how it opens next time (kept per Health Monitor person). =====
+function foldEmpty(){ return {glu: ['glucose', 'insulin'], wt: ['weight'], move: ['exercise'], appts: ['appts']}; }   // Health: starts rolled up while nothing is saved
+function foldKey(){ return 'psb_fold:' + (typeof WHO !== 'undefined' && WHO ? WHO : 'me'); }
+function foldGet(){ try { return JSON.parse(localStorage.getItem(foldKey()) || '{}') || {}; } catch(e) { return {}; } }
+function foldSet(id, v){ const o = foldGet(); o[id] = v; try { localStorage.setItem(foldKey(), JSON.stringify(o)); } catch(e) {} }
+function foldText(h){ return h.textContent.replace(/[▾▸]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40); }
+function foldWire(h, id, run){ h.dataset.fold = id; if (h.classList.contains('fold-h')) return; h.classList.add('fold-h'); h.setAttribute('role', 'button'); h.tabIndex = 0; h.title = 'Tap to roll this up or down';
+  const flip = e => { if (e.target !== h && e.target.closest('button, a, input, select, label, summary')) return; foldSet(h.dataset.fold, !h.classList.contains('folded')); foldApply(); };
+  h.addEventListener('click', flip); h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(e); } }); }
+function foldSibs(h, stop){ const out = []; for (let n = h.nextElementSibling; n && !stop(n); n = n.nextElementSibling) out.push(n); return out; }
+function foldApply(){ const saved = foldGet();
+  const want = (id, def) => saved[id] !== undefined ? !!saved[id] : def;
+  const mark = (h, f) => { h.classList.toggle('folded', f); h.setAttribute('aria-expanded', String(!f)); };
+  document.querySelectorAll('section.tab').forEach(tab => tab.querySelectorAll('.card').forEach(c => {
+    if (c.tagName === 'DETAILS' || c.closest('.modal, details, .tb-pick')) return;
+    const kids = [...c.children], first = kids[0];
+    if (first && /^H[23]$/.test(first.tagName)) { const id = tab.id + ':' + (c.dataset.part || c.id || '') + ':' + foldText(first); foldWire(first, id);
+      let def = false; if (tab.id === 'tab-health') { const L = foldEmpty()[c.dataset.part]; def = !!L && L.every(k => !((typeof S !== 'undefined' && S[k]) || []).length); }
+      const f = want(id, def); c.classList.toggle('folded', f); mark(first, f); }
+    kids.slice(1).filter(k => k.tagName === 'H3').forEach(h => { const id = tab.id + ':' + (c.dataset.part || c.id || '') + ':' + foldText(h); foldWire(h, id);
+      const f = want(id, false); mark(h, f); foldSibs(h, n => /^H[23]$/.test(n.tagName)).forEach(n => n.classList.toggle('fold-hid', f)); }); }));
+  document.querySelectorAll('.hm-side h2').forEach(h => { const id = 'side:' + foldText(h); foldWire(h, id); const f = want(id, false); mark(h, f); foldSibs(h, n => n.tagName === 'H2').forEach(n => n.classList.toggle('fold-hid', f)); }); }
+document.addEventListener('click', () => setTimeout(foldApply, 0), true);   // menus and pages that draw themselves again keep their roll-ups
+foldApply();
 </script>
 </body>
 </html>

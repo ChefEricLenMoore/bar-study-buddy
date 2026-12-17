@@ -7,6 +7,46 @@ Install it: Safari › Share › **Add to Home Screen**; Chrome or Edge › **In
 - The countdown, today's numbers and **Today's plan**: flashcards, MBE, an essay or Performance Test, and a
   backup reminder. Each step has a button that starts it.
 
+## Where to start
+The first time you open the app you see three screens, one after the other: the terms (tick "I agree"), then 🆕 What's new, then 📍 Where to start. Where to start is a short list of first steps. Press **Show me** to go to a step, and tick it when it's done.
+You can open all three again any time: press **ℹ️ About This App ▾** at the top and pick the one you want.
+
+## The top of the app
+From left to right:
+1. **◀ ▶** go back and forward between the screens you opened.
+2. **The app's name.**
+3. **The small name list** next to it (like "Honeybunny"). Pick one and it changes right away.
+4. **▾** opens the full menu with every part of the app. Click it again to close it.
+
+## 📝 Schoolwork task
+1. Press **▾** at the top.
+2. Press **📝 Schoolwork task ▸**. A second list opens.
+3. Pick **Essay writing ▸** to see **+ New essay** and every essay you already wrote, or pick **Quiz me**, **Flashcards** or **Notes**.
+4. Press the same button again to close a list.
+
+## ✍️ Write it here
+1. Start a new essay (Schoolwork task › Essay writing › + New essay), pick School or Work, and type the title and what it is for.
+2. A clean page opens. Type your essay. It saves by itself as you type.
+3. Beside it you see the word count, the reading level and a note if a sentence is very long. Words with a red line may be spelled wrong: right-click (or press and hold) them for fixes.
+4. When you want feedback, press **📋 Copy it for my AI's feedback**, paste it into your AI app, then paste its answer back into the box. The latest feedback shows beside your essay.
+5. For school, your AI coaches you. It never writes the essay for you. For work, it may draft for you to check.
+6. Want it in Word or Pages? Press **📄 Open in Word or Pages**.
+
+## 🧭 Make the top bar yours
+1. Go to **Setup** and press **🧭 Change my top bar**.
+2. Pick what you want to do. The app walks you through it one step at a time:
+   - **➕ Add a button**: pick a part of the app (also any of your classes or Health Monitor people), or type a web page address. Then give it a short name and a picture.
+   - **✏️ Change or move a button**: pick it, then press ◀ or ▶ to move it.
+   - **👁 Show or hide tabs**: untick the ones you don't use. Today and Setup always stay.
+   - **🗑 Remove a button I added.**
+   - **↺ Back to the standard top bar.**
+3. The bar can grow onto more lines. It still fits your phone.
+
+## Change your app's names
+Go to **Setup** (Settings) and find the name card. There are two names:
+1. **The main name**: type the words before "Study Buddy" (for example *The Big Man's*) and save.
+2. **The extra name beside it**: pick one from the list, or add your own and save. To take one away, pick it and press remove.
+
 ## 🎓 My classes
 - **Add your classes**: tap **+ Add my classes or subjects**. Pick **Bar review** (then **Fill in the bar exam subjects**) or a law
   school term. Say them 🎤 or type them, one per line. A class you already have is never added twice.
