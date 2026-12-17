@@ -31,10 +31,10 @@ body{margin:0;font:15px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,san
 h1{font-size:1.25rem;margin:0}h2{font-size:1.1rem;margin:0 0 .5rem}h3{font-size:1rem;margin:.8rem 0 .4rem}
 p{margin:.3rem 0 .75rem}a{color:var(--brand)}.muted{color:var(--muted)}.small{font-size:.85rem}.hidden{display:none!important}
 .top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:.6rem 1.1rem 0;box-shadow:var(--shadow);padding-top:max(.6rem,env(safe-area-inset-top))}
-.brand{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
+.title-row{display:flex;align-items:center;gap:.35rem .6rem;flex-wrap:wrap}.hdr-buddy{font-size:.85rem;font-weight:600;padding:.15rem .35rem;min-height:30px;max-width:11rem;border-radius:8px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.brand{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
 .logo{width:40px;height:40px;border-radius:11px;background:var(--brand);color:#fff;display:grid;place-items:center;font:700 22px Georgia,serif;flex:none}
 .brand p{margin:0;font-size:.82rem}.brand .grow{flex:1;min-width:180px}
-.hdr-right{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.about-wrap{position:relative;flex:none}#aboutBtn{white-space:nowrap}#aboutBtn.has-upd{border-color:#1d4ed8;color:#1d4ed8;font-weight:700}#aboutBtn.has-upd::after{content:'';display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:#1d4ed8;margin-left:.3rem;vertical-align:middle}.about-drop{position:fixed;z-index:80;width:min(19rem,calc(100vw - 1rem));max-height:80vh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:.55rem;display:flex;flex-direction:column;gap:.4rem}.about-drop.hidden{display:none}.about-drop .ab-item{text-align:left;font-weight:600}.ab-ver{font-size:.85rem;color:var(--muted)}.ab-msg{font-size:.85rem;margin:0}#abUpgrade{font-weight:700}#abUpgrade.ready{background:#1d4ed8;border-color:#1d4ed8;color:#fff}#abUpgrade.ready:hover{background:#1e40af}#abUpgrade:disabled{background:#e5e7eb;border-color:#d1d5db;color:#6b7280;cursor:default;opacity:1}@media (max-width:600px){#aboutBtn .hdr-tx{display:none}}.hdr-right{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
 .pill{border:1px solid var(--line);border-radius:99px;padding:.2rem .7rem;font-size:.82rem;background:var(--brand-soft);color:var(--brand-dark);font-weight:600;white-space:nowrap}
 .tabs{display:flex;gap:.15rem;margin-top:.45rem;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}
 .tabs button{border:0;background:none;padding:.6rem .85rem;border-bottom:3px solid transparent;color:var(--muted);font-weight:600;border-radius:0;white-space:nowrap}
@@ -165,7 +165,7 @@ html.easy #answer{font-size:19px}
 .chipw.weak{background:var(--bad-bg);color:var(--bad)}.chipw.mid{background:var(--warn-bg);color:var(--warn)}.chipw.strong{background:var(--ok-bg);color:var(--ok)}.chipw.none{background:var(--line);color:var(--muted)}
 footer{text-align:center;color:var(--muted);font-size:.8rem;padding:1.5rem 1rem 2.5rem}
 @media (max-width:600px){main{padding:.7rem}.card{padding:.85rem}.hello h2{font-size:1.3rem}.timerbox{top:0;position:static}#appSub{display:none}.logo{width:34px;height:34px;font-size:19px}.brand{gap:.5rem;flex-wrap:nowrap}.brand .grow{min-width:0}#appTitle{font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#jurisPick{display:none}.top{padding:.45rem .7rem 0}.tabs button{padding:.55rem .65rem}}
-@media (max-width:600px){.hdr-tx{display:none}#hdrTerms{padding:.4rem .6rem}#appTitle{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15}.hdr-right{flex-shrink:0}}
+@media (max-width:600px){.hdr-tx{display:none}#aboutBtn{padding:.4rem .6rem}#appTitle{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15}.hdr-right{flex-shrink:0}}
 @media (orientation:landscape) and (max-height:520px){#appSub{display:none}.top{padding-top:max(.3rem,env(safe-area-inset-top))}.logo{width:34px;height:34px;font-size:19px}.tabs{margin-top:.2rem}.tabs button{padding:.4rem .75rem}}
 @media (max-width:600px){.steps li{flex-wrap:wrap}.steps li button{margin-left:44px}}
 body.cardsmode main{padding:.5rem;max-width:none}body.cardsmode footer{display:none}
@@ -197,13 +197,13 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
   <div class="brand">
     <div class="logo" aria-hidden="true">⚖</div>
     <div class="grow">
-      <h1 id="appTitle">Paulina's Study Buddy</h1>
+      <div class="title-row"><h1 id="appTitle">Paulina's Study Buddy</h1><label for="hdrBuddy" class="sr-only">Your Study Buddy's name</label><select id="hdrBuddy" class="hdr-buddy" title="Your Study Buddy's name: pick a fun one (saved right away). Add your own in Setup › About you."></select></div>
       <p class="muted" id="appSub">California Bar Exam · flashcards, MBE practice and essay writing</p>
     </div>
     <div class="hdr-right">
       <span class="pill" id="hdrCount" title="Days until your exam (change the date in Setup)">…</span>
-      <button type="button" id="hdrTerms" title="Terms and disclaimer" aria-label="Terms and disclaimer">📜<span class="hdr-tx"> Terms</span></button>
       <select id="jurisPick" aria-label="Which bar exam" title="Which bar exam you are studying for"></select>
+      <div class="about-wrap" id="aboutWrap"><button type="button" id="aboutBtn" aria-haspopup="true" aria-expanded="false" aria-controls="aboutDrop" aria-label="About This App" title="About This App: version and updates">ℹ️<span class="hdr-tx"> About This App</span> ▾</button><div class="about-drop hidden" id="aboutDrop" role="group" aria-label="About This App"><div class="ab-ver" id="abVer"></div><button type="button" id="abUpgrade" disabled>⬆ Upgrade App</button><p class="ab-msg" id="abMsg" role="status" aria-live="polite">Checking for a newer version…</p><button type="button" class="ab-item" id="abNews">📰 What's new</button><button type="button" class="ab-item" id="abTerms">📜 Terms and disclaimer</button><button type="button" class="ab-item" id="abMore">ℹ️ More about this app</button></div></div>
     </div>
   </div>
   <nav class="tabs" role="tablist" aria-label="Sections">
@@ -538,6 +538,21 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
       <label class="chk"><input type="checkbox" id="setEasy"> <span>Easy to read: white page, black text, bigger letters</span></label>
       <span class="msg" id="setMsg"></span>
     </div>
+    <div class="card stack" id="buddyCard">
+      <h2>🏷 Your Study Buddy's name</h2>
+      <p class="small muted">Pick a fun name for your Study Buddy. It shows at the top, like <b id="buddyEx">"Your Honeybunny Study Buddy"</b>. The same list is next to the name at the top.</p>
+      <label>Name<br><select id="setBuddy"></select></label>
+      <p class="small muted" id="buddyDesc"></p>
+      <details><summary>➕ Add my own name</summary>
+        <div class="stack" style="margin-top:.5rem">
+          <label>New name<br><input type="text" id="buddyNew" maxlength="40" placeholder="for example: Brainy buddy"></label>
+          <label>What it means (if you like)<br><input type="text" id="buddyNewDesc" maxlength="200"></label>
+          <div class="row"><button type="button" class="primary" id="buddyAdd">Add it</button></div>
+        </div>
+      </details>
+      <div class="row"><button type="button" id="buddyDel">🗑 Remove this name</button><button type="button" id="buddyAll">Show all names</button></div>
+      <span class="msg" id="buddyMsg"></span>
+    </div>
     <div class="card stack" id="clCard">
       <h2>🤝 Set up my Claude</h2>
       <p class="small muted" id="clStepNo">Step 1 of 3</p>
@@ -625,7 +640,7 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
         <li>Each device keeps its own progress. Use <b>Back up</b> on one and <b>Restore</b> (combine) on the other to bring them together.</li>
       </ul>
     </div>
-    <div class="card">
+    <div class="card" id="aboutCard">
       <h2>About</h2>
       <p>Made for Paulina by ELM Creative Productions, modeled on the Study Buddy app.</p>
       <p class="small muted">Flashcards, MBE questions and essay questions were written with Claude (an AI assistant) from general black-letter law, not copied from any bar course or past exam. They are study aids: check anything that surprises you against your bar course outline. Chatbot grades are practice estimates, not official scores.</p>
@@ -3139,6 +3154,7 @@ const LAW_UPDATES = [
 // ===================== APP CHANGES (add new ones at the top) =====================
 // Shown once in the same "What's new" box after an update (not law changes: those go in LAW_UPDATES).
 const APP_NEWS = [
+  {v: '1.10.2', title: 'A fun name, and About This App', items: ['Next to your name at the top there is a small list: pick a fun name like Honeybunny, and the top says "Paulina\'s, Honeybunny Study Buddy". Add your own in Setup.', 'At the top right there is now <b>ℹ️ About This App</b>: tap it to see your version and <b>⬆ Upgrade App</b>. The button is blue when a newer version is ready and gray when you already have the newest. What\'s new and the terms are in there too (the 📜 Terms button moved inside it).', 'It opens only when you tap it, and closes when you tap anywhere else.']},
   {v: '1.10.0', title: 'My classes, lectures, flashcards and a writing helper', items: ['🎓 My classes: add your bar subjects or a law school term all at once. Say them 🎤, paste a list, or tap "Fill in the bar exam subjects". One you already have is never added twice.', '🎙 Record a lecture on any class. The words show up as they are said, and every sentence is saved right away. Keep the screen open.', 'Nothing is lost without internet: the lecture\'s sound is saved on this device too. Tap 📝 Turn the sound into words afterwards; it works on the device, free, and the first time it downloads once (about 40 MB on a phone, 80 MB on a computer).', '📝 Lectures and notes: read a lecture, copy it, hear it read out loud, rename it or delete it.', '🗂️ Make flashcards with your own AI (Claude or another): copy the request, paste the answer back. Cards you already have are skipped. ▶ Practice: tick which parts to cover.', '✍️ Essays › Writing helper: for school or bar study your AI tutors you and never writes it for you; for work your AI drafts it for you to check. You write in Word or Pages.', '📁 On a computer with Chrome or Edge: also save each class as a folder (lectures with their sound, flashcards, notes, writing).', 'With Sync my devices on, all of it reaches your phone, tablet and computer by itself, even a full term of lectures.', 'Ask before recording a class. Many schools require it.']},
   {v: '1.9.1', title: 'Install page', items: ['A simple install page (the link in your install email) with one big Install button, or the exact steps for your phone, tablet or computer.']},
   {v: '1.9.0', title: 'Clearer terms and text colour', items: [
@@ -3176,7 +3192,7 @@ const JURIS = {
     glance: 'Day 1: five 1-hour essays + one 90-minute Performance Test. Day 2: 200 MBE questions. Written and MBE count 50% each. Passing: 1390 of 2000. Graders score each essay 40–100 in 5-point steps.',
     essaySubjects: ['Business Associations','Civil Procedure','Community Property','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Professional Responsibility','Real Property','Remedies','Torts','Trusts','Wills & Succession']}
 };
-const APP_VERSION = '1.10.1', CONTENT_DATE = '2026-12-14';
+const APP_VERSION = '1.10.2', CONTENT_DATE = '2026-12-14';
 const HOME_URL = 'https://chefericlenmoore.github.io/bar-study-buddy/';
 const UPDATE_URL = HOME_URL + 'version.json';   // {version, date, notes}
 const HOSTED = /^https?:/.test(location.protocol);
@@ -3231,7 +3247,43 @@ function tabsInView(){ const n = document.querySelector('.tabs'), b = n && n.que
 // ===================== HEADER, EASY READ =====================
 function setEasy(v){ S.profile.easy = v; document.documentElement.classList.toggle('easy', v); ls.set('fc_easy', v ? '1' : '0'); $('setEasy').checked = v; }
 function daysLeft(){ const d = new Date(S.profile.examDate + 'T09:00:00'); if (isNaN(d)) return null; return Math.ceil((d - new Date()) / 86400000); }
-function header(){ const n = S.profile.name || 'Paulina'; $('appTitle').textContent = n + "'s Study Buddy"; document.title = n + "'s Study Buddy";
+// ===== Your Study Buddy's name (2026-12-17, same as Eric's Study Buddy: Specialized list / Rhyming) =====
+// "<Name>'s, <fun name> Study Buddy", or "<Name>'s Study Buddy" with (no name). Saved on the main profile, so it syncs.
+const BUDDY_NAMES = [{name: 'Fuddy-duddy', desc: 'An old-fashioned, dull, or fussy person.'}, {name: 'Honeybunny', desc: 'An affectionate term for a sweetheart or loved one.'},
+  {name: 'Nutty buddy', desc: 'A snack or quirky companion (also a near-rhyme phrase/noun).'}, {name: 'Biddy-biddy', desc: 'A playful, repetitive noun form.'},
+  {name: 'Self-Study', desc: ''}, {name: 'Over-Study', desc: ''}];
+const BUDDY_MAX_OWN = 50;
+const buddyClean = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
+function buddyList(){ const p = BUDDY_ME(), hid = new Set((p.hiddenNames || []).map(h => h.toLowerCase()));
+  return [...BUDDY_NAMES.filter(n => !hid.has(n.name.toLowerCase())).map(n => Object.assign({own: false}, n)), ...(p.ownNames || []).map(n => Object.assign({own: true}, n))]; }
+function buddyNow(){ const b = BUDDY_ME().buddy || ''; return b && buddyList().some(n => n.name.toLowerCase() === b.toLowerCase()) ? b : ''; }
+function buddyTitle(n){ const b = buddyNow(); return b ? n + "'s, " + b + ' Study Buddy' : n + "'s Study Buddy"; }
+function buddyFill(){ const list = buddyList(), b = buddyNow();
+  for (const [id, mine] of [['hdrBuddy', false], ['setBuddy', true]]) { const s = $(id); if (!s) continue;
+    s.innerHTML = '<option value="">(no name)</option>' + list.map(n => `<option value="${esc(n.name)}"${n.name === b ? ' selected' : ''}>${esc(n.name)}${mine && n.own ? ' (mine)' : ''}</option>`).join(''); }
+  const pick = list.find(n => n.name === b), d = $('buddyDesc'); if (d) d.textContent = pick ? pick.desc : '';
+  const ex = $('buddyEx'); if (ex) ex.textContent = '"' + buddyTitle(BUDDY_ME().name || BUDDY_DEFAULT) + '"'; }
+function buddySet(v){ const p = BUDDY_ME(); p.buddy = buddyClean(v, 40); p.at = now(); save(); header(); buddyFill(); }
+function buddyInit(){
+  ['hdrBuddy', 'setBuddy'].forEach(id => { const s = $(id); if (s) s.addEventListener('change', () => { buddySet(s.value); if (id === 'setBuddy') buddyFlash('buddyMsg', '✔ Saved'); }); });
+  if (!$('buddyCard')) return buddyFill();
+  $('buddyAdd').onclick = () => { const p = BUDDY_ME(), name = buddyClean($('buddyNew').value, 40), desc = buddyClean($('buddyNewDesc').value, 200);
+    if (!name) return buddyFlash('buddyMsg', 'Type the new name first.', true);
+    if ((p.ownNames || []).length >= BUDDY_MAX_OWN) return buddyFlash('buddyMsg', 'Keep it to ' + BUDDY_MAX_OWN + ' of your own names or fewer.', true);
+    if (buddyList().some(n => n.name.toLowerCase() === name.toLowerCase())) return buddyFlash('buddyMsg', '"' + name + '" is already in the list.', true);
+    p.hiddenNames = (p.hiddenNames || []).filter(h => h.toLowerCase() !== name.toLowerCase()); p.ownNames = [...(p.ownNames || []), {name, desc}];
+    $('buddyNew').value = $('buddyNewDesc').value = ''; buddySet(name); buddyFlash('buddyMsg', '✔ Added and picked: ' + name); };
+  let delArm = null;
+  $('buddyDel').onclick = () => { const name = $('setBuddy').value; if (!name) return buddyFlash('buddyMsg', 'Pick the name to remove first.', true);
+    if (delArm !== name) { delArm = name; $('buddyDel').textContent = '🗑 Tap again to remove "' + name + '"'; setTimeout(() => { delArm = null; $('buddyDel').textContent = '🗑 Remove this name'; }, 5000); return; }
+    delArm = null; $('buddyDel').textContent = '🗑 Remove this name'; const p = BUDDY_ME(), key = name.toLowerCase(), own = (p.ownNames || []).filter(n => n.name.toLowerCase() !== key);
+    if (own.length !== (p.ownNames || []).length) p.ownNames = own; else p.hiddenNames = [...new Set([...(p.hiddenNames || []), name])];
+    if ((p.buddy || '').toLowerCase() === key) p.buddy = ''; buddySet(p.buddy); buddyFlash('buddyMsg', '✔ Removed. Show all names brings the built-in ones back.'); };
+  $('buddyAll').onclick = () => { const p = BUDDY_ME(); p.hiddenNames = []; buddySet(p.buddy); buddyFlash('buddyMsg', '✔ All the built-in names are back.'); };
+  buddyFill(); }
+function buddyFlash(id, t, bad){ const e = $(id); e.textContent = t; e.style.color = bad ? 'var(--bad)' : ''; clearTimeout(e._t); e._t = setTimeout(() => { e.textContent = ''; }, 4000); }
+const BUDDY_ME = () => S.profile, BUDDY_DEFAULT = 'Paulina';
+function header(){ const n = S.profile.name || 'Paulina'; $('appTitle').textContent = buddyTitle(n); document.title = buddyTitle(n);
   const ji = JURIS[J()]; $('appSub').textContent = ji.exam + ' · flashcards, MBE practice and essay writing';
   const dl = daysLeft(); $('hdrCount').textContent = dl === null ? 'Set your exam date' : dl > 0 ? '⏳ ' + dl + ' days to go' : dl === 0 ? '🍀 Exam day!' : '🎓 Exam done';
   $('jurisPick').innerHTML = Object.entries(JURIS).map(([k, v]) => `<option value="${k}">${esc(v.name)}</option>`).join(''); $('jurisPick').value = J(); }
@@ -3644,14 +3696,15 @@ function renderProgress(){ const fc = fcProgress(), m = mbeSummary(), e = essayS
     `<tr><td>${esc(s)}</td><td>${o.n}</td><td>${o.seen}</td><td>${o.learned}</td><td>${o.due}</td><td><div class="bar"><i style="width:${Math.round(o.learned / o.n * 100)}%"></i></div></td></tr>`).join('')}</table></div>`; }
 
 // ===================== SETUP: profile, backup, restore =====================
-function setupInit(){ const p = S.profile; $('setName').value = p.name; $('setDate').value = p.examDate; $('setCards').value = p.dailyCards; $('setMbe').value = p.dailyMbe; $('setEssays').value = p.weeklyEssays; setEasy(!!p.easy);
+function setupInit(){ const p = S.profile; $('setName').value = p.name; $('setDate').value = p.examDate; $('setCards').value = p.dailyCards; $('setMbe').value = p.dailyMbe; $('setEssays').value = p.weeklyEssays; setEasy(!!p.easy); buddyInit();
   const upd = () => { p.name = $('setName').value.trim() || 'Paulina'; p.examDate = $('setDate').value || p.examDate; p.dailyCards = +$('setCards').value || 30; p.dailyMbe = +$('setMbe').value || 20; p.weeklyEssays = +$('setEssays').value || 3;
-    save(); header(); $('setMsg').textContent = '✔ Saved'; setTimeout(() => $('setMsg').textContent = '', 2000); };
+    save(); header(); buddyFill(); $('setMsg').textContent = '✔ Saved'; setTimeout(() => $('setMsg').textContent = '', 2000); };
   ['setName','setDate','setCards','setMbe','setEssays'].forEach(id => $(id).addEventListener('change', upd));
   $('setMpre').checked = !!p.mpre; $('setMpre').addEventListener('change', () => { p.mpre = $('setMpre').checked; save(); $('setMsg').textContent = '✔ Saved'; });
   $('setEasy').addEventListener('change', () => { setEasy($('setEasy').checked); save(); if (cardsLoaded) { cardsLoaded = false; loadCards(); } });
-  $('aboutCounts').textContent = `This copy holds ${FC_TOTAL} flashcards, ${MBE.length} MBE questions, ${MPRE.length} MPRE questions, ${ESSAYS.length} essay questions, ${PTS.length} Performance Tests and ${CHECKLISTS.length} issue checklists.`; showLastBackup(); updatesInit(); }
+  $('aboutCounts').textContent = `This copy holds ${FC_TOTAL} flashcards, ${MBE.length} MBE questions, ${MPRE.length} MPRE questions, ${ESSAYS.length} essay questions, ${PTS.length} Performance Tests and ${CHECKLISTS.length} issue checklists.`; showLastBackup(); updatesInit(); safeAbInit(); }
 let swReg = null;
+function safeAbInit(){ try { abInit(); } catch(e) { console.warn('About This App could not start', e); } }
 function updatesInit(){ const v = APP_VERSION + ' (content ' + CONTENT_DATE + ')'; $('verTxt').textContent = v; $('verFoot').textContent = APP_VERSION;
   $('homeLink').href = HOME_URL; $('homeLink').textContent = HOME_URL.replace('https://', '');
   $('updBtn').onclick = () => { $('updMsg').textContent = 'Checking…';
@@ -3667,12 +3720,56 @@ function updatesInit(){ const v = APP_VERSION + ' (content ' + CONTENT_DATE + ')
 function lawHtml(list){ return list.map(u => `<div class="card" style="margin:.5rem 0;padding:.8rem 1rem"><b>${esc(u.subject)}: ${esc(u.title)}</b> <span class="muted small">(changed ${esc(u.date)})</span>
   <p class="small" style="margin:.4rem 0 .2rem"><b>Before:</b> ${esc(u.before)}</p><p class="small" style="margin:.2rem 0"><b>Now:</b> ${esc(u.now)}</p>
   <p class="small muted" style="margin:.2rem 0 0">Fixed in: ${esc(u.where)}</p></div>`).join(''); }
+// ℹ️ About This App (Eric 2026-12-17, every copy): click-only menu; ⬆ Upgrade App is blue when a newer version is out, gray when not.
+const ABOUT_HOOKS = {};
+const AB = {latest: '', busy: false, at: 0, err: false, upgrading: false};
+function abNewer(){ return !!AB.latest && String(AB.latest).localeCompare(APP_VERSION, undefined, {numeric: true}) > 0; }
+function abDraw(){ const b = $('abUpgrade'), m = $('abMsg'), n = abNewer(); if (!b || AB.upgrading) return;
+  b.disabled = !n; b.classList.toggle('ready', n); b.textContent = n ? '⬆ Upgrade App to ' + AB.latest : '⬆ Upgrade App';
+  m.textContent = AB.busy && !AB.at ? 'Checking for a newer version…' : n ? 'Version ' + AB.latest + ' is ready. Tap Upgrade App to get it now.'
+    : AB.err ? "Couldn't check right now (no internet?). Updates also come by themselves when you're online." : '✔ You have the newest version.';
+  const a = $('aboutBtn'); a.classList.toggle('has-upd', n); a.title = n ? 'About This App: a newer version is ready' : 'About This App: version and updates'; }
+function abCheck(){ if (AB.busy) return Promise.resolve(); AB.busy = true; abDraw();
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null, t = setTimeout(() => ctl && ctl.abort(), 15000);
+  return fetch(UPDATE_URL + '?t=' + Date.now(), {cache: 'no-store', signal: ctl ? ctl.signal : undefined})
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(d => { const v = d && typeof d.version === 'string' ? d.version.trim() : ''; if (!/^\d+(\.\d+)*$/.test(v)) throw new Error('bad version'); AB.latest = v; AB.err = false; AB.at = Date.now(); })
+    .catch(() => { AB.err = true; AB.at = AB.at || Date.now(); })
+    .then(() => { clearTimeout(t); AB.busy = false; abDraw(); }); }
+function abUpgrade(){ if (!abNewer() || AB.upgrading) return; const m = $('abMsg');
+  if (!HOSTED) { m.innerHTML = 'Version ' + esc(AB.latest) + ' is ready. Open <a href="' + esc(HOME_URL) + '" target="_blank" rel="noopener">the online Study Buddy</a> to use it.'; return; }
+  AB.upgrading = true; $('abUpgrade').disabled = true; m.textContent = 'Getting version ' + AB.latest + '… the app opens again in a moment. Your things stay.';
+  try { if (typeof REC !== 'undefined' && REC && typeof recStop === 'function') recStop(); } catch(e) {}
+  // a lecture being recorded is stopped and its words and sound saved first (up to 10 s), then everything is saved
+  const recDone = new Promise(res => { const end = Date.now() + 10000; (function w(){ if (typeof REC === 'undefined' || !REC || Date.now() > end) return setTimeout(res, 800); setTimeout(w, 200); })(); });
+  recDone.then(() => { try { save(); } catch(e) {}
+    return Promise.race([Promise.resolve(swReg ? swReg.update() : null).catch(() => {}), new Promise(r => setTimeout(r, 8000))]); }).then(() => setTimeout(() => location.reload(), 1200)); }
+function abPlace(){ const r = $('aboutBtn').getBoundingClientRect(), d = $('aboutDrop');
+  d.style.top = Math.round(r.bottom + 4) + 'px'; d.style.maxHeight = Math.max(160, window.innerHeight - Math.round(r.bottom + 4) - 8) + 'px'; d.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + 'px'; }
+function abClose(back){ const d = $('aboutDrop'); if (!d || d.classList.contains('hidden')) return; d.classList.add('hidden'); $('aboutBtn').setAttribute('aria-expanded', 'false'); if (back) $('aboutBtn').focus(); }
+function abInit(){ $('abVer').textContent = 'Version ' + APP_VERSION + (/\d/.test(CONTENT_DATE) ? ' (content ' + CONTENT_DATE + ')' : '');
+  $('aboutBtn').addEventListener('click', e => { e.stopPropagation(); const d = $('aboutDrop'), open = d.classList.contains('hidden');
+    if (!open) return abClose(); abPlace(); d.classList.remove('hidden'); $('aboutBtn').setAttribute('aria-expanded', 'true'); abDraw();
+    if (Date.now() - AB.at > 60000) abCheck(); });
+  const outside = e => { if (!e.target.closest || !e.target.closest('#aboutWrap')) abClose(); };
+  document.addEventListener('pointerdown', outside, true); document.addEventListener('focusin', outside);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') abClose(true); });
+  window.addEventListener('resize', () => { if (!$('aboutDrop').classList.contains('hidden')) abPlace(); });
+  window.addEventListener('scroll', () => { if (!$('aboutDrop').classList.contains('hidden')) abPlace(); }, {passive: true});
+  $('abUpgrade').onclick = abUpgrade;
+  const hook = k => () => { abClose(); if (ABOUT_HOOKS[k]) ABOUT_HOOKS[k](); };
+  $('abNews').onclick = hook('news'); $('abTerms').onclick = hook('terms'); $('abMore').onclick = hook('more');
+  window.addEventListener('online', () => abCheck());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - AB.at > 30 * 60e3) abCheck(); });
+  setTimeout(abCheck, 4000); setInterval(() => { if (!document.hidden) abCheck(); }, 30 * 60e3); abDraw(); }
 function lawInit(){ const newer = (a, b) => String(a).localeCompare(String(b), undefined, {numeric: true}) > 0;
   $('lawList').innerHTML = LAW_UPDATES.length ? lawHtml(LAW_UPDATES) : '<p class="muted">No law changes yet.</p>';
   const newsHtml = list => list.map(n => `<div class="card" style="margin:.5rem 0;padding:.8rem 1rem"><b>${esc(n.title)}</b> <span class="muted small">(version ${esc(n.v)})</span><ul class="small" style="margin:.4rem 0 0">${n.items.map(i => `<li>${i}</li>`).join('')}</ul></div>`).join('');
   const open = (list, news) => { news = news || []; $('appNewsBody').innerHTML = newsHtml(news); $('lawNewsHead').classList.toggle('hidden', !list.length);
     $('newsBody').innerHTML = lawHtml(list); $('newsModal').classList.remove('hidden'); };
   $('lawBtn').onclick = () => open(LAW_UPDATES);
+  ABOUT_HOOKS.news = () => open(LAW_UPDATES, APP_NEWS);
+  ABOUT_HOOKS.more = () => { showTab('setup'); setTimeout(() => { const c = $('aboutCard'); if (c) c.scrollIntoView({block: 'start'}); }, 60); };
   $('newsOk').onclick = () => { $('newsModal').classList.add('hidden'); ls.set('sb_lawSeen', APP_VERSION); };
   const seen = ls.get('sb_lawSeen') || '0'; const fresh = LAW_UPDATES.filter(u => newer(u.v, seen));
   const freshNews = APP_NEWS.filter(n => newer(n.v, seen));   // fixed text written with each update
@@ -4924,7 +5021,7 @@ function inkApply(){ const a = a11yGet(), h = document.documentElement; if (/^#[
 $('a11yInk').onchange = () => { a11ySet('ink', $('a11yInk').value); inkApply(); }; inkApply(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', inkApply);
 function termsShow(){ const a = termsGet(), ok = !!(a && a.v >= TERMS_V); $('termsTick').checked = ok; $('termsGo').disabled = !ok; $('termsGo').textContent = ok ? 'Close' : 'Continue';
   $('termsModal').classList.remove('hidden'); $('termsModal').querySelector('.terms-scroll').scrollTop = 0; $('termsH').setAttribute('tabindex', '-1'); $('termsH').focus(); }
-$('hdrTerms').onclick = termsShow;
+ABOUT_HOOKS.terms = () => termsShow();
 // Install page (1.9.1, Eric 2026-12-16): the link in the install email (.../?install) opens one big Install button.
 (() => { let evt = null; const q = new URLSearchParams(location.search); if (!q.has('install') || !/^https?:$/.test(location.protocol)) return;
   const $i = id => document.getElementById(id), inst = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;

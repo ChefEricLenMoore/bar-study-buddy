@@ -146,6 +146,32 @@ async function soundTests() {
 const browser = await chromium.launch({ channel: 'chromium' });
 browser.on('disconnected', () => console.log('   (the browser closed)'));
 try {
+  // Fun name and ℹ️ About This App (Eric 2026-12-17, same as Greg's/Jacen's 1.7.3): own device, so the rest is untouched.
+  { const ab = await device(browser, 'about'); await quiet(ab);
+    await ab.selectOption('#hdrBuddy', 'Honeybunny');
+    check(/'s, Honeybunny Study Buddy$/.test(await ab.textContent('#appTitle')), 'picking a name at the top changes the title');
+    const shown = () => ab.evaluate(() => !document.getElementById('aboutDrop').classList.contains('hidden'));
+    let ver = '9.9.9';
+    await ab.route('**/version.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ version: ver }) }));
+    await ab.hover('#aboutBtn'); await ab.waitForTimeout(200);
+    check(!(await shown()), 'About This App does not open when the mouse just passes over it');
+    await ab.click('#aboutBtn'); await ab.waitForFunction(() => !AB.busy);
+    check(await shown() && await ab.evaluate(() => { const b = document.getElementById('abUpgrade'); return !b.disabled && getComputedStyle(b).backgroundColor === 'rgb(29, 78, 216)'; }), 'a click opens it, and a newer version makes ⬆ Upgrade App blue');
+    ver = await ab.evaluate(() => APP_VERSION); await ab.evaluate(() => abCheck());
+    check(await ab.evaluate(() => document.getElementById('abUpgrade').disabled && /newest/.test(document.getElementById('abMsg').textContent)), 'with the newest version it is gray and says so');
+    await ab.mouse.click(5, 800); await ab.waitForTimeout(150);
+    check(!(await shown()), 'a click anywhere else closes it');
+    await ab.click('#aboutBtn'); await ab.keyboard.press('Escape');
+    check(!(await shown()), 'Escape closes it');
+    await ab.click('#aboutBtn'); await ab.click('#abTerms');
+    check(!(await ab.evaluate(() => document.getElementById('termsModal').classList.contains('hidden'))), 'Terms opens from About This App');
+    await quiet(ab); await ab.click('#aboutBtn'); await ab.click('#abNews');
+    check(!(await ab.evaluate(() => document.getElementById('newsModal').classList.contains('hidden'))), "What's new opens from About This App");
+    await quiet(ab); ver = '9.9.9'; await ab.evaluate(() => abCheck()); await ab.click('#aboutBtn');
+    await Promise.all([ab.waitForEvent('load', { timeout: 20000 }), ab.click('#abUpgrade')]);
+    await ab.waitForFunction(() => typeof abInit === 'function'); await ab.waitForTimeout(800);
+    check(/Honeybunny/.test(await ab.textContent('#appTitle')), 'Upgrade App opens the app again, and the name picked is still there');
+    await ab.context().close(); }
   const page = await device(browser, 'laptop'); const ctx = page.context();
   check(await page.isVisible('.tabs [data-tab="classes"]'), 'the My classes tab is there');
   await page.click('.tabs [data-tab="classes"]');
