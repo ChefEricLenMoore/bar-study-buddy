@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "study-buddy-sync"
+  },
+  "targets": {
+    "study-buddy-sync": {
+      "hosting": {
+        "paulina": [
+          "paulinas-study-buddy"
+        ]
+      }
+    }
+  }
+}
