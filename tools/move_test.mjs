@@ -67,7 +67,8 @@ const readNew = page => page.evaluate(async () => {
 const oldKeys = page => page.evaluate(() => ({ st: !!localStorage.getItem('sb_state'), hm: !!localStorage.getItem('hm_paulina_state'), out: localStorage.getItem('bsb_moved_out') }));
 const errs = p => { const e = []; p.on('pageerror', x => e.push(String(x))); return e; };
 
-const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+const browser = await (async () => { const tries = process.env.CHROME_PATH ? [{ executablePath: process.env.CHROME_PATH }] : [{}, { channel: 'chrome' }, { channel: 'msedge' }];
+  let last; for (const t of tries) { try { return await chromium.launch(t); } catch (e) { last = e; } } throw last; })();   // like load_test.mjs
 try {
   console.log('1. Old address first (Paulina opens the old link)');
   { const ctx = await newContext(browser); await seedOld(ctx); const old = await ctx.newPage(), e1 = errs(old);
