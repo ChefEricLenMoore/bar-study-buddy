@@ -52,7 +52,7 @@ async function device(browser, name, seed) {
   page.on('dialog', d => d.accept('Contracts I'));
   page.on('crash', () => problems.push(name + ': the page crashed'));
   await page.goto(base, { waitUntil: 'load' }); await page.waitForFunction(() => typeof mineRender === 'function');
-  await page.evaluate(() => document.querySelectorAll('#termsModal,#newsModal,#instPage').forEach(e => e.classList.add('hidden')));
+  await page.evaluate(() => document.querySelectorAll('#termsModal,#newsModal,#wtsModal,#hmPick,#instPage').forEach(e => e.classList.add('hidden')));
   return page; }
 // On GitHub's test machines Chrome closes when it reads back a stored handle of its private test folder (OPFS), which the
 // pretend "Pick a folder" uses. A folder a person really picks is not that kind of folder. So there, the picked folder is
@@ -62,7 +62,7 @@ async function folderInMemory(pg) { if (!process.env.CI) return;
     window.lecIdb = (store, mode, fn) => orig(store, mode, s => fn(store !== 'misc' ? s : new Proxy(s, { get: (o, k) => k === 'put'
       ? r => { if (r && r.h) { window.__fh = r.h; r = Object.assign({}, r); delete r.h; } return o.put(r); } : typeof o[k] === 'function' ? o[k].bind(o) : o[k] })));
     window.folderHandle = async () => window.__fh || null; }); }
-const quiet = p => p.evaluate(() => document.querySelectorAll('#termsModal,#newsModal,#instPage').forEach(e => e.classList.add('hidden')));
+const quiet = p => p.evaluate(() => document.querySelectorAll('#termsModal,#newsModal,#wtsModal,#hmPick,#instPage').forEach(e => e.classList.add('hidden')));
 
 // The lecture's sound (same as Greg's/Jacen's soundTests): a second browser with a pretend microphone and a pretend word maker.
 async function soundTests() {
@@ -146,6 +146,40 @@ async function soundTests() {
 const browser = await chromium.launch({ channel: 'chromium' });
 browser.on('disconnected', () => console.log('   (the browser closed)'));
 try {
+  // First open (Eric 2026-12-17, every copy): Terms › What's new › Where to start; Health Monitor on the top row; My top bar.
+  { const f = await device(browser, 'first'); await f.evaluate(() => ['sb_terms', 'sb_lawSeen', 'sb_wtsSeen'].forEach(k => localStorage.removeItem(k))); await f.reload({ waitUntil: 'load' }); await f.waitForTimeout(400);   // device() agrees for the other tests; start fresh
+    const vis = id => f.evaluate(i => !document.getElementById(i).classList.contains('hidden'), id);
+    check(await vis('termsModal') && !(await vis('newsModal')) && !(await vis('wtsModal')), 'first open: the terms come first, alone');
+    for (const id of ['termsModal', 'newsModal', 'wtsModal']) check(await f.evaluate(i => /About This App/.test(document.querySelector('#' + i + ' .about-hint')?.textContent || ''), id), id + ' says everything is in About This App');
+    await f.check('#termsTick'); await f.click('#termsGo');
+    check(await vis('newsModal') && !(await vis('wtsModal')), "then What's new");
+    check(await f.evaluate(() => document.querySelectorAll('#appNewsBody .card').length) <= 3, "What's new shows at most the newest three app notes on the first open");
+    await f.click('#newsOk');
+    check(await vis('wtsModal') && (await f.$$('#wtsList li')).length >= 7, 'then Where to start, with its steps');
+    await f.click('#wtsOk');
+    check(await f.isVisible('.hdr-inst'), 'Install this app shows in the header while not installed');
+    check(await f.evaluate(() => !document.querySelector('.hmcard') || !!document.querySelector('#hmPick .hmcard')), 'the Health Monitor box is no longer on Today');
+    const tabs = await f.$$eval('.tabs button', bs => bs.map(b => b.textContent.trim()));
+    check(tabs.includes('❤️ Health Monitor'), 'Health Monitor is on the top row');
+    await f.click('.tabs [data-tab="health"]');
+    check(await vis('hmPick') && (await f.$$('#hmPick [data-hm]')).length >= 3, 'the heart asks whose Health Monitor (Paulina, Noah, Jacen)');
+    const [pop] = await Promise.all([f.waitForEvent('popup'), f.click('#hmPick [data-hm="paulina"]')]);
+    check(/health\/\?who=paulina/.test(pop.url()) && !(await vis('hmPick')), "a computer opens Paulina's in a fresh window"); await pop.close();
+    await f.click('#appMenuBtn'); check(await vis('appMenu') && (await f.$$('#appMenu [data-am]')).length >= 7, 'the ▾ menu on the name opens');
+    await f.click('#appMenu [data-am="cards"]'); check(!(await vis('appMenu')) && await f.evaluate(() => !document.getElementById('tab-cards').hidden), 'a menu item goes to its part');
+    await f.click('#aboutBtn'); await f.click('#abWts');
+    check(await vis('wtsModal'), 'About This App › Where to start opens it again'); await f.click('#wtsOk');
+    // My top bar: add a web button, then back to standard
+    await f.evaluate(() => { showTab('setup'); tbOpen(); });
+    await f.click('#tbBody [data-v="add"]'); await f.click('#tbBody [data-v="web"]'); await f.click('#tbNext');
+    await f.fill('#tbUrl', 'calbar.ca.gov'); await f.click('#tbNext'); await f.fill('#tbName', 'State Bar'); await f.click('#tbBody [data-i="⭐"]'); await f.click('#tbNext'); await f.click('#tbNext');
+    check((await f.$$eval('.tabs .tb-own', bs => bs.map(b => b.textContent.trim()))).includes('⭐ State Bar'), 'My top bar: a new button is added step by step');
+    check(await f.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'the page still fits the screen');
+    await f.evaluate(() => tbOpen()); await f.click('#tbBody [data-v="reset"]'); await f.click('#tbNext');
+    check((await f.$$('.tabs .tb-own')).length === 0, 'My top bar: back to the standard bar');
+    await f.reload({ waitUntil: 'load' }); await f.waitForTimeout(400);
+    check(!(await vis('termsModal')) && !(await vis('newsModal')) && !(await vis('wtsModal')), 'second open: nothing pops up');
+    await f.context().close(); }
   // Fun name and ℹ️ About This App (Eric 2026-12-17, same as Greg's/Jacen's 1.7.3): own device, so the rest is untouched.
   { const ab = await device(browser, 'about'); await quiet(ab);
     await ab.selectOption('#hdrBuddy', 'Honeybunny');
