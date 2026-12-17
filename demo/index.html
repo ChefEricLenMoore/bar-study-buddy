@@ -5288,6 +5288,14 @@ navNote(current); navDraw();
   document.addEventListener('click', e => { if (!e.target.closest('.sw-wrap')) shut(); });
 })();
 function swGo(k){ const to = el => { if (el) setTimeout(() => el.scrollIntoView({block: 'start'}), 60); }; if (k === 'writing') { showTab('essays'); to($('wrCard')); } else if (k === 'cards') showTab('cards'); else if (k === 'notes') showTab('classes'); else if (k === 'quiz') { showTab('cards'); } }
+// Keep the ▾ menu and its fly-outs on the screen (a phone, or the name row near the edge): flip a fly-out to the other
+// side when there is no room, and slide anything still past the edge back in (Eric 2026-12-17: it must fit a phone).
+function swFit(){ const w = document.documentElement.clientWidth;
+  ['appMenu', 'swFly', 'swDocs'].forEach(id => { const el = document.getElementById(id); if (!el || el.classList.contains('hidden')) return;
+    el.style.transform = ''; el.style.left = ''; el.style.right = '';
+    let r = el.getBoundingClientRect(); if (id !== 'appMenu' && getComputedStyle(el).position === 'absolute' && (r.right > w - 4 || (id === 'swDocs' && document.getElementById('swFly').style.right === '100%'))) { el.style.left = 'auto'; el.style.right = '100%'; r = el.getBoundingClientRect(); }
+    let dx = r.right > w - 4 ? w - 4 - r.right : 0; if (r.left + dx < 4) dx = 4 - r.left; if (dx) el.style.transform = 'translateX(' + Math.round(dx) + 'px)'; }); }
+document.addEventListener('click', () => setTimeout(swFit, 0), true); window.addEventListener('resize', swFit);   // capture: the ▾ button stops its own click
 const SW_DOCS = () => esOf(null).map(e => [e.id, (esWork(e) ? '💼 ' : '🎓 ') + (e.title || 'Essay')]);
 function swDoc(id){ showTab('essays'); esOpen(id); }
 function swNewDoc(){ showTab('essays'); esKind(); }   // School (AI tutors) or Work (AI drafts for you to check)
