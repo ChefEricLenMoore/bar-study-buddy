@@ -1,6 +1,6 @@
 # Paulina's Study Buddy: user guide
 
-Open https://chefericlenmoore.github.io/bar-study-buddy/ once while online. After that it works offline.
+Open https://paulinas-study-buddy.web.app/ once while online (the old address, chefericlenmoore.github.io/bar-study-buddy, brings your things over the first time you open it on each device, then sends you here). After that it works offline.
 Install it: Safari › Share › **Add to Home Screen**; Chrome or Edge › **Install**.
 
 ## Today

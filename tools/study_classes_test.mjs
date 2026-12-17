@@ -134,7 +134,8 @@ async function soundTests() {
     const p2 = await ctx.newPage(); p2.on('pageerror', e => problems.push('sound reopened: page error: ' + (e.stack || e.message)));
     await p2.addInitScript(() => localStorage.setItem('sb_rechb', '1'));
     await p2.goto(base, { waitUntil: 'load' });
-    await until(p2, id => M.lectures.some(l => l.id === id && !l.live), id3, 10000).catch(() => {});
+    // wait for the whole finish, not just the list: the sound's "still recording" mark is cleared a moment after the lecture shows as finished
+    await until(p2, async id => { const l = M.lectures.find(x => x.id === id), a = await audMetaGet(id); return !!l && !l.live && !!a && !a.rec; }, id3, 10000).catch(() => {});
     check(await p2.evaluate(async id => { const l = M.lectures.find(x => x.id === id), a = await audMetaGet(id); return !!l && !l.live && l.needWords && !!a && a.bytes > 0 && !a.rec; }, id3), 'a recording cut off with no words yet keeps its sound and comes back the next time');
     await p2.evaluate(id => { mRemove('lectures', id); lecForget(id); }, id3); await p2.waitForTimeout(300);
     check(await p2.evaluate(async id => !(await audMetaGet(id)) && !(await audPieces(id)).length, id3), 'deleting a lecture deletes its sound too');

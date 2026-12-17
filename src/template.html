@@ -3,7 +3,7 @@
 ============================================================================
  Paulina's Study Buddy | California Bar Exam
  Made for Paulina by Eric Moore (ELM Creative Productions), modeled on Eric's Study Buddy app.
- Online (installable, updates itself): https://chefericlenmoore.github.io/bar-study-buddy/
+ Online (installable, updates itself): https://paulinas-study-buddy.web.app/
  One self-contained file: open it in any web browser. Works offline; nothing is sent anywhere.
  Progress is saved in this browser. Setup › Back up saves it all to one file; Restore loads it on another device.
  Expandable: add a bar exam by adding an entry to JURIS and essays/flashcards with that jurisdiction code (j).
@@ -172,6 +172,11 @@ html.easy #answer{font-size:19px}
 .es-fb{white-space:pre-wrap;max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:.5rem;font-size:.92rem}
 @media (max-width:600px){.app-menu-wrap .app-menu{left:auto;right:0}}
 .app-menu{position:absolute;left:0;top:100%;z-index:60;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.2);padding:4px;min-width:260px;display:flex;flex-direction:column;font-size:1rem;font-weight:500}.app-menu.hidden{display:none}.app-menu button{border:0;border-radius:6px;text-align:left;background:none;font-weight:500}.app-menu button:hover{background:var(--brand-soft)}
+.fold-h{cursor:pointer;user-select:none}
+.fold-h::after{content:' ▾';font-size:.9em;color:var(--muted);padding:0 .2rem}
+.fold-h.folded::after{content:' ▸'}
+.fold-h:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:6px}
+.card.folded > :not(.fold-h),.fold-hid{display:none!important}
 .modal{position:fixed;inset:0;background:rgba(20,10,35,.55);display:grid;place-items:center;z-index:50;padding:1rem}
 .modal .card{max-width:520px;width:100%}
 .week{margin-bottom:1rem}.week h3{margin:.2rem 0 .5rem}
@@ -901,6 +906,7 @@ const LAW_UPDATES = [
 // Shown once in the same "What's new" box after an update (not law changes: those go in LAW_UPDATES).
 const APP_NEWS = [
   {v: '1.11.0', title: 'Where to start, Health Monitor on the top row, your own top bar', items: ["First time it opens: the terms, then What's new, then 📍 Where to start, a short list of first steps with Show me and a tick. All three are always in ℹ️ About This App ▾.", "❤️ Health Monitor is on the top row now, like Greg's and Jacen's. Tap it, then pick whose: on a computer each person opens in a fresh window; on a phone or tablet on the same screen.", "The ▾ next to your app's name opens a menu: My to-dos, My classes, Flashcards, Essays, Health Monitor, Settings and Back up.", "📲 Install this app sits at the top until the app is installed.", "Setup › 🧭 My top bar: add your own buttons (a part of the app or a web page like the State Bar), move, rename, hide or remove them, one step at a time.", "Setup › 🏷 Your Study Buddy's name: change the main name and the extra name beside it, with numbered steps.", "◀ ▶ Back and forward arrows sit just left of your app's name. The ▾ at the end of the name row opens the full menu.", "📝 Schoolwork task in the ▾ menu: Essay writing (start a new essay or open one you wrote), Quiz me, Flashcards and Notes.", "✍️ Write it here: write your essay right in the app. It saves as you type and shows the word count, spell check, reading level and your AI's latest feedback beside it.", "Your top bar can also get a button for any to-do list, any class, or any person's Health Monitor."]},
+  {v: '1.10.3', title: 'A new home address', items: ['Your Study Buddy now lives at paulinas-study-buddy.web.app (the same place as Greg\'s and Jacen\'s). Nothing else changes.', 'Opening the old address once on each device brings that device\'s things over (flashcards, practice, classes, lectures and the Health Monitor). Nothing is deleted at the old address.', 'If you open the new address first, the blue box at the top brings them over with one tap.']},
   {v: '1.10.2', title: 'A fun name, and About This App', items: ['Next to your name at the top there is a small list: pick a fun name like Honeybunny, and the top says "Paulina\'s, Honeybunny Study Buddy". Add your own in Setup.', 'At the top right there is now <b>ℹ️ About This App</b>: tap it to see your version and <b>⬆ Upgrade App</b>. The button is blue when a newer version is ready and gray when you already have the newest. What\'s new and the terms are in there too (the 📜 Terms button moved inside it).', 'It opens only when you tap it, and closes when you tap anywhere else.']},
   {v: '1.10.0', title: 'My classes, lectures, flashcards and a writing helper', items: ['🎓 My classes: add your bar subjects or a law school term all at once. Say them 🎤, paste a list, or tap "Fill in the bar exam subjects". One you already have is never added twice.', '🎙 Record a lecture on any class. The words show up as they are said, and every sentence is saved right away. Keep the screen open.', 'Nothing is lost without internet: the lecture\'s sound is saved on this device too. Tap 📝 Turn the sound into words afterwards; it works on the device, free, and the first time it downloads once (about 40 MB on a phone, 80 MB on a computer).', '📝 Lectures and notes: read a lecture, copy it, hear it read out loud, rename it or delete it.', '🗂️ Make flashcards with your own AI (Claude or another): copy the request, paste the answer back. Cards you already have are skipped. ▶ Practice: tick which parts to cover.', '✍️ Essays › Writing helper: for school or bar study your AI tutors you and never writes it for you; for work your AI drafts it for you to check. You write in Word or Pages.', '📁 On a computer with Chrome or Edge: also save each class as a folder (lectures with their sound, flashcards, notes, writing).', 'With Sync my devices on, all of it reaches your phone, tablet and computer by itself, even a full term of lectures.', 'Ask before recording a class. Many schools require it.']},
   {v: '1.9.1', title: 'Install page', items: ['A simple install page (the link in your install email) with one big Install button, or the exact steps for your phone, tablet or computer.']},
@@ -940,7 +946,7 @@ const JURIS = {
     essaySubjects: ['Business Associations','Civil Procedure','Community Property','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Professional Responsibility','Real Property','Remedies','Torts','Trusts','Wills & Succession']}
 };
 const APP_VERSION = '1.11.0', CONTENT_DATE = '/*__BUILD_DATE__*/';
-const HOME_URL = 'https://chefericlenmoore.github.io/bar-study-buddy/';
+const HOME_URL = 'https://paulinas-study-buddy.web.app/';
 const UPDATE_URL = HOME_URL + 'version.json';   // {version, date, notes}
 const HOSTED = /^https?:/.test(location.protocol);
 const MBE_SUBJECTS = ['Civil Procedure','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Real Property','Torts'];
@@ -2688,6 +2694,80 @@ async function folderRun(){ if (!FOLDER_OK || folderState !== 'on') return; if (
   for (const [n, f] of [['lectures', lecInit], ['writing', renderWriting], ['folders', folderCheck]]) { try { f(); } catch(e) { console.warn('start ' + n, e); } }
 })();
 
+// ===================== MOVED TO A NEW ADDRESS (1.10.3, Eric 2026-12-17) =====================
+// The app moved from chefericlenmoore.github.io/bar-study-buddy/ to paulinas-study-buddy.web.app (Firebase Hosting).
+// A browser keeps each address's saved things apart, so the old address is now a small "mover" page (docs/ in the repo):
+// it reads what this device saved there and hands it to this page, window to window (postMessage). Both sides check the
+// other's address, and each side only talks to the window it opened or that opened it. Nothing is deleted at the old
+// address, so a move that goes wrong loses nothing. Things are combined like sync does (newest of each item wins); a
+// brand-new copy here (nothing practised yet) simply takes the old one. Health Monitor data this device already had here
+// is left for the Health Monitor to combine (hm_movein), with its own rules.
+// Per-device marks (never synced, never in a backup): move_in_done, move_in_no.
+const MOVE_FROM = 'https://chefericlenmoore.github.io', MOVE_OLD = MOVE_FROM + '/bar-study-buddy/', MOVE_APP = 'paulinas-study-buddy-move';
+const MOVE_STORES = ['text', 'blank', 'misc', 'aud', 'chunk'];
+const MOVE_HERE = HOSTED && location.origin !== MOVE_FROM && !/\/demo\//.test(location.pathname);
+let moveWin = null, moveBusy = false;
+function moveFresh(s){ return !s || (!Object.keys(s.mbe || {}).length && !Object.keys(s.essays || {}).length && !(s.custom || []).length && !Object.keys(s.activity || {}).length && !(s.mbeSessions || []).length); }
+async function moveIn(d){
+  const keys = d && d.keys && typeof d.keys === 'object' ? d.keys : {}, idb = d && d.idb && typeof d.idb === 'object' ? d.idb : {};
+  // 1. lecture words and sound first: if they can't be saved, nothing else changes (like Restore)
+  for (const st of MOVE_STORES) { const recs = Array.isArray(idb[st]) ? idb[st] : []; if (!recs.length) continue;
+    await lecIdb(st, 'readwrite', s => { recs.forEach(r => { if (!r || typeof r !== 'object') return; const k = st === 'chunk' ? [r.id, r.seg, r.part] : r.id; if (k == null || (Array.isArray(k) && k.some(x => x == null))) return;
+      const q = s.get(k); q.onsuccess = () => { if (!q.result) s.put(r); }; }); }); }
+  // 2. study things, combined (a copy here that was never used takes the old one as it is)
+  const mine = {}, theirs = {};
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (OURS(k)) mine[k] = localStorage.getItem(k); }
+  for (const [k, v] of Object.entries(keys)) if (typeof v === 'string' && OURS(k) && k !== SYNC_KEY && k !== REC_HB) theirs[k] = v;
+  let cur = null; try { cur = JSON.parse(mine[KEY] || 'null'); } catch(e) {}
+  if (theirs[KEY] && moveFresh(cur)) delete mine[KEY];
+  const out = syncMergeKeys(mine, theirs); let ok = true;
+  for (const [k, v] of Object.entries(out)) if (mine[k] !== v) ok = ls.set(k, v) && ok;
+  if (typeof keys[SYNC_KEY] === 'string' && !ls.get(SYNC_KEY)) ok = ls.set(SYNC_KEY, keys[SYNC_KEY]) && ok;   // keeps syncing with her other devices
+  // 3. Health Monitor things: new here = saved now; already here = the Health Monitor combines them when it opens
+  const later = (() => { try { return JSON.parse(localStorage.getItem('hm_movein') || '{}') || {}; } catch(e) { return {}; } })();
+  for (const [k, v] of Object.entries(keys)) { if (typeof v !== 'string' || !/^hm_/.test(k) || k === 'hm_movein') continue; const here = localStorage.getItem(k);
+    if (here === null) ok = ls.set(k, v) && ok;
+    else if (k === 'hm_people') { try { ok = ls.set(k, JSON.stringify(Object.assign({}, JSON.parse(v), JSON.parse(here)))) && ok; } catch(e) {} }
+    else if (/_state$/.test(k) && here !== v) later[k] = v; }
+  if (Object.keys(later).length) ok = ls.set('hm_movein', JSON.stringify(later)) && ok;
+  return ok; }
+function moveBar(html, tone){ let b = $('moveBar'); if (!b) { b = document.createElement('div'); b.id = 'moveBar'; b.setAttribute('role', 'status');
+    b.style.cssText = 'margin:8px;padding:12px 14px;border-radius:10px;font:inherit;line-height:1.45;border:1px solid';
+    document.body.insertBefore(b, document.body.firstChild); }
+  b.style.background = tone === 'bad' ? '#fde8e8' : tone === 'ok' ? '#e6f6ea' : '#e8f0fe'; b.style.color = '#1b1b1b'; b.style.borderColor = tone === 'bad' ? '#e0a3a3' : tone === 'ok' ? '#9fd3ad' : '#a8c1f0';
+  b.innerHTML = html; return b; }
+function moveOffer(){ if (!MOVE_HERE || localStorage.getItem('move_in_done') || localStorage.getItem('move_in_no')) return;
+  const b = moveBar('📦 <b>Did you use your Study Buddy before at the old address</b> (chefericlenmoore.github.io)? Bring this device\'s things over with one tap. Nothing is deleted there. '
+    + '<span style="display:inline-flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" id="moveGo">Bring my things over</button><button type="button" id="moveNo">No thanks, start fresh</button></span>');
+  b.querySelector('#moveGo').onclick = moveStart; b.querySelector('#moveNo').onclick = () => { localStorage.setItem('move_in_no', now()); b.remove(); }; }
+function moveStart(){ if (moveBusy) return;
+  // must open from the tap itself, or the browser blocks the new tab
+  moveWin = window.open(MOVE_OLD + '?moveout=1', '_blank');
+  if (!moveWin) { moveBar('✗ Your browser stopped the old address from opening. Allow pop-ups for this page, then tap <button type="button" id="moveGo">Bring my things over</button> again.', 'bad').querySelector('#moveGo').onclick = moveStart; return; }
+  moveBar('⏳ The old address opened in a new tab and is getting your things ready. Keep this page open…'); }
+window.addEventListener('message', async ev => {
+  if (!MOVE_HERE || ev.origin !== MOVE_FROM || !ev.data || ev.data.app !== MOVE_APP) return;
+  if (!ev.source || (ev.source !== window.opener && ev.source !== moveWin)) return;   // only the window that opened us, or that we opened
+  const reply = m => { try { ev.source.postMessage(Object.assign({app: MOVE_APP}, m), MOVE_FROM); } catch(e) {} };
+  if (ev.data.type === 'hello') { reply({type: 'ready'}); return; }
+  if (ev.data.type !== 'things' || moveBusy) return; moveBusy = true;
+  if (ev.data.empty) { reply({type: 'done', ok: true}); moveBusy = false; localStorage.setItem('move_in_done', now());
+    moveBar('✔ The old address had nothing saved on this device, so there was nothing to bring over. You\'re all set.', 'ok'); return; }
+  moveBar('⏳ Bringing your things over…');
+  let ok = false; try { ok = await moveIn(ev.data); } catch(e) { console.warn('move in', e); }
+  reply({type: 'done', ok}); moveBusy = false;
+  if (!ok) { moveBar('✗ Some of your things couldn\'t be saved here (this device may be full). Nothing was deleted at the old address. Free up some space, then <button type="button" id="moveGo">Try again</button>', 'bad').querySelector('#moveGo').onclick = moveStart; return; }
+  localStorage.setItem('move_in_done', now());
+  moveBar('✔ Your things are here. Reloading…', 'ok');
+  // then open the page the old link was for (health/?who=..., ?join=... from an old pairing QR), or this page again
+  setTimeout(() => { const u = new URL(location.href), then = u.searchParams.get('then') || ''; u.searchParams.delete('movein'); u.searchParams.delete('then');
+    location.replace(/^(health\/|demo\/)?(\?[^#]*)?$/.test(then) && then ? new URL(then, location.origin + '/').toString() : u.toString()); }, 1200); });
+if (MOVE_HERE) { try { moveOffer();
+  // also in Setup › Back up, for later (another device, or after "No thanks")
+  const rb = $('restoreBtn'); if (rb && !$('moveSetupBtn')) { const b = document.createElement('button'); b.type = 'button'; b.id = 'moveSetupBtn'; b.textContent = '📦 Bring my things from the old address';
+    b.title = 'Copies what this device saved at chefericlenmoore.github.io/bar-study-buddy/ into this Study Buddy'; b.onclick = moveStart; rb.insertAdjacentElement('afterend', b); }
+} catch(e) { console.warn('move offer', e); } }
+
 // Health Monitor (1.7.0): one for each person, in the health/ folder. Opens in a window of its own (installed app on a
 // computer) or a new tab; if a new window is blocked, it opens here. Each person's data is kept apart (health/?who=...).
 // People: the standard three plus anyone added with + Add a person (hm_people, this device; the Health Monitor reads it too).
@@ -3044,6 +3124,32 @@ function esWrite(id){ const e = M.essays.find(x => x.id === id); if (!e) return;
   B('[data-esword]').onclick = () => { esFlush(); esEditor(id); };
   B('[data-esback]').onclick = () => { esFlush(); $('esModal').classList.remove('es-wide'); esOpen(id); }; }
 document.addEventListener('visibilitychange', () => { if (document.hidden) esFlush(); }); window.addEventListener('pagehide', esFlush);
+
+// ===== Roll up / roll down (Eric 2026-12-17, every copy): every box, the parts inside it, and the Health side menu groups.
+// The way a person leaves each one is how it opens next time (kept per Health Monitor person). =====
+function foldEmpty(){ return {glu: ['glucose', 'insulin'], wt: ['weight'], move: ['exercise'], appts: ['appts']}; }   // Health: starts rolled up while nothing is saved
+function foldKey(){ return 'psb_fold:' + (typeof WHO !== 'undefined' && WHO ? WHO : 'me'); }
+function foldGet(){ try { return JSON.parse(localStorage.getItem(foldKey()) || '{}') || {}; } catch(e) { return {}; } }
+function foldSet(id, v){ const o = foldGet(); o[id] = v; try { localStorage.setItem(foldKey(), JSON.stringify(o)); } catch(e) {} }
+function foldText(h){ return h.textContent.replace(/[▾▸]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40); }
+function foldWire(h, id, run){ h.dataset.fold = id; if (h.classList.contains('fold-h')) return; h.classList.add('fold-h'); h.setAttribute('role', 'button'); h.tabIndex = 0; h.title = 'Tap to roll this up or down';
+  const flip = e => { if (e.target !== h && e.target.closest('button, a, input, select, label, summary')) return; foldSet(h.dataset.fold, !h.classList.contains('folded')); foldApply(); };
+  h.addEventListener('click', flip); h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(e); } }); }
+function foldSibs(h, stop){ const out = []; for (let n = h.nextElementSibling; n && !stop(n); n = n.nextElementSibling) out.push(n); return out; }
+function foldApply(){ const saved = foldGet();
+  const want = (id, def) => saved[id] !== undefined ? !!saved[id] : def;
+  const mark = (h, f) => { h.classList.toggle('folded', f); h.setAttribute('aria-expanded', String(!f)); };
+  document.querySelectorAll('section.tab').forEach(tab => tab.querySelectorAll('.card').forEach(c => {
+    if (c.tagName === 'DETAILS' || c.closest('.modal, details, .tb-pick')) return;
+    const kids = [...c.children], first = kids[0];
+    if (first && /^H[23]$/.test(first.tagName)) { const id = tab.id + ':' + (c.dataset.part || c.id || '') + ':' + foldText(first); foldWire(first, id);
+      let def = false; if (tab.id === 'tab-health') { const L = foldEmpty()[c.dataset.part]; def = !!L && L.every(k => !((typeof S !== 'undefined' && S[k]) || []).length); }
+      const f = want(id, def); c.classList.toggle('folded', f); mark(first, f); }
+    kids.slice(1).filter(k => k.tagName === 'H3').forEach(h => { const id = tab.id + ':' + (c.dataset.part || c.id || '') + ':' + foldText(h); foldWire(h, id);
+      const f = want(id, false); mark(h, f); foldSibs(h, n => /^H[23]$/.test(n.tagName)).forEach(n => n.classList.toggle('fold-hid', f)); }); }));
+  document.querySelectorAll('.hm-side h2').forEach(h => { const id = 'side:' + foldText(h); foldWire(h, id); const f = want(id, false); mark(h, f); foldSibs(h, n => n.tagName === 'H2').forEach(n => n.classList.toggle('fold-hid', f)); }); }
+document.addEventListener('click', () => setTimeout(foldApply, 0), true);   // menus and pages that draw themselves again keep their roll-ups
+foldApply();
 </script>
 </body>
 </html>
