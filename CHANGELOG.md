@@ -1,5 +1,9 @@
 # Changelog
 
+## Health Monitor 1.8.0 (not live)
+- Ported from Greg's Study Buddy 1.6.0 (ELM Computer View's remote changes of 2026-12-16): remote control with a joystick (four arrows around Select) on every remote, Home goes back to Today on the device in your hand and sends nothing, a short Controls list per linked device, ➕ Make a remote for this device by showing it once there (test, name, colour; hold a button to rename, teach again or delete), and one Screen off/on button whose label follows the other device.
+- Page safeguards: each part starts on its own (safeStart).
+- tools/load_test.mjs (same script as Greg's): opens the built page headless and fails on any page error; for the Health Monitor it also runs a two-device remote test against a fake storage server (nothing goes online). .github/workflows/load-test.yml runs it on every pull request, before anything reaches main (which GitHub Pages serves).
 
 ## Health Monitor 1.7.0 (not live)
 - Ported from Greg's Study Buddy 1.5.0: ⚠ Allergies list (food, medicine, other; photo, speak or type), meal warning when a meal mentions a food on the list, medicine warning, symptom quick picks (stomach and reactions, how bad, when), and in the doctor report: allergies plus "Meals before symptoms (8 hours before)". Timing only; it never claims to find or diagnose allergies.
