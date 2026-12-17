@@ -54,6 +54,14 @@ async function device(browser, name, seed) {
   await page.goto(base, { waitUntil: 'load' }); await page.waitForFunction(() => typeof mineRender === 'function');
   await page.evaluate(() => document.querySelectorAll('#termsModal,#newsModal,#instPage').forEach(e => e.classList.add('hidden')));
   return page; }
+// On GitHub's test machines Chrome closes when it reads back a stored handle of its private test folder (OPFS), which the
+// pretend "Pick a folder" uses. A folder a person really picks is not that kind of folder. So there, the picked folder is
+// kept in the page's memory instead of the database (everything else about the folders is tested the same).
+async function folderInMemory(pg) { if (!process.env.CI) return;
+  await pg.evaluate(() => { const orig = lecIdb;
+    window.lecIdb = (store, mode, fn) => orig(store, mode, s => fn(store !== 'misc' ? s : new Proxy(s, { get: (o, k) => k === 'put'
+      ? r => { if (r && r.h) { window.__fh = r.h; r = Object.assign({}, r); delete r.h; } return o.put(r); } : typeof o[k] === 'function' ? o[k].bind(o) : o[k] })));
+    window.folderHandle = async () => window.__fh || null; }); }
 const quiet = p => p.evaluate(() => document.querySelectorAll('#termsModal,#newsModal,#instPage').forEach(e => e.classList.add('hidden')));
 
 // The lecture's sound (same as Greg's/Jacen's soundTests): a second browser with a pretend microphone and a pretend word maker.
@@ -109,7 +117,7 @@ async function soundTests() {
     const id2 = await page.evaluate(() => M.lectures[M.lectures.length - 1].id);
     check(/No words yet, but the sound is saved/.test(await page.textContent('#lecBody')) && await page.evaluate(id => M.lectures.some(l => l.id === id && l.needWords), id2), 'no live words at all: the lecture is still kept, with its sound');
     // Folder on a computer: the sound goes in the class's Lectures folder
-    await page.click('#lecClose'); await page.click('#mcFolder [data-fpick]'); await page.waitForFunction(() => folderState === 'on' && !folderBusy, null, { timeout: 10000 });
+    await folderInMemory(page); await page.click('#lecClose'); await page.click('#mcFolder [data-fpick]'); await page.waitForFunction(() => folderState === 'on' && !folderBusy, null, { timeout: 10000 });
     const files = await page.evaluate(async () => { const out = []; const walk = async (d, p) => { for await (const [n, h] of d.entries()) { if (h.kind === 'directory') await walk(h, p + n + '/'); else out.push(p + n); } };
       await walk(await (await navigator.storage.getDirectory()).getDirectoryHandle('Study Buddy'), ''); return out; });
     check(files.filter(f => /^Evidence \(Bar review\)\/Lectures\/.+ sound( part \d)?\.(webm|m4a|ogg)$/.test(f)).length === 3 && files.some(f => /Lectures\/.+\.txt$/.test(f)), 'the class folder gets each lecture\'s sound too (' + files.length + ' files)');
@@ -238,11 +246,7 @@ try {
   // Folders on the computer
   await page.click('.tabs [data-tab="classes"]');
   check(await page.isVisible('#mcFolder [data-fpick]'), 'on a computer the folder button shows');
-  if (process.env.CI) { page.on('console', m => { if (m.text().startsWith('probe:')) console.log('   ' + m.text()); });
-    await page.evaluate(async () => { const P = s => console.log('probe: ' + s); P('start'); const r = await navigator.storage.getDirectory(); P('opfs');
-      const h = await r.getDirectoryHandle('Probe', { create: true }); P('dir'); P('perm ' + (await h.queryPermission({ mode: 'readwrite' }))); 
-      await lecIdb('misc', 'readwrite', s => s.put({ id: 'probe', h })); P('idb put'); const back = await lecIdb('misc', 'readonly', s => s.get('probe')); P('idb get ' + !!(back && back.h));
-      const f = await h.getFileHandle('x.txt', { create: true }); P('file'); const w = await f.createWritable(); P('writable'); await w.write('hi'); await w.close(); P('written'); }).catch(e => console.log('   probe failed: ' + e.message)); }
+  await folderInMemory(page);
   await page.click('#mcFolder [data-fpick]');
   await page.waitForFunction(() => folderState === 'on' && !folderBusy, null, { timeout: 8000 });
   const tree = async () => page.evaluate(async () => { const out = []; const walk = async (d, p) => { for await (const [n, h] of d.entries()) { if (h.kind === 'directory') await walk(h, p + n + '/'); else out.push(p + n); } };
