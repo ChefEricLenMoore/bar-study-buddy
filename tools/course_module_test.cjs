@@ -1,0 +1,28 @@
+// Box 3 Module list, + Module / + Topic, Next module ▶ (Eric 2026-12-21). Usage: node tools/course_module_test.cjs demo
+const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
+const root = process.argv[2];
+const srv = http.createServer((q, r) => { let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html'; const f = path.join(root, p);
+  if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, {'Content-Type': f.endsWith('.html') ? 'text/html' : f.endsWith('.js') ? 'text/javascript' : 'application/octet-stream'}); r.end(fs.readFileSync(f)); }).listen(0);
+const fails = []; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails.push(m); };
+(async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 900 } }); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.route(/googleapis|firebase|gstatic/, r => r.abort());
+  await p.goto('http://127.0.0.1:' + srv.address().port + '/'); await p.waitForTimeout(1500);
+  await p.evaluate(() => { document.querySelectorAll('.modal').forEach(m => m.classList.add('hidden')); M.classes.push(mTouch({id: 'k1', name: 'Contracts', term: ''})); M.classes.push(mTouch({id: 'k2', name: 'Torts', term: ''})); mSave(); showTab('classes'); crsSet('k1'); crsRender(); });
+  await p.waitForTimeout(300);
+  ok(await p.isVisible('#crsMod') && await p.isVisible('#crsModNext'), 'Module list and Next module button show in box 3');
+  await p.fill('#crsTopNew', 'Formation'); await p.click('#crsModAdd'); await p.fill('#crsTopNew', 'Offer and acceptance'); await p.click('#crsTopAdd');
+  await p.fill('#crsTopNew', 'Remedies'); await p.click('#crsModAdd'); await p.fill('#crsTopNew', 'Damages'); await p.press('#crsTopNew', 'Enter');
+  ok(await p.evaluate(() => /Next in Remedies/.test($('crsInfo').textContent) && /Damages/.test($('crsInfo').textContent) && !/Offer/.test($('crsInfo').textContent)), '+ Module and + Topic add to the course; Next shows the picked module');
+  await p.selectOption('#crsMod', ''); await p.click('#crsModNext'); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => /Next in Formation/.test($('crsInfo').textContent) && /Offer and acceptance/.test($('crsInfo').textContent)), 'Next module ▶ goes to the first module');
+  await p.click('#crsModNext'); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => /Next in Remedies/.test($('crsInfo').textContent) && $('crsModNext').disabled), 'Next module ▶ moves on and stops at the last');
+  await p.click('#crsInfo [data-crsdone]'); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => M.classes.find(c => c.id === 'k1').topics.some(t => t.text === 'Damages' && t.done)), 'ticking a topic in Next marks it done');
+  await p.selectOption('#crsPick', 'k2'); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => crsCur().id === 'k2' && /Torts/.test($('crsInfo').textContent) && $('crsMod').disabled), 'a new course in box 3 becomes the course');
+  await p.selectOption('#crsPick', 'k1'); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => /Next in Remedies/.test($('crsInfo').textContent)), 'going back remembers the module');
+  ok(await p.evaluate(() => APP_VERSION === '1.12.1'), 'version 1.12.1');
+  ok(!errs.length, 'no page errors ' + errs.join(' | '));
+  await b.close(); srv.close(); process.exit(fails.length ? 1 : 0); })().catch(e => { console.log('FAIL ' + e.message); process.exit(1); });

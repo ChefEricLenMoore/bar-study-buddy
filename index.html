@@ -251,7 +251,8 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
 .prog-menu .prog-h{font-weight:700;padding:.45rem .7rem .2rem;font-size:.9rem;color:var(--muted)}
 .prog-fly{display:flex;flex-direction:column;margin:0 0 .2rem .9rem;border-left:3px solid var(--line);padding-left:.2rem}
 .prog-fly.hidden{display:none}
-#sbSpeechCard,#sbHelpCard{min-width:0;overflow-wrap:anywhere}#sbSpeechCard select,#sbSpeechCard input:not([type=checkbox]):not([type=radio]){max-width:100%;min-width:0;box-sizing:border-box}#suBox{display:flex;flex-direction:column;gap:.35rem}#suBox button{font-size:.9rem;text-align:left}/* SU-CSS */
+#sbSpeechCard,#sbHelpCard{min-width:0;overflow-wrap:anywhere}#sbSpeechCard select,#sbSpeechCard input:not([type=checkbox]):not([type=radio]){max-width:100%;min-width:0;box-sizing:border-box}#crsCard .crs-mod-l{display:block;margin:.4rem 0}#crsCard .crs-nextbox{margin:.5rem 0;padding:.5rem .7rem;border:1px solid var(--line,#ccd);border-radius:8px}#crsCard .crs-next{list-style:none;margin:.3rem 0 0;padding:0}#crsCard .crs-next li{margin:.2rem 0}#crsCard .crs-addrow{display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.4rem}#crsCard .crs-addrow input{flex:1;min-width:10rem}
+#suBox{display:flex;flex-direction:column;gap:.35rem}#suBox button{font-size:.9rem;text-align:left}/* SU-CSS */
 </style>
 </head>
 <body>
@@ -330,6 +331,8 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
       <h2>🎯 Continue a course</h2>
       <p class="small muted">Pick the class or subject you are working on. The class time log, quiz results and cheat sheets all follow this one course. Each one is entered only once, in the list below.</p>
       <div class="crs-top"><label>Course I'm working on<br><select id="crsPick" style="width:100%"></select></label><button id="crsAddCls">🎓 Add or change courses</button></div>
+      <label class="crs-mod-l">Module<br><select id="crsMod" style="width:100%" title="Pick the module (a heading in the course's topic list). Next shows its topics."></select></label>
+      <button type="button" id="crsModNext" class="primary" title="Move on to the next module of this course">Next module ▶</button>
       <div id="crsInfo" class="stack"></div>
       <div class="crs-timers" id="crsTimers"></div>
       <label>Course setup<br><select id="crsSetup" style="width:100%"></select></label>
@@ -3315,6 +3318,7 @@ const LAW_UPDATES = [
 // Shown once in the same "What's new" box after an update (not law changes: those go in LAW_UPDATES).
 const APP_NEWS = [
   {v: '1.13.0', title: 'Updates come by themselves, and you can go back', items: ["Your Study Buddy now updates by itself, also while it is open: nobody has to tap Update. It waits until you stop typing and never interrupts a lecture recording. It saves everything first, then a short note says \"Updated to …, your things stay.\"", "Before every update it keeps a safety copy of your things on this device. About This App › 🛟 Bring back my things from before the update adds back anything missing (it never removes anything).", "About This App › ↩ Go back to version …: if a new version has a problem, this device goes back to the one before. Your things stay. It moves forward again by itself when a fixed version comes out."]},
+  {v: '1.12.1', title: 'Pick the course and module in one place', items: ['🎯 Continue a course: a Module list right under the course. Pick a module and Next shows only its topics, with a box to tick each one. Add modules and topics right there with + Module and + Topic.', 'Next module ▶ moves you on to the following module in one tap. Each course remembers the module you were on.', 'The course you pick there is the course for the study timer, the class time log, quiz results and course documents.']},
   {v: '1.12.0', title: 'Speech and alerts, help, and a Fix my app button', items: ['🔊 Setup › Speech and alerts: a daily hello out loud, pick a voice that sounds more like a person, speed and pitch, a short on/off sound, pop-up notifications, and steps to hear Facebook, WhatsApp, Signal, Telegram, Zangi, TikTok and Windows messages. Everything starts off.', '❓ Setup › Help and fixes: how to talk to Word, Windows, iPhone, Mac and Android instead of typing, and a 🛠 Fix my app button. The app also fixes itself if it fails to start twice.', 'The Install button stays hidden once the app is installed on that device.', '📰 Daily news in Speech and alerts: tick a mix of subjects and add your own, then hear a few short headlines once a day. Free Google News feeds; off until you turn it on.', 'Health Monitor 1.10.0: Say a reading, no double entries, meals laid out like the full Health Monitor, a side menu you can drag wider or narrower.', '🎓 My classes › 🎯 Continue a course at the top: pick the class or subject you are working on. The class time log, quiz results and cheat sheets follow that one course.', 'Each course is entered once, with a start and an end date, and meters for topics done and the course dates.', 'Two start and stop buttons with your own names (Start online study, Start offline study) and a class time log. Starting one stops the other, and the time counts in Progress.', 'Course setup: lecture recording, assignments, instructions and documents, quiz prep, flashcards, the course link, the course\'s own to-do list (it shows in ✅ My to-dos), syllabus, exam dates, office hours, grades and group project notes.', 'The top bar starts with your program (California Bar Exam; change it in Setup › 🎓 Program and courses) with your courses and tools.', '📨 Shared lists: link once with someone you trust (one shows a 6-number code, the other types it). Then send them a list, like today\'s shopping list. It arrives on their Study Buddy, and says "Incoming to-do list" out loud if they turn on Setup › Speech and alerts › Say when someone sends me a list.', '👪 Create your own group in Setup › My group and trusted people: add family or friends with ➕ Add someone, and one list goes to everyone in the group. Each person picks the name others see.', 'You both can change a shared list: tick things off (they get a line through), add, change or delete. Each list has its own chat for talking about it.', '✅ To-dos on the top bar: your main list, your shared lists and every list, one tap away.', 'In your Health Monitor: any list can be a shopping list sorted by store, every list has a Started and a Due date, and + Add from Claude can upload a text file.']},
   {v: '1.11.0', title: 'Where to start, Health Monitor on the top row, your own top bar', items: ["First time it opens: the terms, then What's new, then 📍 Where to start, a short list of first steps with Show me and a tick. All three are always in ℹ️ About This App ▾.", "❤️ Health Monitor is on the top row now, like Greg's and Jacen's. Tap it, then pick whose: on a computer each person opens in a fresh window; on a phone or tablet on the same screen.", "The ▾ next to your app's name opens a menu: My to-dos, My classes, Flashcards, Essays, Health Monitor, Settings and Back up.", "📲 Install this app sits at the top until the app is installed.", "Setup › 🧭 My top bar: add your own buttons (a part of the app or a web page like the State Bar), move, rename, hide or remove them, one step at a time.", "Setup › 🏷 Your Study Buddy's name: change the main name and the extra name beside it, with numbered steps.", "◀ ▶ Back and forward arrows sit just left of your app's name. The ▾ at the end of the name row opens the full menu.", "📝 Schoolwork task in the ▾ menu: Essay writing (start a new essay or open one you wrote), Quiz me, Flashcards and Notes.", "✍️ Write it here: write your essay right in the app. It saves as you type and shows the word count, spell check, reading level and your AI's latest feedback beside it.", "Your top bar can also get a button for any to-do list, any class, or any person's Health Monitor."]},
   {v: '1.10.3', title: 'A new home address', items: ['Your Study Buddy now lives at paulinas-study-buddy.web.app (the same place as Greg\'s and Jacen\'s). Nothing else changes.', 'Opening the old address once on each device brings that device\'s things over (flashcards, practice, classes, lectures and the Health Monitor). Nothing is deleted at the old address.', 'If you open the new address first, the blue box at the top brings them over with one tap.']},
@@ -5408,6 +5412,36 @@ function crsCfg(){ let c = M.courseCfg.find(x => x.id === 'cfg');
   return c; }
 function crsSaveCfg(){ mTouch(crsCfg()); mSave(); }
 function crsCur(){ const id = crsCfg().cur; return id && M.classes.find(c => c.id === id) || null; }
+// ---- Module in box 3 (Eric 2026-12-21) ----
+function crsUid(){ return mUid(); }
+function crsMods(c){ return (c && c.topics || []).filter(x => x.sect); }
+function crsModOf(c){ const m = (crsCfg().mods || {})[c.id] || ''; return crsMods(c).some(x => x.id === m) ? m : ''; }
+// The topics under one heading (or, with no heading picked, the whole course).
+function crsModTopics(c, m){ const out = []; let inside = !m;
+  for (const x of (c.topics || [])) { if (x.sect) { if (m) inside = x.id === m; continue; } if (inside) out.push(x); } return out; }
+function crsModLine(c){ const m = crsModOf(c), h = crsMods(c).find(x => x.id === m), left = crsModTopics(c, m).filter(x => !x.done);
+  const title = h ? 'Next in ' + h.text : 'Next in this course';
+  const list = left.length ? '<ul class="crs-next">' + left.slice(0, 8).map(x => `<li><label><input type="checkbox" data-crsdone="${esc(x.id)}"> ${esc(x.text)}</label></li>`).join('') + '</ul>' + (left.length > 8 ? `<p class="small muted">…and ${left.length - 8} more</p>` : '')
+    : `<p class="small muted">${crsModTopics(c, m).length ? 'Everything here is ticked ✅' : 'No topics here yet. Add them below.'}</p>`;
+  const add = `<div class="crs-addrow"><input id="crsTopNew" placeholder="${h ? 'A topic for ' + esc(h.text) : 'A module or topic name'}" aria-label="New module or topic"><button type="button" id="crsTopAdd">+ Topic</button><button type="button" id="crsModAdd">+ Module</button></div>`;
+  return `<div class="crs-nextbox"><b>${esc(title)}</b>${list}${add}</div>`; }
+function crsModDraw(){ const sel = $('crsMod'); if (!sel) return; const c = crsCur(), mods = crsMods(c);
+  sel.innerHTML = '<option value="">' + (mods.length ? '(whole course)' : '(no modules: add a heading in My classes)') + '</option>' + mods.map(x => `<option value="${esc(x.id)}">${esc(x.text)}</option>`).join('');
+  sel.value = c ? crsModOf(c) : ''; sel.disabled = !c || !mods.length;
+  const i = mods.findIndex(x => x.id === sel.value), nb = $('crsModNext');
+  if (nb) { nb.disabled = !c || !mods.length || i === mods.length - 1; nb.textContent = i === mods.length - 1 && mods.length ? 'Last module ✅' : 'Next module ▶'; }
+  document.querySelectorAll('[data-crsdone]').forEach(cb => cb.onchange = () => { const x = (c.topics || []).find(t => t.id === cb.dataset.crsdone); if (!x) return;
+    x.done = cb.checked; x.doneAt = cb.checked ? now() : null; mTouch(c); mSave(); crsRender(); });
+  // + Topic goes at the end of the picked module (or the course); + Module adds a heading and moves to it.
+  const inp = $('crsTopNew'); if (!inp || !c) return;
+  const addIt = (sect) => { const v = inp.value.trim(); if (!v) return; c.topics = c.topics || []; const it = {id: crsUid(), text: v.slice(0, 200), done: false};
+    if (sect) { it.sect = true; c.topics.push(it); const g = crsCfg(); g.mods = Object.assign({}, g.mods, {[c.id]: it.id}); crsSaveCfg(); }
+    else { const m = crsModOf(c); let at = c.topics.length;
+      if (m) { const i = c.topics.findIndex(x => x.id === m), j = c.topics.findIndex((x, k) => k > i && x.sect); at = j < 0 ? c.topics.length : j; }
+      c.topics.splice(at, 0, it); }
+    mTouch(c); mSave(); crsRender(); setTimeout(() => { const n = $('crsTopNew'); if (n) n.focus(); }, 0); };
+  $('crsTopAdd').onclick = () => addIt(false); $('crsModAdd').onclick = () => addIt(true);
+  inp.onkeydown = e => { if (e.key === 'Enter') addIt(false); }; }
 function crsSet(id){ const c = crsCfg(); if (c.cur === id) return; c.cur = id || ''; CRS.item = ''; crsSaveCfg(); }
 function crsCap(t){ t = String(t || '').trim(); return t ? t[0].toUpperCase() + t.slice(1) : ''; }
 function crsTimerName(k){ return crsCfg().timers[k === 't2' ? 1 : 0] || (k === 't2' ? 'offline study' : 'online study'); }
@@ -5418,6 +5452,8 @@ function crsUrl(u){ u = String(u || '').trim(); if (!u) return ''; if (/^(ms-wor
 function crsOpenUrl(u){ u = crsUrl(u); if (!u) { mToast('That web address doesn\'t look right. Check it in ✏️ and try again.', 6000); return; } window.open(u, '_blank', 'noopener'); }
 function crsLock(){}
 $('crsAddCls').onclick = () => crsGoClasses();
+$('crsModNext').onclick = () => { const sel = $('crsMod'), o = [...sel.options].map(x => x.value).filter(Boolean), i = o.indexOf(sel.value); if (i < o.length - 1) { sel.value = o[i + 1]; sel.onchange(); } };
+$('crsMod').onchange = () => { const c = crsCur(); if (!c) return; const g = crsCfg(); g.mods = Object.assign({}, g.mods, {[c.id]: $('crsMod').value}); crsSaveCfg(); crsRender(); };
 $('crsPick').onchange = () => { crsSet($('crsPick').value); crsRender(); };
 $('crsSetup').onchange = () => { CRS.item = $('crsSetup').value; crsPanel(); };
 function crsTick(txt){ document.querySelectorAll('[data-crsclock]').forEach(el => { const t = crsTGet(); el.textContent = t && t.kind === el.dataset.crsclock ? txt : ''; }); }
@@ -5432,7 +5468,7 @@ function crsRender(){ if (!$('crsCard')) return; const cfg = crsCfg(), c = crsCu
   $('crsPick').value = c ? c.id : '';
   const items = CRS_ITEMS.filter(([k]) => !cfg.hide.includes(k));
   $('crsSetup').innerHTML = '<option value="">Choose what to set up or open…</option>' + items.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('');
-  $('crsSetup').disabled = !c; if (!items.some(([k]) => k === CRS.item)) CRS.item = ''; $('crsSetup').value = CRS.item;
+  $('crsSetup').disabled = !c; if (!items.some(([k]) => k === CRS.item)) CRS.item = ''; $('crsSetup').value = CRS.item; crsModDraw();
   if (!c) { $('crsInfo').innerHTML = M.classes.length ? '<p class="empty">Pick the course you are working on.</p>' : '<p class="empty">No courses yet. Tap <b>🎓 Add or change courses</b> to add them once; then pick one here.</p>'; }
   else { const tops = (c.topics || []).filter(x => !x.sect), done = tops.filter(x => x.done).length, pct = tops.length ? Math.round(done / tops.length * 100) : 0;
     let when = '<p class="small muted">No start and end dates yet: add them in Course setup › ✏️ Course name and dates.</p>', tp = null;
@@ -5442,11 +5478,11 @@ function crsRender(){ if (!$('crsCard')) return; const cfg = crsCfg(), c = crsCu
       when = `<p class="small">${esc(crsDate(c.start))} – ${esc(crsDate(c.end))} · ${n < a ? 'starts in ' + Math.ceil((a - n) / 864e5) + ' days' : n > b ? '<b>finished</b>' : 'week ' + cw + ' of ' + wk}</p>`; }
     else if (c.start || c.end) when = `<p class="small">${c.start ? 'Starts ' + esc(crsDate(c.start)) : ''}${c.start && c.end ? ' · ' : ''}${c.end ? 'Ends ' + esc(crsDate(c.end)) : ''}</p>`;
     const mins = M.sessions.filter(x => x.cls === c.id).reduce((a, x) => a + (+x.min || 0), 0);
-    $('crsInfo').innerHTML = `<b style="font-size:1.1rem">${esc(c.name)}</b>${when}
+    $('crsInfo').innerHTML = `<b style="font-size:1.1rem">${esc(c.name)}</b>${crsModLine(c)}${when}
       <div class="crs-meter"><span>Topics done</span><div class="bar"><i style="width:${pct}%"></i></div><span>${done} of ${tops.length}</span></div>
       ${tp == null ? '' : `<div class="crs-meter"><span>Course dates</span><div class="bar"><i style="width:${tp}%"></i></div><span>${tp}%</span></div>`}
       <p class="small muted">Time on this course: <b>${crsFmtMin(mins)}</b>${c.link ? ` · <button type="button" class="link" id="crsLinkGo">🔗 Open the course page</button>` : ''}</p>`;
-    const lg = $('crsLinkGo'); if (lg) lg.onclick = () => crsOpenUrl(c.link); }
+    const lg = $('crsLinkGo'); if (lg) lg.onclick = () => crsOpenUrl(c.link); crsModDraw(); }
   const t = crsTGet();
   $('crsTimers').innerHTML = ['t1', 't2'].map(k => { const on = t && t.kind === k, nm = crsTimerName(k);
     return `<div class="crs-timer ${on ? 'on' : ''}"><b>${esc(crsCap(nm))}</b><span class="small muted" data-crsclock="${k}"></span>
