@@ -67,5 +67,9 @@ setTimeout(() => { try { localStorage.setItem('sb_boot', '0'); } catch(e) {} }, 
 '''
 i = s.find('</script>', s.find("function instShow(){"))
 s = s[:i] + js + s[i:]
+# Long voice names (Windows) must not widen the page on small phones.
+fit = '#sbSpeechCard,#sbHelpCard{min-width:0;overflow-wrap:anywhere}#sbSpeechCard select,#sbSpeechCard input:not([type=checkbox]):not([type=radio]){max-width:100%;min-width:0;box-sizing:border-box}'
+if fit not in s:
+    i = s.index('</style>'); s = s[:i] + fit + s[i:]
 open(p, 'w', encoding='utf-8').write(s)
 print('patched', p)
