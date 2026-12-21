@@ -13,6 +13,14 @@
 <head>
 <script>(function(){var R;try{R=window.localStorage}catch(e){return}if(!R)return;var P='demo:';function K(){var o=[];for(var i=0;i<R.length;i++){var k=R.key(i);if(k&&k.indexOf(P)===0)o.push(k.slice(P.length))}return o}var S={getItem:function(k){return R.getItem(P+k)},setItem:function(k,v){R.setItem(P+k,String(v))},removeItem:function(k){R.removeItem(P+k)},clear:function(){K().forEach(function(k){R.removeItem(P+k)})},key:function(i){var a=K();return i<a.length?a[i]:null}};Object.defineProperty(S,'length',{get:function(){return K().length}});try{Object.defineProperty(window,'localStorage',{value:S,configurable:true})}catch(e){}})();</script>
 <meta charset="utf-8">
+<!-- SU-HEAD:BEGIN -->
+<script>/* SU-PIN (tools/self_update): this device went back to an older version: open that one. */
+(function(){try{if(!/^https?:/.test(location.protocol)||window.SB_PINNED||/\/v\/[^\/]*$/.test(location.pathname))return;var k="sb_pin",p=JSON.parse(localStorage.getItem(k)||'null');if(!p||!p.v)return;
+if(!/^\d+(\.\d+){0,3}$/.test(p.v)){localStorage.removeItem(k);return;}
+var h=+sessionStorage.getItem(k+'_hop')||0;if(Date.now()-h<15000)return;sessionStorage.setItem(k+'_hop',String(Date.now()));
+location.replace(location.pathname.replace(/[^/]*$/,'')+'v/'+p.v+'.html'+location.search);}catch(e){}})();
+</script>
+<!-- SU-HEAD:END -->
 <script>/* Self-repair: two failed starts in a row = clear saved update files, reload once. Your things stay. */
 (function(){try{var k='sb_'+'boot',n=+(localStorage.getItem(k)||0);localStorage.setItem(k,String(n+1));
 if(n>=2&&!sessionStorage.getItem('sb_repaired')){sessionStorage.setItem('sb_repaired','1');localStorage.setItem(k,'0');
@@ -243,7 +251,8 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
 .prog-menu .prog-h{font-weight:700;padding:.45rem .7rem .2rem;font-size:.9rem;color:var(--muted)}
 .prog-fly{display:flex;flex-direction:column;margin:0 0 .2rem .9rem;border-left:3px solid var(--line);padding-left:.2rem}
 .prog-fly.hidden{display:none}
-#sbSpeechCard,#sbHelpCard{min-width:0;overflow-wrap:anywhere}#sbSpeechCard select,#sbSpeechCard input:not([type=checkbox]):not([type=radio]){max-width:100%;min-width:0;box-sizing:border-box}</style>
+#sbSpeechCard,#sbHelpCard{min-width:0;overflow-wrap:anywhere}#sbSpeechCard select,#sbSpeechCard input:not([type=checkbox]):not([type=radio]){max-width:100%;min-width:0;box-sizing:border-box}#suBox{display:flex;flex-direction:column;gap:.35rem}#suBox button{font-size:.9rem;text-align:left}/* SU-CSS */
+</style>
 </head>
 <body>
 <div class="noprint" style="position:fixed;left:0;right:0;bottom:0;z-index:99;background:#8a5a00;color:#fff;text-align:center;font:600 13px system-ui;padding:3px;pointer-events:none">PREVIEW · made-up sample data you can change · separate from the real app and from anyone's real data</div>
@@ -3306,6 +3315,7 @@ const LAW_UPDATES = [
 // ===================== APP CHANGES (add new ones at the top) =====================
 // Shown once in the same "What's new" box after an update (not law changes: those go in LAW_UPDATES).
 const APP_NEWS = [
+  {v: '1.13.0', title: 'Updates come by themselves, and you can go back', items: ["Your Study Buddy now updates by itself, also while it is open: nobody has to tap Update. It waits until you stop typing and never interrupts a lecture recording. It saves everything first, then a short note says \"Updated to …, your things stay.\"", "Before every update it keeps a safety copy of your things on this device. About This App › 🛟 Bring back my things from before the update adds back anything missing (it never removes anything).", "About This App › ↩ Go back to version …: if a new version has a problem, this device goes back to the one before. Your things stay. It moves forward again by itself when a fixed version comes out."]},
   {v: '1.12.0', title: 'Speech and alerts, help, and a Fix my app button', items: ['🔊 Setup › Speech and alerts: a daily hello out loud, pick a voice that sounds more like a person, speed and pitch, a short on/off sound, pop-up notifications, and steps to hear Facebook, WhatsApp, Signal, Telegram, Zangi, TikTok and Windows messages. Everything starts off.', '❓ Setup › Help and fixes: how to talk to Word, Windows, iPhone, Mac and Android instead of typing, and a 🛠 Fix my app button. The app also fixes itself if it fails to start twice.', 'The Install button stays hidden once the app is installed on that device.', '📰 Daily news in Speech and alerts: tick a mix of subjects and add your own, then hear a few short headlines once a day. Free Google News feeds; off until you turn it on.', 'Health Monitor 1.10.0: Say a reading, no double entries, meals laid out like the full Health Monitor, a side menu you can drag wider or narrower.', '🎓 My classes › 🎯 Continue a course at the top: pick the class or subject you are working on. The class time log, quiz results and cheat sheets follow that one course.', 'Each course is entered once, with a start and an end date, and meters for topics done and the course dates.', 'Two start and stop buttons with your own names (Start online study, Start offline study) and a class time log. Starting one stops the other, and the time counts in Progress.', 'Course setup: lecture recording, assignments, instructions and documents, quiz prep, flashcards, the course link, the course\'s own to-do list (it shows in ✅ My to-dos), syllabus, exam dates, office hours, grades and group project notes.', 'The top bar starts with your program (California Bar Exam; change it in Setup › 🎓 Program and courses) with your courses and tools.', '📨 Shared lists: link once with someone you trust (one shows a 6-number code, the other types it). Then send them a list, like today\'s shopping list. It arrives on their Study Buddy, and says "Incoming to-do list" out loud if they turn on Setup › Speech and alerts › Say when someone sends me a list.', '👪 Create your own group in Setup › My group and trusted people: add family or friends with ➕ Add someone, and one list goes to everyone in the group. Each person picks the name others see.', 'You both can change a shared list: tick things off (they get a line through), add, change or delete. Each list has its own chat for talking about it.', '✅ To-dos on the top bar: your main list, your shared lists and every list, one tap away.', 'In your Health Monitor: any list can be a shopping list sorted by store, every list has a Started and a Due date, and + Add from Claude can upload a text file.']},
   {v: '1.11.0', title: 'Where to start, Health Monitor on the top row, your own top bar', items: ["First time it opens: the terms, then What's new, then 📍 Where to start, a short list of first steps with Show me and a tick. All three are always in ℹ️ About This App ▾.", "❤️ Health Monitor is on the top row now, like Greg's and Jacen's. Tap it, then pick whose: on a computer each person opens in a fresh window; on a phone or tablet on the same screen.", "The ▾ next to your app's name opens a menu: My to-dos, My classes, Flashcards, Essays, Health Monitor, Settings and Back up.", "📲 Install this app sits at the top until the app is installed.", "Setup › 🧭 My top bar: add your own buttons (a part of the app or a web page like the State Bar), move, rename, hide or remove them, one step at a time.", "Setup › 🏷 Your Study Buddy's name: change the main name and the extra name beside it, with numbered steps.", "◀ ▶ Back and forward arrows sit just left of your app's name. The ▾ at the end of the name row opens the full menu.", "📝 Schoolwork task in the ▾ menu: Essay writing (start a new essay or open one you wrote), Quiz me, Flashcards and Notes.", "✍️ Write it here: write your essay right in the app. It saves as you type and shows the word count, spell check, reading level and your AI's latest feedback beside it.", "Your top bar can also get a button for any to-do list, any class, or any person's Health Monitor."]},
   {v: '1.10.3', title: 'A new home address', items: ['Your Study Buddy now lives at paulinas-study-buddy.web.app (the same place as Greg\'s and Jacen\'s). Nothing else changes.', 'Opening the old address once on each device brings that device\'s things over (flashcards, practice, classes, lectures and the Health Monitor). Nothing is deleted at the old address.', 'If you open the new address first, the blue box at the top brings them over with one tap.']},
@@ -3347,7 +3357,7 @@ const JURIS = {
     glance: 'Day 1: five 1-hour essays + one 90-minute Performance Test. Day 2: 200 MBE questions. Written and MBE count 50% each. Passing: 1390 of 2000. Graders score each essay 40–100 in 5-point steps.',
     essaySubjects: ['Business Associations','Civil Procedure','Community Property','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Professional Responsibility','Real Property','Remedies','Torts','Trusts','Wills & Succession']}
 };
-const APP_VERSION = '1.12.0', CONTENT_DATE = '2026-12-14';
+const APP_VERSION = '1.13.0', CONTENT_DATE = '2026-12-14';
 const HOME_URL = 'https://paulinas-study-buddy.web.app/';
 const UPDATE_URL = HOME_URL + 'version.json';   // {version, date, notes}
 const HOSTED = /^https?:/.test(location.protocol);
@@ -3899,8 +3909,9 @@ function abCheck(){ if (AB.busy) return Promise.resolve(); AB.busy = true; abDra
     .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(d => { const v = d && typeof d.version === 'string' ? d.version.trim() : ''; if (!/^\d+(\.\d+)*$/.test(v)) throw new Error('bad version'); AB.latest = v; AB.err = false; AB.at = Date.now(); })
     .catch(() => { AB.err = true; AB.at = AB.at || Date.now(); })
-    .then(() => { clearTimeout(t); AB.busy = false; abDraw(); }); }
-function abUpgrade(){ if (!abNewer() || AB.upgrading) return; const m = $('abMsg');
+    .then(() => { clearTimeout(t); AB.busy = false; abDraw(); if (typeof suAfterCheck === 'function') suAfterCheck(); }); }
+function abUpgrade(){ if (window.SB_PINNED && typeof suNewest === 'function') return suNewest(); if (!abNewer() || AB.upgrading) return;
+  if (!HOSTED && window.SB_LOADER && typeof suGo === 'function') { AB.upgrading = true; $('abUpgrade').disabled = true; $('abMsg').textContent = 'Getting version ' + AB.latest + '… the app opens again in a moment. Your things stay.'; return suGo(AB.latest); } const m = $('abMsg');
   if (!HOSTED) { m.innerHTML = 'Version ' + esc(AB.latest) + ' is ready. Open <a href="' + esc(HOME_URL) + '" target="_blank" rel="noopener">the online Study Buddy</a> to use it.'; return; }
   AB.upgrading = true; $('abUpgrade').disabled = true; m.textContent = 'Getting version ' + AB.latest + '… the app opens again in a moment. Your things stay.';
   try { if (typeof REC !== 'undefined' && REC && typeof recStop === 'function') recStop(); } catch(e) {}
@@ -6334,5 +6345,127 @@ foldApply();
 })();
 </script>
 <!-- SHARE-LISTS:END -->
+<!-- SELF-UPDATE:BEGIN (tools/patch_self_update.py) -->
+<script>
+// ⟳ Updates by itself, 🛟 a safety copy before every update, ↩ Go back to the last version
+// (Eric 2026-12-21, the same file in every Study Buddy copy and Health Monitor; tools/patch_self_update.py puts it in).
+//
+// What it does:
+// - The app already checks for a newer version (About This App: a few seconds after opening, when the menu opens,
+//   when the internet comes back and every 30 minutes). When it finds one, it now switches to it by itself: nobody taps
+//   Update, and the app does not have to be closed. It waits for a safe moment: never while a lecture is recording or
+//   while someone typed in the last 90 seconds (or while the page is hidden it goes straight away).
+// - Before switching it saves, and keeps a safety copy of everything saved on this device (newest 3, in this
+//   device's own database). "🛟 Bring back my things from before the update" adds back anything missing; it never
+//   removes or overwrites what is there now.
+// - ↩ Go back to the last version: this device keeps using the older version (the person's things stay, the same
+//   saved data is used) until a newer, fixed version comes out; then it moves forward by itself.
+// - The online app (and an installed app) reloads into the new version. A downloaded copy opened from a file
+//   (the starter file made by build.py) reloads, and the starter gets the newest version from the web address.
+// - It never loops: if a switch did not take (very slow internet), it tries twice per version, then waits 6 hours
+//   and leaves the blue ⬆ Upgrade App button for the person.
+//
+// The app calls suStart(cfg) once, and suAfterCheck() after each check. cfg:
+//   prefix   where this app's saved keys start (e.g. 'gsb_'); ours(key) says if a localStorage key is the app's
+//   version  APP_VERSION;  hosted  true on the web address;  newer()  is a newer version out?;  latest()  its number
+//   save()   saves everything now;  busy()  true while something must not be interrupted (a lecture recording)
+//   swUpdate()  a promise that fetches the new service worker (web only)
+//   merge(key, nowText, oldText)  optional: combine the main data (returns text) when bringing back a safety copy
+//   toast(text)  optional: shows a short note (default: suNote);  mount  the element the ↩ and 🛟 buttons go after (About This App menu)
+//   db  optional: the safety-copy database name (default prefix + 'safety'; per person in the family Health Monitor)
+/* eslint-disable no-var */
+var SU = {cfg: null, waiting: 0, going: false, typed: 0, versions: null, armed: ''};
+function suKey(k){ return SU.cfg.prefix + k; }
+function suGet(k){ try { return JSON.parse(localStorage.getItem(suKey(k)) || 'null'); } catch(e) { return null; } }
+function suPut(k, v){ try { if (v === null) localStorage.removeItem(suKey(k)); else localStorage.setItem(suKey(k), JSON.stringify(v)); return true; } catch(e) { return false; } }
+function suCmp(a, b){ return String(a).localeCompare(String(b), undefined, {numeric: true}); }
+function suOkVer(v){ return typeof v === 'string' && /^\d+(\.\d+){0,3}$/.test(v); }
+function suPinned(){ return !!window.SB_PINNED; }
+function suLoader(){ return !SU.cfg.hosted && !!window.SB_LOADER; }
+function suCan(){ return SU.cfg.hosted || suLoader(); }   // an old downloaded file without the starter can't switch itself
+
+// ---- the safety copy (this device's own database, so it never fills the small localStorage) ----
+function suDb(){ return new Promise((ok, no) => { try { const r = indexedDB.open(SU.cfg.db || SU.cfg.prefix + 'safety', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('snap', {keyPath: 'at'}); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); r.onblocked = () => no(new Error('blocked')); } catch(e) { no(e); } }); }
+function suTx(mode, fn){ return suDb().then(db => new Promise((ok, no) => { const tx = db.transaction('snap', mode), st = tx.objectStore('snap'); let out;
+  try { out = fn(st); } catch(e) { db.close(); return no(e); } tx.oncomplete = () => { db.close(); ok(out && typeof out === 'object' && 'result' in out ? out.result : out); };
+  tx.onerror = tx.onabort = () => { db.close(); no(tx.error); }; })); }
+function suSnaps(){ return suTx('readonly', st => st.getAll()).then(a => (a || []).sort((x, y) => y.at - x.at)).catch(() => []); }
+function suSnapshot(why){ const keys = {};
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && SU.cfg.ours(k) && k.indexOf(suKey('au_')) !== 0) keys[k] = localStorage.getItem(k); } } catch(e) { return Promise.resolve(false); }
+  const snap = {at: Date.now(), from: SU.cfg.version, why: why || '', keys};
+  const work = suTx('readwrite', st => { st.put(snap); const g = st.getAllKeys(); g.onsuccess = () => { (g.result || []).sort((a, b) => b - a).slice(3).forEach(k => st.delete(k)); }; return true; });
+  return Promise.race([work.then(() => true, () => false), new Promise(r => setTimeout(() => r(false), 5000))]); }
+// Bring back a safety copy: adds back keys that are gone, combines the main data when the app knows how; never removes anything.
+function suRestore(snap){ let added = 0;
+  for (const [k, v] of Object.entries(snap.keys || {})) { if (typeof v !== 'string' || !SU.cfg.ours(k)) continue; let cur = null; try { cur = localStorage.getItem(k); } catch(e) {}
+    let next = null; if (cur === null) next = v; else if (cur !== v && SU.cfg.merge) { try { next = SU.cfg.merge(k, cur, v); } catch(e) { next = null; } }
+    if (next !== null && next !== cur) { try { localStorage.setItem(k, next); added++; } catch(e) { return -1; } } }
+  return added; }
+
+// ---- switching to the new version ----
+function suBusy(){ try { if (SU.cfg.busy()) return true; } catch(e) {} return !document.hidden && Date.now() - SU.typed < 90e3; }
+function suAfterCheck(){ const c = SU.cfg; if (!c || SU.going || suPinned() || !suCan()) return; let v = ''; try { if (!c.newer()) return; v = c.latest(); } catch(e) { return; }
+  if (!suOkVer(v) || suCmp(v, c.version) <= 0) return;
+  const t = suGet('au_try'); if (t && t.v === v && t.n >= 2 && Date.now() - t.at < 6 * 3600e3) return;   // tried twice: the button is left for the person
+  if (SU.waiting) return; const tick = () => { if (SU.going) return; if (suBusy()) return; clearInterval(SU.waiting); SU.waiting = 0; suGo(v); };
+  SU.waiting = setInterval(tick, 10e3); tick(); }
+function suGo(v){ if (SU.going) return Promise.resolve(); SU.going = true; const c = SU.cfg, t = suGet('au_try');
+  suPut('au_try', {v, n: t && t.v === v ? t.n + 1 : 1, at: Date.now()}); suPut('au_from', {from: c.version, to: v, at: Date.now()});
+  try { c.toast('⟳ Updating to version ' + v + '. Your things stay.'); } catch(e) {}
+  try { c.save(); } catch(e) {}
+  return suSnapshot('before ' + v).then(() => { try { c.save(); } catch(e) {}
+    return c.hosted ? Promise.race([Promise.resolve().then(() => c.swUpdate()).catch(() => {}), new Promise(r => setTimeout(r, 8000))]) : null; })
+    .then(() => setTimeout(() => location.reload(), 600)); }
+
+// ---- ↩ Go back to the last version ----
+function suBackTarget(){ const c = SU.cfg, from = suGet('au_last');   // the version this device had before its last update
+  if (suLoader()) { const p = window.SB_LOADER.prev; return p && suOkVer(p) && suCmp(p, c.version) < 0 ? {v: p} : null; }
+  const list = (SU.versions || []).filter(x => x && suOkVer(x.v) && typeof x.file === 'string' && /^v\/[\w.-]+\.html$/.test(x.file) && suCmp(x.v, c.version) < 0);
+  if (!list.length) return null; return list.find(x => from && x.v === from) || list.sort((a, b) => suCmp(b.v, a.v))[0]; }
+function suGoBack(){ const c = SU.cfg, tg = suBackTarget(), b = document.getElementById('suBack'); if (!tg || SU.going) return;
+  if (SU.armed !== 'back') { SU.armed = 'back'; b.textContent = 'Tap again to go back to version ' + tg.v + ' (your things stay)'; setTimeout(() => { if (SU.armed === 'back') { SU.armed = ''; suDraw(); } }, 6000); return; }
+  SU.armed = ''; SU.going = true; b.disabled = true; b.textContent = 'Going back to version ' + tg.v + '…';
+  try { c.save(); } catch(e) {}
+  suSnapshot('before going back to ' + tg.v).then(() => { try { c.save(); } catch(e) {}
+    suPut('pin', {v: tg.v, from: c.version, at: Date.now()});
+    if (suLoader()) location.reload(); else location.replace(location.pathname.replace(/[^/]*$/, '') + tg.file + location.search); }); }
+// on an older version this device went back to: forward to the newest (the About menu's Upgrade App and the note at the bottom)
+function suNewest(){ suPut('pin', null); if (!SU.cfg.hosted) location.reload(); else location.replace(location.pathname.replace(/v\/[^/]*$/, '') + location.search); }
+function suBringBack(){ const b = document.getElementById('suRestore');
+  suSnaps().then(list => { const s = list[0]; if (!s) return suDraw();
+    if (SU.armed !== 'restore') { SU.armed = 'restore'; b.textContent = 'Tap again: add back anything missing from ' + new Date(s.at).toLocaleString(); setTimeout(() => { if (SU.armed === 'restore') { SU.armed = ''; suDraw(); } }, 6000); return; }
+    SU.armed = ''; try { SU.cfg.save(); } catch(e) {} const n = suRestore(s);
+    b.textContent = n < 0 ? '✗ This device is full: nothing more could be added back.' : n ? '✔ Added back. Opening again…' : '✔ Nothing was missing. Your things are all here.';
+    if (n > 0) setTimeout(() => location.reload(), 900); }); }
+function suDraw(){ const c = SU.cfg, m = c && c.mount && document.getElementById(c.mount); if (!m) return;
+  let box = document.getElementById('suBox');
+  if (!box) { box = document.createElement('div'); box.id = 'suBox'; box.className = 'su-box';
+    box.innerHTML = '<button type="button" id="suBack" class="hidden"></button><button type="button" id="suRestore" class="hidden">🛟 Bring back my things from before the update</button>';
+    m.insertAdjacentElement('afterend', box); document.getElementById('suBack').onclick = suGoBack; document.getElementById('suRestore').onclick = suBringBack; }
+  const tg = suPinned() ? null : suBackTarget(), b = document.getElementById('suBack');
+  if (SU.armed !== 'back' && !SU.going) { b.classList.toggle('hidden', !tg); if (tg) b.textContent = '↩ Go back to version ' + tg.v; }
+  if (SU.armed !== 'restore') suSnaps().then(l => document.getElementById('suRestore').classList.toggle('hidden', !l.length)); }
+
+// a short note at the bottom of the screen, for apps without their own toast()
+function suNote(text){ const d = document.createElement('div'); d.setAttribute('role', 'status'); d.dataset.suNote = '1'; d.textContent = text;
+  d.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;max-width:92vw;background:#1d3540;color:#fff;padding:10px 16px;border-radius:10px;font:15px/1.4 system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.3)';
+  document.body.appendChild(d); setTimeout(() => d.remove(), 7000); }
+function suStart(cfg){ if (typeof cfg.toast !== 'function') cfg.toast = suNote; SU.cfg = cfg;
+  ['input', 'keydown', 'compositionstart'].forEach(ev => document.addEventListener(ev, e => { const el = e.target; if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName || ''))) SU.typed = Date.now(); }, true));
+  const done = suGet('au_from');   // just switched: say so once
+  if (done && done.to && suCmp(cfg.version, done.from) > 0) { suPut('au_from', null); suPut('au_try', null); suPut('au_last', done.from);
+    setTimeout(() => { try { cfg.toast('✔ Updated to version ' + cfg.version + '. Your things stay.'); } catch(e) {} }, 1500); }
+  const pin = suGet('pin'); if (pin && !suPinned() && pin.from && suCmp(cfg.version, pin.from) > 0) suPut('pin', null);   // a newer fixed version is out: forward again
+  if (cfg.hosted && !suPinned()) fetch('versions.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(d => { SU.versions = d && Array.isArray(d.list) ? d.list : []; suDraw(); }).catch(() => {});
+  suDraw(); }
+</script>
+<script>
+// ⟳ Self-update glue for Paulina's Study Buddy (the study page; the family Health Monitor has its own glue).
+suStart({prefix: 'sb_', version: APP_VERSION, hosted: HOSTED, ours: OURS, newer: abNewer, latest: () => AB.latest,
+  save: () => save(), busy: () => typeof REC !== 'undefined' && !!REC, swUpdate: () => (swReg ? swReg.update() : null),
+  merge: (k, a, b) => (k === KEY ? JSON.stringify(mergeState(JSON.parse(a), JSON.parse(b))) : null), mount: 'abMsg'});
+</script>
+<!-- SELF-UPDATE:END -->
 </body>
 </html>

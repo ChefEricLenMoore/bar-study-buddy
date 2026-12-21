@@ -4,8 +4,12 @@
       "target": "paulina",
       "public": ".",
       "predeploy": [
+        "node tools/self_update/keep_live.mjs . https://paulinas-study-buddy.web.app/",
+        "node tools/self_update/keep_live.mjs health https://paulinas-study-buddy.web.app/health/",
         "node tools/load_test.mjs . --plain",
-        "node tools/load_test.mjs . --start \"health/?who=paulina\" --prefix hm_paulina_"
+        "node tools/load_test.mjs . --start \"health/?who=paulina\" --prefix hm_paulina_",
+        "node tools/self_update_test.mjs .",
+        "node tools/self_update_test.mjs health --start \"?who=paulina\""
       ],
       "ignore": [
         "**/.*",
@@ -28,6 +32,10 @@
             {
               "key": "Cache-Control",
               "value": "no-cache"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
             }
           ]
         },
@@ -37,6 +45,10 @@
             {
               "key": "Cache-Control",
               "value": "no-cache"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
             }
           ]
         },
@@ -55,6 +67,10 @@
             {
               "key": "Cache-Control",
               "value": "no-cache"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
             }
           ]
         },
@@ -129,6 +145,34 @@
               "value": "no-cache"
             }
           ]
+        },
+        {
+          "source": "/versions.json",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        },
+        {
+          "source": "/health/versions.json",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        }
+      ],
+      "rewrites": [
+        {
+          "source": "/health/v/**",
+          "destination": "/health/v/missing.html"
+        },
+        {
+          "source": "/v/**",
+          "destination": "/v/missing.html"
         }
       ]
     }

@@ -43,6 +43,11 @@ t = t.replace("/*__SYNC__*/null", js(sync))
 # QR codes for "Add a device" (qrcode-generator 2.0.4, MIT, Kazuhiko Arase)
 t = t.replace('/*__QRCODE__*/', open(os.path.join(HERE, 'qrcode.js'), encoding='utf-8').read().replace('</', '<\\/'))
 t = t.replace("/*__ESSAYS__*/[]", js(essays)).replace("/*__MBE__*/[]", js(mbe)).replace("/*__FLASHCARDS__*/''", js(fc))
+if os.path.basename(out) == 'index.html':   # ↩ Go back (Eric 2026-12-21): v/missing.html and v/.pin; the version online is kept at upload (keep_live.mjs)
+    import importlib.util
+    _spec = importlib.util.spec_from_file_location('su_build', os.path.join(os.path.dirname(HERE), 'tools', 'self_update', 'su_build.py'))
+    su = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(su)
+    su.prepare(os.path.dirname(os.path.abspath(out)), 'sb_')
 open(out, 'w', encoding='utf-8').write(t)
 print(out, len(t)//1024, 'KB', len(essays), 'essays', len(mbe), 'mbe')
 
