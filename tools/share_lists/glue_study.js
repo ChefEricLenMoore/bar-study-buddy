@@ -22,6 +22,10 @@
       const p = {id: id(), title: l.title, shop: l.items.some(i => i.store), created: (l.day || t.slice(0, 10)) + 'T12:00:00', due: l.day || null, items: l.items.map(i => ({id: id(), text: i.text, store: i.store || '', done: !!i.done, added: t}))};
       o.projects.unshift(p); tdSave(o, p); if (typeof tdDraw === 'function') tdDraw(); },
     speak: t => typeof speak === 'function' ? speak(t) : false,
+    // Setup › 🔊 Speech and alerts › "Say when someone sends me a list" (sb_speech 'shared', starts off) is the one switch for this,
+    // once that page has the switch; until then the Shared lists window keeps its own switch (also starts off)
+    sayAlert: typeof window.sbSayAlert === 'function' && document.getElementById('spShared') ? t => window.sbSayAlert('shared', t) : null,
+    alertOn: typeof window.sbSayAlert === 'function' && document.getElementById('spShared') ? () => { try { return !!JSON.parse(localStorage.getItem('sb_speech') || '{}').shared; } catch (e) { return false; } } : null,
     onBadge: n => drawTb(n)});
   let unread = 0;
   function drawTb(n) { if (n != null) unread = n; const nav = document.querySelector('.tabs'); if (!nav) return;
