@@ -21,6 +21,9 @@
     copyToMine: l => { const t = now(), p = touch({id: uid(), title: l.title, shop: l.items.some(i => i.store), created: (l.day || today()) + 'T12:00:00', due: l.day || null,
         items: l.items.map(i => ({id: uid(), text: i.text, store: i.store || '', done: !!i.done, added: t}))}); S.projects.unshift(p); save(); if (current === 'projects') renderProjects(); },
     speak: t => typeof speak === 'function' ? speak(t) : false,
+    // Setup › 🔊 Speech and alerts › "Say when someone sends me a list" (starts off) is the one switch for this
+    sayAlert: typeof sayAlert === 'function' && typeof spGet === 'function' ? t => sayAlert('shared', t) : null,
+    alertOn: typeof sayAlert === 'function' && typeof spGet === 'function' ? () => !!spGet().shared : null,
     onBadge: n => drawTb(n),
     onLinksChanged: () => { if (typeof syncRun === 'function') setTimeout(() => syncRun('edit'), 300); }});
   const stores = () => ok ? SLX.stores() : [];
@@ -99,6 +102,12 @@
       if (e.key === 'Escape') { m.remove(); b.setAttribute('aria-expanded', 'false'); b.focus(); } else if (e.key === 'ArrowDown') { e.preventDefault(); bs[(i + 1) % bs.length].focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); bs[(i - 1 + bs.length) % bs.length].focus(); } }); }
   document.addEventListener('click', e => { const m = document.getElementById('slTbMenu'); if (m && !m.contains(e.target)) { m.remove(); const b = document.getElementById('slTbBtn'); if (b) b.setAttribute('aria-expanded', 'false'); } });
   if (typeof tbApply === 'function') { const o = tbApply; tbApply = function () { o.apply(this, arguments); drawTb(); }; }
+  // ---------- Setup › 👪 My group and trusted people (Eric 2026-12-21: create your own group in Setup, every copy) ----------
+  (function () { const tab = document.getElementById('tab-setup'); if (!ok || !tab || document.getElementById('slSetupCard')) return;
+    const c = document.createElement('div'); c.className = 'card stack'; c.id = 'slSetupCard';
+    c.innerHTML = '<h2 style="margin:0">👪 My group and trusted people</h2><p class="small">Create your own group (a family or a team) or link one person you trust, then send each other to-do lists, like a shopping list. Everyone in a group sees the same lists and chat.</p><div class="row"><button type="button" class="primary" id="slSetupGo">👪 Set up my group</button><button type="button" id="slSetupLists">📨 Shared lists</button></div>';
+    const after = tab.querySelector('.subnav'); if (after) after.after(c); else tab.prepend(c);
+    document.getElementById('slSetupGo').onclick = () => SLX.open({name: 'people'}); document.getElementById('slSetupLists').onclick = () => SLX.open(); })();
   drawTb(ok ? SLX.unread() : 0);
   // Opened from another page with #…sl=<list id> (open that list) or #…slopen=1 (open Shared lists).
   const h = /[#&]sl=([\w-]+)/.exec(location.hash), so = /[#&]slopen=1/.test(location.hash);

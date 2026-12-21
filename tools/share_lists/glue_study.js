@@ -45,5 +45,11 @@
   if (typeof tbApply === 'function') { const o = tbApply; tbApply = function () { o.apply(this, arguments); drawTb(); }; }
   // a "📨 Shared lists" button on the Today to-do card
   const row = document.getElementById('tdAll'); if (ok && row && !document.getElementById('slTdBtn')) { const x = document.createElement('button'); x.id = 'slTdBtn'; x.type = 'button'; x.textContent = '📨 Shared lists'; x.onclick = () => SLX.open(); row.after(x); }
+  // ---------- Setup › 👪 My group and trusted people (Eric 2026-12-21: create your own group in Setup, every copy) ----------
+  (function () { const tab = document.getElementById('tab-setup'); if (!ok || !tab || document.getElementById('slSetupCard')) return;
+    const c = document.createElement('div'); c.className = 'card stack'; c.id = 'slSetupCard';
+    c.innerHTML = '<h2 style="margin:0">👪 My group and trusted people</h2><p class="small">Create your own group (a family or a team) or link one person you trust, then send each other to-do lists, like a shopping list. Everyone in a group sees the same lists and chat.</p><div class="row"><button type="button" class="primary" id="slSetupGo">👪 Set up my group</button><button type="button" id="slSetupLists">📨 Shared lists</button></div>';
+    const after = tab.querySelector('.subnav'); if (after) after.after(c); else tab.prepend(c);
+    document.getElementById('slSetupGo').onclick = () => SLX.open({name: 'people'}); document.getElementById('slSetupLists').onclick = () => SLX.open(); })();
   drawTb(ok ? SLX.unread() : 0);
 })();

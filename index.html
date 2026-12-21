@@ -5607,13 +5607,16 @@ foldApply();
     if (!r.ok) throw new Error('put ' + r.status); return true; }
 
   // ---------- links (synced between the person's own devices) ----------
-  function links() { const o = J(C.get(C.linksKey), {}) || {}; if (!Array.isArray(o.links)) o.links = []; if (!o.me || typeof o.me !== 'object') o.me = {};
-    if (!Array.isArray(o.me.stores)) o.me.stores = (C.defaultStores || []).slice(); return o; }
+  // before init (a page drawing early) there are no links yet
+  function links() { const o = (C ? J(C.get(C.linksKey), {}) : {}) || {}; if (!Array.isArray(o.links)) o.links = []; if (!o.me || typeof o.me !== 'object') o.me = {};
+    if (!Array.isArray(o.me.stores)) o.me.stores = ((C && C.defaultStores) || []).slice(); return o; }
   function saveLinks(o) { o.at = now(); if (!o.me.id) o.me.id = rid(); C.set(C.linksKey, JSON.stringify(o)); if (C.onLinksChanged) try { C.onLinksChanged(); } catch (e) {} }
-  function meId() { const o = links(); if (!o.me.id) { saveLinks(o); } return links().me.id; }
+  function meId() { if (!C) return ''; const o = links(); if (!o.me.id) { saveLinks(o); } return links().me.id; }
   SL.stores = () => links().me.stores.slice();
-  SL.setStores = list => { const o = links(); o.me.stores = list.map(s => String(s).trim()).filter(Boolean).filter((s, i, a) => a.findIndex(x => x.toLowerCase() === s.toLowerCase()) === i).slice(0, 40); saveLinks(o); };
-  SL.people = () => links().links.map(l => ({id: l.id, name: l.name}));
+  SL.setStores = list => { if (!C) return; const o = links(); o.me.stores = list.map(s => String(s).trim()).filter(Boolean).filter((s, i, a) => a.findIndex(x => x.toLowerCase() === s.toLowerCase()) === i).slice(0, 40); saveLinks(o); };
+  SL.people = () => links().links.map(l => ({id: l.id, name: l.name, group: !!l.group}));
+  // The name others see: what the person typed here, else the name they gave their app.
+  const myName = () => String(links().me.name || (C && C.myName && C.myName()) || '').trim().slice(0, 40) || 'Me';
 
   // ---------- one mailbox per linked pair ----------
   const keyCache = {};
@@ -5640,9 +5643,9 @@ foldApply();
     return out; }
 
   // ---------- this device's copy (not synced: each device fetches the mailbox itself) ----------
-  const cache = () => J(C.get(C.cacheKey), {}) || {};
+  const cache = () => (C ? J(C.get(C.cacheKey), {}) : {}) || {};
   const setCache = c => C.set(C.cacheKey, JSON.stringify(c));
-  const seen = () => J(C.get(C.seenKey), null);
+  const seen = () => (C ? J(C.get(C.seenKey), null) : {});
   const setSeen = s => C.set(C.seenKey, JSON.stringify(s));
   function boxOf(K) { const c = cache(); return c[K] || {data: {lists: {}}, time: null, dirty: false}; }
   function saveBox(K, b) { const c = cache(); c[K] = b; setCache(c); }
@@ -5670,24 +5673,25 @@ foldApply();
           if (local.dirty) { if (!await boxPut(lk.id, merged, r.time)) continue; const after = await raw((await boxKeys(lk.id)).id); saveBox(lk.id, {data: merged, time: after.time, dirty: false}); }
           else saveBox(lk.id, {data: merged, time: r.time, dirty: false});
           Object.values(merged.lists).forEach(l => { if (!l || l.del) return; const key = lk.id + '/' + l.id;
-            if (l.from !== me && !s.l[key] && !(s.ln || {})[key]) { (s.ln = s.ln || {})[key] = 1; if (!first) fresh.push({kind: 'list', who: lk.name, l}); }
-            (l.chat || []).forEach(m => { if (m.by !== me && !s.m[m.id] && !(s.mn || {})[m.id]) { (s.mn = s.mn || {})[m.id] = 1; if (!first) fresh.push({kind: 'chat', who: lk.name, l, m}); } }); });
+            if (l.from !== me && !s.l[key] && !(s.ln || {})[key]) { (s.ln = s.ln || {})[key] = 1; if (!first) fresh.push({kind: 'list', who: lk.group ? (l.fromName || lk.name) : lk.name, l}); }
+            (l.chat || []).forEach(m => { if (m.by !== me && !s.m[m.id] && !(s.mn || {})[m.id]) { (s.mn = s.mn || {})[m.id] = 1; if (!first) fresh.push({kind: 'chat', who: m.name || lk.name, l, m}); } }); });
           break; } }
       if (first) { SL.lists().forEach(x => { s.l[x.link.id + '/' + x.list.id] = 1; (x.list.chat || []).forEach(m => { s.m[m.id] = 1; }); }); }
       setSeen(s); status(''); }
     catch (e) { console.warn('shared lists', e); status("Couldn't reach shared lists just now (" + (e.message || e) + '). Trying again soon.'); }
     finally { busy = false; }
-    if (fresh.length) alertNew(fresh); badge(); draw(); };
+    if (fresh.length) alertNew(fresh); badge(); if (view.name === 'home' || view.name === 'list') draw(); };   // never redraw a window the person is filling in
 
-  const voiceOn = () => C.get('sharedlists_voice') !== '0';   // this device: say incoming lists out loud (on unless turned off)
+  const voiceOn = () => C.get('sharedlists_voice') === '1';   // this device: say incoming lists out loud (Eric's rule: every speech switch starts off)
   function say(t) { try { if (C.speak && C.speak(t) !== false) return; } catch (e) {}
     try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = .95; speechSynthesis.speak(u); } catch (e) {} }
   function alertNew(fresh) { const lists = fresh.filter(f => f.kind === 'list'), chats = fresh.filter(f => f.kind === 'chat');
+    const spoken = lists.length ? 'Incoming to-do list' + (lists[0].who ? ' from ' + lists[0].who : '') + '.' : 'New message from ' + (chats[0].who || 'your trusted person') + '.';
     const text = lists.length ? 'Incoming to-do list' + (lists[0].who ? ' from ' + lists[0].who : '') + ': ' + (lists[0].l.title || 'a list') + (lists.length > 1 ? ', and ' + (lists.length - 1) + ' more' : '') + '.'
       : 'New message from ' + (chats[0].who || 'your trusted person') + ' about ' + (chats[0].l.title || 'a shared list') + '.';
-    if (voiceOn()) say(text); banner(text, lists.length ? lists[0] : chats[0]);
+    if (voiceOn()) say(spoken); banner(text, lists.length ? lists[0] : chats[0]);
     try { if (document.hidden && 'Notification' in window && Notification.permission === 'granted') new Notification('Study Buddy', {body: text, tag: 'shared-list'}); } catch (e) {}
-    if (C.onIncoming) try { C.onIncoming(text); } catch (e) {} }
+    if (C.onIncoming && voiceOn()) try { C.onIncoming(spoken); } catch (e) {} }
   function banner(text, f) { let b = document.getElementById('slBanner'); if (!b) { b = document.createElement('div'); b.id = 'slBanner'; b.className = 'sl-banner'; b.setAttribute('role', 'alert'); document.body.appendChild(b); }
     b.innerHTML = '<span>📨 ' + esc(text) + '</span> <button type="button" data-sl="open">Open it</button> <button type="button" data-sl="x" aria-label="Close">✕</button>';
     b.querySelector('[data-sl=open]').onclick = () => { b.remove(); SL.open(f && f.l ? {name: 'list', K: linkIdOf(f.l), id: f.l.id} : null); };
@@ -5703,25 +5707,35 @@ foldApply();
     return hex(await crypto.subtle.deriveBits({name: 'ECDH', public: p}, kp.privateKey, 256)); }
   async function invRead(id) { const r = await raw(id); const m = r.f && r.f.d && r.f.d.stringValue && (r.f.iv || {}).stringValue === 'trust' ? J(r.f.d.stringValue, null) : null; return {m, time: r.time}; }
   const invWrite = (id, m, time) => put(id, fields(m ? JSON.stringify(m) : '', m ? 'trust' : '', !m), time);
-  function addLink(K, name) { const o = links(); if (!o.links.some(l => l.id === K)) o.links.push({id: K, name: String(name || 'Trusted person').slice(0, 40), since: today()}); saveLinks(o); }
+  function addLink(K, name, group) { const o = links(); if (!o.links.some(l => l.id === K)) o.links.push({id: K, name: String(name || 'Trusted person').slice(0, 40), since: today(), group: !!group}); saveLinks(o); }
+  // 👪 A group (a family): one mailbox shared by everyone in it. Its secret is random; a member adds someone by showing
+  // a code, and the secret is handed over locked with the key the two devices agree (ECDH), so it never travels readable.
+  SL.makeGroup = name => { const K = hex(crypto.getRandomValues(new Uint8Array(32))); addLink(K, String(name || 'My family').trim() || 'My family', true); return K; };
+  async function wrapKey(sec) { return crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', enc.encode('study-buddy-group-handover:' + sec)), {name: 'AES-GCM'}, false, ['encrypt', 'decrypt']); }
   function stopInvite() { if (invite) { clearInterval(invite.t); invite.done = true; } invite = null; }
-  async function startInvite() { stopInvite(); const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, '0'), id = await invSlot(code), k = await ecdh();
+  async function startInvite(gK) { stopInvite(); const g = gK ? links().links.find(l => l.id === gK) : null; const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, '0'), id = await invSlot(code), k = await ecdh();
     const exp = Date.now() + 30 * 60e3; const cur = await raw(id);
-    if (!await invWrite(id, {step: 1, name: C.myName() || 'Me', pub: k.pub, exp}, cur.time)) throw new Error('Try again');
-    invite = {code, id, k, exp, ask: null}; view = {name: 'invite'}; draw();
+    if (!await invWrite(id, Object.assign({step: 1, name: myName(), pub: k.pub, exp}, g ? {group: g.name} : {}), cur.time)) throw new Error('Try again');
+    invite = {code, id, k, exp, ask: null, g}; view = {name: 'invite'}; draw();
     invite.t = setInterval(async () => { if (!invite || invite.busy) return; if (Date.now() > invite.exp) { const i = invite; stopInvite(); invWrite(i.id, null, (await raw(i.id)).time).catch(() => {}); view = {name: 'people', msg: 'The code ran out. Make a new one.'}; draw(); return; }
       invite.busy = true; try { const r = await invRead(invite.id); if (r.m && r.m.step === 2 && !invite.ask) { invite.ask = r.m; invite.time = r.time; draw(); } } catch (e) {} finally { if (invite) invite.busy = false; } }, 2500); }
   async function allowInvite(yes) { const i = invite; if (!i || !i.ask) return; stopInvite();
     try { if (!yes) { await invWrite(i.id, {step: 9}, i.time); view = {name: 'people', msg: 'Not linked.'}; draw(); return; }
-      const K = await secret(i.k.kp, i.ask.pub); await invWrite(i.id, {step: 3, name: C.myName() || 'Me'}, i.time);
-      addLink(K, i.ask.name); view = {name: 'people', msg: '✔ Linked with ' + i.ask.name + '. You can send each other to-do lists now.'}; askNotify(); draw(); SL.sync('link'); }
+      const sec = await secret(i.k.kp, i.ask.pub);
+      if (i.g) { const iv = crypto.getRandomValues(new Uint8Array(12)), box = b64(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await wrapKey(sec), enc.encode(i.g.id)));
+        await invWrite(i.id, {step: 3, name: myName(), group: i.g.name, box, biv: b64(iv)}, i.time);
+        view = {name: 'people', msg: '✔ ' + i.ask.name + ' is in ' + i.g.name + ' now. Everyone in it sees the same lists.'}; }
+      else { await invWrite(i.id, {step: 3, name: myName()}, i.time); addLink(sec, i.ask.name); view = {name: 'people', msg: '✔ Linked with ' + i.ask.name + '. You can send each other to-do lists now.'}; }
+      askNotify(); draw(); SL.sync('link'); }
     catch (e) { view = {name: 'people', msg: "Couldn't link: " + (e.message || e)}; draw(); } }
   async function joinInvite(code) { code = String(code || '').replace(/\D/g, ''); if (code.length !== 6) throw new Error('Type the 6 numbers.');
     const id = await invSlot(code), r = await invRead(id); if (!r.m || r.m.step !== 1 || (r.m.exp && Date.now() > r.m.exp)) throw new Error("That code isn't working. Ask for a new one.");
-    const k = await ecdh(); if (!await invWrite(id, {step: 2, name: C.myName() || 'Me', pub: k.pub}, r.time)) throw new Error('Someone else used that code. Ask for a new one.');
-    const K = await secret(k.kp, r.m.pub), until = Date.now() + 5 * 60e3;
+    const k = await ecdh(); if (!await invWrite(id, {step: 2, name: myName(), pub: k.pub}, r.time)) throw new Error('Someone else used that code. Ask for a new one.');
+    const sec = await secret(k.kp, r.m.pub), until = Date.now() + 5 * 60e3;
     while (Date.now() < until) { await new Promise(ok => setTimeout(ok, 2500)); const x = await invRead(id).catch(() => ({m: null}));
-      if (x.m && x.m.step === 3) { addLink(K, r.m.name); invWrite(id, null, x.time).catch(() => {}); askNotify(); SL.sync('link'); return r.m.name; }
+      if (x.m && x.m.step === 3) { invWrite(id, null, x.time).catch(() => {}); askNotify();
+        if (x.m.box) { const K = dec.decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(x.m.biv)}, await wrapKey(sec), unb64(x.m.box))); addLink(K, x.m.group, true); SL.sync('link'); return x.m.group; }
+        addLink(sec, r.m.name); SL.sync('link'); return r.m.name; }
       if (x.m && x.m.step === 9) throw new Error(r.m.name + ' said no.'); if (!x.m) break; }
     throw new Error('No answer. Ask ' + r.m.name + ' to tap Allow, then try a new code.'); }
   function askNotify() { try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {} }
@@ -5740,7 +5754,7 @@ foldApply();
     return out.slice(0, 300); };
 
   // ---------- sending a list ----------
-  async function sendList(K, title, day, its) { const me = meId(), t = now(), id = rid(), l = {id, title: String(title || 'To-do list').slice(0, 80), day: day || today(), from: me, fromName: C.myName() || '', created: t, at: t, items: {}, chat: []};
+  async function sendList(K, title, day, its) { const me = meId(), t = now(), id = rid(), l = {id, title: String(title || 'To-do list').slice(0, 80), day: day || today(), from: me, fromName: myName(), created: t, at: t, items: {}, chat: []};
     its.forEach((x, n) => { const iid = rid() + n; l.items[iid] = {id: iid, text: x.text, store: x.store || '', done: !!x.done, n, at: t, by: me}; });
     const b = boxOf(K); b.data.lists[id] = l; b.dirty = true; saveBox(K, b); markRead(K, l); await SL.sync('send'); return id; }
 
@@ -5775,23 +5789,26 @@ foldApply();
     const ppl = SL.people();
     if (view.name === 'home') { const all = SL.lists();
       h = head('📨 Shared to-do lists') + '<p class="sl-muted">Lists you share with a trusted person. You both can change them, and each list has its own chat.</p>'
-        + `<div class="sl-row"><button type="button" class="sl-pri" data-go="send"${ppl.length ? '' : ' disabled'}>➕ Send a list</button><button type="button" data-go="people">👥 My trusted people (${ppl.length})</button><button type="button" data-go="stores">🛒 My stores</button></div>`
-        + (ppl.length ? '' : '<p>First link a trusted person: tap <b>👥 My trusted people</b>.</p>')
+        + `<div class="sl-row"><button type="button" class="sl-pri" data-go="send"${ppl.length ? '' : ' disabled'}>➕ Send a list</button><button type="button" data-go="people">👪 My group and trusted people (${ppl.length})</button><button type="button" data-go="stores">🛒 My stores</button></div>`
+        + (ppl.length ? '' : '<p>First link a trusted person or create a group: tap <b>👪 My group and trusted people</b>.</p>')
         + (all.length ? all.map(x => { const its = items(x.list), d = its.filter(i => i.done).length, mine = x.list.from === meId();
-            return `<button type="button" class="sl-pc" data-open="${esc(x.link.id)}|${esc(x.list.id)}"><b>${esc(x.list.title)}</b>${unreadOf(x.link.id, x.list) ? '<span class="sl-new">new</span>' : ''}<br><span class="sl-muted">${mine ? 'You sent it to ' : 'From '}${esc(x.link.name)} · ${esc(dayText(x.list.day))} · ${d} of ${its.length} done${(x.list.chat || []).length ? ' · 💬 ' + x.list.chat.length : ''}</span></button>`; }).join('')
+            return `<button type="button" class="sl-pc" data-open="${esc(x.link.id)}|${esc(x.list.id)}"><b>${esc(x.list.title)}</b>${unreadOf(x.link.id, x.list) ? '<span class="sl-new">new</span>' : ''}<br><span class="sl-muted">${mine ? 'You sent it to ' + esc(x.link.name) : 'From ' + esc(x.link.group ? (x.list.fromName || x.link.name) + ' in ' + x.link.name : x.link.name)} · ${esc(dayText(x.list.day))} · ${d} of ${its.length} done${(x.list.chat || []).length ? ' · 💬 ' + x.list.chat.length : ''}</span></button>`; }).join('')
           : (ppl.length ? '<p class="sl-muted">No shared lists yet.</p>' : ''))
-        + `<p><label><input type="checkbox" id="slVoice"${voiceOn() ? ' checked' : ''} style="min-height:0;width:22px;height:22px;vertical-align:middle"> 🔊 On this device, say "Incoming to-do list" out loud when a list or message comes in</label></p>`
+        + `<p><label><input type="checkbox" id="slVoice"${voiceOn() ? ' checked' : ''} style="min-height:0;width:22px;height:22px;vertical-align:middle"> 🔊 On this device, say "Incoming to-do list" out loud when a list or message comes in (starts off)</label></p>`
         + '<p class="sl-muted" id="slStatus" aria-live="polite"></p>'; }
     else if (view.name === 'people') {
-      h = head('👥 My trusted people', 'home') + '<p class="sl-muted">People you can send to-do lists to, and who can send them to you. Link once; it works on all your linked devices.</p>'
+      h = head('👪 My group and trusted people', 'home') + '<p class="sl-muted">Send to-do lists to the people you trust, and get theirs. Link once; it works on all your linked devices.</p>'
         + (view.msg ? `<p role="status"><b>${esc(view.msg)}</b></p>` : '')
-        + (ppl.length ? ppl.map(p => `<div class="sl-it"><span class="sl-t">👤 ${esc(p.name)}</span><button type="button" class="sl-bad" data-unlink="${esc(p.id)}">Remove</button></div>`).join('') : '<p class="sl-muted">Nobody yet.</p>')
-        + '<h3>➕ Link a trusted person</h3><p class="sl-muted">Do this together, each on your own Study Buddy. One of you shows a code, the other types it.</p>'
+        + `<div class="sl-row"><label class="sl-grow">The name others see <input type="text" id="slMe" maxlength="40" value="${esc(links().me.name || (C.myName && C.myName()) || '')}" placeholder="Your first name" aria-label="The name others see"></label><button type="button" data-act="me">Save</button></div>`
+        + (ppl.length ? ppl.map(p => `<div class="sl-it"><span class="sl-t">${p.group ? '👪' : '👤'} ${esc(p.name)}${p.group ? ' <span class="sl-muted">(group)</span>' : ''}</span>${p.group ? `<button type="button" data-addto="${esc(p.id)}">➕ Add someone</button>` : ''}<button type="button" data-rename="${esc(p.id)}">✏️ Rename</button><button type="button" class="sl-bad" data-unlink="${esc(p.id)}">Remove</button></div>`).join('') : '<p class="sl-muted">Nobody yet.</p>')
+        + '<h3>👪 Create your own group</h3><p class="sl-muted">For a family or a team: everyone in the group sees the same lists and chat. Make it, then tap ➕ Add someone for each person.</p>'
+        + '<div class="sl-row"><input type="text" id="slGroup" maxlength="40" class="sl-grow" placeholder="Name of the group, like Our family" aria-label="Name of the group"><button type="button" class="sl-pri" data-act="group">👪 Create the group</button></div>'
+        + '<h3>➕ Link one person, or join a group</h3><p class="sl-muted">Do this together, each on your own Study Buddy. One of you shows a code, the other types it.</p>'
         + '<div class="sl-row"><button type="button" class="sl-pri" data-act="invite">🔢 Show my code</button></div>'
         + '<div class="sl-row"><input type="text" inputmode="numeric" maxlength="7" id="slJoin" placeholder="Their 6 numbers" aria-label="Their 6-number code" class="sl-grow"><button type="button" data-act="join">Link</button></div><p id="slJoinMsg" aria-live="polite"></p>'; }
-    else if (view.name === 'invite') { const i = invite;
-      h = head('🔢 Your code', 'people') + (i ? (i.ask ? `<p style="font-size:1.15rem"><b>${esc(i.ask.name)}</b> wants to share to-do lists with you. Is that the right person?</p><div class="sl-row"><button type="button" class="sl-pri" data-act="allow">✔ Yes, allow</button><button type="button" data-act="deny">✕ No</button></div>`
-          : `<p>Ask the other person to open their Study Buddy › 📨 Shared lists › 👥 My trusted people, and type:</p><div class="sl-code" aria-label="Code ${i.code.split('').join(' ')}">${i.code.slice(0, 3)} ${i.code.slice(3)}</div><p class="sl-muted">Good for 30 minutes, one time. Keep this open. You'll be asked to allow them.</p>`)
+    else if (view.name === 'invite') { const i = invite, gn = i && i.g ? i.g.name : '';
+      h = head('🔢 Your code', 'people') + (i ? (i.ask ? `<p style="font-size:1.15rem"><b>${esc(i.ask.name)}</b> wants ${gn ? 'to join <b>' + esc(gn) + '</b>' : 'to share to-do lists with you'}. Is that the right person?</p><div class="sl-row"><button type="button" class="sl-pri" data-act="allow">✔ Yes, allow</button><button type="button" data-act="deny">✕ No</button></div>`
+          : `<p>${gn ? 'To add someone to <b>' + esc(gn) + '</b>: ask' : 'Ask'} the other person to open their Study Buddy › ✅ To-dos › 📨 Shared lists › 👪 My group and trusted people, and type:</p><div class="sl-code" aria-label="Code ${i.code.split('').join(' ')}">${i.code.slice(0, 3)} ${i.code.slice(3)}</div><p class="sl-muted">Good for 30 minutes, one time. Keep this open. You'll be asked to allow them.</p>`)
         : '<p>Making a code…</p>'); }
     else if (view.name === 'stores') { const st = SL.stores();
       h = head('🛒 My stores', 'home') + '<p class="sl-muted">The stores you shop at. Shopping lists are sorted by these, in this order.</p>'
@@ -5812,7 +5829,7 @@ foldApply();
       const order = s => { const i = st.findIndex(x => x.toLowerCase() === String(s).toLowerCase()); return s ? (i < 0 ? 500 : i) : 999; };
       const groups = {}; its.forEach(i => { (groups[i.store || ''] = groups[i.store || ''] || []).push(i); });
       const keys = Object.keys(groups).sort((p, q) => order(p) - order(q) || p.localeCompare(q)), d = its.filter(i => i.done).length, me = meId();
-      h = head('📋 ' + esc(l.title), 'home') + `<p class="sl-muted">${l.from === me ? 'You shared it with ' : 'From '}${esc(lk.name)} · for ${esc(dayText(l.day))} · ${d} of ${its.length} done</p>`
+      h = head('📋 ' + esc(l.title), 'home') + `<p class="sl-muted">${l.from === me ? 'You shared it with ' + esc(lk.name) : 'From ' + esc(lk.group ? (l.fromName || '') + ' in ' + lk.name : lk.name)} · for ${esc(dayText(l.day))} · ${d} of ${its.length} done</p>`
         + keys.map(k => `<h3>${k ? '🛒 ' + esc(k) : (keys.length > 1 ? 'Other' : '')}</h3>` + groups[k].sort((p, q) => (p.done ? 1 : 0) - (q.done ? 1 : 0)).map(i => `<div class="sl-it${i.done ? ' sl-done' : ''}"><input type="checkbox" data-tick="${esc(i.id)}"${i.done ? ' checked' : ''} aria-label="Done: ${esc(i.text)}"><span class="sl-t" data-edit="${esc(i.id)}" tabindex="0" title="Tap to change">${esc(i.text)}</span><select data-store="${esc(i.id)}" aria-label="Store for ${esc(i.text)}">${storeOpts(i.store, used)}</select><button type="button" data-del="${esc(i.id)}" aria-label="Delete ${esc(i.text)}">✕</button></div>`).join('')).join('')
         + (its.length ? '' : '<p class="sl-muted">Empty. Add something below.</p>')
         + `<div class="sl-row"><input type="text" id="slAdd" maxlength="200" class="sl-grow" placeholder="Add something" aria-label="Add something to this list"><select id="slAddStore" aria-label="Store">${storeOpts(view.lastStore || '', used)}</select><button type="button" class="sl-pri" data-act="additem">Add</button></div>`
@@ -5820,7 +5837,13 @@ foldApply();
         + '<h3>💬 Chat about this list</h3><div class="sl-chat" id="slChat" aria-live="polite">' + ((l.chat || []).length ? l.chat.map(m => `<div class="sl-msg${m.by === me ? ' sl-me' : ''}"><b>${esc(m.by === me ? 'You' : (m.name || lk.name))}</b> <span class="sl-muted">${esc(timeText(m.at))}</span><br>${esc(m.text)}</div>`).join('') : '<p class="sl-muted">No messages yet.</p>') + '</div>'
         + '<div class="sl-row"><input type="text" id="slSay" maxlength="500" class="sl-grow" placeholder="Write a message" aria-label="Message about this list"><button type="button" class="sl-pri" data-act="chat">Send</button></div>'
         + '<p class="sl-muted" id="slStatus" aria-live="polite"></p>'; }
-    c.innerHTML = h; wire(c); if (view.name === 'list') { const ch = document.getElementById('slChat'); if (ch) ch.scrollTop = ch.scrollHeight; } }
+    // Keep what the person is typing when a background refresh redraws this window (same view only).
+    const keep = {}, was = document.activeElement, focusId = was && c.contains(was) ? was.id : '', sel = focusId && 'selectionStart' in was ? [was.selectionStart, was.selectionEnd] : null, vk = view.name + '|' + (view.id || '') + '|' + (view.K || '');
+    if (c.dataset.vk === vk) c.querySelectorAll('input[id],textarea[id],select[id]').forEach(e => { if (e.dataset.typed) keep[e.id] = e.type === 'checkbox' ? e.checked : e.value; });
+    c.innerHTML = h; c.dataset.vk = vk;
+    Object.keys(keep).forEach(id => { const e = document.getElementById(id); if (!e || !c.contains(e)) return; if (e.type === 'checkbox') e.checked = keep[id]; else e.value = keep[id]; e.dataset.typed = '1'; });
+    if (!c.dataset.typedOn) { c.dataset.typedOn = '1'; const mark = ev => { if (ev.target && ev.target.dataset) ev.target.dataset.typed = '1'; }; c.addEventListener('input', mark); c.addEventListener('change', mark); }
+    wire(c); if (focusId) { const f = document.getElementById(focusId); if (f && c.contains(f)) { f.focus(); if (sel && keep[focusId] != null) try { f.setSelectionRange(sel[0], sel[1]); } catch (e) {} } } if (view.name === 'list') { const ch = document.getElementById('slChat'); if (ch) ch.scrollTop = ch.scrollHeight; } }
 
   function wire(c) { const q = s => c.querySelector(s), all = s => c.querySelectorAll(s);
     all('[data-x]').forEach(b => b.onclick = SL.close);
@@ -5831,10 +5854,17 @@ foldApply();
     all('[data-rmstore]').forEach(b => b.onclick = () => { const s = SL.stores(); s.splice(+b.dataset.rmstore, 1); SL.setStores(s); draw(); });
     all('[data-up]').forEach(b => b.onclick = () => { const s = SL.stores(), n = +b.dataset.up; [s[n - 1], s[n]] = [s[n], s[n - 1]]; SL.setStores(s); draw(); });
     const act = (n, fn) => { const b = q(`[data-act="${n}"]`); if (b) b.onclick = fn; };
+    all('[data-addto]').forEach(b => b.onclick = () => startInvite(b.dataset.addto).catch(e => { view = {name: 'people', msg: "Couldn't make a code: " + (e.message || e)}; draw(); }));
+    all('[data-rename]').forEach(b => b.onclick = () => { const o = links(), l = o.links.find(x => x.id === b.dataset.rename); if (!l) return; const row = b.closest('.sl-it');
+      row.innerHTML = `<input type="text" maxlength="40" class="sl-grow" value="${esc(l.name)}" aria-label="New name"><button type="button" class="sl-pri">Save</button>`;
+      const inp = row.querySelector('input'); inp.focus(); const done = () => { const v = inp.value.trim(); if (v) { const o2 = links(), l2 = o2.links.find(x => x.id === l.id); if (l2) { l2.name = v.slice(0, 40); saveLinks(o2); } } draw(); };
+      row.querySelector('button').onclick = done; inp.onkeydown = e => { if (e.key === 'Enter') done(); }; });
+    act('me', () => { const o = links(); o.me.name = q('#slMe').value.trim().slice(0, 40); saveLinks(o); view = {name: 'people', msg: '✔ Saved. Others see you as ' + myName() + '.'}; draw(); });
+    act('group', () => { const n = q('#slGroup').value.trim(); if (!n) { q('#slGroup').focus(); return; } const K = SL.makeGroup(n); startInvite(K).catch(e => { view = {name: 'people', msg: '✔ ' + n + ' is made. Tap ➕ Add someone to add people. (' + (e.message || e) + ')'}; draw(); }); });
     act('invite', () => startInvite().catch(e => { view = {name: 'people', msg: "Couldn't make a code: " + (e.message || e) + (navigator.onLine ? '' : ' (you are offline)')}; draw(); }));
     act('allow', () => allowInvite(true)); act('deny', () => allowInvite(false));
     act('join', async () => { const m = q('#slJoinMsg'), b = q('[data-act=join]'); m.textContent = 'Waiting for them to tap Allow…'; b.disabled = true;
-      try { const who = await joinInvite(q('#slJoin').value); view = {name: 'people', msg: '✔ Linked with ' + who + '. You can send each other to-do lists now.'}; draw(); }
+      try { const who = await joinInvite(q('#slJoin').value); view = {name: 'people', msg: '✔ Linked with ' + who + '. You can send to-do lists now.'}; draw(); }
       catch (e) { m.textContent = e.message || String(e); b.disabled = false; } });
     const j = q('#slJoin'); if (j) j.onkeydown = e => { if (e.key === 'Enter') q('[data-act=join]').click(); };
     act('addstore', () => { const v = q('#slStoreNew').value.trim(); if (!v) return; SL.setStores(SL.stores().concat([v])); draw(); setTimeout(() => { const i = document.getElementById('slStoreNew'); if (i) i.focus(); }, 0); });
@@ -5866,7 +5896,7 @@ foldApply();
     act('cleardone', () => edit(K, id, l => { Object.values(l.items).forEach(i => { if (i && i.done && !i.del) { i.del = true; i.at = now(); i.by = meId(); } }); }));
     act('dellist', () => { const b = q('[data-act=dellist]'); if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Tap again: deletes it for both of you'; return; }
       edit(K, id, l => { l.del = true; }); view = {name: 'home'}; draw(); });
-    act('chat', () => { const v = q('#slSay').value.trim(); if (!v) return; edit(K, id, l => { (l.chat = l.chat || []).push({id: rid(), by: meId(), name: C.myName() || '', text: v.slice(0, 500), at: now()}); });
+    act('chat', () => { const v = q('#slSay').value.trim(); if (!v) return; edit(K, id, l => { (l.chat = l.chat || []).push({id: rid(), by: meId(), name: myName(), text: v.slice(0, 500), at: now()}); });
       markRead(K, boxOf(K).data.lists[id]); setTimeout(() => { const i = document.getElementById('slSay'); if (i) i.focus(); }, 0); });
     const sy = q('#slSay'); if (sy) sy.onkeydown = e => { if (e.key === 'Enter') q('[data-act=chat]').click(); }; }
 
@@ -5879,6 +5909,7 @@ foldApply();
     window.addEventListener('storage', e => { if (e.key === C.linksKey || e.key === C.cacheKey) { badge(); draw(); } });
     setTimeout(tick, 1500); badge(); return true; };
   SL.ready = ready;
+  SL.openPeople = () => SL.open({name: 'people'});
   SL._test = {merge, parse: (t, s) => SL.parse(t, s)};
 })();
 </script>
@@ -5930,6 +5961,12 @@ foldApply();
   if (typeof tbApply === 'function') { const o = tbApply; tbApply = function () { o.apply(this, arguments); drawTb(); }; }
   // a "📨 Shared lists" button on the Today to-do card
   const row = document.getElementById('tdAll'); if (ok && row && !document.getElementById('slTdBtn')) { const x = document.createElement('button'); x.id = 'slTdBtn'; x.type = 'button'; x.textContent = '📨 Shared lists'; x.onclick = () => SLX.open(); row.after(x); }
+  // ---------- Setup › 👪 My group and trusted people (Eric 2026-12-21: create your own group in Setup, every copy) ----------
+  (function () { const tab = document.getElementById('tab-setup'); if (!ok || !tab || document.getElementById('slSetupCard')) return;
+    const c = document.createElement('div'); c.className = 'card stack'; c.id = 'slSetupCard';
+    c.innerHTML = '<h2 style="margin:0">👪 My group and trusted people</h2><p class="small">Create your own group (a family or a team) or link one person you trust, then send each other to-do lists, like a shopping list. Everyone in a group sees the same lists and chat.</p><div class="row"><button type="button" class="primary" id="slSetupGo">👪 Set up my group</button><button type="button" id="slSetupLists">📨 Shared lists</button></div>';
+    const after = tab.querySelector('.subnav'); if (after) after.after(c); else tab.prepend(c);
+    document.getElementById('slSetupGo').onclick = () => SLX.open({name: 'people'}); document.getElementById('slSetupLists').onclick = () => SLX.open(); })();
   drawTb(ok ? SLX.unread() : 0);
 })();
 </script>
