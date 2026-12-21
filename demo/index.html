@@ -13,6 +13,14 @@
 <head>
 <script>(function(){var R;try{R=window.localStorage}catch(e){return}if(!R)return;var P='demo:';function K(){var o=[];for(var i=0;i<R.length;i++){var k=R.key(i);if(k&&k.indexOf(P)===0)o.push(k.slice(P.length))}return o}var S={getItem:function(k){return R.getItem(P+k)},setItem:function(k,v){R.setItem(P+k,String(v))},removeItem:function(k){R.removeItem(P+k)},clear:function(){K().forEach(function(k){R.removeItem(P+k)})},key:function(i){var a=K();return i<a.length?a[i]:null}};Object.defineProperty(S,'length',{get:function(){return K().length}});try{Object.defineProperty(window,'localStorage',{value:S,configurable:true})}catch(e){}})();</script>
 <meta charset="utf-8">
+<script>/* Self-repair: two failed starts in a row = clear saved update files, reload once. Your things stay. */
+(function(){try{var k='sb_'+'boot',n=+(localStorage.getItem(k)||0);localStorage.setItem(k,String(n+1));
+if(n>=2&&!sessionStorage.getItem('sb_repaired')){sessionStorage.setItem('sb_repaired','1');localStorage.setItem(k,'0');
+var go=function(){location.reload()},w=[];
+if(navigator.serviceWorker)w.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
+if(window.caches)w.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(x){return caches.delete(x)}))}));
+Promise.all(w).then(go,go);}}catch(e){}})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#5b3a8c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -216,6 +224,25 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
 .msg-bad{color:var(--bad)}
 @media print{.top,.tabs,footer,button{display:none!important}}
 @media (max-width:600px){.top .brand{flex-wrap:wrap;row-gap:.35rem}.top .brand .grow{flex:1 1 calc(100% - 3rem);min-width:0}.top .hdr-right{flex:1 1 100%;flex-shrink:1;min-width:0;max-width:100%;justify-content:flex-end;flex-wrap:wrap}.top .hdr-right .pill{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}.title-row{min-width:0}.hdr-buddy{max-width:100%}}
+.crs-top{display:flex;flex-wrap:wrap;gap:.5rem;align-items:end}.crs-top label{flex:1;min-width:14rem}
+.crs-meter{display:grid;grid-template-columns:7.5rem 1fr 4.5rem;gap:.4rem;align-items:center;font-size:.92rem}
+.crs-timers{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.5rem}
+.crs-timer{border:1px solid var(--line);border-radius:12px;padding:.5rem .6rem;display:flex;flex-direction:column;gap:.35rem}
+.crs-timer.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand) inset}
+.crs-panel{border:1px solid var(--line);border-radius:12px;padding:.6rem .7rem}
+.crs-panel:empty{display:none}
+.crs-sec{border-top:1px solid var(--line);padding-top:.6rem}
+.crs-sec h3{margin:.1rem 0 .4rem;font-size:1.05rem}
+.crs-row{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.crs-row input[type=text],.crs-row input[type=url]{flex:1;min-width:10rem}
+.crs-lock{font-size:.85rem;margin:.2rem 0 0}
+.prog-btn{font-weight:700!important;color:var(--brand)!important}
+.prog-menu{position:fixed;z-index:85;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:4px;min-width:250px;max-width:calc(100vw - 1rem);max-height:80vh;overflow:auto;display:flex;flex-direction:column}
+.prog-menu button,.prog-menu a{display:block;text-align:left;border:0;background:none;padding:.55rem .7rem;border-radius:8px;color:inherit;text-decoration:none;font:inherit;width:100%}
+.prog-menu button:hover,.prog-menu a:hover,.prog-menu button:focus-visible,.prog-menu a:focus-visible{background:var(--soft,rgba(0,0,0,.06))}
+.prog-menu .prog-h{font-weight:700;padding:.45rem .7rem .2rem;font-size:.9rem;color:var(--muted)}
+.prog-fly{display:flex;flex-direction:column;margin:0 0 .2rem .9rem;border-left:3px solid var(--line);padding-left:.2rem}
+.prog-fly.hidden{display:none}
 </style>
 </head>
 <body>
@@ -291,6 +318,18 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
 <!-- ============ MY CLASSES (1.10.0, from Jacen's 1.7.0) ============ -->
 <section class="tab" id="tab-classes" role="tabpanel" hidden>
   <div class="stack" style="max-width:760px;margin:0 auto">
+    <div class="card stack" id="crsCard">
+      <h2>🎯 Continue a course</h2>
+      <p class="small muted">Pick the class or subject you are working on. The class time log, quiz results and cheat sheets all follow this one course. Each one is entered only once, in the list below.</p>
+      <div class="crs-top"><label>Course I'm working on<br><select id="crsPick" style="width:100%"></select></label><button id="crsAddCls">🎓 Add or change courses</button></div>
+      <div id="crsInfo" class="stack"></div>
+      <div class="crs-timers" id="crsTimers"></div>
+      <label>Course setup<br><select id="crsSetup" style="width:100%"></select></label>
+      <div id="crsPanel" class="crs-panel stack"></div>
+      <div class="crs-sec" id="crsLogSec"><h3>⏱ Class time log</h3><div id="crsLog"></div></div>
+      <div class="crs-sec" id="crsQuizSec"><h3>🎯 Quiz results</h3><div id="crsQuiz"></div></div>
+      <div class="crs-sec" id="crsDocSec"><h3>📄 Cheat sheets and course documents</h3><div id="crsDocs"></div></div>
+    </div>
     <div class="card stack">
       <h2>🎓 My classes and subjects</h2>
       <p class="small muted">Your bar review subjects, or a law school term. Every one can record a lecture and make its own flashcards with your own AI.</p>
@@ -549,6 +588,11 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
 
 <!-- ============ SETUP ============ -->
 <section class="tab" id="tab-setup" role="tabpanel" hidden>
+  <div class="card stack" id="crsCfgCard" style="margin-bottom:1rem">
+    <h2>🎓 Program and courses</h2>
+    <p class="small muted">Your program, its tools, the names on your start and stop buttons, and which course setup items you see. Saved for you and shared with your synced devices.</p>
+    <div id="crsCfgBox" class="stack"></div>
+  </div>
   <div class="grid two">
     <div class="card stack">
       <h2>About you</h2>
@@ -712,6 +756,63 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
 <h3>9. Who can use it</h3><p>The app is for adults (18 or older) keeping track of their own health, or for someone helping them with their permission. Anyone younger should use it only with a parent or guardian.</p>
 <h3>10. The rest of these terms</h3><p>If any part of these terms cannot be used, the rest still applies. These terms are the whole agreement between you and us about the app.</p>
       </div></details>
+    </div>
+</div>
+<div class="grid two" style="margin-top:1rem">
+    <div class="card stack" id="sbSpeechCard">
+      <h2>🔊 Speech and alerts</h2>
+      <p class="small muted">Everything here starts off. Turn on only what you want. Saved on this device only.</p>
+      <label class="chk"><input type="checkbox" id="spOn"> Read things out loud</label>
+      <div id="spMore" class="stack" style="margin-left:1.6rem">
+        <label>Voice <select id="spVoice"><option value="">The device's normal voice</option></select></label>
+        <label>Speed <input type="range" id="spRate" min="0.6" max="1.4" step="0.05" value="0.95" aria-label="Speaking speed"></label>
+        <label>Pitch <input type="range" id="spPitch" min="0.6" max="1.4" step="0.05" value="1" aria-label="Voice pitch"></label>
+        <div class="row"><button type="button" id="spTest">▶ Try this voice</button></div>
+        <p class="small muted">Tip: voices with "Natural" or "Online" in the name (Edge on Windows) or "Enhanced" (iPhone, Mac) sound the most like a person.</p>
+        <label class="chk"><input type="checkbox" id="spTodo"> Read my to-dos due today (once a day, when the app opens)</label>
+        <label class="chk"><input type="checkbox" id="spTimer"> Say when a study timer starts and stops</label>
+        <label class="chk"><input type="checkbox" id="spDaily"> Daily update: a short summary of today when the app first opens each day</label>
+        <label class="chk"><input type="checkbox" id="spShared"> Say when someone sends me a list</label>
+      </div>
+      <h3>📰 Daily news</h3>
+      <label class="chk"><input type="checkbox" id="spNews"> Read a few news headlines once a day, when the app first opens</label>
+      <p class="small muted">Tick as many subjects as you like for a mix. Add your own too.</p>
+      <div id="spNewsTopics" class="stack" style="margin-left:1.6rem"></div>
+      <label>My own subjects (a comma between them) <input type="text" id="spNewsOwn" maxlength="200" placeholder="e.g. Dodgers, Ceylon cinnamon"></label>
+      <label>How many headlines <select id="spNewsN"><option>3</option><option>5</option><option>8</option></select></label>
+      <div class="row"><button type="button" id="spNewsNow">▶ Read the news now</button><span class="msg" id="spNewsMsg"></span></div>
+      <p class="small muted">Headlines come from Google News's free public feeds. Only your subjects are sent, to look them up.</p>
+      <label class="chk"><input type="checkbox" id="spChime"> Play a short sound when a switch here is turned on or off</label>
+      <label class="chk"><input type="checkbox" id="spPop"> Pop-up notifications for the same alerts</label>
+      <p class="msg" id="spMsg"></p>
+      <h3>Messages from other apps</h3>
+      <p class="small muted">Tick the ones you want read out. An app in the browser can't open other apps' messages itself, so ticking one shows the short steps to have this device read them.</p>
+      <div class="stack" id="spApps">
+        <label class="chk"><input type="checkbox" data-spapp="windows"> Windows notifications</label>
+        <label class="chk"><input type="checkbox" data-spapp="facebook"> Facebook and Messenger</label>
+        <label class="chk"><input type="checkbox" data-spapp="whatsapp"> WhatsApp</label>
+        <label class="chk"><input type="checkbox" data-spapp="signal"> Signal</label>
+        <label class="chk"><input type="checkbox" data-spapp="telegram"> Telegram</label>
+        <label class="chk"><input type="checkbox" data-spapp="zangi"> Zangi</label>
+        <label class="chk"><input type="checkbox" data-spapp="tiktok"> TikTok</label>
+        <label class="chk"><input type="checkbox" data-spapp="other"> Other social apps</label>
+      </div>
+      <div class="notice small hidden" id="spHow"></div>
+    </div>
+    <div class="card stack" id="sbHelpCard">
+      <h2>❓ Help and fixes</h2>
+      <h3>Talk to your computer instead of typing</h3>
+      <ul class="small">
+        <li><a href="https://support.microsoft.com/en-us/office/dictate-help-171a9efd-a810-4f76-84b6-7bde8e5db642" target="_blank" rel="noopener">Word Dictate: what you can say</a> (for example "new line", "new paragraph", "delete that", "bold that")</li>
+        <li><a href="https://support.microsoft.com/en-us/topic/voice-access-command-list-dac0f091-87ce-454d-8d57-bef38d3d8563" target="_blank" rel="noopener">Windows Voice Access: run the whole computer by voice</a> (for example "click Save", "press Control S"). This is how people who can't type use Windows.</li>
+        <li><a href="https://support.apple.com/en-us/111778" target="_blank" rel="noopener">iPhone and iPad Voice Control</a></li>
+        <li><a href="https://support.apple.com/guide/mac-help/use-voice-control-mh40719/mac" target="_blank" rel="noopener">Mac Voice Control</a></li>
+        <li><a href="https://support.google.com/accessibility/android/answer/6151848" target="_blank" rel="noopener">Android Voice Access</a></li>
+      </ul>
+      <p class="small muted">Saving by voice: in Word, Dictate types words and does not save. Turn on AutoSave (top left of Word), or with Voice Access say "press Control S".</p>
+      <h3>If the app acts up</h3>
+      <p class="small">Fix my app clears a stuck update and opens the newest version. Your lists, notes and health numbers stay.</p>
+      <div class="row"><button type="button" id="fixApp">🛠 Fix my app</button><span class="msg" id="fixMsg"></span></div>
     </div>
 </div>
 </section>
@@ -3205,6 +3306,7 @@ const LAW_UPDATES = [
 // ===================== APP CHANGES (add new ones at the top) =====================
 // Shown once in the same "What's new" box after an update (not law changes: those go in LAW_UPDATES).
 const APP_NEWS = [
+  {v: '1.12.0', title: 'Speech and alerts, help, and a Fix my app button', items: ['🔊 Setup › Speech and alerts: a daily hello out loud, pick a voice that sounds more like a person, speed and pitch, a short on/off sound, pop-up notifications, and steps to hear Facebook, WhatsApp, Signal, Telegram, Zangi, TikTok and Windows messages. Everything starts off.', '❓ Setup › Help and fixes: how to talk to Word, Windows, iPhone, Mac and Android instead of typing, and a 🛠 Fix my app button. The app also fixes itself if it fails to start twice.', 'The Install button stays hidden once the app is installed on that device.', '📰 Daily news in Speech and alerts: tick a mix of subjects and add your own, then hear a few short headlines once a day. Free Google News feeds; off until you turn it on.', 'Health Monitor 1.10.0: Say a reading, no double entries, meals laid out like the full Health Monitor, a side menu you can drag wider or narrower.', '🎓 My classes › 🎯 Continue a course at the top: pick the class or subject you are working on. The class time log, quiz results and cheat sheets follow that one course.', 'Each course is entered once, with a start and an end date, and meters for topics done and the course dates.', 'Two start and stop buttons with your own names (Start online study, Start offline study) and a class time log. Starting one stops the other, and the time counts in Progress.', 'Course setup: lecture recording, assignments, instructions and documents, quiz prep, flashcards, the course link, the course\'s own to-do list (it shows in ✅ My to-dos), syllabus, exam dates, office hours, grades and group project notes.', 'The top bar starts with your program (California Bar Exam; change it in Setup › 🎓 Program and courses) with your courses and tools.', '📨 Shared lists: link once with someone you trust (one shows a 6-number code, the other types it). Then send them a list, like today\'s shopping list. It arrives on their Study Buddy, and says "Incoming to-do list" out loud if they turn on Setup › Speech and alerts › Say when someone sends me a list.', '👪 Create your own group in Setup › My group and trusted people: add family or friends with ➕ Add someone, and one list goes to everyone in the group. Each person picks the name others see.', 'You both can change a shared list: tick things off (they get a line through), add, change or delete. Each list has its own chat for talking about it.', '✅ To-dos on the top bar: your main list, your shared lists and every list, one tap away.', 'In your Health Monitor: any list can be a shopping list sorted by store, every list has a Started and a Due date, and + Add from Claude can upload a text file.']},
   {v: '1.11.0', title: 'Where to start, Health Monitor on the top row, your own top bar', items: ["First time it opens: the terms, then What's new, then 📍 Where to start, a short list of first steps with Show me and a tick. All three are always in ℹ️ About This App ▾.", "❤️ Health Monitor is on the top row now, like Greg's and Jacen's. Tap it, then pick whose: on a computer each person opens in a fresh window; on a phone or tablet on the same screen.", "The ▾ next to your app's name opens a menu: My to-dos, My classes, Flashcards, Essays, Health Monitor, Settings and Back up.", "📲 Install this app sits at the top until the app is installed.", "Setup › 🧭 My top bar: add your own buttons (a part of the app or a web page like the State Bar), move, rename, hide or remove them, one step at a time.", "Setup › 🏷 Your Study Buddy's name: change the main name and the extra name beside it, with numbered steps.", "◀ ▶ Back and forward arrows sit just left of your app's name. The ▾ at the end of the name row opens the full menu.", "📝 Schoolwork task in the ▾ menu: Essay writing (start a new essay or open one you wrote), Quiz me, Flashcards and Notes.", "✍️ Write it here: write your essay right in the app. It saves as you type and shows the word count, spell check, reading level and your AI's latest feedback beside it.", "Your top bar can also get a button for any to-do list, any class, or any person's Health Monitor."]},
   {v: '1.10.3', title: 'A new home address', items: ['Your Study Buddy now lives at paulinas-study-buddy.web.app (the same place as Greg\'s and Jacen\'s). Nothing else changes.', 'Opening the old address once on each device brings that device\'s things over (flashcards, practice, classes, lectures and the Health Monitor). Nothing is deleted at the old address.', 'If you open the new address first, the blue box at the top brings them over with one tap.']},
   {v: '1.10.2', title: 'A fun name, and About This App', items: ['Next to your name at the top there is a small list: pick a fun name like Honeybunny, and the top says "Paulina\'s, Honeybunny Study Buddy". Add your own in Setup.', 'At the top right there is now <b>ℹ️ About This App</b>: tap it to see your version and <b>⬆ Upgrade App</b>. The button is blue when a newer version is ready and gray when you already have the newest. What\'s new and the terms are in there too (the 📜 Terms button moved inside it).', 'It opens only when you tap it, and closes when you tap anywhere else.']},
@@ -3245,7 +3347,7 @@ const JURIS = {
     glance: 'Day 1: five 1-hour essays + one 90-minute Performance Test. Day 2: 200 MBE questions. Written and MBE count 50% each. Passing: 1390 of 2000. Graders score each essay 40–100 in 5-point steps.',
     essaySubjects: ['Business Associations','Civil Procedure','Community Property','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Professional Responsibility','Real Property','Remedies','Torts','Trusts','Wills & Succession']}
 };
-const APP_VERSION = '1.11.0', CONTENT_DATE = '2026-12-14';
+const APP_VERSION = '1.12.0', CONTENT_DATE = '2026-12-14';
 const HOME_URL = 'https://paulinas-study-buddy.web.app/';
 const UPDATE_URL = HOME_URL + 'version.json';   // {version, date, notes}
 const HOSTED = /^https?:/.test(location.protocol);
@@ -3285,7 +3387,7 @@ const J = () => JURIS[S.profile.juris] ? S.profile.juris : 'CA';
 
 // ===================== TABS =====================
 let current = 'today';
-function showTab(t){ current = t; document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+function showTab(t){ current = t; if (t === 'setup' || t === 'classes') setTimeout(() => { try { if (t === 'setup') crsCfgDraw(); else crsRender(); } catch(e) { console.warn('courses', e); } }, 0); document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
   document.querySelectorAll('.tab').forEach(s => s.hidden = s.id !== 'tab-' + t); document.body.classList.toggle('cardsmode', t === 'cards');
   if (t === 'cards') loadCards(); if (t === 'pt' && $('ptWork').classList.contains('hidden')) renderPtList(); if (t === 'plan') renderPlan(); if (t === 'today') renderToday(); if (t === 'classes') mineRender(); if (t === 'progress') renderProgress(); if (t === 'mbe') mbeRefresh(); if (t === 'essays' && !$('essayWork').classList.contains('hidden')) {} else if (t === 'essays') renderEssayList();
   ls.set('sb_tab', t); window.scrollTo(0, 0); tabsInView(); if (typeof navNote === 'function') navNote(t); }
@@ -4231,7 +4333,7 @@ function schedInit(){ const dbox = $('schedDays'); dbox.innerHTML = [1, 2, 3, 4,
 // objects with an id and an "at" time, so two devices are combined item by item (mineMerge), and a deleted item leaves a
 // "gone" mark so it doesn't come back from another device. Older app versions keep the whole key as it is (they never
 // throw away a key they don't know).
-const MKEY = 'sb_mine', M_LISTS = ['classes', 'cards', 'lectures', 'essays'];
+const MKEY = 'sb_mine', M_LISTS = ['classes', 'cards', 'lectures', 'essays', 'sessions', 'quizzes', 'grades', 'courseDocs', 'courseCfg', 'dues'];
 const MIC_SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 function mineFill(n){ const o = Object.assign({}, n && typeof n === 'object' ? n : {}); M_LISTS.forEach(k => { if (!Array.isArray(o[k])) o[k] = []; }); if (!o.gone || typeof o.gone !== 'object') o.gone = {}; return o; }
 let M; try { M = mineFill(JSON.parse(ls.get(MKEY) || '{}')); } catch(e) { M = mineFill(null); }
@@ -4256,7 +4358,7 @@ const mWhen = (iso, o) => new Date(iso).toLocaleString([], Object.assign({month:
 function mClsName(c){ return c ? c.name + (c.term ? ' · ' + c.term : '') : ''; }
 
 // ----- the class list -----
-function mineRender(){ const box = $('classList'); if (!box) return;
+function mineRender(){ const box = $('classList'); if (!box) return; try { crsRender(); } catch(e) { console.warn('courses', e); }
   box.innerHTML = M.classes.length ? M.classes.map(c => { const nl = lecOf(c.id).length, nc = fcOf(c).length;   // every class gets the buttons by itself, also ones added later
     return `<div class="mc-cls" data-clsbox="${esc(c.id)}"><b style="font-size:1.08rem">${esc(c.name)}</b>${c.term ? ` <span class="small muted">· ${esc(c.term)}</span>` : ''}
       <div class="mc-btns"><button class="rec" data-lecrec>🎙 Record a lecture</button><button data-leclist>📝 Lectures and notes (${nl})</button>
@@ -5196,7 +5298,9 @@ const INSTALLED = matchMedia('(display-mode: standalone)').matches || navigator.
 const HM_PHONE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 let instEvt2 = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEvt2 = e; });
-function instShow(){ document.querySelectorAll('[data-inst]').forEach(b => b.classList.toggle('hidden', !HOSTED || INSTALLED)); }
+function instShow(){ try { if (INSTALLED) localStorage.setItem('sb_installed', '1'); } catch(e) {} const done = INSTALLED || localStorage.getItem('sb_installed') === '1'; document.querySelectorAll('[data-inst]').forEach(b => b.classList.toggle('hidden', !HOSTED || done)); }
+window.addEventListener('appinstalled', () => { try { localStorage.setItem('sb_installed', '1'); } catch(e) {} instShow(); });
+window.addEventListener('beforeinstallprompt', () => { try { localStorage.removeItem('sb_installed'); } catch(e) {} instShow(); });
 async function instGo(){ if (instEvt2) { const e = instEvt2; instEvt2 = null; try { await e.prompt(); const r = await e.userChoice; if (r && r.outcome === 'accepted') return; } catch(err) {} }
   location.search = '?install'; }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-inst]'); if (!b) return; e.preventDefault(); instGo(); });
@@ -5247,9 +5351,269 @@ function wtsMaybe(){ if (typeof SOLO !== 'undefined' && SOLO) return; let seen =
   try { localStorage.setItem(WTS_SEEN, new Date().toISOString()); } catch(e) {} wtsOpen('Last step of 3. A few first steps: tap <b>Show me</b> to go there, and tick each one when it is done.'); }
 document.getElementById('wtsOk').onclick = () => document.getElementById('wtsModal').classList.add('hidden');
 
+
+// ===================== 🎯 COURSES, one time all the way through (Eric's notes 27-34, 2026-12-21, every copy) =====================
+// One master course list (M.classes). The course picked in 🎯 Continue a course drives study time, the class time log,
+// quiz results and cheat sheets. Settings live in one synced item, M.courseCfg[0] (never on the profile, which changes
+// with the Health Monitor person).
+const COURSE_DEFAULTS = {program: 'California Bar Exam', timers: ['online study', 'offline study'], tools: [{name: 'Word (new document)', url: 'https://www.office.com/launch/word'}, {name: 'The State Bar of California', url: 'https://www.calbar.ca.gov/'}]};
+const CRS_ITEMS = [['details', '✏️ Course name and dates'], ['lecture', '🎙 Lecture (records your voice)'], ['assign', '📝 Assignment'], ['upload', '📎 Upload instructions or documents'],
+  ['prep', '🧠 Quiz prep'], ['cards', '🗂️ Flashcards'], ['link', '🔗 Course link'], ['todos', '✅ Course to-dos'], ['syllabus', '📘 Syllabus'], ['exams', '📅 Exam dates'],
+  ['office', '🕑 Office hours'], ['grades', '💯 Grades'], ['group', '👥 Group project notes']];
+const CRS = {item: ''};
+// ---- where things live in this copy (Paulina's study app replaces this block: tools/patch_study_courses.py) ----
+// ---- where things live in Paulina's study app: the hub is at the top of 🎓 My classes; her to-do lists are the ones
+// in her Health Monitor (hm_paulina_state › projects, the same record the ✅ My to-dos card on Today uses) ----
+function crsShow(t, id){ showTab(t); setTimeout(() => { const el = $(id); if (el) el.scrollIntoView({block: 'start'}); }, 80); }
+function crsGo(sec){ crsShow('classes', sec || 'crsCard'); }
+function crsGoClasses(){ crsShow('classes', 'classList'); }
+function crsGoSetup(){ crsCfgDraw(); crsShow('setup', 'crsCfgCard'); }
+function crsTodoGet(cid){ const o = tdRead(); return o && o.projects.find(p => p.cls === cid && !o.gone[p.id]) || null; }
+function crsTodoMake(c){ const o = tdRead(); if (!o) { mToast('Your to-do lists could not be read here. Open them in ✅ My to-dos.'); return; }
+  const p = {id: tdId(), title: c.name + ' to-dos', cls: c.id, items: [], created: now()}; o.projects.push(p); tdSave(o, p); tdDraw(); }
+function crsTodoTick(cid, iid, on){ const o = tdRead(), p = o && o.projects.find(x => x.cls === cid), i = p && (p.items || []).find(x => x.id === iid); if (!i) return;
+  i.done = on; i.doneAt = on ? now() : null; tdSave(o, p); tdDraw(); }
+function crsTodoAdd(cid, text, due){ const o = tdRead(), p = o && o.projects.find(x => x.cls === cid); if (!p) return; if (!Array.isArray(p.items)) p.items = [];
+  p.items.push({id: tdId(), text, done: false, added: now(), due}); tdSave(o, p); tdDraw(); }
+function crsTodoOpen(){ const url = 'health/?who=' + TD_WHO + '#w=projects'; let w = null; try { w = window.open(url, 'hm-' + TD_WHO + '-projects'); } catch(e) {} if (w) { try { w.focus(); } catch(e) {} } else location.href = url; }
+// her app has no study timer of its own: the two named buttons keep theirs here (this device), and a finished one
+// goes into the synced class time log and her Progress minutes
+const CRS_TKEY = 'sb_crs_timer';
+function crsTGet(){ try { return JSON.parse(ls.get(CRS_TKEY) || 'null'); } catch(e) { return null; } }
+function crsTStart(cls, kind){ if (crsTGet()) return false; ls.set(CRS_TKEY, JSON.stringify({start: Date.now(), cls: cls || '', kind: kind || ''})); return true; }
+function crsTStop(){ const t = crsTGet(); if (!t) return 0; ls.del(CRS_TKEY); const min = Math.round((Date.now() - t.start) / 60000);
+  if (min >= 1) { M.sessions.push(mTouch({id: mUid(), date: dstr(new Date(t.start)), min, cls: t.cls, kind: t.kind || '', start: new Date(t.start).toISOString()})); mSave(); try { act('minutes', min); } catch(e) {} }
+  return min; }
+function crsTTxt(){ const t = crsTGet(); if (!t) return ''; const s = Math.floor((Date.now() - t.start) / 1000); return Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+setInterval(() => { if (crsTGet()) crsTick(crsTTxt()); }, 1000);
+addEventListener('storage', e => { if (e.key === CRS_TKEY && current === 'classes') crsRender(); });
+function crsDueClass(d){ const days = Math.round((new Date(d + 'T12:00') - new Date(today() + 'T12:00')) / 864e5); return days < 0 ? 'due-late' : days <= 3 ? 'due-soon' : ''; }
+function crsDueText(d){ const days = Math.round((new Date(d + 'T12:00') - new Date(today() + 'T12:00')) / 864e5); return days < 0 ? (-days) + ' day' + (days === -1 ? '' : 's') + ' late' : days === 0 ? 'today' : days === 1 ? 'tomorrow' : 'in ' + days + ' days'; }
+function crsFmtMin(m){ m = Math.round(m); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; }
+function crsH12(){ return true; }
+function crsCfg(){ let c = M.courseCfg.find(x => x.id === 'cfg');
+  if (!c) { c = {id: 'cfg', at: '2000-01-01T00:00:00.000Z', program: COURSE_DEFAULTS.program, timers: COURSE_DEFAULTS.timers.slice(0, 2), hide: [], cur: '',
+    tools: COURSE_DEFAULTS.tools.map((t, i) => ({id: 'tool' + i, name: t.name, url: t.url}))}; M.courseCfg.push(c); }
+  if (!Array.isArray(c.timers) || c.timers.length < 2) c.timers = COURSE_DEFAULTS.timers.slice(0, 2); if (!Array.isArray(c.tools)) c.tools = []; if (!Array.isArray(c.hide)) c.hide = [];
+  return c; }
+function crsSaveCfg(){ mTouch(crsCfg()); mSave(); }
+function crsCur(){ const id = crsCfg().cur; return id && M.classes.find(c => c.id === id) || null; }
+function crsSet(id){ const c = crsCfg(); if (c.cur === id) return; c.cur = id || ''; CRS.item = ''; crsSaveCfg(); }
+function crsCap(t){ t = String(t || '').trim(); return t ? t[0].toUpperCase() + t.slice(1) : ''; }
+function crsTimerName(k){ return crsCfg().timers[k === 't2' ? 1 : 0] || (k === 't2' ? 'offline study' : 'online study'); }
+function crsRunName(){ const t = crsTGet(); return t && (t.kind === 't1' || t.kind === 't2') ? crsCap(crsTimerName(t.kind)) : 'Studying'; }
+function crsDate(d){ return d ? new Date(d + 'T12:00').toLocaleDateString([], {month: 'short', day: 'numeric', year: 'numeric'}) : ''; }
+function crsUrl(u){ u = String(u || '').trim(); if (!u) return ''; if (/^(ms-word|ms-excel|ms-powerpoint|ms-onenote):/i.test(u)) return u; if (!/^[a-z]+:/i.test(u)) u = 'https://' + u;
+  try { const x = new URL(u); return /^https?:$/.test(x.protocol) && x.hostname.includes('.') ? x.href : ''; } catch(e) { return ''; } }
+function crsOpenUrl(u){ u = crsUrl(u); if (!u) { mToast('That web address doesn\'t look right. Check it in ✏️ and try again.', 6000); return; } window.open(u, '_blank', 'noopener'); }
+function crsLock(){}
+$('crsAddCls').onclick = () => crsGoClasses();
+$('crsPick').onchange = () => { crsSet($('crsPick').value); crsRender(); };
+$('crsSetup').onchange = () => { CRS.item = $('crsSetup').value; crsPanel(); };
+function crsTick(txt){ document.querySelectorAll('[data-crsclock]').forEach(el => { const t = crsTGet(); el.textContent = t && t.kind === el.dataset.crsclock ? txt : ''; }); }
+function crsToggle(kind){ const c = crsCur(), t = crsTGet();
+  if (t && t.kind === kind) { const m = crsTStop(); mToast(m >= 1 ? '✔ Saved ' + crsFmtMin(m) + ' of ' + esc(crsTimerName(kind)) + '.' : 'Less than a minute, so nothing was saved.', 5000); }
+  else { if (t) { const m = crsTStop(); if (m >= 1) mToast('⏹ Stopped ' + esc(t.kind ? crsTimerName(t.kind) : 'the study timer') + ' (' + crsFmtMin(m) + ' saved), so the two never overlap.', 6000); }
+    crsTStart(c ? c.id : '', kind); }
+  crsRender(); }
+
+function crsRender(){ if (!$('crsCard')) return; const cfg = crsCfg(), c = crsCur();
+  $('crsPick').innerHTML = '<option value="">Pick a course…</option>' + M.classes.map(x => `<option value="${esc(x.id)}">${esc(x.name)}${x.term ? ' · ' + esc(x.term) : ''}</option>`).join('');
+  $('crsPick').value = c ? c.id : '';
+  const items = CRS_ITEMS.filter(([k]) => !cfg.hide.includes(k));
+  $('crsSetup').innerHTML = '<option value="">Choose what to set up or open…</option>' + items.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('');
+  $('crsSetup').disabled = !c; if (!items.some(([k]) => k === CRS.item)) CRS.item = ''; $('crsSetup').value = CRS.item;
+  if (!c) { $('crsInfo').innerHTML = M.classes.length ? '<p class="empty">Pick the course you are working on.</p>' : '<p class="empty">No courses yet. Tap <b>🎓 Add or change courses</b> to add them once; then pick one here.</p>'; }
+  else { const tops = (c.topics || []).filter(x => !x.sect), done = tops.filter(x => x.done).length, pct = tops.length ? Math.round(done / tops.length * 100) : 0;
+    let when = '<p class="small muted">No start and end dates yet: add them in Course setup › ✏️ Course name and dates.</p>', tp = null;
+    if (c.start && c.end && c.end >= c.start) { const a = new Date(c.start + 'T00:00'), b = new Date(c.end + 'T23:59'), n = Date.now();
+      tp = Math.max(0, Math.min(100, Math.round((n - a) / (b - a) * 100)));
+      const wk = Math.ceil((b - a) / 6048e5), cw = Math.min(wk, Math.max(1, Math.ceil((n - a) / 6048e5)));
+      when = `<p class="small">${esc(crsDate(c.start))} – ${esc(crsDate(c.end))} · ${n < a ? 'starts in ' + Math.ceil((a - n) / 864e5) + ' days' : n > b ? '<b>finished</b>' : 'week ' + cw + ' of ' + wk}</p>`; }
+    else if (c.start || c.end) when = `<p class="small">${c.start ? 'Starts ' + esc(crsDate(c.start)) : ''}${c.start && c.end ? ' · ' : ''}${c.end ? 'Ends ' + esc(crsDate(c.end)) : ''}</p>`;
+    const mins = M.sessions.filter(x => x.cls === c.id).reduce((a, x) => a + (+x.min || 0), 0);
+    $('crsInfo').innerHTML = `<b style="font-size:1.1rem">${esc(c.name)}</b>${when}
+      <div class="crs-meter"><span>Topics done</span><div class="bar"><i style="width:${pct}%"></i></div><span>${done} of ${tops.length}</span></div>
+      ${tp == null ? '' : `<div class="crs-meter"><span>Course dates</span><div class="bar"><i style="width:${tp}%"></i></div><span>${tp}%</span></div>`}
+      <p class="small muted">Time on this course: <b>${crsFmtMin(mins)}</b>${c.link ? ` · <button type="button" class="link" id="crsLinkGo">🔗 Open the course page</button>` : ''}</p>`;
+    const lg = $('crsLinkGo'); if (lg) lg.onclick = () => crsOpenUrl(c.link); }
+  const t = crsTGet();
+  $('crsTimers').innerHTML = ['t1', 't2'].map(k => { const on = t && t.kind === k, nm = crsTimerName(k);
+    return `<div class="crs-timer ${on ? 'on' : ''}"><b>${esc(crsCap(nm))}</b><span class="small muted" data-crsclock="${k}"></span>
+      <button class="${on ? '' : 'primary'} big" data-crst="${k}"${!c && !on ? ' disabled' : ''}>${on ? '⏹ Stop ' : '▶ Start '}${esc(nm)}</button></div>`; }).join('')
+    + `<p class="small muted" style="grid-column:1/-1;margin:0">${c ? 'Starting one stops the other. Rename these buttons in Setup › 🎓 Program and courses.' : 'Pick a course first.'}</p>`;
+  $('crsTimers').querySelectorAll('[data-crst]').forEach(b => b.onclick = () => crsToggle(b.dataset.crst));
+  if (t) crsTick(crsTTxt());
+  crsPanel(); crsLog(); crsQuiz(); crsDocs(); }
+
+// ---- the class time log: every start/stop of this course, newest first, with a total for each button ----
+function crsLog(){ const c = crsCur(), box = $('crsLog'); if (!c) { box.innerHTML = '<p class="empty">Pick a course to see its log.</p>'; return; }
+  const rows = M.sessions.filter(x => x.cls === c.id).sort((a, b) => String(b.start || b.date) < String(a.start || a.date) ? -1 : 1);
+  const nm = k => k === 't1' || k === 't2' ? crsCap(crsTimerName(k)) : 'Study timer', sum = k => rows.filter(x => (x.kind || '') === k).reduce((a, x) => a + (+x.min || 0), 0);
+  box.innerHTML = (rows.length ? `<p class="small">${['t1', 't2', ''].filter(k => sum(k)).map(k => esc(nm(k)) + ': <b>' + crsFmtMin(sum(k)) + '</b>').join(' · ')}</p>
+    <table class="small" style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left">Day</th><th style="text-align:left">Started</th><th style="text-align:left">What</th><th style="text-align:right">Time</th><th></th></tr></thead><tbody>`
+    + rows.slice(0, 60).map(x => `<tr><td>${esc(new Date(x.date + 'T12:00').toLocaleDateString([], {weekday: 'short', month: 'short', day: 'numeric'}))}</td><td>${x.start ? esc(new Date(x.start).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit', hour12: crsH12()})) : '–'}</td><td>${esc(nm(x.kind || ''))}</td><td style="text-align:right">${crsFmtMin(+x.min || 0)}</td><td style="text-align:right"><button class="x" data-crslx="${esc(x.id)}" aria-label="Delete this line">✕</button></td></tr>`).join('')
+    + '</tbody></table>' : '<p class="empty">Nothing logged for this course yet. Press a Start button above.</p>')
+    + '<div class="row noprint"><button id="crsLogCopy">📋 Copy the log</button></div>';
+  box.querySelectorAll('[data-crslx]').forEach(b => b.onclick = () => { if (b.dataset.arm) { mRemove('sessions', b.dataset.crslx); crsRender(); return; } b.dataset.arm = 1; b.textContent = 'Tap again'; setTimeout(() => { delete b.dataset.arm; b.textContent = '✕'; }, 4000); });
+  $('crsLogCopy').onclick = () => { const txt = c.name + ' · class time log\n' + rows.map(x => x.date + '\t' + (x.start ? new Date(x.start).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) : '') + '\t' + nm(x.kind || '') + '\t' + crsFmtMin(+x.min || 0)).join('\n');
+    navigator.clipboard.writeText(txt).then(() => mToast('✔ Copied. Paste it anywhere.', 4000), () => mToast('Could not copy on this device.', 5000)); }; }
+
+// ---- quiz results for this course ----
+function crsQuiz(){ const c = crsCur(), box = $('crsQuiz'); if (!c) { box.innerHTML = '<p class="empty">Pick a course to see its quiz results.</p>'; return; }
+  const rows = M.quizzes.filter(x => x.cls === c.id).sort((a, b) => a.date < b.date ? 1 : -1), pc = x => x.outOf > 0 ? Math.round(x.score / x.outOf * 100) : null;
+  const ps = rows.map(pc).filter(v => v != null), avg = ps.length ? Math.round(ps.reduce((a, v) => a + v, 0) / ps.length) : null;
+  box.innerHTML = `<div class="crs-row"><input type="text" id="crsQzName" placeholder="Which quiz? (e.g. Chapter 3 quiz)" maxlength="120"></div><div class="crs-row"><input type="date" id="crsQzDate" value="${today()}" aria-label="Date of the quiz">
+    <input type="number" id="crsQzScore" min="0" step="any" placeholder="Score" style="width:6rem" aria-label="My score"><span class="small">out of</span><input type="number" id="crsQzOut" min="0" step="any" placeholder="Out of" style="width:6rem" aria-label="Out of" value="100"><button class="primary" id="crsQzAdd">Add</button></div>`
+    + (rows.length ? (avg != null ? `<p class="small">Average: <b>${avg}%</b> over ${ps.length} quiz${ps.length === 1 ? '' : 'zes'}</p>` : '') + rows.map(x => `<div class="item"><span class="t"><b>${esc(x.name)}</b> <span class="small muted">· ${esc(crsDate(x.date))}</span></span><span>${esc(String(x.score))}${x.outOf ? ' / ' + esc(String(x.outOf)) : ''}${pc(x) != null ? ' · <b>' + pc(x) + '%</b>' : ''}</span><button class="x" data-crsqx="${esc(x.id)}" aria-label="Delete">✕</button></div>`).join('') : '<p class="empty">No quiz results for this course yet.</p>');
+  $('crsQzAdd').onclick = () => { const n = $('crsQzName').value.trim(), sc = $('crsQzScore').value; if (!n || sc === '') { mToast('Type which quiz it was and your score.', 5000); return; }
+    M.quizzes.push(mTouch({id: mUid(), cls: c.id, name: n.slice(0, 120), date: $('crsQzDate').value || today(), score: +sc, outOf: +$('crsQzOut').value || 0})); mSave(); crsQuiz(); };
+  box.querySelectorAll('[data-crsqx]').forEach(b => b.onclick = () => { mRemove('quizzes', b.dataset.crsqx); crsQuiz(); }); }
+
+// ---- cheat sheets and course documents (also syllabus and assignment papers): a file, a link or a note ----
+let crsDbP = null;
+function crsDb(){ return crsDbP = crsDbP || new Promise((ok, no) => { try { const r = indexedDB.open('gsb_course_files', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch(e) { no(e); } }); }
+async function crsFilePut(id, file){ const db = await crsDb(); return new Promise((ok, no) => { const tx = db.transaction('f', 'readwrite'); tx.objectStore('f').put(file, id); tx.oncomplete = () => ok(); tx.onerror = () => no(tx.error); }); }
+async function crsFileGet(id){ const db = await crsDb(); return new Promise(ok => { const r = db.transaction('f').objectStore('f').get(id); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); }); }
+async function crsFileDel(id){ try { const db = await crsDb(); db.transaction('f', 'readwrite').objectStore('f').delete(id); } catch(e) {} }
+const CRS_KINDS = {cheat: '📄 Cheat sheet', doc: '📎 Course document', syllabus: '📘 Syllabus', assign: '📝 Assignment paper'};
+function crsDocForm(kinds, pre){ return `<div class="stack" data-crsform><div class="crs-row"><select data-crsk aria-label="What is it">${kinds.map(k => `<option value="${k}">${CRS_KINDS[k]}</option>`).join('')}</select><input type="text" data-crsn placeholder="Name (e.g. Chapter 2 formulas)" maxlength="120"></div>
+  <div class="crs-row"><input type="url" data-crsu placeholder="A web link (optional)" inputmode="url"><label class="btn" style="cursor:pointer">📎 Choose a file<input type="file" data-crsf hidden></label><span class="small muted" data-crsfn></span></div>
+  <textarea data-crst rows="2" placeholder="Or type or paste a note (optional)"></textarea><div class="row"><button class="primary" data-crsadd>Add</button></div></div>`; }
+function crsDocWire(box, cls, after){ box.querySelectorAll('[data-crsform]').forEach(f => { const fi = f.querySelector('[data-crsf]');
+  fi.onchange = () => { const x = fi.files[0]; f.querySelector('[data-crsfn]').textContent = x ? x.name : ''; if (x && !f.querySelector('[data-crsn]').value) f.querySelector('[data-crsn]').value = x.name.replace(/\.[^.]+$/, '').slice(0, 120); };
+  f.querySelector('[data-crsadd]').onclick = async () => { const name = f.querySelector('[data-crsn]').value.trim(), url = f.querySelector('[data-crsu]').value.trim(), text = f.querySelector('[data-crst]').value.trim(), file = fi.files[0];
+    if (!name && !file) { mToast('Give it a name, or choose a file.', 5000); return; } if (url && !crsUrl(url)) { mToast('That web address doesn\'t look right (for example: canvas.myschool.edu).', 6000); return; }
+    if (!url && !text && !file) { mToast('Add a file, a web link or a note.', 5000); return; }
+    if (file && file.size > 50 * 1048576) { mToast('That file is bigger than 50 MB. Save a link to it instead.', 7000); return; }
+    const d = {id: mUid(), cls, kind: f.querySelector('[data-crsk]').value, name: (name || file.name).slice(0, 120), url: url ? crsUrl(url) : '', text: text.slice(0, 20000), added: now()};
+    if (file) { try { await crsFilePut(d.id, file); d.file = file.name; d.type = file.type; d.size = file.size; } catch(e) { mToast('This device could not keep the file (it may be full). Save a link instead.', 8000); return; } }
+    M.courseDocs.push(mTouch(d)); mSave(); mToast('✔ Added "' + esc(d.name) + '".', 4000); after(); }; }); }
+function crsDocList(list){ return list.length ? list.map(d => `<div class="item"><span class="t"><b>${esc(CRS_KINDS[d.kind] || '📄')} · ${esc(d.name)}</b>${d.text ? `<br><span class="small" style="white-space:pre-wrap">${esc(d.text.length > 300 ? d.text.slice(0, 300) + '…' : d.text)}</span>` : ''}</span>
+  ${d.url ? `<button data-crsdu="${esc(d.id)}">🔗 Open link</button>` : ''}${d.file ? `<button data-crsdf="${esc(d.id)}">📂 Open file</button>` : ''}<button class="x" data-crsdx="${esc(d.id)}" aria-label="Delete">✕</button></div>`).join('') : '<p class="empty">Nothing here yet.</p>'; }
+function crsDocListWire(box, after){ box.querySelectorAll('[data-crsdu]').forEach(b => b.onclick = () => { const d = M.courseDocs.find(x => x.id === b.dataset.crsdu); if (d) crsOpenUrl(d.url); });
+  box.querySelectorAll('[data-crsdf]').forEach(b => b.onclick = async () => { const w = window.open('', '_blank'); const f = await crsFileGet(b.dataset.crsdf);
+    if (!f) { if (w) w.close(); mToast('This file was added on another device. Open it there, or add it here too.', 8000); return; } const u = URL.createObjectURL(f); if (w) w.location.href = u; else location.href = u; setTimeout(() => URL.revokeObjectURL(u), 60000); });
+  box.querySelectorAll('[data-crsdx]').forEach(b => b.onclick = () => { if (b.dataset.arm) { crsFileDel(b.dataset.crsdx); mRemove('courseDocs', b.dataset.crsdx); after(); return; } b.dataset.arm = 1; b.textContent = 'Tap again'; setTimeout(() => { delete b.dataset.arm; b.textContent = '✕'; }, 4000); }); }
+function crsDocs(){ const c = crsCur(), box = $('crsDocs'); if (!c) { box.innerHTML = '<p class="empty">Pick a course to see its cheat sheets and documents.</p>'; return; }
+  box.innerHTML = '<p class="small muted">Only this course\'s. Files stay on the device you add them on; names, links and notes reach your linked devices.</p>' + crsDocList(M.courseDocs.filter(d => d.cls === c.id)) + '<details><summary class="small">➕ Add a cheat sheet or document</summary>' + crsDocForm(['cheat', 'doc', 'syllabus', 'assign']) + '</details>';
+  crsDocWire(box, c.id, crsDocs); crsDocListWire(box, crsDocs); }
+
+// ---- Course setup panels ----
+function crsField(c, key, label, rows, ph){ return `<label>${label}<br><textarea id="crsF_${key}" rows="${rows}" style="width:100%" placeholder="${esc(ph)}">${esc(c[key] || '')}</textarea></label><div class="row"><button class="primary" data-crssave="${key}">✔ Save</button></div>`; }
+function crsPanel(){ const c = crsCur(), box = $('crsPanel'), k = CRS.item; if (!c || !k) { box.innerHTML = ''; return; }
+  const hd = (CRS_ITEMS.find(x => x[0] === k) || [])[1] || '', dues = kind => M.dues.filter(d => d.cls === c.id && d.kind === kind).sort((a, b) => a.date < b.date ? -1 : 1);
+  const dueRows = list => list.length ? list.map(d => `<div class="item ${d.done ? 'done' : ''}"><input type="checkbox" data-crsdd="${esc(d.id)}" ${d.done ? 'checked' : ''} aria-label="Done"><span class="t">${esc(d.name || d.what)}${d.notes ? `<br><span class="small" style="white-space:pre-wrap">${esc(d.notes)}</span>` : ''}</span><span class="small ${d.done ? '' : crsDueClass(d.date)}">${esc(crsDate(d.date))}${d.done ? '' : ' · ' + esc(crsDueText(d.date))}</span><button class="x" data-crsdx2="${esc(d.id)}" aria-label="Delete">✕</button></div>`).join('') : '<p class="empty">None yet.</p>';
+  let h = `<h3 style="margin:0">${esc(hd)}</h3>`;
+  if (k === 'details') h += `<label>Course name<br><input type="text" id="crsDName" maxlength="80" style="width:100%" value="${esc(c.name)}"></label><label>Semester or term (optional)<br><input type="text" id="crsDTerm" maxlength="40" style="width:100%" value="${esc(c.term || '')}" placeholder="e.g. Winter 2027"></label>
+    <div class="row"><label>Start date<br><input type="date" id="crsDStart" value="${esc(c.start || '')}"></label><label>End date<br><input type="date" id="crsDEnd" value="${esc(c.end || '')}"></label></div>
+    <p class="small muted">Not sure of the dates yet? Leave them empty and add them later; the meters follow them.</p><div class="row"><button class="primary" id="crsDSave">✔ Save</button></div>`;
+  else if (k === 'lecture') h += `<p class="small muted">Records the teacher and writes the words as they talk. Ask your teacher before recording a class.</p><div class="row"><button class="rec primary" id="crsRec">🎙 Record a lecture</button><button id="crsLecs">📝 Lectures and notes (${lecOf(c.id).length})</button></div>`;
+  else if (k === 'assign') h += `<div class="crs-row"><input type="text" id="crsAName" placeholder="Assignment (e.g. Lab report 2)" maxlength="120"><label class="small">Due <input type="date" id="crsADate" value="${dstr(new Date(Date.now() + 7 * 864e5))}"></label></div>
+    <textarea id="crsANotes" rows="2" placeholder="Instructions or details (optional). Papers go in 📎 Upload instructions or documents."></textarea><div class="row"><button class="primary" id="crsAAdd">Add assignment</button></div>
+    <p class="small muted">Assignments show in 📅 Due dates and All my to-dos too.</p>` + dueRows(dues('assign'));
+  else if (k === 'upload') h += '<p class="small muted">Assignment instructions, handouts, slides: a file, a link or a note.</p>' + crsDocForm(['doc', 'assign', 'syllabus', 'cheat']) + crsDocList(M.courseDocs.filter(d => d.cls === c.id && d.kind !== 'cheat'));
+  else if (k === 'prep') { const left = (c.topics || []).filter(x => !x.sect && !x.done).map(x => x.text), n = fcOf(c).length, ex = dues('exam').filter(d => !d.done);
+    h += `${ex.length ? `<p class="small">Next exam: <b>${esc(ex[0].name || ex[0].what)}</b> · ${esc(crsDate(ex[0].date))} (${esc(crsDueText(ex[0].date))})</p>` : ''}
+      <div class="row">${n ? `<button class="primary" id="crsPrepGo">▶ Practice flashcards (${n})</button>` : ''}<button id="crsPrepMake">🗂️ Make flashcards</button><button id="crsPrepAsk">📋 Copy practice questions request for my AI</button></div>
+      <p class="small muted">The request lists the topics you haven't ticked yet${left.length ? ' (' + left.length + ')' : ''}. Paste it into Claude or another AI; after the quiz, add your score in 🎯 Quiz results below.</p>`; }
+  else if (k === 'cards') h += `<div class="row"><button class="primary" id="crsCardsMake">🗂️ Make flashcards</button>${fcOf(c).length ? `<button id="crsCardsGo">▶ Practice (${fcOf(c).length} cards)</button>` : ''}</div>`;
+  else if (k === 'link') h += `<label>The course's own page (Canvas, your school site, the class video page)<br><input type="url" id="crsL" inputmode="url" style="width:100%" value="${esc(c.link || '')}" placeholder="e.g. canvas.myschool.edu/courses/123"></label><div class="row"><button class="primary" id="crsLSave">✔ Save</button>${c.link ? '<button id="crsLGo">🔗 Open it</button>' : ''}</div>`;
+  else if (k === 'todos') { const pj = crsTodoGet(c.id);
+    h += pj ? `<p class="small muted">This course's own list. Everything on it also shows in ✅ My to-dos.</p>${(pj.items || []).filter(i => !i.sect).map(i => `<label class="item ${i.done ? 'done' : ''}"><input type="checkbox" data-crsti="${esc(i.id)}" ${i.done ? 'checked' : ''}><span class="t">${esc(i.text)}${i.due ? ` <span class="small ${i.done ? 'muted' : crsDueClass(i.due)}">· due ${esc(crsDueText(i.due))}</span>` : ''}</span></label>`).join('') || '<p class="empty">Nothing on it yet.</p>'}
+      <div class="crs-row"><input type="text" id="crsTNew" placeholder="Something to do for this course" maxlength="200"><label class="small">Due <input type="date" id="crsTDue"></label><button class="primary" id="crsTAdd">Add</button></div><div class="row"><button id="crsTOpen">📋 Open the whole list</button></div>`
+      : `<p>Make a to-do list just for <b>${esc(c.name)}</b>. It feeds your main ✅ My to-dos.</p><div class="row"><button class="primary" id="crsTMake">➕ Make this course's to-do list</button></div>`; }
+  else if (k === 'syllabus') h += crsField(c, 'syllabus', 'Syllabus notes (grading, rules, reading list)', 5, 'Paste or type the important parts of the syllabus') + '<details><summary class="small">📎 Add the syllabus file or link</summary>' + crsDocForm(['syllabus']) + '</details>' + crsDocList(M.courseDocs.filter(d => d.cls === c.id && d.kind === 'syllabus'));
+  else if (k === 'exams') h += `<div class="crs-row"><input type="text" id="crsEName" placeholder="Exam (e.g. Midterm)" maxlength="120"><input type="date" id="crsEDate" aria-label="Exam date"><button class="primary" id="crsEAdd">Add exam</button></div><p class="small muted">Exams show in 📅 Due dates and your to-do report too.</p>` + dueRows(dues('exam'));
+  else if (k === 'office') h += crsField(c, 'office', 'Teacher, office hours, where, and how to reach them', 4, 'e.g. Dr. Rivera · Tue and Thu 2–3 pm · Room 210 or Zoom');
+  else if (k === 'grades') { const g = M.grades.filter(x => x.cls === c.id), tot = g.reduce((a, x) => a + (+x.score || 0), 0), out = g.reduce((a, x) => a + (+x.outOf || 0), 0);
+    h += `<div class="crs-row"><input type="text" id="crsGName" placeholder="What (e.g. Homework 1)" maxlength="120"><input type="number" id="crsGScore" min="0" step="any" placeholder="Score" style="width:6rem" aria-label="Score"><span class="small">out of</span><input type="number" id="crsGOut" min="0" step="any" placeholder="Out of" style="width:6rem" aria-label="Out of"><button class="primary" id="crsGAdd">Add</button></div>
+      ${out > 0 ? `<p>So far: <b>${Math.round(tot / out * 100)}%</b> <span class="small muted">(${tot} of ${out} points)</span></p>` : ''}
+      ${g.map(x => `<div class="item"><span class="t">${esc(x.name)}</span><span>${esc(String(x.score))}${x.outOf ? ' / ' + esc(String(x.outOf)) : ''}</span><button class="x" data-crsgx="${esc(x.id)}" aria-label="Delete">✕</button></div>`).join('') || '<p class="empty">No grades yet.</p>'}`; }
+  else if (k === 'group') h += crsField(c, 'group', 'Group project notes: who is in the group, who does what, when you meet', 6, 'e.g. Sam: slides · Lee: research · Meet Friday 4 pm in the library');
+  box.innerHTML = h;
+  const B = q => box.querySelector(q), redo = () => crsRender();
+  box.querySelectorAll('[data-crssave]').forEach(b => b.onclick = () => { c[b.dataset.crssave] = $('crsF_' + b.dataset.crssave).value.slice(0, 20000); mTouch(c); mSave(); mToast('✔ Saved.', 3000); });
+  box.querySelectorAll('[data-crsdd]').forEach(x => x.onchange = () => { const d = M.dues.find(y => y.id === x.dataset.crsdd); if (d) { d.done = x.checked; mTouch(d); mSave(); crsPanel(); } });
+  box.querySelectorAll('[data-crsdx2]').forEach(x => x.onclick = () => { mRemove('dues', x.dataset.crsdx2); crsPanel(); });
+  if (box.querySelector('[data-crsform]')) { crsDocWire(box, c.id, redo); crsDocListWire(box, redo); }
+  if (k === 'details') B('#crsDSave').onclick = () => { const n = B('#crsDName').value.trim(), a = B('#crsDStart').value, e = B('#crsDEnd').value; if (!n) { mToast('The course needs a name.', 4000); return; }
+    if (a && e && e < a) { mToast('The end date is before the start date.', 5000); return; }
+    if (M.classes.some(x => x.id !== c.id && x.name.trim().toLowerCase() === n.toLowerCase() && (x.term || '') === B('#crsDTerm').value.trim())) { mToast('You already have a course with that name. Each course is entered only once.', 6000); return; }
+    c.name = n.slice(0, 80); c.term = B('#crsDTerm').value.trim().slice(0, 40); c.start = a; c.end = e; mTouch(c); mSave(); mToast('✔ Saved.', 3000); crsRender(); };
+  if (k === 'lecture') { B('#crsRec').onclick = () => recStart(c.id); B('#crsLecs').onclick = () => lecOpenList(c.id); }
+  if (k === 'assign') B('#crsAAdd').onclick = () => { const n = B('#crsAName').value.trim(); if (!n) { mToast('Type the assignment.', 4000); return; }
+    M.dues.push(mTouch({id: mUid(), what: n.slice(0, 120) + ' · ' + c.name, name: n.slice(0, 120), date: B('#crsADate').value || today(), done: false, cls: c.id, kind: 'assign', notes: B('#crsANotes').value.trim().slice(0, 5000)})); mSave(); crsPanel(); };
+  if (k === 'prep') { const g = B('#crsPrepGo'); if (g) g.onclick = () => fcPractice(c.id); B('#crsPrepMake').onclick = () => fcOpen(c.id);
+    B('#crsPrepAsk').onclick = () => { const left = (c.topics || []).filter(x => !x.sect && !x.done).map(x => '- ' + x.text);
+      const q = 'I am studying for a quiz in my course "' + c.name + '".' + (left.length ? ' The topics I still need to review are:\n' + left.join('\n') + '\n' : ' ') + '\nPlease give me 10 practice questions, one at a time. Wait for my answer, tell me if I am right, and explain briefly. At the end, give my score out of 10.';
+      navigator.clipboard.writeText(q).then(() => mToast('✔ Copied. Paste it into Claude or another AI.', 5000), () => mToast('Could not copy on this device.', 5000)); }; }
+  if (k === 'cards') { B('#crsCardsMake').onclick = () => fcOpen(c.id); const g = B('#crsCardsGo'); if (g) g.onclick = () => fcPractice(c.id); }
+  if (k === 'link') { B('#crsLSave').onclick = () => { const v = B('#crsL').value.trim(); if (v && !crsUrl(v)) { mToast('That web address doesn\'t look right (for example: canvas.myschool.edu).', 6000); return; } c.link = v ? crsUrl(v) : ''; mTouch(c); mSave(); mToast('✔ Saved.', 3000); crsRender(); };
+    const g = B('#crsLGo'); if (g) g.onclick = () => crsOpenUrl(c.link); }
+  if (k === 'todos') { const pj = crsTodoGet(c.id);
+    if (!pj) B('#crsTMake').onclick = () => { crsTodoMake(c); crsPanel(); };
+    else { box.querySelectorAll('[data-crsti]').forEach(x => x.onchange = () => { crsTodoTick(c.id, x.dataset.crsti, x.checked); crsPanel(); });
+      const add = () => { const v = B('#crsTNew').value.trim(); if (!v) return; crsTodoAdd(c.id, v.slice(0, 200), B('#crsTDue').value || null); crsPanel(); };
+      B('#crsTAdd').onclick = add; B('#crsTNew').addEventListener('keydown', e => { if (e.key === 'Enter') add(); }); B('#crsTOpen').onclick = () => crsTodoOpen(c.id); } }
+  if (k === 'exams') B('#crsEAdd').onclick = () => { const n = B('#crsEName').value.trim(), d = B('#crsEDate').value; if (!n || !d) { mToast('Type the exam and pick its date.', 4000); return; }
+    M.dues.push(mTouch({id: mUid(), what: n.slice(0, 120) + ' · ' + c.name, name: n.slice(0, 120), date: d, done: false, cls: c.id, kind: 'exam'})); mSave(); crsPanel(); };
+  if (k === 'grades') { B('#crsGAdd').onclick = () => { const n = B('#crsGName').value.trim(), sc = B('#crsGScore').value; if (!n || sc === '') { mToast('Type what it was for and the score.', 4000); return; }
+      M.grades.push(mTouch({id: mUid(), cls: c.id, name: n.slice(0, 120), score: +sc, outOf: +B('#crsGOut').value || 0, date: today()})); mSave(); crsPanel(); };
+    box.querySelectorAll('[data-crsgx]').forEach(x => x.onclick = () => { mRemove('grades', x.dataset.crsgx); crsPanel(); }); } }
+
+// ---- Setup › 🎓 Program and courses ----
+function crsCfgDraw(){ const box = $('crsCfgBox'); if (!box) return; const cfg = crsCfg();
+  box.innerHTML = `<label><b>My school or program</b> (the name on the top bar)<br><input type="text" id="crsCPName" maxlength="80" style="width:100%" value="${esc(cfg.program || '')}" placeholder="e.g. University of California, Irvine"></label>
+    <p style="margin:.6rem 0 0"><b>My start and stop buttons</b></p><div class="row"><label>First button: Start / Stop …<br><input type="text" id="crsCT1" maxlength="30" value="${esc(cfg.timers[0])}"></label><label>Second button: Start / Stop …<br><input type="text" id="crsCT2" maxlength="30" value="${esc(cfg.timers[1])}"></label></div>
+    <p class="small muted">For example "class time" and "offline study", or "online study" and "offline study".</p>
+    <p style="margin:.6rem 0 .2rem"><b>${esc(cfg.program || 'My')} Tools</b> (links in the top bar menu, like your word editor or school sites)</p>
+    <div id="crsCTools" class="stack">${cfg.tools.map(t => `<div class="crs-row" data-tool="${esc(t.id)}"><input type="text" data-tn maxlength="40" value="${esc(t.name)}" aria-label="Tool name"><input type="url" data-tu inputmode="url" value="${esc(t.url)}" aria-label="Web address"><button class="x" data-tx aria-label="Remove this tool">✕</button></div>`).join('')}</div>
+    <div class="row"><button id="crsCToolAdd">➕ Add a tool</button></div>
+    <p style="margin:.6rem 0 .2rem"><b>Course setup items I want to see</b></p>${CRS_ITEMS.map(([k, l]) => `<label class="tb-row"><span>${esc(l)}</span><input type="checkbox" data-ch="${k}"${cfg.hide.includes(k) ? '' : ' checked'}${k === 'details' ? ' disabled' : ''}></label>`).join('')}
+    <div class="row"><button class="primary" id="crsCSave">✔ Save</button><button id="crsCReset">↺ Put back the standard settings</button><span class="msg" id="crsCMsg"></span></div>`;
+  box.querySelectorAll('[data-tx]').forEach(b => b.onclick = () => b.closest('[data-tool]').remove());
+  $('crsCToolAdd').onclick = () => { const d = document.createElement('div'); d.className = 'crs-row'; d.dataset.tool = 'tool' + mUid(); d.innerHTML = '<input type="text" data-tn maxlength="40" placeholder="Name (e.g. Canvas)" aria-label="Tool name"><input type="url" data-tu inputmode="url" placeholder="Web address" aria-label="Web address"><button class="x" data-tx aria-label="Remove this tool">✕</button>';
+    d.querySelector('[data-tx]').onclick = () => d.remove(); $('crsCTools').appendChild(d); d.querySelector('[data-tn]').focus(); };
+  $('crsCSave').onclick = () => { const tools = []; let bad = '';
+    box.querySelectorAll('[data-tool]').forEach(r => { const n = r.querySelector('[data-tn]').value.trim(), u = r.querySelector('[data-tu]').value.trim(); if (!n && !u) return; if (!n || !crsUrl(u)) { bad = n || u; return; } tools.push({id: r.dataset.tool, name: n.slice(0, 40), url: crsUrl(u)}); });
+    if (bad) { mToast('Check the tool "' + esc(bad) + '": it needs a name and a web address.', 7000); return; }
+    cfg.program = $('crsCPName').value.trim().slice(0, 80) || COURSE_DEFAULTS.program; cfg.timers = [$('crsCT1').value.trim() || COURSE_DEFAULTS.timers[0], $('crsCT2').value.trim() || COURSE_DEFAULTS.timers[1]];
+    cfg.tools = tools; cfg.hide = [...box.querySelectorAll('[data-ch]')].filter(x => !x.checked).map(x => x.dataset.ch); crsSaveCfg(); progDraw(); crsCfgDraw(); $('crsCMsg').textContent = '✔ Saved.'; setTimeout(() => { const m = $('crsCMsg'); if (m) m.textContent = ''; }, 5000); };
+  $('crsCReset').onclick = () => { const b = $('crsCReset'); if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Tap again to put them back'; setTimeout(() => { delete b.dataset.arm; b.textContent = '↺ Put back the standard settings'; }, 4000); return; }
+    const cur = cfg.cur; M.courseCfg = M.courseCfg.filter(x => x.id !== 'cfg'); const n = crsCfg(); n.cur = cur; crsSaveCfg(); progDraw(); crsCfgDraw(); }; }
+
+// ---- 🏫 the program drop-down at the start of the top bar ----
+function progDraw(){ const nav = document.querySelector('.tabs'); if (!nav) return; let b = $('progBtn');
+  if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'progBtn'; b.className = 'prog-btn'; b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'progMenu');
+    b.onclick = e => { e.stopPropagation(); progMenu(!$('progMenu') || $('progMenu').classList.contains('hidden')); }; }
+  nav.insertBefore(b, nav.firstChild); b.textContent = '🏫 ' + (crsCfg().program || 'My courses') + ' ▾'; b.title = 'Your courses, class time, quiz results, cheat sheets and tools'; }
+function progMenu(open){ let m = $('progMenu'), b = $('progBtn'); if (!open) { if (m) m.classList.add('hidden'); if (b) b.setAttribute('aria-expanded', 'false'); return; }
+  if (!m) { m = document.createElement('div'); m.id = 'progMenu'; m.className = 'prog-menu hidden'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', 'My program'); document.body.appendChild(m); }
+  const cfg = crsCfg(), cur = crsCur(), pg = cfg.program || 'My courses';
+  m.innerHTML = `<div class="prog-h">${esc(pg)}${cur ? ' · ' + esc(cur.name) : ''}</div>
+    <button role="menuitem" data-pf="crs" aria-expanded="false">🎓 Courses ▸</button><div class="prog-fly hidden" data-fly="crs">${M.classes.map(c => `<button role="menuitem" data-pc="${esc(c.id)}">${c.id === (cur || {}).id ? '✔ ' : ''}${esc(c.name)}${c.term ? ' · ' + esc(c.term) : ''}</button>`).join('')}<button role="menuitem" data-pg="classes">➕ Add or change courses</button></div>
+    <button role="menuitem" data-pg="course">🎯 Continue a course</button>
+    <button role="menuitem" data-pg="log">⏱ Class time log</button>
+    <button role="menuitem" data-pg="quiz">🎯 Quiz results</button>
+    <button role="menuitem" data-pg="docs">📄 Cheat sheets and course documents</button>
+    <button role="menuitem" data-pf="tools" aria-expanded="false">🧰 ${esc(pg)} Tools ▸</button><div class="prog-fly hidden" data-fly="tools">${cfg.tools.map(t => `<a role="menuitem" href="${esc(crsUrl(t.url))}" target="_blank" rel="noopener">${esc(t.name)}</a>`).join('')}<button role="menuitem" data-pg="setup">✏️ Change my tools</button></div>
+    <button role="menuitem" data-pg="setup">⚙ Program and courses settings</button>`;
+  m.querySelectorAll('[data-pf]').forEach(x => x.onclick = e => { e.stopPropagation(); const f = m.querySelector(`[data-fly="${x.dataset.pf}"]`), o = f.classList.contains('hidden'); f.classList.toggle('hidden', !o); x.setAttribute('aria-expanded', o); x.textContent = x.textContent.replace(/[▸▾]$/, o ? '▾' : '▸'); });
+  m.querySelectorAll('[data-pc]').forEach(x => x.onclick = () => { progMenu(false); crsSet(x.dataset.pc); crsGo(); crsRender(); });
+  m.querySelectorAll('[data-pg]').forEach(x => x.onclick = () => { progMenu(false); const g = x.dataset.pg;
+    if (g === 'setup') { crsGoSetup(); return; } if (g === 'classes') { crsGoClasses(); return; }
+    crsGo({log: 'crsLogSec', quiz: 'crsQuizSec', docs: 'crsDocSec'}[g]); });
+  m.querySelectorAll('a[role=menuitem]').forEach(a => a.addEventListener('click', () => progMenu(false)));
+  m.classList.remove('hidden'); b.setAttribute('aria-expanded', 'true');
+  const r = b.getBoundingClientRect(), w = Math.min(m.offsetWidth || 260, innerWidth - 8); m.style.top = Math.round(r.bottom + 4) + 'px'; m.style.left = Math.round(Math.max(4, Math.min(r.left, innerWidth - w - 4))) + 'px';
+  const f = m.querySelector('button'); if (f) f.focus(); }
+document.addEventListener('click', e => { if (!e.target.closest('#progMenu') && !e.target.closest('#progBtn')) progMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('progMenu') && !$('progMenu').classList.contains('hidden')) { progMenu(false); $('progBtn').focus(); } });
+addEventListener('resize', () => progMenu(false));
 // ===================== 🧭 MY TOP BAR (Eric 2026-12-17, every copy) =====================
 const TB_KEY = 'sb_topbar', TB_FIXED = ["today", "setup"];
-const TB_PLACES = [["today", "🏠 Today", "today", ""], ["classes", "🎓 My classes", "classes", ""], ["plan", "📅 Plan", "plan", ""], ["cards", "🗂️ Flashcards", "cards", ""], ["mbe", "✅ MBE & MPRE", "mbe", ""], ["essays", "✍️ Essays and Writing helper", "essays", ""], ["schoolwork", "📝 Schoolwork task", "essays", "writing"], ["quiz", "❓ Quiz me", "cards", ""], ["pt", "📄 Performance Tests", "pt", ""], ["progress", "📈 Progress", "progress", ""], ["todo", "✅ My to-dos", "today", "todo"], ["myhealth", "❤️ My Health Monitor", "health", "paulina"], ["sync", "🔗 Sync my devices", "setup", "sync"]];
+const TB_PLACES = [["today", "🏠 Today", "today", ""], ["course", "🎯 Continue a course", "classes", ""], ["classes", "🎓 My classes", "classes", ""], ["plan", "📅 Plan", "plan", ""], ["cards", "🗂️ Flashcards", "cards", ""], ["mbe", "✅ MBE & MPRE", "mbe", ""], ["essays", "✍️ Essays and Writing helper", "essays", ""], ["schoolwork", "📝 Schoolwork task", "essays", "writing"], ["quiz", "❓ Quiz me", "cards", ""], ["pt", "📄 Performance Tests", "pt", ""], ["progress", "📈 Progress", "progress", ""], ["todo", "✅ My to-dos", "today", "todo"], ["myhealth", "❤️ My Health Monitor", "health", "paulina"], ["sync", "🔗 Sync my devices", "setup", "sync"]];
 // Buttons every new top bar starts with (Eric 2026-12-17: the person's own to-do list, one tap away); removable like any other.
 const TB_DEFAULT_OWN = [{"id": "todos", "icon": "✅", "name": "My to-dos", "kind": "app", "to": "todo"}];
 const TB_ICONS = ['⭐', '📌', '📖', '🃏', '✍️', '⏱', '📅', '✅', '🩺', '💊', '🎮', '🔗', '🌐', '🎓', '💡', '🏃', '🍎', '🎵', '📰', '🛒'];
@@ -5273,7 +5637,7 @@ function tbApply(){ const nav = document.querySelector('.tabs'); if (!nav) retur
       b.textContent = w.icon + ' ' + w.name; b.title = w.kind === 'web' ? 'Opens ' + w.to : 'Opens ' + ((TB_PLACES.find(p => p[0] === w.to) || [])[1] || w.name);
       b.onclick = () => { if (w.kind === 'web') { const u = tbUrl(w.to); if (u) window.open(u, '_blank', 'noopener'); } else if (/^(list|course|hm):/.test(w.to)) { if (typeof tbOpenItem === 'function') tbOpenItem(w.to); } else { const p = TB_PLACES.find(x => x[0] === w.to); if (p) tbGo(p[2], p[3]); } }; }
     b.hidden = o.hide.includes(id); nav.appendChild(b); });
-  nav.classList.toggle('tb-wrap', o.own.length > 0 || o.order.length > 6); }
+  nav.classList.toggle('tb-wrap', o.own.length > 0 || o.order.length > 6); if (typeof progDraw === 'function') progDraw(); }
 // The step-by-step walkthrough: TB.flow is a list of steps; each step draws itself and says if Next may go on.
 const TB = {flow: null, i: 0, d: {}};
 function tbPreview(o, hi){ return '<p class="small muted" style="margin:0">Your top bar:</p><div class="tb-preview">' + o.order.map(id => `<span class="${o.hide.includes(id) ? 'off' : ''}${id === hi ? ' hi' : ''}">${esc(tbLabel(o, id))}</span>`).join('') + '</div>'; }
@@ -5336,6 +5700,91 @@ document.getElementById('tbOpen').onclick = tbOpen;
 window.addEventListener('storage', e => { if (e.key === TB_KEY) tbApply(); });
 tbApply();
 
+
+/* ===== Speech and alerts, Help and fixes (Eric's notes 2026-12-21; every switch starts OFF) ===== */
+(function(){
+  const $s = id => document.getElementById(id), KEY = 'sb_speech';
+  const esc2 = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const get = () => { try { return Object.assign({on: false, voice: '', rate: .95, pitch: 1, daily: false, shared: false, chime: false, pop: false, apps: {}}, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) { return {on: false, apps: {}}; } };
+  const save = patch => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign(get(), patch))); } catch(e) {} };
+  const say = t => { try { speechSynthesis.cancel(); const c = get(), u = new SpeechSynthesisUtterance(t); u.rate = +c.rate || .95; u.pitch = +c.pitch || 1; const v = c.voice && speechSynthesis.getVoices().find(x => x.voiceURI === c.voice); if (v) { u.voice = v; u.lang = v.lang; } speechSynthesis.speak(u); return true; } catch(e) { return false; } };
+  const chime = up => { if (!get().chime) return; try { const A = window.AudioContext || window.webkitAudioContext, a = new A(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = up ? 880 : 440; g.gain.setValueAtTime(.12, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .25); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .26); } catch(e) {} };
+  const spShort = (t) => { t = String(t || '').replace(/https?:\/\/\S+/g, ' ').replace(/[A-Za-z]:\\\S*/g, ' ').replace(/(^|\s)\/(?:[\w.-]+\/)+[\w.-]*/g, ' ').replace(/\S+\.(?:docx?|xlsx?|pdf|txt|html?|jpe?g|png|md)\b/gi, ' ').replace(/\s+/g, ' ').trim(); const ps = t.split(/(?<=[.!?])\s+/); let o = ps[0] || '', i = 1; while (i < ps.length && /\b(Dr|Mr|Mrs|Ms|St|Jr|Sr|No|vs)\.$/i.test(o)) o += ' ' + ps[i++]; t = o; const w = t.split(' '); if (w.length > 14) t = w.slice(0, 14).join(' ').replace(/[,;:]$/, '') + '.'; return t; };  // short: one sentence, one detail, no folder or file paths (Eric 2026-12-21)
+  window.sbSayAlert = (kind, text) => { const c = get(); if (!c[kind]) return; text = spShort(text); if (!text) return; if (c.on) say(text); if (c.pop && 'Notification' in window && Notification.permission === 'granted') { try { new Notification(document.title || 'Study Buddy', {body: text}); } catch(e) {} } };
+  if (!$s('spOn')) return;
+  ['spTodo', 'spTimer'].forEach(id => { const b = $s(id); if (b) b.closest('label').remove(); });   // this app has no to-do list or study timer
+  const voices = () => { const sel = $s('spVoice'); if (!window.speechSynthesis) return; sel.innerHTML = '<option value="">The device\'s normal voice</option>' + speechSynthesis.getVoices().map(v => `<option value="${esc2(v.voiceURI)}">${esc2(v.name)} (${esc2(v.lang)})</option>`).join(''); sel.value = get().voice || ''; };
+  const c0 = get(); ['on', 'daily', 'shared', 'chime', 'pop'].forEach(k => { const b = $s('sp' + k[0].toUpperCase() + k.slice(1)); b.checked = !!c0[k];
+    b.onchange = async () => { if (k === 'pop' && b.checked) { if (!('Notification' in window)) { b.checked = false; $s('spMsg').textContent = 'This browser cannot show pop-ups.'; return; }
+      const r = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission(); if (r !== 'granted') { b.checked = false; $s('spMsg').textContent = 'Pop-ups are blocked for this app. Allow notifications in the browser settings, then try again.'; return; } }
+      save({[k]: b.checked}); chime(b.checked); $s('spMsg').textContent = b.checked ? '✓ On.' : 'Off.'; }; });
+  $s('spRate').value = c0.rate; $s('spPitch').value = c0.pitch; voices(); if (window.speechSynthesis) speechSynthesis.onvoiceschanged = voices;
+  $s('spVoice').onchange = () => save({voice: $s('spVoice').value}); $s('spRate').oninput = () => save({rate: +$s('spRate').value}); $s('spPitch').oninput = () => save({pitch: +$s('spPitch').value});
+  $s('spTest').onclick = () => { if (!say('Hello. This is how I will sound when I read things out loud.')) $s('spMsg').textContent = 'This browser cannot read out loud.'; };
+  const how = () => { const ua = navigator.userAgent, on = [...document.querySelectorAll('[data-spapp]')].filter(b => b.checked).map(b => b.parentNode.textContent.trim()), box = $s('spHow');
+    box.classList.toggle('hidden', !on.length); if (!on.length) return;
+    const t = /iPhone|iPad/.test(ua) ? 'On this iPhone or iPad: Settings › Notifications › Announce Notifications › turn it on, then pick each app (it reads them through AirPods or CarPlay).'
+      : /Android/.test(ua) ? 'On this Android phone: Settings › Accessibility › TalkBack (reads everything), or install Google\'s Voice Access. Samsung: Settings › Accessibility › Hearing enhancements › Speak notifications if your phone has it.'
+      : /Mac/.test(ua) ? 'On this Mac: System Settings › Accessibility › Spoken Content › turn on "Speak announcements".'
+      : 'On this Windows computer: press Windows + Control + Enter to start Narrator; it reads notifications as they pop up. To start it with Windows: Settings › Accessibility › Narrator.';
+    box.innerHTML = '<b>To hear ' + esc2(on.join(', ')) + ':</b> ' + esc2(t); };
+  document.querySelectorAll('[data-spapp]').forEach(b => { b.checked = !!(get().apps || {})[b.dataset.spapp]; b.onchange = () => { const a = Object.assign({}, get().apps || {}); a[b.dataset.spapp] = b.checked; save({apps: a}); chime(b.checked); how(); }; });
+  how();
+  $s('fixApp').onclick = async () => { $s('fixMsg').textContent = 'Fixing… the app opens again in a moment. Your things stay.';
+    try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch(e) {}
+    setTimeout(() => location.reload(), 600); };
+  setTimeout(() => { const c = get(); if (!c.daily || !(c.on || c.pop)) return; const n = new Date(), d = n.toDateString(); if (localStorage.getItem('sb_spDay') === d) return; localStorage.setItem('sb_spDay', d);
+    sbSayAlert('daily', 'Good ' + (n.getHours() < 12 ? 'morning' : n.getHours() < 17 ? 'afternoon' : 'evening') + ', it is ' + n.toLocaleDateString(undefined, {weekday: 'long', month: 'long', day: 'numeric'}) + '.'); }, 2500);
+})();
+
+const NEWS_GET = () => { try { return JSON.parse(localStorage.getItem('sb_speech') || '{}'); } catch(e) { return {}; } };
+const NEWS_SAVE = patch => { try { localStorage.setItem('sb_speech', JSON.stringify(Object.assign(NEWS_GET(), patch))); } catch(e) {} };
+const NEWS_APPLY = u => { const c = NEWS_GET(); u.rate = +c.rate || .95; u.pitch = +c.pitch || 1; try { const v = c.voice && speechSynthesis.getVoices().find(x => x.voiceURI === c.voice); if (v) { u.voice = v; u.lang = v.lang; } } catch(e) {} };
+const NEWS_SHORT = t => String(t).split(' ').slice(0, 18).join(' '), NEWS_LOCAL = '';
+/* 📰 Daily news in Speech and alerts (Eric 2026-12-21): each person ticks a mix of subjects and adds their own.
+   Free Google News feeds, no AI, no cost. A few short headlines, one per message. Off until switched on.
+   Needs: NEWS_GET() prefs, NEWS_SAVE(patch), NEWS_APPLY(utterance), NEWS_SHORT(text), NEWS_LOCAL (a same-site /api/news, or '') */
+const NEWS_TOPICS = [['top', 'Top stories', ''], ['us', 'U.S.', 'NATION'], ['world', 'World', 'WORLD'], ['ai', 'AI (artificial intelligence)', '?artificial intelligence'],
+  ['tech', 'Technology', 'TECHNOLOGY'], ['science', 'Science', 'SCIENCE'], ['health', 'Health', 'HEALTH'], ['diabetes', 'Diabetes and heart health', '?diabetes OR "blood pressure" research'],
+  ['business', 'Business', 'BUSINESS'], ['money', 'Money and saving', '?personal finance'], ['sports', 'Sports', 'SPORTS'], ['ent', 'Entertainment', 'ENTERTAINMENT'],
+  ['politics', 'Politics', '?politics'], ['education', 'Education and college', '?education college students'], ['food', 'Food and cooking', '?food cooking chefs'], ['travel', 'Travel', '?travel']];
+const NEWS_Q = '&hl=en-US&gl=US&ceid=US:en';
+function newsUrl(code){ if (!code) return 'https://news.google.com/rss?' + NEWS_Q.slice(1);
+  if (code[0] === '?') return 'https://news.google.com/rss/search?q=' + encodeURIComponent(code.slice(1) + ' when:1d') + NEWS_Q;
+  return 'https://news.google.com/rss/headlines/section/topic/' + code + '?' + NEWS_Q.slice(1); }
+async function newsFeed(url){
+  const tries = NEWS_LOCAL ? [[NEWS_LOCAL + '?url=' + encodeURIComponent(url), 'xml']] : [['https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(url), 'json'], ['https://api.allorigins.win/raw?url=' + encodeURIComponent(url), 'xml']];
+  for (const [u, kind] of tries) { try { const r = await fetch(u); if (!r.ok) continue;
+    if (kind === 'json') { const j = await r.json(); if (j && j.items) return j.items.map(x => x.title); continue; }
+    const doc = new DOMParser().parseFromString(await r.text(), 'text/xml'); const t = [...doc.querySelectorAll('item > title')].map(x => x.textContent); if (t.length) return t; } catch(e) {} }
+  return []; }
+const newsClean = t => String(t || '').replace(/\s+-\s+[^-]{2,40}$/, '').replace(/\s+/g, ' ').trim();   // drop " - Source name"
+async function newsHeadlines(){ const c = NEWS_GET(), want = (c.newsTopics && c.newsTopics.length) ? c.newsTopics : ['top'], n = +c.newsN || 5;
+  const codes = NEWS_TOPICS.filter(t => want.includes(t[0])).map(t => t[2]);
+  String(c.newsOwn || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 5).forEach(x => codes.push('?' + x));
+  const lists = await Promise.all(codes.map(cd => newsFeed(newsUrl(cd)))), out = [], seen = new Set();
+  for (let i = 0; out.length < n && i < 30; i++) lists.forEach(l => { const h = l[i] && newsClean(l[i]); if (h && out.length < n && !seen.has(h.toLowerCase())) { seen.add(h.toLowerCase()); out.push(h); } });
+  return out; }
+async function newsRead(msgEl){ if (msgEl) msgEl.textContent = 'Getting the news…'; const hs = await newsHeadlines();
+  if (!hs.length) { if (msgEl) msgEl.textContent = "Couldn't get the news right now. Check the internet and try again."; return false; }
+  if (msgEl) msgEl.textContent = '✓ ' + hs.length + ' headlines.';
+  const c = NEWS_GET();
+  if (c.pop && 'Notification' in window && Notification.permission === 'granted') { try { new Notification('Today\'s news', {body: hs.slice(0, 3).join('\n')}); } catch(e) {} }
+  if (!c.on && msgEl == null) return true;
+  try { speechSynthesis.cancel(); ['Here is your news.'].concat(hs.map(h => NEWS_SHORT(h.replace(/[.!?]*$/, '.')))).forEach(t => { const u = new SpeechSynthesisUtterance(t); NEWS_APPLY(u); speechSynthesis.speak(u); }); } catch(e) {}
+  return true; }
+function newsMount(){ const box = document.getElementById('spNewsTopics'); if (!box || box.dataset.ready) return; box.dataset.ready = '1'; const c = NEWS_GET(), on = (c.newsTopics && c.newsTopics.length) ? c.newsTopics : ['top'];
+  box.innerHTML = NEWS_TOPICS.map(([id, label]) => `<label class="chk"><input type="checkbox" data-news="${id}"${on.includes(id) ? ' checked' : ''}> ${label}</label>`).join('');
+  box.querySelectorAll('[data-news]').forEach(b => b.addEventListener('change', () => NEWS_SAVE({newsTopics: [...box.querySelectorAll('[data-news]:checked')].map(x => x.dataset.news)})));
+  const own = document.getElementById('spNewsOwn'), num = document.getElementById('spNewsN'), sw = document.getElementById('spNews'), now = document.getElementById('spNewsNow'), msg = document.getElementById('spNewsMsg');
+  own.value = c.newsOwn || ''; own.addEventListener('change', () => NEWS_SAVE({newsOwn: own.value.trim()}));
+  num.value = String(c.newsN || 5); num.addEventListener('change', () => NEWS_SAVE({newsN: +num.value}));
+  sw.checked = !!c.news; sw.addEventListener('change', () => { NEWS_SAVE({news: sw.checked}); msg.textContent = sw.checked ? '✓ On. The news is read once a day, when the app first opens.' : 'Off.'; });
+  now.addEventListener('click', () => newsRead(msg)); }
+function newsDaily(dayKey){ const c = NEWS_GET(); if (!c.news || !(c.on || c.pop)) return; const d = new Date().toDateString(); try { if (localStorage.getItem(dayKey) === d) return; localStorage.setItem(dayKey, d); } catch(e) { return; } newsRead(null); }
+
+newsMount(); setTimeout(() => newsDaily('sb_newsDay'), 8000);
+setTimeout(() => { try { localStorage.setItem('sb_boot', '0'); } catch(e) {} }, 4000);
 </script>
 <script>
 // ===== BACK AND FORWARD (Eric 2026-12-17, every copy): ◀ ▶ just left of the name. Each window keeps its own list of screens. =====
@@ -5388,7 +5837,7 @@ const TB_LISTS = () => { let lists = []; try { lists = (tdRead().projects || [])
     Object.entries(ppl).map(([k, n]) => ['hm:' + k, '❤️ Health: ' + n])); };
 function tbOpenItem(to){ const i = to.indexOf(':'), k = to.slice(0, i), id = to.slice(i + 1);
   if (k === 'list') { const url = 'health/?who=' + TD_WHO + '#w=projects'; if (HM_PHONE) location.href = url; else if (!window.open(url, 'sb-hm-' + TD_WHO)) location.href = url; }
-  else if (k === 'course') { showTab('classes'); setTimeout(() => { const d = document.querySelector('[data-clsbox="' + CSS.escape(id) + '"]'); if (d) d.scrollIntoView({block: 'start'}); }, 80); }
+  else if (k === 'course') { crsSet(id); crsGo(); crsRender(); }
   else if (k === 'hm') openHealth(id); }   // computer: its own window; phone/tablet: same screen
 // ✍️ Write it here (Eric 2026-12-17, every copy): the essay itself, saved as you type, with feedback and checks beside it.
 const ES_DRAFT_MAX = 60000;
@@ -5451,5 +5900,439 @@ function foldApply(){ const saved = foldGet();
 document.addEventListener('click', () => setTimeout(foldApply, 0), true);   // menus and pages that draw themselves again keep their roll-ups
 foldApply();
 </script>
+<!-- SHARE-LISTS:BEGIN (tools/patch_share_lists.py) -->
+<script>
+/* ===================== 📨 SHARED TO-DO LISTS (Eric 2026-12-21, every Study Buddy) =====================
+ One file, used as-is by every copy: Greg's, Jacen's, the standard copy, Paulina's (Study Buddy and Health Monitor) and
+ Eric's own Study Buddy. Source of truth: gregs-study-buddy tools/share_lists/sharelists.js. tools/patch_share_lists.py
+ puts it into a copy; Eric's copy serves it as web/static/sharelists.js. Change it here, then re-run the patch tools.
+
+ What it does
+ - Two people link once ("trusted people"): one shows a 6-digit code, the other types it, the first taps Allow. The two
+   devices agree a long secret with ECDH (the secret itself never travels). Each person's own devices get the link
+   through their normal device sync, so it works on whatever device they use.
+ - A linked pair shares one "mailbox": a record in the same storage the apps already use for device sync, named by a
+   hash of the secret and holding only AES-256-GCM locked text. Nobody else, Eric included, can read it.
+ - Either person can send a to-do list (for example that day's shopping list). It arrives on every device of the other
+   person that has the app open, with a spoken "Incoming to-do list" and a banner (and a system notice when allowed).
+ - Both people can change the list: tick (line through), add, edit, delete, move to a store. Items are grouped by store.
+   Each list has its own small chat. Changes merge item by item, so two people editing at once lose nothing.
+ Free: no paid service, no AI. Works with the Firestore rules already in use (sync/{64-hex}, fields v, at, d, iv, moved).
+
+ Host config (ShareLists.init):
+   cfg: {projectId, apiKey}            storage project (same as device sync)
+   get(k) / set(k, v)                  string storage; linksKey syncs between the person's devices, cacheKey/seenKey don't
+   linksKey, cacheKey, seenKey
+   myName()                            the person's first name, shown to the other person
+   defaultStores                       store names a new person starts with ([] = blank page)
+   localLists()                        [{id, title, items: [{text, store, done}]}] the person's own lists, to send one
+   copyToMine(list)                    optional: put a copy of a shared list into the person's own lists
+   speak(text)                         optional: read out loud (falls back to the browser voice)
+   onIncoming(text)                    optional: extra alert (Eric's laptop runs Show-Alert)
+   sayAlert(text), alertOn()           optional: the app's own Setup › Speech and alerts switch "Say when someone sends me a list"
+                                       (when given, it replaces this window's own switch)
+   onBadge(n)                          optional: number of shared lists with something new
+   onLinksChanged()                    optional: save/sync hook after the links change
+*/
+(function () {
+  'use strict';
+  if (window.ShareLists) return;
+  const SL = window.ShareLists = {};
+  let C = null, pollT = null, busy = false, invite = null, view = {name: 'home'};
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const now = () => new Date().toISOString();
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const rid = () => Date.now().toString(36) + Array.from(crypto.getRandomValues(new Uint8Array(6)), x => x.toString(36).padStart(2, '0')).join('').slice(0, 9);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const hex = b => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join('');
+  const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const J = (s, d) => { try { const v = JSON.parse(s); return v == null ? d : v; } catch (e) { return d; } };
+  const sha = async s => hex(await crypto.subtle.digest('SHA-256', enc.encode(s)));
+  const ready = () => !!(C && C.cfg && C.cfg.projectId && C.cfg.apiKey && window.crypto && crypto.subtle && window.fetch);
+  const dayText = d => { if (!d) return ''; const x = new Date(d + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString([], {weekday: 'short', month: 'short', day: 'numeric'}); };
+  const timeText = t => { const x = new Date(t); return isNaN(x) ? '' : x.toLocaleString([], {weekday: 'short', hour: 'numeric', minute: '2-digit'}); };
+
+  // ---------- storage server (Firestore REST, same rules as device sync) ----------
+  const url = id => `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(C.cfg.projectId)}/databases/(default)/documents/sync/${id}?key=${encodeURIComponent(C.cfg.apiKey)}`;
+  function fx(u, o) { const ac = typeof AbortController === 'function' ? new AbortController() : null, t = setTimeout(() => ac && ac.abort(), 30e3);
+    return fetch(u, Object.assign({cache: 'no-store'}, o || {}, ac ? {signal: ac.signal} : {})).finally(() => clearTimeout(t)); }
+  async function raw(id) { const r = await fx(url(id)); if (r.status === 404) return {f: null, time: null}; if (!r.ok) throw new Error('get ' + r.status); const d = await r.json(); return {f: d.fields || {}, time: d.updateTime}; }
+  const fields = (d, iv, moved) => ({v: {integerValue: '1'}, at: {timestampValue: now()}, d: {stringValue: d}, iv: {stringValue: iv}, moved: {booleanValue: !!moved}});
+  async function put(id, f, time) { const pre = time ? '&currentDocument.updateTime=' + encodeURIComponent(time) : '&currentDocument.exists=false';
+    const r = await fx(url(id) + pre, {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({fields: f})});
+    if (r.status === 400 || r.status === 409 || r.status === 412) { const t = await r.text(); if (/FAILED_PRECONDITION|ALREADY_EXISTS|NOT_FOUND|ABORTED/.test(t)) return false; throw new Error('put ' + r.status); }
+    if (!r.ok) throw new Error('put ' + r.status); return true; }
+
+  // ---------- links (synced between the person's own devices) ----------
+  // before init (a page drawing early) there are no links yet
+  function links() { const o = (C ? J(C.get(C.linksKey), {}) : {}) || {}; if (!Array.isArray(o.links)) o.links = []; if (!o.me || typeof o.me !== 'object') o.me = {};
+    if (!Array.isArray(o.me.stores)) o.me.stores = ((C && C.defaultStores) || []).slice(); return o; }
+  function saveLinks(o) { o.at = now(); if (!o.me.id) o.me.id = rid(); C.set(C.linksKey, JSON.stringify(o)); if (C.onLinksChanged) try { C.onLinksChanged(); } catch (e) {} }
+  function meId() { if (!C) return ''; const o = links(); if (!o.me.id) { saveLinks(o); } return links().me.id; }
+  SL.stores = () => links().me.stores.slice();
+  SL.setStores = list => { if (!C) return; const o = links(); o.me.stores = list.map(s => String(s).trim()).filter(Boolean).filter((s, i, a) => a.findIndex(x => x.toLowerCase() === s.toLowerCase()) === i).slice(0, 40); saveLinks(o); };
+  SL.people = () => links().links.map(l => ({id: l.id, name: l.name, group: !!l.group}));
+  // The name others see: what the person typed here, else the name they gave their app.
+  const myName = () => String(links().me.name || (C && C.myName && C.myName()) || '').trim().slice(0, 40) || 'Me';
+
+  // ---------- one mailbox per linked pair ----------
+  const keyCache = {};
+  async function boxKeys(K) { if (keyCache[K]) return keyCache[K];
+    const id = await sha('study-buddy-shared-lists-box:' + K), h = await crypto.subtle.digest('SHA-256', enc.encode('study-buddy-shared-lists-key:' + K));
+    const key = await crypto.subtle.importKey('raw', h, {name: 'AES-GCM'}, false, ['encrypt', 'decrypt']); return keyCache[K] = {id, key}; }
+  async function boxGet(K) { const k = await boxKeys(K), r = await raw(k.id); if (!r.f || !r.f.d || !r.f.d.stringValue) return {data: {lists: {}}, time: r.time};
+    const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(r.f.iv.stringValue)}, k.key, unb64(r.f.d.stringValue));
+    return {data: clean(J(dec.decode(plain), {})), time: r.time}; }
+  async function boxPut(K, data, time) { const k = await boxKeys(K), iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, k.key, enc.encode(JSON.stringify(data))); const s = b64(ct);
+    if (s.length > 880000) throw new Error('This shared box is full. Delete some old lists.');
+    return put(k.id, fields(s, b64(iv), false), time); }
+  function clean(d) { if (!d || typeof d !== 'object') d = {}; if (!d.lists || typeof d.lists !== 'object') d.lists = {}; return d; }
+  const newer = (a, b) => (!a ? b : !b ? a : String(b.at || '') > String(a.at || '') ? b : a);
+  // Merge two copies of a mailbox: lists and items by id (newest change wins), chat messages added together.
+  function merge(a, b) { a = clean(a); b = clean(b); const out = {lists: {}};
+    new Set([...Object.keys(a.lists), ...Object.keys(b.lists)]).forEach(id => { const x = a.lists[id], y = b.lists[id], top = newer(x, y);
+      const l = Object.assign({}, top, {items: {}, chat: []});
+      const xi = (x && x.items) || {}, yi = (y && y.items) || {}; new Set([...Object.keys(xi), ...Object.keys(yi)]).forEach(i => { l.items[i] = newer(xi[i], yi[i]); });
+      const seen = {}; [...((x && x.chat) || []), ...((y && y.chat) || [])].forEach(m => { if (m && m.id && !seen[m.id]) { seen[m.id] = 1; l.chat.push(m); } });
+      l.chat.sort((p, q) => String(p.at).localeCompare(String(q.at))); if (l.chat.length > 300) l.chat = l.chat.slice(-300);
+      out.lists[id] = l; });
+    return out; }
+
+  // ---------- this device's copy (not synced: each device fetches the mailbox itself) ----------
+  const cache = () => (C ? J(C.get(C.cacheKey), {}) : {}) || {};
+  const setCache = c => C.set(C.cacheKey, JSON.stringify(c));
+  const seen = () => (C ? J(C.get(C.seenKey), null) : {});
+  const setSeen = s => C.set(C.seenKey, JSON.stringify(s));
+  function boxOf(K) { const c = cache(); return c[K] || {data: {lists: {}}, time: null, dirty: false}; }
+  function saveBox(K, b) { const c = cache(); c[K] = b; setCache(c); }
+  // All shared lists, newest first, with who they are shared with.
+  SL.lists = () => { const out = []; links().links.forEach(l => { const b = boxOf(l.id); Object.values(b.data.lists).forEach(x => { if (x && !x.del) out.push({link: l, list: x}); }); });
+    return out.sort((p, q) => String(q.list.day || '').localeCompare(String(p.list.day || '')) || String(q.list.created || '').localeCompare(String(p.list.created || ''))); };
+  const items = l => Object.values(l.items || {}).filter(i => i && !i.del);
+  function unreadOf(K, l) { const s = seen() || {}; const me = meId();
+    return (l.from !== me && !(s.l || {})[K + '/' + l.id]) || (l.chat || []).some(m => m.by !== me && !(s.m || {})[m.id]); }
+  SL.unread = () => SL.lists().filter(x => unreadOf(x.link.id, x.list)).length;
+  function markRead(K, l) { const s = seen() || {l: {}, m: {}}; s.l = s.l || {}; s.m = s.m || {}; s.l[K + '/' + l.id] = 1; (l.chat || []).forEach(m => { s.m[m.id] = 1; }); setSeen(s); badge(); }
+
+  // Change a list here, then send it. Every change carries its own time, so the merge keeps both people's edits.
+  function edit(K, listId, fn) { const b = boxOf(K); const l = b.data.lists[listId]; if (!l) return; fn(l); l.at = now(); b.dirty = true; saveBox(K, b); draw(); flushSoon(); }
+  let flushT = null; function flushSoon() { clearTimeout(flushT); flushT = setTimeout(() => SL.sync('edit'), 600); }
+
+  // ---------- fetch, merge, send, and say what's new ----------
+  SL.sync = async why => { if (!ready() || busy) return; if (!navigator.onLine) { status('Offline. Shared lists update when you are back online.'); return; }
+    busy = true; const fresh = [];
+    try { const me = meId(), first = seen() == null, s = seen() || {l: {}, m: {}}; s.l = s.l || {}; s.m = s.m || {};
+      for (const lk of links().links) { let tries = 0;
+        while (tries++ < 4) { const local = boxOf(lk.id), r = await boxGet(lk.id);
+          if (!local.dirty && r.time && r.time === local.time) break;   // nothing new on either side
+          const merged = merge(local.data, r.data);
+          if (local.dirty) { if (!await boxPut(lk.id, merged, r.time)) continue; const after = await raw((await boxKeys(lk.id)).id); saveBox(lk.id, {data: merged, time: after.time, dirty: false}); }
+          else saveBox(lk.id, {data: merged, time: r.time, dirty: false});
+          Object.values(merged.lists).forEach(l => { if (!l || l.del) return; const key = lk.id + '/' + l.id;
+            if (l.from !== me && !s.l[key] && !(s.ln || {})[key]) { (s.ln = s.ln || {})[key] = 1; if (!first) fresh.push({kind: 'list', who: lk.group ? (l.fromName || lk.name) : lk.name, l}); }
+            (l.chat || []).forEach(m => { if (m.by !== me && !s.m[m.id] && !(s.mn || {})[m.id]) { (s.mn = s.mn || {})[m.id] = 1; if (!first) fresh.push({kind: 'chat', who: m.name || lk.name, l, m}); } }); });
+          break; } }
+      if (first) { SL.lists().forEach(x => { s.l[x.link.id + '/' + x.list.id] = 1; (x.list.chat || []).forEach(m => { s.m[m.id] = 1; }); }); }
+      setSeen(s); status(''); }
+    catch (e) { console.warn('shared lists', e); status("Couldn't reach shared lists just now (" + (e.message || e) + '). Trying again soon.'); }
+    finally { busy = false; }
+    if (fresh.length) alertNew(fresh); badge(); if (view.name === 'home' || view.name === 'list') draw(); };   // never redraw a window the person is filling in
+
+  const extVoice = () => !!(C && C.sayAlert && C.alertOn);
+  const voiceOn = () => extVoice() ? !!C.alertOn() : C.get('sharedlists_voice') === '1';   // this device: say incoming lists out loud (Eric's rule: every speech switch starts off)
+  function say(t) { try { if (C.speak && C.speak(t) !== false) return; } catch (e) {}
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = .95; speechSynthesis.speak(u); } catch (e) {} }
+  function alertNew(fresh) { const lists = fresh.filter(f => f.kind === 'list'), chats = fresh.filter(f => f.kind === 'chat');
+    const spoken = lists.length ? 'Incoming to-do list' + (lists[0].who ? ' from ' + lists[0].who : '') + '.' : 'New message from ' + (chats[0].who || 'your trusted person') + '.';
+    const text = lists.length ? 'Incoming to-do list' + (lists[0].who ? ' from ' + lists[0].who : '') + ': ' + (lists[0].l.title || 'a list') + (lists.length > 1 ? ', and ' + (lists.length - 1) + ' more' : '') + '.'
+      : 'New message from ' + (chats[0].who || 'your trusted person') + ' about ' + (chats[0].l.title || 'a shared list') + '.';
+    if (extVoice()) { try { C.sayAlert(spoken); } catch (e) {} } else if (voiceOn()) say(spoken); banner(text, lists.length ? lists[0] : chats[0]);
+    try { if (document.hidden && 'Notification' in window && Notification.permission === 'granted') new Notification('Study Buddy', {body: text, tag: 'shared-list'}); } catch (e) {}
+    if (C.onIncoming && voiceOn()) try { C.onIncoming(spoken); } catch (e) {} }
+  function banner(text, f) { let b = document.getElementById('slBanner'); if (!b) { b = document.createElement('div'); b.id = 'slBanner'; b.className = 'sl-banner'; b.setAttribute('role', 'alert'); document.body.appendChild(b); }
+    b.innerHTML = '<span>📨 ' + esc(text) + '</span> <button type="button" data-sl="open">Open it</button> <button type="button" data-sl="x" aria-label="Close">✕</button>';
+    b.querySelector('[data-sl=open]').onclick = () => { b.remove(); SL.open(f && f.l ? {name: 'list', K: linkIdOf(f.l), id: f.l.id} : null); };
+    b.querySelector('[data-sl=x]').onclick = () => b.remove(); }
+  function linkIdOf(l) { const x = SL.lists().find(y => y.list.id === l.id); return x ? x.link.id : null; }
+  function badge() { if (C && C.onBadge) try { C.onBadge(SL.unread()); } catch (e) {} }
+  function status(t) { const e = document.getElementById('slStatus'); if (e) e.textContent = t; }
+
+  // ---------- linking two people (like "Add a device", but between two people) ----------
+  const invSlot = c => sha('study-buddy-trusted-invite:' + c);
+  async function ecdh() { const kp = await crypto.subtle.generateKey({name: 'ECDH', namedCurve: 'P-256'}, false, ['deriveBits']); return {kp, pub: b64(await crypto.subtle.exportKey('raw', kp.publicKey))}; }
+  async function secret(kp, pub) { const p = await crypto.subtle.importKey('raw', unb64(pub), {name: 'ECDH', namedCurve: 'P-256'}, false, []);
+    return hex(await crypto.subtle.deriveBits({name: 'ECDH', public: p}, kp.privateKey, 256)); }
+  async function invRead(id) { const r = await raw(id); const m = r.f && r.f.d && r.f.d.stringValue && (r.f.iv || {}).stringValue === 'trust' ? J(r.f.d.stringValue, null) : null; return {m, time: r.time}; }
+  const invWrite = (id, m, time) => put(id, fields(m ? JSON.stringify(m) : '', m ? 'trust' : '', !m), time);
+  function addLink(K, name, group) { const o = links(); if (!o.links.some(l => l.id === K)) o.links.push({id: K, name: String(name || 'Trusted person').slice(0, 40), since: today(), group: !!group}); saveLinks(o); }
+  // 👪 A group (a family): one mailbox shared by everyone in it. Its secret is random; a member adds someone by showing
+  // a code, and the secret is handed over locked with the key the two devices agree (ECDH), so it never travels readable.
+  SL.makeGroup = name => { const K = hex(crypto.getRandomValues(new Uint8Array(32))); addLink(K, String(name || 'My family').trim() || 'My family', true); return K; };
+  async function wrapKey(sec) { return crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', enc.encode('study-buddy-group-handover:' + sec)), {name: 'AES-GCM'}, false, ['encrypt', 'decrypt']); }
+  function stopInvite() { if (invite) { clearInterval(invite.t); invite.done = true; } invite = null; }
+  async function startInvite(gK) { stopInvite(); const g = gK ? links().links.find(l => l.id === gK) : null; const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, '0'), id = await invSlot(code), k = await ecdh();
+    const exp = Date.now() + 30 * 60e3; const cur = await raw(id);
+    if (!await invWrite(id, Object.assign({step: 1, name: myName(), pub: k.pub, exp}, g ? {group: g.name} : {}), cur.time)) throw new Error('Try again');
+    invite = {code, id, k, exp, ask: null, g}; view = {name: 'invite'}; draw();
+    invite.t = setInterval(async () => { if (!invite || invite.busy) return; if (Date.now() > invite.exp) { const i = invite; stopInvite(); invWrite(i.id, null, (await raw(i.id)).time).catch(() => {}); view = {name: 'people', msg: 'The code ran out. Make a new one.'}; draw(); return; }
+      invite.busy = true; try { const r = await invRead(invite.id); if (r.m && r.m.step === 2 && !invite.ask) { invite.ask = r.m; invite.time = r.time; draw(); } } catch (e) {} finally { if (invite) invite.busy = false; } }, 2500); }
+  async function allowInvite(yes) { const i = invite; if (!i || !i.ask) return; stopInvite();
+    try { if (!yes) { await invWrite(i.id, {step: 9}, i.time); view = {name: 'people', msg: 'Not linked.'}; draw(); return; }
+      const sec = await secret(i.k.kp, i.ask.pub);
+      if (i.g) { const iv = crypto.getRandomValues(new Uint8Array(12)), box = b64(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await wrapKey(sec), enc.encode(i.g.id)));
+        await invWrite(i.id, {step: 3, name: myName(), group: i.g.name, box, biv: b64(iv)}, i.time);
+        view = {name: 'people', msg: '✔ ' + i.ask.name + ' is in ' + i.g.name + ' now. Everyone in it sees the same lists.'}; }
+      else { await invWrite(i.id, {step: 3, name: myName()}, i.time); addLink(sec, i.ask.name); view = {name: 'people', msg: '✔ Linked with ' + i.ask.name + '. You can send each other to-do lists now.'}; }
+      askNotify(); draw(); SL.sync('link'); }
+    catch (e) { view = {name: 'people', msg: "Couldn't link: " + (e.message || e)}; draw(); } }
+  async function joinInvite(code) { code = String(code || '').replace(/\D/g, ''); if (code.length !== 6) throw new Error('Type the 6 numbers.');
+    const id = await invSlot(code), r = await invRead(id); if (!r.m || r.m.step !== 1 || (r.m.exp && Date.now() > r.m.exp)) throw new Error("That code isn't working. Ask for a new one.");
+    const k = await ecdh(); if (!await invWrite(id, {step: 2, name: myName(), pub: k.pub}, r.time)) throw new Error('Someone else used that code. Ask for a new one.');
+    const sec = await secret(k.kp, r.m.pub), until = Date.now() + 5 * 60e3;
+    while (Date.now() < until) { await new Promise(ok => setTimeout(ok, 2500)); const x = await invRead(id).catch(() => ({m: null}));
+      if (x.m && x.m.step === 3) { invWrite(id, null, x.time).catch(() => {}); askNotify();
+        if (x.m.box) { const K = dec.decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: unb64(x.m.biv)}, await wrapKey(sec), unb64(x.m.box))); addLink(K, x.m.group, true); SL.sync('link'); return x.m.group; }
+        addLink(sec, r.m.name); SL.sync('link'); return r.m.name; }
+      if (x.m && x.m.step === 9) throw new Error(r.m.name + ' said no.'); if (!x.m) break; }
+    throw new Error('No answer. Ask ' + r.m.name + ' to tap Allow, then try a new code.'); }
+  function askNotify() { try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {} }
+  SL.unlink = K => { const o = links(); o.links = o.links.filter(l => l.id !== K); saveLinks(o); const c = cache(); delete c[K]; setCache(c); draw(); badge(); };
+
+  // ---------- turning text into items (a pasted list, a Facebook message, a list Claude wrote) ----------
+  // One item per line. A line like "WinCo:" or "Store: WinCo" or "## Walmart" sets the store for the lines after it.
+  SL.parse = (text, stores) => { const out = []; let store = ''; const known = (stores || SL.stores()).map(s => s.toLowerCase());
+    String(text || '').replace(/\r/g, '').split('\n').forEach(line => { let t = line.trim(); if (!t) return;
+      if (/^(title|list)\s*:/i.test(t)) return;
+      let m = t.match(/^(?:#+\s*)?(?:store|shop)\s*[:\-]\s*(.+)$/i) || t.match(/^(?:#+\s*)?\**([^:*]{2,30}?)\**\s*:\s*$/) || (t.match(/^#+\s*(.+)$/));
+      if (m) { store = m[1].replace(/\*+/g, '').trim(); return; }
+      if (known.includes(t.toLowerCase().replace(/[:*#]/g, '').trim())) { store = t.replace(/[:*#]/g, '').trim(); return; }
+      let done = false; const d = t.match(/^[-*•·]?\s*\[(x|X|✓| )\]\s*/); if (d) { done = d[1] !== ' '; t = t.slice(d[0].length); }
+      t = t.replace(/^(\d+[.)]|[-*•·☐☑✔✓])\s*/, '').replace(/\*\*/g, '').trim(); if (t) out.push({text: t.slice(0, 200), store, done}); });
+    return out.slice(0, 300); };
+
+  // ---------- sending a list ----------
+  async function sendList(K, title, day, its) { const me = meId(), t = now(), id = rid(), l = {id, title: String(title || 'To-do list').slice(0, 80), day: day || today(), from: me, fromName: myName(), created: t, at: t, items: {}, chat: []};
+    its.forEach((x, n) => { const iid = rid() + n; l.items[iid] = {id: iid, text: x.text, store: x.store || '', done: !!x.done, n, at: t, by: me}; });
+    const b = boxOf(K); b.data.lists[id] = l; b.dirty = true; saveBox(K, b); markRead(K, l); await SL.sync('send'); return id; }
+
+  // ---------- the window ----------
+  const CSS = `.sl-modal{position:fixed;inset:0;background:rgba(5,20,30,.55);display:grid;place-items:center;z-index:9000;padding:1rem}
+.sl-modal.sl-hide{display:none}.sl-card{background:var(--card,#fff);color:var(--text,#14232b);border:2px solid var(--line,#b9d3e1);border-radius:14px;max-width:720px;width:100%;max-height:92vh;overflow:auto;padding:1rem 1.1rem;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.sl-card h2{margin:.1rem 0 .5rem;font-size:1.25rem}.sl-card h3{margin:.8rem 0 .3rem;font-size:1.02rem;color:var(--brand,#1d5f7a)}
+.sl-row{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.35rem 0}.sl-card button,.sl-card select,.sl-card input,.sl-card textarea{font:inherit;min-height:44px;border-radius:10px;border:2px solid var(--line,#b9d3e1);padding:.4rem .7rem;background:var(--card,#fff);color:var(--text,#14232b)}
+.sl-card button{cursor:pointer;font-weight:600}.sl-card button.sl-pri{background:var(--brand,#1d5f7a);color:var(--on-brand,#fff);border-color:var(--brand,#1d5f7a)}.sl-card button.sl-bad{color:var(--bad,#b42318)}
+.sl-card textarea{width:100%;min-height:7rem}.sl-grow{flex:1;min-width:10rem}.sl-muted{color:var(--muted,#53646d);font-size:.9rem}
+.sl-it{display:flex;align-items:center;gap:.5rem;border-bottom:1px solid var(--line,#b9d3e1);padding:.3rem 0}.sl-it input[type=checkbox]{width:26px;height:26px;min-height:0;flex:none}
+.sl-it .sl-t{flex:1;min-width:0;overflow-wrap:anywhere;cursor:text}.sl-it.sl-done .sl-t{text-decoration:line-through;color:var(--muted,#53646d)}.sl-it select{max-width:9.5rem}
+.sl-pc{display:block;width:100%;text-align:left;margin:.3rem 0}.sl-new{background:var(--bad,#b42318);color:#fff;border-radius:8px;padding:0 .4rem;font-size:.8rem;margin-left:.3rem}
+.sl-chat{border:2px solid var(--line,#b9d3e1);border-radius:10px;padding:.4rem .6rem;max-height:14rem;overflow:auto}.sl-msg{margin:.25rem 0}.sl-msg.sl-me{text-align:right}.sl-msg b{font-size:.85rem}
+.sl-code{font-size:2.2rem;font-weight:800;letter-spacing:.3rem;text-align:center;margin:.4rem 0}
+.sl-banner{position:fixed;left:50%;top:.8rem;transform:translateX(-50%);z-index:9100;background:var(--brand,#1d5f7a);color:var(--on-brand,#fff);padding:.6rem .8rem;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.35);display:flex;gap:.5rem;align-items:center;max-width:94vw;font-weight:600}
+.sl-banner button{font:inherit;min-height:40px;border-radius:9px;border:2px solid currentColor;background:transparent;color:inherit;padding:.2rem .6rem;cursor:pointer}
+@media print{.sl-modal,.sl-banner{display:none!important}}`;
+  function ensureDom() { if (document.getElementById('slModal')) return; const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    const m = document.createElement('div'); m.id = 'slModal'; m.className = 'sl-modal sl-hide'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'slH');
+    m.innerHTML = '<div class="sl-card" id="slCard"></div>'; document.body.appendChild(m);
+    m.addEventListener('click', e => { if (e.target === m) SL.close(); }); document.addEventListener('keydown', e => { if (e.key === 'Escape' && !m.classList.contains('sl-hide')) SL.close(); }); }
+  SL.open = v => { if (!C) return; ensureDom(); view = v && v.name ? v : {name: 'home'}; document.getElementById('slModal').classList.remove('sl-hide'); draw(); SL.sync('open');
+    setTimeout(() => { const h = document.getElementById('slH'); if (h) h.focus(); }, 30); };
+  SL.close = () => { const m = document.getElementById('slModal'); if (m) m.classList.add('sl-hide'); if (view.name === 'invite') stopInvite(); view = {name: 'home'}; };
+  const isOpen = () => { const m = document.getElementById('slModal'); return m && !m.classList.contains('sl-hide'); };
+  const storeOpts = (sel, extra) => { const all = SL.stores(); (extra || []).forEach(s => { if (s && !all.some(x => x.toLowerCase() === s.toLowerCase())) all.push(s); });
+    return '<option value="">No store</option>' + all.map(s => `<option${s === sel ? ' selected' : ''}>${esc(s)}</option>`).join(''); };
+  const head = (t, back) => `<div class="sl-row">${back ? `<button type="button" data-go="${back}">← Back</button>` : ''}<h2 id="slH" tabindex="-1" class="sl-grow" style="margin:0">${t}</h2><button type="button" data-x aria-label="Close">✕ Close</button></div>`;
+
+  function draw() { if (!isOpen()) return; const c = document.getElementById('slCard'); let h = '';
+    const ppl = SL.people();
+    if (view.name === 'home') { const all = SL.lists();
+      h = head('📨 Shared to-do lists') + '<p class="sl-muted">Lists you share with a trusted person. You both can change them, and each list has its own chat.</p>'
+        + `<div class="sl-row"><button type="button" class="sl-pri" data-go="send"${ppl.length ? '' : ' disabled'}>➕ Send a list</button><button type="button" data-go="people">👪 My group and trusted people (${ppl.length})</button><button type="button" data-go="stores">🛒 My stores</button></div>`
+        + (ppl.length ? '' : '<p>First link a trusted person or create a group: tap <b>👪 My group and trusted people</b>.</p>')
+        + (all.length ? all.map(x => { const its = items(x.list), d = its.filter(i => i.done).length, mine = x.list.from === meId();
+            return `<button type="button" class="sl-pc" data-open="${esc(x.link.id)}|${esc(x.list.id)}"><b>${esc(x.list.title)}</b>${unreadOf(x.link.id, x.list) ? '<span class="sl-new">new</span>' : ''}<br><span class="sl-muted">${mine ? 'You sent it to ' + esc(x.link.name) : 'From ' + esc(x.link.group ? (x.list.fromName || x.link.name) + ' in ' + x.link.name : x.link.name)} · ${esc(dayText(x.list.day))} · ${d} of ${its.length} done${(x.list.chat || []).length ? ' · 💬 ' + x.list.chat.length : ''}</span></button>`; }).join('')
+          : (ppl.length ? '<p class="sl-muted">No shared lists yet.</p>' : ''))
+        + (extVoice() ? `<p class="sl-muted">🔊 To hear "Incoming to-do list" out loud, turn on <b>Setup › 🔊 Speech and alerts › Say when someone sends me a list</b> (starts off). It is ${voiceOn() ? 'on' : 'off'} now.</p>` : `<p><label><input type="checkbox" id="slVoice"${voiceOn() ? ' checked' : ''} style="min-height:0;width:22px;height:22px;vertical-align:middle"> 🔊 On this device, say "Incoming to-do list" out loud when a list or message comes in (starts off)</label></p>`)
+        + '<p class="sl-muted" id="slStatus" aria-live="polite"></p>'; }
+    else if (view.name === 'people') {
+      h = head('👪 My group and trusted people', 'home') + '<p class="sl-muted">Send to-do lists to the people you trust, and get theirs. Link once; it works on all your linked devices.</p>'
+        + (view.msg ? `<p role="status"><b>${esc(view.msg)}</b></p>` : '')
+        + `<div class="sl-row"><label class="sl-grow">The name others see <input type="text" id="slMe" maxlength="40" value="${esc(links().me.name || (C.myName && C.myName()) || '')}" placeholder="Your first name" aria-label="The name others see"></label><button type="button" data-act="me">Save</button></div>`
+        + (ppl.length ? ppl.map(p => `<div class="sl-it"><span class="sl-t">${p.group ? '👪' : '👤'} ${esc(p.name)}${p.group ? ' <span class="sl-muted">(group)</span>' : ''}</span>${p.group ? `<button type="button" data-addto="${esc(p.id)}">➕ Add someone</button>` : ''}<button type="button" data-rename="${esc(p.id)}">✏️ Rename</button><button type="button" class="sl-bad" data-unlink="${esc(p.id)}">Remove</button></div>`).join('') : '<p class="sl-muted">Nobody yet.</p>')
+        + '<h3>👪 Create your own group</h3><p class="sl-muted">For a family or a team: everyone in the group sees the same lists and chat. Make it, then tap ➕ Add someone for each person.</p>'
+        + '<div class="sl-row"><input type="text" id="slGroup" maxlength="40" class="sl-grow" placeholder="Name of the group, like Our family" aria-label="Name of the group"><button type="button" class="sl-pri" data-act="group">👪 Create the group</button></div>'
+        + '<h3>➕ Link one person, or join a group</h3><p class="sl-muted">Do this together, each on your own Study Buddy. One of you shows a code, the other types it.</p>'
+        + '<div class="sl-row"><button type="button" class="sl-pri" data-act="invite">🔢 Show my code</button></div>'
+        + '<div class="sl-row"><input type="text" inputmode="numeric" maxlength="7" id="slJoin" placeholder="Their 6 numbers" aria-label="Their 6-number code" class="sl-grow"><button type="button" data-act="join">Link</button></div><p id="slJoinMsg" aria-live="polite"></p>'; }
+    else if (view.name === 'invite') { const i = invite, gn = i && i.g ? i.g.name : '';
+      h = head('🔢 Your code', 'people') + (i ? (i.ask ? `<p style="font-size:1.15rem"><b>${esc(i.ask.name)}</b> wants ${gn ? 'to join <b>' + esc(gn) + '</b>' : 'to share to-do lists with you'}. Is that the right person?</p><div class="sl-row"><button type="button" class="sl-pri" data-act="allow">✔ Yes, allow</button><button type="button" data-act="deny">✕ No</button></div>`
+          : `<p>${gn ? 'To add someone to <b>' + esc(gn) + '</b>: ask' : 'Ask'} the other person to open their Study Buddy › ✅ To-dos › 📨 Shared lists › 👪 My group and trusted people, and type:</p><div class="sl-code" aria-label="Code ${i.code.split('').join(' ')}">${i.code.slice(0, 3)} ${i.code.slice(3)}</div><p class="sl-muted">Good for 30 minutes, one time. Keep this open. You'll be asked to allow them.</p>`)
+        : '<p>Making a code…</p>'); }
+    else if (view.name === 'stores') { const st = SL.stores();
+      h = head('🛒 My stores', 'home') + '<p class="sl-muted">The stores you shop at. Shopping lists are sorted by these, in this order.</p>'
+        + (st.length ? st.map((s, n) => `<div class="sl-it"><span class="sl-t">${esc(s)}</span><button type="button" data-up="${n}" aria-label="Move ${esc(s)} up"${n ? '' : ' disabled'}>▲</button><button type="button" class="sl-bad" data-rmstore="${n}">Remove</button></div>`).join('') : '<p class="sl-muted">No stores yet.</p>')
+        + '<div class="sl-row"><input type="text" id="slStoreNew" maxlength="30" placeholder="Add a store" aria-label="Store name" class="sl-grow"><button type="button" class="sl-pri" data-act="addstore">Add</button></div>'; }
+    else if (view.name === 'send') { const mine = (C.localLists ? C.localLists() : []).filter(l => l && l.items && l.items.length);
+      h = head('➕ Send a to-do list', 'home')
+        + `<div class="sl-row"><label>To <select id="slTo">${ppl.map(p => `<option value="${esc(p.id)}"${p.id === view.K ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label><label>For the day <input type="date" id="slDay" value="${esc(view.day || today())}"></label></div>`
+        + `<div class="sl-row"><input type="text" id="slTitle" maxlength="80" class="sl-grow" aria-label="Name of the list" value="${esc(view.title || 'Shopping list for ' + new Date().toLocaleDateString([], {weekday: 'long'}))}"></div>`
+        + (mine.length ? `<div class="sl-row"><label>Start from one of my lists <select id="slFrom"><option value="">(none)</option>${mine.map(l => `<option value="${esc(l.id)}">${esc(l.title)} (${l.items.length})</option>`).join('')}</select></label></div>` : '')
+        + '<p class="sl-muted">Or type or paste the list here, one thing per line. A line with just a store name and a colon (like <b>WinCo:</b>) puts the lines under it in that store. Works with a list copied from Facebook Messenger, a text, or Claude.</p>'
+        + `<textarea id="slText" aria-label="The list, one per line">${esc(view.text || '')}</textarea>`
+        + `<div class="sl-row"><label>Store for lines with none <select id="slStore">${storeOpts('')}</select></label><label class="sl-row" style="margin:0"><input type="file" id="slFile" accept=".txt,.md,.csv,text/plain" style="min-height:0;border:0;padding:0" aria-label="Upload a list file"></label></div>`
+        + '<div class="sl-row"><button type="button" class="sl-pri" data-act="send">📨 Send it</button><span id="slSendMsg" aria-live="polite"></span></div>'; }
+    else if (view.name === 'list') { const lk = links().links.find(l => l.id === view.K), b = lk && boxOf(view.K), l = b && b.data.lists[view.id];
+      if (!l || l.del) { view = {name: 'home'}; return draw(); } markRead(view.K, l);
+      const its = items(l).sort((p, q) => (p.n || 0) - (q.n || 0) || String(p.at).localeCompare(String(q.at))), st = SL.stores(), used = its.map(i => i.store).filter(Boolean);
+      const order = s => { const i = st.findIndex(x => x.toLowerCase() === String(s).toLowerCase()); return s ? (i < 0 ? 500 : i) : 999; };
+      const groups = {}; its.forEach(i => { (groups[i.store || ''] = groups[i.store || ''] || []).push(i); });
+      const keys = Object.keys(groups).sort((p, q) => order(p) - order(q) || p.localeCompare(q)), d = its.filter(i => i.done).length, me = meId();
+      h = head('📋 ' + esc(l.title), 'home') + `<p class="sl-muted">${l.from === me ? 'You shared it with ' + esc(lk.name) : 'From ' + esc(lk.group ? (l.fromName || '') + ' in ' + lk.name : lk.name)} · for ${esc(dayText(l.day))} · ${d} of ${its.length} done</p>`
+        + keys.map(k => `<h3>${k ? '🛒 ' + esc(k) : (keys.length > 1 ? 'Other' : '')}</h3>` + groups[k].sort((p, q) => (p.done ? 1 : 0) - (q.done ? 1 : 0)).map(i => `<div class="sl-it${i.done ? ' sl-done' : ''}"><input type="checkbox" data-tick="${esc(i.id)}"${i.done ? ' checked' : ''} aria-label="Done: ${esc(i.text)}"><span class="sl-t" data-edit="${esc(i.id)}" tabindex="0" title="Tap to change">${esc(i.text)}</span><select data-store="${esc(i.id)}" aria-label="Store for ${esc(i.text)}">${storeOpts(i.store, used)}</select><button type="button" data-del="${esc(i.id)}" aria-label="Delete ${esc(i.text)}">✕</button></div>`).join('')).join('')
+        + (its.length ? '' : '<p class="sl-muted">Empty. Add something below.</p>')
+        + `<div class="sl-row"><input type="text" id="slAdd" maxlength="200" class="sl-grow" placeholder="Add something" aria-label="Add something to this list"><select id="slAddStore" aria-label="Store">${storeOpts(view.lastStore || '', used)}</select><button type="button" class="sl-pri" data-act="additem">Add</button></div>`
+        + `<div class="sl-row"><button type="button" data-act="read">🗣 Read it out loud</button>${C.copyToMine ? '<button type="button" data-act="copy">📋 Copy to my lists</button>' : ''}<button type="button" data-act="cleardone">Remove ticked items</button><button type="button" class="sl-bad" data-act="dellist">🗑 Delete for both</button></div>`
+        + '<h3>💬 Chat about this list</h3><div class="sl-chat" id="slChat" aria-live="polite">' + ((l.chat || []).length ? l.chat.map(m => `<div class="sl-msg${m.by === me ? ' sl-me' : ''}"><b>${esc(m.by === me ? 'You' : (m.name || lk.name))}</b> <span class="sl-muted">${esc(timeText(m.at))}</span><br>${esc(m.text)}</div>`).join('') : '<p class="sl-muted">No messages yet.</p>') + '</div>'
+        + '<div class="sl-row"><input type="text" id="slSay" maxlength="500" class="sl-grow" placeholder="Write a message" aria-label="Message about this list"><button type="button" class="sl-pri" data-act="chat">Send</button></div>'
+        + '<p class="sl-muted" id="slStatus" aria-live="polite"></p>'; }
+    // Keep what the person is typing when a background refresh redraws this window (same view only).
+    const keep = {}, was = document.activeElement, focusId = was && c.contains(was) ? was.id : '', sel = focusId && 'selectionStart' in was ? [was.selectionStart, was.selectionEnd] : null, vk = view.name + '|' + (view.id || '') + '|' + (view.K || '');
+    if (c.dataset.vk === vk) c.querySelectorAll('input[id],textarea[id],select[id]').forEach(e => { if (e.dataset.typed) keep[e.id] = e.type === 'checkbox' ? e.checked : e.value; });
+    c.innerHTML = h; c.dataset.vk = vk;
+    Object.keys(keep).forEach(id => { const e = document.getElementById(id); if (!e || !c.contains(e)) return; if (e.type === 'checkbox') e.checked = keep[id]; else e.value = keep[id]; e.dataset.typed = '1'; });
+    if (!c.dataset.typedOn) { c.dataset.typedOn = '1'; const mark = ev => { if (ev.target && ev.target.dataset) ev.target.dataset.typed = '1'; }; c.addEventListener('input', mark); c.addEventListener('change', mark); }
+    wire(c); if (focusId) { const f = document.getElementById(focusId); if (f && c.contains(f)) { f.focus(); if (sel && keep[focusId] != null) try { f.setSelectionRange(sel[0], sel[1]); } catch (e) {} } } if (view.name === 'list') { const ch = document.getElementById('slChat'); if (ch) ch.scrollTop = ch.scrollHeight; } }
+
+  function wire(c) { const q = s => c.querySelector(s), all = s => c.querySelectorAll(s);
+    all('[data-x]').forEach(b => b.onclick = SL.close);
+    const vo = q('#slVoice'); if (vo) vo.onchange = () => { C.set('sharedlists_voice', vo.checked ? '1' : '0'); if (vo.checked) say('Incoming to-do lists will be read out loud.'); };
+    all('[data-go]').forEach(b => b.onclick = () => { if (view.name === 'invite') stopInvite(); view = {name: b.dataset.go}; draw(); });
+    all('[data-open]').forEach(b => b.onclick = () => { const [K, id] = b.dataset.open.split('|'); view = {name: 'list', K, id}; draw(); });
+    all('[data-unlink]').forEach(b => b.onclick = () => { if (b.dataset.arm) SL.unlink(b.dataset.unlink); else { b.dataset.arm = 1; b.textContent = 'Tap again to remove'; } });
+    all('[data-rmstore]').forEach(b => b.onclick = () => { const s = SL.stores(); s.splice(+b.dataset.rmstore, 1); SL.setStores(s); draw(); });
+    all('[data-up]').forEach(b => b.onclick = () => { const s = SL.stores(), n = +b.dataset.up; [s[n - 1], s[n]] = [s[n], s[n - 1]]; SL.setStores(s); draw(); });
+    const act = (n, fn) => { const b = q(`[data-act="${n}"]`); if (b) b.onclick = fn; };
+    all('[data-addto]').forEach(b => b.onclick = () => startInvite(b.dataset.addto).catch(e => { view = {name: 'people', msg: "Couldn't make a code: " + (e.message || e)}; draw(); }));
+    all('[data-rename]').forEach(b => b.onclick = () => { const o = links(), l = o.links.find(x => x.id === b.dataset.rename); if (!l) return; const row = b.closest('.sl-it');
+      row.innerHTML = `<input type="text" maxlength="40" class="sl-grow" value="${esc(l.name)}" aria-label="New name"><button type="button" class="sl-pri">Save</button>`;
+      const inp = row.querySelector('input'); inp.focus(); const done = () => { const v = inp.value.trim(); if (v) { const o2 = links(), l2 = o2.links.find(x => x.id === l.id); if (l2) { l2.name = v.slice(0, 40); saveLinks(o2); } } draw(); };
+      row.querySelector('button').onclick = done; inp.onkeydown = e => { if (e.key === 'Enter') done(); }; });
+    act('me', () => { const o = links(); o.me.name = q('#slMe').value.trim().slice(0, 40); saveLinks(o); view = {name: 'people', msg: '✔ Saved. Others see you as ' + myName() + '.'}; draw(); });
+    act('group', () => { const n = q('#slGroup').value.trim(); if (!n) { q('#slGroup').focus(); return; } const K = SL.makeGroup(n); startInvite(K).catch(e => { view = {name: 'people', msg: '✔ ' + n + ' is made. Tap ➕ Add someone to add people. (' + (e.message || e) + ')'}; draw(); }); });
+    act('invite', () => startInvite().catch(e => { view = {name: 'people', msg: "Couldn't make a code: " + (e.message || e) + (navigator.onLine ? '' : ' (you are offline)')}; draw(); }));
+    act('allow', () => allowInvite(true)); act('deny', () => allowInvite(false));
+    act('join', async () => { const m = q('#slJoinMsg'), b = q('[data-act=join]'); m.textContent = 'Waiting for them to tap Allow…'; b.disabled = true;
+      try { const who = await joinInvite(q('#slJoin').value); view = {name: 'people', msg: '✔ Linked with ' + who + '. You can send to-do lists now.'}; draw(); }
+      catch (e) { m.textContent = e.message || String(e); b.disabled = false; } });
+    const j = q('#slJoin'); if (j) j.onkeydown = e => { if (e.key === 'Enter') q('[data-act=join]').click(); };
+    act('addstore', () => { const v = q('#slStoreNew').value.trim(); if (!v) return; SL.setStores(SL.stores().concat([v])); draw(); setTimeout(() => { const i = document.getElementById('slStoreNew'); if (i) i.focus(); }, 0); });
+    const sn = q('#slStoreNew'); if (sn) sn.onkeydown = e => { if (e.key === 'Enter') q('[data-act=addstore]').click(); };
+    const from = q('#slFrom'); if (from) from.onchange = () => { const l = (C.localLists() || []).find(x => x.id === from.value); if (!l) return;
+      q('#slTitle').value = l.title; let cur = null; q('#slText').value = l.items.filter(i => !i.done).map(i => { const pre = (i.store || '') !== (cur || '') ? (i.store ? i.store + ':\n' : '') : ''; cur = i.store || ''; return pre + i.text; }).join('\n'); };
+    const f = q('#slFile'); if (f) f.onchange = async () => { const file = f.files[0]; if (!file) return; try { q('#slText').value = (q('#slText').value ? q('#slText').value + '\n' : '') + (await file.text()); } catch (e) {} f.value = ''; };
+    act('send', async () => { const m = q('#slSendMsg'), K = q('#slTo').value, its = SL.parse(q('#slText').value), def = q('#slStore').value;
+      if (!K) { m.textContent = 'Link a trusted person first.'; return; } if (!its.length) { m.textContent = 'Type or paste at least one thing.'; return; }
+      its.forEach(i => { if (!i.store) i.store = def; }); m.textContent = 'Sending…'; q('[data-act=send]').disabled = true;
+      try { const id = await sendList(K, q('#slTitle').value.trim(), q('#slDay').value, its); view = {name: 'list', K, id}; draw(); }
+      catch (e) { m.textContent = "Couldn't send: " + (e.message || e); q('[data-act=send]').disabled = false; } });
+    // inside one list
+    const K = view.K, id = view.id;
+    all('[data-tick]').forEach(cb => cb.onchange = () => edit(K, id, l => { const i = l.items[cb.dataset.tick]; if (i) { i.done = cb.checked; i.at = now(); i.by = meId(); } }));
+    all('[data-store]').forEach(s => s.onchange = () => edit(K, id, l => { const i = l.items[s.dataset.store]; if (i) { i.store = s.value; i.at = now(); i.by = meId(); } }));
+    all('[data-del]').forEach(b => b.onclick = () => edit(K, id, l => { const i = l.items[b.dataset.del]; if (i) { i.del = true; i.at = now(); i.by = meId(); } }));
+    all('[data-edit]').forEach(sp => { const go = () => { const l = boxOf(K).data.lists[id], i = l && l.items[sp.dataset.edit]; if (!i) return;
+        const inp = document.createElement('input'); inp.type = 'text'; inp.value = i.text; inp.maxLength = 200; inp.className = 'sl-grow'; inp.setAttribute('aria-label', 'Change this item'); sp.replaceWith(inp); inp.focus(); inp.select();
+        let gone = false; const done = () => { if (gone) return; gone = true; const v = inp.value.trim(); if (v && v !== i.text) edit(K, id, l2 => { const x = l2.items[i.id]; if (x) { x.text = v.slice(0, 200); x.at = now(); x.by = meId(); } }); else draw(); };
+        inp.onkeydown = e => { if (e.key === 'Enter') done(); if (e.key === 'Escape') { gone = true; draw(); } }; inp.onblur = done; };
+      sp.onclick = go; sp.onkeydown = e => { if (e.key === 'Enter') go(); }; });
+    act('additem', () => { const v = q('#slAdd').value.trim(), s = q('#slAddStore').value; if (!v) return; view.lastStore = s;
+      edit(K, id, l => { const iid = rid(), n = Object.keys(l.items).length; l.items[iid] = {id: iid, text: v.slice(0, 200), store: s, done: false, n, at: now(), by: meId()}; });
+      setTimeout(() => { const i = document.getElementById('slAdd'); if (i) i.focus(); }, 0); });
+    const ad = q('#slAdd'); if (ad) ad.onkeydown = e => { if (e.key === 'Enter') q('[data-act=additem]').click(); };
+    act('read', () => { const l = boxOf(K).data.lists[id]; const its = items(l).filter(i => !i.done); say(its.length ? l.title + '. ' + its.slice(0, 25).map(i => i.text + (i.store ? ' at ' + i.store : '')).join('. ') + '.' : 'Everything on ' + l.title + ' is done.'); });
+    act('copy', () => { const l = boxOf(K).data.lists[id]; try { C.copyToMine({title: l.title, day: l.day, items: items(l).map(i => ({text: i.text, store: i.store, done: i.done}))}); status('✔ Copied to your own lists.'); } catch (e) { status("Couldn't copy: " + (e.message || e)); } });
+    act('cleardone', () => edit(K, id, l => { Object.values(l.items).forEach(i => { if (i && i.done && !i.del) { i.del = true; i.at = now(); i.by = meId(); } }); }));
+    act('dellist', () => { const b = q('[data-act=dellist]'); if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Tap again: deletes it for both of you'; return; }
+      edit(K, id, l => { l.del = true; }); view = {name: 'home'}; draw(); });
+    act('chat', () => { const v = q('#slSay').value.trim(); if (!v) return; edit(K, id, l => { (l.chat = l.chat || []).push({id: rid(), by: meId(), name: myName(), text: v.slice(0, 500), at: now()}); });
+      markRead(K, boxOf(K).data.lists[id]); setTimeout(() => { const i = document.getElementById('slSay'); if (i) i.focus(); }, 0); });
+    const sy = q('#slSay'); if (sy) sy.onkeydown = e => { if (e.key === 'Enter') q('[data-act=chat]').click(); }; }
+
+  // ---------- start ----------
+  SL.init = cfg => { C = cfg; if (!ready()) return false; meId();
+    const tick = () => { if (links().links.length) SL.sync('timer'); };
+    clearInterval(pollT); pollT = setInterval(tick, 30e3);   // also while the window is in the background, so the alert still comes
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+    window.addEventListener('online', tick); window.addEventListener('focus', tick);
+    window.addEventListener('storage', e => { if (e.key === C.linksKey || e.key === C.cacheKey) { badge(); draw(); } });
+    setTimeout(tick, 1500); badge(); return true; };
+  SL.ready = ready;
+  SL.openPeople = () => SL.open({name: 'people'});
+  SL._test = {merge, parse: (t, s) => SL.parse(t, s)};
+})();
+</script>
+<script>
+/* ===================== 📨 Shared lists and ✅ To-dos on the top bar, Paulina's Study Buddy page (Eric 2026-12-21) =====================
+ Paulina's to-do lists live in her Health Monitor (health/?who=paulina, hm_paulina_state). This page uses the same
+ shared-lists engine and the SAME saved links and copy as her Health Monitor (hm_paulina_trust), so a list sent to her
+ is announced here too ("Incoming to-do list"), and she can send one from here. Put in by tools/patch_share_lists.py
+ --glue tools/share_lists/glue_study.js (source of the engine: gregs-study-buddy tools/share_lists/sharelists.js). */
+(function () {
+  const WHO = typeof TD_WHO === 'string' ? TD_WHO : 'paulina', P = 'hm_' + WHO + '_', SLX = window.ShareLists;
+  const st = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const put = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+  const hm = () => { try { return JSON.parse(st(P + 'state') || '{}') || {}; } catch (e) { return {}; } };
+  const lists = () => (hm().projects || []).filter(p => p && p.id);
+  const nm = () => ((hm().profile || {}).name) || WHO.charAt(0).toUpperCase() + WHO.slice(1);
+  const hmUrl = h => 'health/?who=' + WHO + '#w=projects' + (h || '');
+  const openHm = h => { const u = hmUrl(h); let w = null; if (!(typeof HM_PHONE !== 'undefined' && HM_PHONE)) { try { w = window.open(u, 'hm-' + WHO + '-health'); } catch (e) {} } if (!w) location.href = u; else try { w.focus(); } catch (e) {} };
+  const ok = !!SLX && SLX.init({
+    cfg: typeof SYNC_CFG !== 'undefined' ? SYNC_CFG : null, get: st, set: put,
+    linksKey: P + 'trust', cacheKey: 'sharedlists_cache_' + P, seenKey: 'sharedlists_seen_' + P,
+    myName: nm, defaultStores: [],
+    localLists: () => lists().map(p => ({id: p.id, title: p.title, items: (p.items || []).filter(i => !i.sect).map(i => ({text: i.text, store: i.store || '', done: !!i.done}))})),
+    copyToMine: l => { if (typeof tdRead !== 'function') throw new Error('open your Health Monitor to copy it'); const o = tdRead(); if (!o) throw new Error("your lists can't be read here");
+      const t = new Date().toISOString(), id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      const p = {id: id(), title: l.title, shop: l.items.some(i => i.store), created: (l.day || t.slice(0, 10)) + 'T12:00:00', due: l.day || null, items: l.items.map(i => ({id: id(), text: i.text, store: i.store || '', done: !!i.done, added: t}))};
+      o.projects.unshift(p); tdSave(o, p); if (typeof tdDraw === 'function') tdDraw(); },
+    speak: t => typeof speak === 'function' ? speak(t) : false,
+    // Setup › 🔊 Speech and alerts › "Say when someone sends me a list" (sb_speech 'shared', starts off) is the one switch for this,
+    // once that page has the switch; until then the Shared lists window keeps its own switch (also starts off)
+    sayAlert: typeof window.sbSayAlert === 'function' && document.getElementById('spShared') ? t => window.sbSayAlert('shared', t) : null,
+    alertOn: typeof window.sbSayAlert === 'function' && document.getElementById('spShared') ? () => { try { return !!JSON.parse(localStorage.getItem('sb_speech') || '{}').shared; } catch (e) { return false; } } : null,
+    onBadge: n => drawTb(n)});
+  let unread = 0;
+  function drawTb(n) { if (n != null) unread = n; const nav = document.querySelector('.tabs'); if (!nav) return;
+    let b = document.getElementById('slTbBtn'); if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'slTbBtn'; b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); b.onclick = e => { e.stopPropagation(); menu(); }; }
+    const t = nav.querySelector('button[data-tab="today"]'); if (b.parentElement !== nav || b.previousElementSibling !== t) { if (t) t.after(b); else nav.prepend(b); }
+    b.innerHTML = '✅ To-dos ▾' + (unread ? ` <span style="background:var(--bad,#b42318);color:#fff;border-radius:8px;padding:0 .35rem;font-size:.8rem">${unread} new</span>` : ''); b.title = 'My main to-do list, shared lists and every list'; }
+  function close(m, b) { m.remove(); b.setAttribute('aria-expanded', 'false'); }
+  function menu() { let m = document.getElementById('slTbMenu'); const b = document.getElementById('slTbBtn'); if (m) return close(m, b);
+    m = document.createElement('div'); m.id = 'slTbMenu'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', 'To-do lists');
+    const r = b.getBoundingClientRect(); m.style.cssText = `position:fixed;top:${Math.round(r.bottom + 4)}px;left:${Math.round(Math.max(6, Math.min(r.left, innerWidth - 300)))}px;z-index:8000;min-width:260px;max-width:92vw;max-height:70vh;overflow:auto;background:var(--card,#fff);color:var(--text,#14232b);border:2px solid var(--line,#b9d3e1);border-radius:12px;padding:.35rem;box-shadow:0 8px 30px rgba(0,0,0,.25);display:grid;gap:.2rem`;
+    const e = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    m.innerHTML = '<button type="button" role="menuitem" data-m="main"><b>✅ All my to-dos (main list)</b></button>' + (ok ? `<button type="button" role="menuitem" data-m="shared">📨 Shared lists${unread ? ' (' + unread + ' new)' : ''}</button>` : '')
+      + lists().map(p => `<button type="button" role="menuitem" data-m="list" data-id="${e(p.id)}">${p.shop ? '🛒' : '📋'} ${e(p.title)} (${(p.items || []).filter(i => !i.sect && !i.done).length} left)</button>`).join('') + '<button type="button" role="menuitem" data-m="new">➕ Make a new list</button>';
+    m.querySelectorAll('button').forEach(x => { x.style.cssText = 'text-align:left;min-height:44px;font:inherit;border:0;border-radius:8px;background:transparent;color:inherit;padding:.35rem .6rem;cursor:pointer'; x.onmouseenter = () => x.style.background = 'var(--brand-soft,#eee)'; x.onmouseleave = () => x.style.background = 'transparent';
+      x.onclick = () => { close(m, b); const k = x.dataset.m; if (k === 'main') openHm('&p=todos'); else if (k === 'shared') SLX.open(); else if (k === 'list') openHm('&sl=' + x.dataset.id);
+        else { if (typeof showTab === 'function') showTab('today'); const mk = document.getElementById('tdMake'); if (mk) { mk.click(); mk.scrollIntoView({block: 'center'}); } } }; });
+    document.body.appendChild(m); b.setAttribute('aria-expanded', 'true'); const f = m.querySelector('button'); if (f) f.focus();
+    m.addEventListener('keydown', ev => { const bs = [...m.querySelectorAll('button')], i = bs.indexOf(document.activeElement);
+      if (ev.key === 'Escape') { close(m, b); b.focus(); } else if (ev.key === 'ArrowDown') { ev.preventDefault(); bs[(i + 1) % bs.length].focus(); } else if (ev.key === 'ArrowUp') { ev.preventDefault(); bs[(i - 1 + bs.length) % bs.length].focus(); } }); }
+  document.addEventListener('click', ev => { const m = document.getElementById('slTbMenu'); if (m && !m.contains(ev.target)) close(m, document.getElementById('slTbBtn')); });
+  if (typeof tbApply === 'function') { const o = tbApply; tbApply = function () { o.apply(this, arguments); drawTb(); }; }
+  // a "📨 Shared lists" button on the Today to-do card
+  const row = document.getElementById('tdAll'); if (ok && row && !document.getElementById('slTdBtn')) { const x = document.createElement('button'); x.id = 'slTdBtn'; x.type = 'button'; x.textContent = '📨 Shared lists'; x.onclick = () => SLX.open(); row.after(x); }
+  // ---------- Setup › 👪 My group and trusted people (Eric 2026-12-21: create your own group in Setup, every copy) ----------
+  (function () { const tab = document.getElementById('tab-setup'); if (!ok || !tab || document.getElementById('slSetupCard')) return;
+    const c = document.createElement('div'); c.className = 'card stack'; c.id = 'slSetupCard';
+    c.innerHTML = '<h2 style="margin:0">👪 My group and trusted people</h2><p class="small">Create your own group (a family or a team) or link one person you trust, then send each other to-do lists, like a shopping list. Everyone in a group sees the same lists and chat.</p><div class="row"><button type="button" class="primary" id="slSetupGo">👪 Set up my group</button><button type="button" id="slSetupLists">📨 Shared lists</button></div>';
+    const after = tab.querySelector('.subnav'); if (after) after.after(c); else tab.prepend(c);
+    document.getElementById('slSetupGo').onclick = () => SLX.open({name: 'people'}); document.getElementById('slSetupLists').onclick = () => SLX.open(); })();
+  drawTb(ok ? SLX.unread() : 0);
+})();
+</script>
+<!-- SHARE-LISTS:END -->
 </body>
 </html>
