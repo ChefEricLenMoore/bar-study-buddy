@@ -770,6 +770,7 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
         <label class="chk"><input type="checkbox" id="spTodo"> Read my to-dos due today (once a day, when the app opens)</label>
         <label class="chk"><input type="checkbox" id="spTimer"> Say when a study timer starts and stops</label>
         <label class="chk"><input type="checkbox" id="spDaily"> Daily update: a short summary of today when the app first opens each day</label>
+        <label class="chk"><input type="checkbox" id="spShared"> Say when someone sends me a list</label>
       </div>
       <h3>📰 Daily news</h3>
       <label class="chk"><input type="checkbox" id="spNews"> Read a few news headlines once a day, when the app first opens</label>
@@ -3405,7 +3406,7 @@ tbApply();
 (function(){
   const $s = id => document.getElementById(id), KEY = 'sb_speech';
   const esc2 = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const get = () => { try { return Object.assign({on: false, voice: '', rate: .95, pitch: 1, daily: false, chime: false, pop: false, apps: {}}, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) { return {on: false, apps: {}}; } };
+  const get = () => { try { return Object.assign({on: false, voice: '', rate: .95, pitch: 1, daily: false, shared: false, chime: false, pop: false, apps: {}}, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) { return {on: false, apps: {}}; } };
   const save = patch => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign(get(), patch))); } catch(e) {} };
   const say = t => { try { speechSynthesis.cancel(); const c = get(), u = new SpeechSynthesisUtterance(t); u.rate = +c.rate || .95; u.pitch = +c.pitch || 1; const v = c.voice && speechSynthesis.getVoices().find(x => x.voiceURI === c.voice); if (v) { u.voice = v; u.lang = v.lang; } speechSynthesis.speak(u); return true; } catch(e) { return false; } };
   const chime = up => { if (!get().chime) return; try { const A = window.AudioContext || window.webkitAudioContext, a = new A(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = up ? 880 : 440; g.gain.setValueAtTime(.12, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .25); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .26); } catch(e) {} };
@@ -3414,7 +3415,7 @@ tbApply();
   if (!$s('spOn')) return;
   ['spTodo', 'spTimer'].forEach(id => { const b = $s(id); if (b) b.closest('label').remove(); });   // this app has no to-do list or study timer
   const voices = () => { const sel = $s('spVoice'); if (!window.speechSynthesis) return; sel.innerHTML = '<option value="">The device\'s normal voice</option>' + speechSynthesis.getVoices().map(v => `<option value="${esc2(v.voiceURI)}">${esc2(v.name)} (${esc2(v.lang)})</option>`).join(''); sel.value = get().voice || ''; };
-  const c0 = get(); ['on', 'daily', 'chime', 'pop'].forEach(k => { const b = $s('sp' + k[0].toUpperCase() + k.slice(1)); b.checked = !!c0[k];
+  const c0 = get(); ['on', 'daily', 'shared', 'chime', 'pop'].forEach(k => { const b = $s('sp' + k[0].toUpperCase() + k.slice(1)); b.checked = !!c0[k];
     b.onchange = async () => { if (k === 'pop' && b.checked) { if (!('Notification' in window)) { b.checked = false; $s('spMsg').textContent = 'This browser cannot show pop-ups.'; return; }
       const r = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission(); if (r !== 'granted') { b.checked = false; $s('spMsg').textContent = 'Pop-ups are blocked for this app. Allow notifications in the browser settings, then try again.'; return; } }
       save({[k]: b.checked}); chime(b.checked); $s('spMsg').textContent = b.checked ? '✓ On.' : 'Off.'; }; });
