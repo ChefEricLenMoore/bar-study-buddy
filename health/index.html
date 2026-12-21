@@ -6126,7 +6126,10 @@ const SP_KEY = 'hm_speech';
 function spGet(){ try { return Object.assign({on: false, voice: '', rate: .95, pitch: 1, todo: false, timer: false, daily: false, chime: false, pop: false, apps: {}}, JSON.parse(ls.get(SP_KEY) || '{}')); } catch(e) { return {on: false}; } }
 function spApply(u){ const c = spGet(); u.rate = +c.rate || .95; u.pitch = +c.pitch || 1; try { const v = c.voice && speechSynthesis.getVoices().find(x => x.voiceURI === c.voice); if (v) { u.voice = v; u.lang = v.lang; } } catch(e) {} }
 function spChime(up){ if (!spGet().chime) return; try { const A = window.AudioContext || window.webkitAudioContext, a = new A(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = up ? 880 : 440; g.gain.setValueAtTime(.12, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .25); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .26); } catch(e) {} }
-function sayAlert(kind, text){ const c = spGet(); if (!c[kind]) return; if (c.on) speak(text);
+/* Spoken alerts stay short (Eric 2026-12-21): one sentence, one detail, never a folder, file path or web address. */
+function spShort(t){ t = String(t || '').replace(/https?:\/\/\S+/g, ' ').replace(/[A-Za-z]:\\\S*/g, ' ').replace(/(^|\s)\/(?:[\w.-]+\/)+[\w.-]*/g, ' ').replace(/\S+\.(?:docx?|xlsx?|pdf|txt|html?|jpe?g|png|md)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+  const m = t.match(/^.*?[.!?](?=\s|$)/); if (m) t = m[0]; const w = t.split(' '); if (w.length > 14) t = w.slice(0, 14).join(' ').replace(/[,;:]$/, '') + '.'; return t; }
+function sayAlert(kind, text){ const c = spGet(); if (!c[kind]) return; text = spShort(text); if (!text) return; if (c.on) speak(text);
   if (c.pop && 'Notification' in window && Notification.permission === 'granted') { try { new Notification(document.title || 'Study Buddy', {body: text}); } catch(e) {} } }
 function spVoices(){ const sel = $('spVoice'); if (!sel || !window.speechSynthesis) return; const c = spGet(), vs = speechSynthesis.getVoices();
   sel.innerHTML = '<option value="">The device\'s normal voice</option>' + vs.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join(''); sel.value = c.voice || ''; }
@@ -6160,9 +6163,9 @@ function spSave(patch){ ls.set(SP_KEY, JSON.stringify(Object.assign(spGet(), pat
 /* Once a day, when the app opens: the daily update and to-dos due today (only if switched on). */
 setTimeout(() => { const c = spGet(); if (!(c.on || c.pop) || !(c.todo || c.daily)) return; const d = today(); if (ls.get('hm_spDay') === d) return; ls.set('hm_spDay', d);
   const due = openTodos().filter(x => x.i.due && x.i.due <= d), parts = [];
-  if (c.daily) { const n = new Date(); parts.push('Good ' + (n.getHours() < 12 ? 'morning' : n.getHours() < 17 ? 'afternoon' : 'evening') + '. Today is ' + n.toLocaleDateString(undefined, {weekday: 'long', month: 'long', day: 'numeric'}) + '. You have ' + (due.length || 'no') + ' to-do' + (due.length === 1 ? '' : 's') + ' due today.'); }
-  if (c.todo && due.length) parts.push('Due today: ' + due.slice(0, 10).map(x => x.i.text).join('. ') + '.');
-  if (parts.length) { const k = c.daily ? 'daily' : 'todo', t = parts.join(' '); const was = c[k]; sayAlert(k, t); }
+  const n = new Date(), hi = 'Good ' + (n.getHours() < 12 ? 'morning' : n.getHours() < 17 ? 'afternoon' : 'evening');
+  if (c.daily) sayAlert('daily', hi + ', ' + (due.length || 'no') + ' to-do' + (due.length === 1 ? '' : 's') + ' due today.');
+  if (c.todo && due.length) setTimeout(() => sayAlert('todo', 'Next to-do: ' + String(due[0].i.text).replace(/[.!?]+$/, '') + '.'), c.daily ? 4000 : 0);
 }, 2500);
 /* Self-repair: this start worked, so reset the failed-start count. */
 setTimeout(() => ls.set('hm_boot', '0'), 4000);
