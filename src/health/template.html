@@ -482,6 +482,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
         <li><b>Meal:</b> "breakfast two eggs and toast", "lunch turkey sandwich", "dinner grilled cheese", "snack an apple"</li>
         <li><b>Pills:</b> "medications" or "I took my meds" ticks the ones due now (never the only-when-needed ones)</li>
         <li><b>Blood sugar:</b> "blood sugar 145" &nbsp; <b>Weight:</b> "weight 262"</li>
+        <li class="muted">Take your time: it keeps listening until you have been quiet for 15 seconds (a whole meal fits). Tap ⏹ Done when you are finished.</li>
         <li class="muted">The time is always now. Say a meal last: everything after its name is the food. Spoken ones save by themselves, with an Undo. Chrome, Edge and Safari send your voice to their speech service to turn it into words.</li>
       </ul>
     </div>
@@ -1100,6 +1101,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 'use strict';
 // ===================== APP CHANGES (add new ones at the top) =====================
 const APP_NEWS = [
+  {v: '1.11.1', title: 'Speaking takes its time', items: ['🎤 Say a reading, 🎤 Say what you ate and every 🎤 beside a box now keep listening until you have been quiet for 15 seconds. Before, they stopped at your first short pause (about a second). Now a whole breakfast, lunch or dinner fits.', 'The words show while you speak. It listens up to 2 minutes; tap ⏹ Done to stop sooner.']},
   {v: '1.11.0', title: 'Updates come by themselves, and you can go back', items: ["Your Health Monitor now updates by itself, also while it is open: nobody has to tap Update. It waits until you stop typing. It saves everything first, then a short note says \"Updated to …, your things stay.\"", "Before every update it keeps a safety copy of your things on this device. Setup › 🛟 Bring back my things from before the update adds back anything missing (it never removes anything).", "Setup › ↩ Go back to version …: if a new version has a problem, this device goes back to the one before. Your things stay. It moves forward again by itself when a fixed version comes out."]},
   {v: '1.10.1', title: 'A better plate under each meal', items: ['Under each meal you saved today: 🍽 A better plate, like the full Health Monitor. Each part says Keep, Smaller, Swap or Add, following the diabetes plate method. Tap + Add to put a suggestion on that meal. General guidance, not medical advice.']},
   {v: '1.10.0', title: 'Say a reading, no double entries, and meals like the full Health Monitor', items: ['Health Management › 📋 Medical history: add past surgeries, planned ones, hospital stays and injuries. Edit them any time, and tap ✓ It\'s done when a planned one has happened.', '📝 Health questions: your own and your family\'s health history, tobacco, alcohol, implants and vaccines. Answers save by themselves and can be changed any time.', '🫘 Kidney health, for anyone whose kidneys need extra care: kidney facts, kidney numbers, blood pressure, pain relievers to ask about, and questions for the kidney doctor. Turn it on in Settings › What to track.', 'Medical history and Kidney health each have their own part of the doctor report, and past surgeries show on the health card.', '🎤 Say a reading at the top of Today: say or type a blood pressure, insulin (fast or long acting and the units), a meal (breakfast, lunch, dinner or snack and what you had), "medications" for the pills due now, a blood sugar or a weight. Spoken ones save by themselves, with an Undo.', 'No more double entries: the same reading, dose or meal saved twice is kept once.', '🔊 Setup › Speech and alerts: read to-dos due today, the study timer and a daily update out loud, pick a voice that sounds more like a person, a short on/off sound, pop-up notifications, and steps to hear Facebook, WhatsApp, Signal, Telegram, Zangi, TikTok and Windows messages. Everything starts off.', '❓ Setup › Help and fixes: how to talk to Word, Windows, iPhone, Mac and Android instead of typing, and a 🛠 Fix my app button. The app also fixes itself if it fails to start twice.', 'The Install button stays hidden once the app is installed on that device.', '🔔 More switches in Speech and alerts (each off until you turn it on, each a short message): medicine due, low or high blood sugar, meals or blood pressure not logged yet, an appointment an hour away, an assignment or exam due tomorrow, and a list someone sent you.', 'The side menu can be dragged wider or narrower by its right edge, like the laptop Health Monitor. Drag it all the way left to fold it to icons, double-click the edge to reset.', 'New readings, doses and meals use the time right now unless you change it, even if the app was left open for hours.', 'Meals look like the full Health Monitor: My saved meals, Photos of my meal, then Main dish, Side dishes, Dessert and Drink with amounts, what it cost and where.', 'Pills: Schedule can now be Once a month (on a day you pick) or Never taken (a supply, like pen needles).', 'A blood pressure reading you delete is not brought back by the next cuff import.', '📨 Shared lists: link once with someone you trust (one shows a 6-number code, the other types it). Then send them a list, like today\'s shopping list. It arrives on their Study Buddy, and says "Incoming to-do list" out loud if they turn on Setup › Speech and alerts › Say when someone sends me a list.', '👪 Create your own group in Setup › My group and trusted people: add family or friends with ➕ Add someone, and one list goes to everyone in the group. Each person picks the name others see.', 'You both can change a shared list: tick things off (they get a line through), add, change or delete. Each list has its own chat for talking about it.', '🛒 Any list can be a shopping list: give each thing a store and the list sorts itself by store. Set your stores in 🛒 My stores.', '✅ To-dos on the top bar: your main list, your shared lists and every list, one tap away.', '📅 Every list has a Started date and a Due date you can pick.', '📄 + Add from Claude can now upload a file Claude made (Word or text) as well as paste. Each line becomes a to-do. Free, no AI.']},
@@ -1122,7 +1124,7 @@ const APP_NEWS = [
   {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];
-const APP_VERSION = '1.11.0', BUILD_DATE = '/*__BUILD_DATE__*/';
+const APP_VERSION = '1.11.1', BUILD_DATE = '/*__BUILD_DATE__*/';
 const HOME_URL = '/*__HOME_URL__*/';
 const UPDATE_URL = HOME_URL + 'version.json';
 const HOSTED = /^https?:/.test(location.protocol);
@@ -2958,17 +2960,19 @@ const NUM_WORDS = {one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7,
 // Spoken amounts as numbers, so the food list can use them ("two slices" -> "2 slices").
 function numWords(s){ return String(s).replace(/\b(one and a half|a half|a couple of|a dozen|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|half)\b(?=\s+(?:of\s+)?[a-z])/gi, w => NUM_WORDS[w.toLowerCase()]); }
 let mealRec = null;
-function mealSpeakStop(){ if (mealRec) { const r = mealRec; mealRec = null; try { r.stop(); } catch(e) {} } $('mealSpeak').textContent = '🎤 Say what you ate'; $('mealSpeak').setAttribute('aria-pressed', 'false'); }
+function mealSpeakStop(){ if (mealRec) { const f = mealRec; mealRec = null; try { f(); } catch(e) {} } $('mealSpeak').textContent = '🎤 Say what you ate'; $('mealSpeak').setAttribute('aria-pressed', 'false'); }
 $('mealSpeak').onclick = () => { if (mealRec) { mealSpeakStop(); return; }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { $('mealDesc').focus(); flashMsg('mealSpeakMsg', "This browser can't listen. Tap in the box above and use the 🎤 on your phone keyboard, or press Windows + H on a computer.", true); return; }
-  const r = new SR(); mealRec = r; r.lang = navigator.language || 'en-US'; r.continuous = false; r.interimResults = false;
-  r.onresult = e => { const said = [...e.results].filter(x => x.isFinal).map(x => x[0].transcript.trim()).join(' ').trim(); if (!said) return;
-    const d = $('mealDesc'); d.value = (d.value.trim() ? d.value.trim() + ' ' : '') + numWords(said); d.dispatchEvent(new Event('input')); flashMsg('mealSpeakMsg', '✔ Got it. Check the words, then Save.'); };
-  r.onerror = e => flashMsg('mealSpeakMsg', e.error === 'not-allowed' ? 'Allow the microphone for this app, then try again.' : "Didn't catch that. Tap the button and try again.", true);
-  r.onend = () => { if (mealRec === r) mealSpeakStop(); };
-  try { r.start(); } catch(e) { mealRec = null; return; }
-  $('mealSpeak').textContent = '⏹ Stop listening'; $('mealSpeak').setAttribute('aria-pressed', 'true'); flashMsg('mealSpeakMsg', 'Listening… say what you ate.'); };
+  const d = $('mealDesc'), before = d.value.trim();
+  const stopIt = listenLong({ lang: navigator.language || 'en-US',
+    onWords: t => { d.value = (before ? before + ' ' : '') + numWords(t); },
+    onError: c => flashMsg('mealSpeakMsg', c === 'not-allowed' || c === 'service-not-allowed' ? 'Allow the microphone for this app, then try again.' : c === 'network' ? 'Speaking needs the internet. Type it instead.' : "Didn't catch that. Tap the button and try again.", true),
+    onEnd: said => { if (mealRec === stopIt) mealSpeakStop(); else if (!mealRec) { $('mealSpeak').textContent = '🎤 Say what you ate'; $('mealSpeak').setAttribute('aria-pressed', 'false'); }
+      if (!said) { d.value = before; return; }
+      d.value = (before ? before + ' ' : '') + numWords(said); d.dispatchEvent(new Event('input')); flashMsg('mealSpeakMsg', '✔ Got it. Check the words, then Save.'); } });
+  mealRec = stopIt;
+  $('mealSpeak').textContent = '⏹ Done'; $('mealSpeak').setAttribute('aria-pressed', 'true'); flashMsg('mealSpeakMsg', 'Listening… say what you ate. Take your time: it stops after 15 seconds of quiet, or tap ⏹ Done.'); };
 
 // ----- Meal photo (this device only) and "Break it down with Claude" (Eric 2026-12-16: for every user, free plan) -----
 // The photo is shrunk to a small picture and kept on this device (hm_<who>_photo_*); it never syncs. The breakdown comes from
@@ -3046,11 +3050,15 @@ $('sayHelpBtn').onclick = () => { const h = $('sayHelp'); h.classList.toggle('hi
 let sayRec = null;
 $('sayGo').onclick = () => { const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { $('sayMsg').textContent = "This browser can't turn speech into words. Type it in the box instead."; $('sayText').focus(); return; }
-  if (sayRec) return; const r = new SR(); sayRec = r; r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 1; $('sayGo').textContent = '🎙 Listening…'; $('sayMsg').textContent = '';
-  r.onresult = e => { const text = e.results[0][0].transcript; $('sayText').value = text; sayPreview(); const it = sayParse(text); if (sayReady(it)) saySave(it); };
-  r.onerror = e => { $('sayMsg').textContent = e.error === 'not-allowed' ? 'The microphone is blocked for this page. Allow it in the browser’s address bar.' : e.error === 'no-speech' ? 'I did not hear anything. Press Speak and try again.' : 'Could not hear that (' + e.error + ').'; };
-  r.onend = () => { sayRec = null; $('sayGo').textContent = '🎤 Speak'; };
-  try { r.start(); } catch(e) { sayRec = null; $('sayGo').textContent = '🎤 Speak'; } };
+  if (sayRec) { const f = sayRec; sayRec = null; f(); return; }   // ⏹ Done: stop now and save what was said
+  $('sayGo').textContent = '⏹ Done (listening…)'; $('sayMsg').textContent = ''; $('sayText').value = '';
+  const stopIt = listenLong({ lang: 'en-US',
+    onWords: t => { $('sayText').value = t; sayPreview(); },
+    onError: c => { $('sayMsg').textContent = c === 'not-allowed' || c === 'service-not-allowed' ? 'The microphone is blocked for this page. Allow it in the browser’s address bar.' : c === 'network' ? 'Speaking needs the internet. Type it in the box instead.' : 'Could not hear that (' + c + ').'; },
+    onEnd: text => { if (sayRec === stopIt) sayRec = null; $('sayGo').textContent = '🎤 Speak';
+      if (!text) { if (!$('sayMsg').textContent) $('sayMsg').textContent = 'I did not hear anything. Press Speak and try again.'; return; }
+      $('sayText').value = text; sayPreview(); const it = sayParse(text); if (sayReady(it)) saySave(it); } });
+  sayRec = stopIt; };
 sayPreview();
 $('mealSaveFav').onclick = () => { const m = mealFromForm(); if (!m) return; S.savedMeals.push(touch(Object.assign({id: uid(), used: 0}, m))); save(); renderHealth(); flashMsg('mealMsg', '⭐ Saved as a regular meal. Tap it any time to log it again.'); };
 $('exAdd').onclick = () => { const w = $('exWhat').value.trim(), m = +$('exMin').value; if (!w || !(m > 0)) { flashMsg('exMsg', 'Type what you did and for how many minutes.', true); return; } S.exercise.push(touch({id: uid(), when: now(), what: w, min: m, how: $('exHow').value})); save(); $('exWhat').value = $('exMin').value = ''; renderHealth(); flashMsg('exMsg', '✔ Saved'); };
@@ -3660,22 +3668,46 @@ function a11yName(el){ if (el.getAttribute('aria-label') || el.getAttribute('ari
 // ===================== SPEAK INSTEAD OF TYPING (Eric 2026-12-16: "anything should have an option to speak") =====================
 // A 🎤 button beside every typing box. Free: the browser's own speech-to-text (Chrome, Edge, Safari). Where a browser
 // can't listen, the buttons don't show, and the phone keyboard's own 🎤 still works. Number boxes keep only the number.
+// ----- Listening long enough for a whole meal (Eric 2026-12-21, same as Eric's Health Monitor listen.js) -----
+// The browser's speech-to-text stops at the first short pause. This keeps listening until 15 seconds of quiet (15 s
+// for the first word, 2 minutes at most), shows the words as they come, and gives back a stop function (⏹ Done).
+function listenLong(o){ o = o || {}; const SRx = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SRx) { if (o.onError) o.onError('unsupported'); if (o.onEnd) o.onEnd(''); return () => {}; }
+  const QUIET = 15000, FIRST = 15000, LONGEST = 120000;
+  const join = (a, p) => { a = (a || '').trim(); p = (p || '').trim(); if (!a) return p; if (!p) return a;   // Android's Chrome repeats earlier words
+    if (p.toLowerCase().startsWith(a.toLowerCase())) return p; if (a.toLowerCase().endsWith(p.toLowerCase())) return a; return a + ' ' + p; };
+  const r = new SRx(); r.lang = o.lang || 'en-US'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+  let done = '', cur = '', ended = false, quiet = 0, lastStart = Date.now(), quick = 0; const started = Date.now();
+  const text = () => join(done, cur);
+  const finish = () => { if (ended) return; ended = true; clearTimeout(quiet); clearTimeout(longest); try { r.stop(); } catch(e) {} };
+  const wait = ms => { clearTimeout(quiet); quiet = setTimeout(finish, ms); };
+  const longest = setTimeout(finish, LONGEST);
+  r.onresult = e => { cur = ''; for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) done = join(done, t); else cur = join(cur, t); }
+    if (o.onWords) o.onWords(text(), !cur); wait(QUIET); };
+  r.onerror = e => { if (e.error === 'no-speech' || e.error === 'aborted') return; ended = true; if (o.onError) o.onError(e.error); };
+  r.onend = () => { done = text(); cur = '';
+    const q = Date.now() - lastStart < 1000 ? ++quick : (quick = 0);   // a phone that stops at each pause starts again, never in a fast loop
+    if (!ended && Date.now() - started < LONGEST && q < 5) { try { lastStart = Date.now(); r.start(); return; } catch(e) {} }
+    ended = true; clearTimeout(quiet); clearTimeout(longest); if (o.onEnd) o.onEnd(done); };
+  try { r.start(); } catch(e) { ended = true; clearTimeout(longest); if (o.onError) o.onError('busy'); if (o.onEnd) o.onEnd(''); return () => {}; }
+  wait(FIRST); return finish; }
 const MIC_SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const MIC_SKIP = /token|url|code|key|email|mail|pass|search|dob|hmSetDob/i;
 let micRec = null, micBtnOn = null;
-function micStop(){ if (micRec) { const r = micRec; micRec = null; try { r.stop(); } catch(e) {} } if (micBtnOn) { micBtnOn.textContent = '🎤'; micBtnOn.setAttribute('aria-pressed', 'false'); micBtnOn.classList.remove('on'); micBtnOn = null; } }
+function micStop(){ if (micRec) { const f = micRec; micRec = null; try { f(); } catch(e) {} } if (micBtnOn) { micBtnOn.textContent = '🎤'; micBtnOn.setAttribute('aria-pressed', 'false'); micBtnOn.classList.remove('on'); micBtnOn = null; } }
 function micLabel(el){ const l = el.getAttribute('aria-label') || (el.labels && el.labels[0] && el.labels[0].textContent) || el.placeholder || 'this box'; return 'Speak into ' + l.replace(/\s+/g, ' ').trim().slice(0, 60); }
+function micPut(el, said){ said = numWords(said);
+  if (el.type === 'number') { const w = NUM_WORDS[said.toLowerCase().replace(/[.!?]$/, '')]; const m = w != null ? [String(w)] : said.replace(/,/g, '').match(/-?\d+(?:\.\d+)?/); if (!m) { toast("Didn't hear a number. Try again.", 8000); return; } el.value = m[0]; }
+  else if (el.tagName === 'TEXTAREA') el.value = (el.value.trim() ? el.value.trim() + (/\n/.test(el.value) || el.dataset.lines ? '\n' : ' ') : '') + said;
+  else el.value = (el.value.trim() ? el.value.trim() + ' ' : '') + said;
+  el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); el.focus(); }
+// keeps listening until 15 seconds of quiet (listenLong); tap ⏹ to stop sooner
 function micStart(el, btn){ if (micRec) { const same = micBtnOn === btn; micStop(); if (same) return; }
-  const r = new MIC_SR(); micRec = r; micBtnOn = btn; r.lang = navigator.language || 'en-US'; r.continuous = false; r.interimResults = false;
-  r.onresult = e => { let said = [...e.results].filter(x => x.isFinal).map(x => x[0].transcript.trim()).join(' ').trim(); if (!said) return; said = numWords(said);
-    if (el.type === 'number') { const w = NUM_WORDS[said.toLowerCase().replace(/[.!?]$/, '')]; const m = w != null ? [String(w)] : said.replace(/,/g, '').match(/-?\d+(?:\.\d+)?/); if (!m) { toast("Didn't hear a number. Try again.", 8000); return; } el.value = m[0]; }
-    else if (el.tagName === 'TEXTAREA') el.value = (el.value.trim() ? el.value.trim() + (/\n/.test(el.value) || el.dataset.lines ? '\n' : ' ') : '') + said;
-    else el.value = (el.value.trim() ? el.value.trim() + ' ' : '') + said;
-    el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); el.focus(); };
-  r.onerror = e => { if (e.error === 'not-allowed') toast('Allow the microphone for this app, then try again.', 8000); else if (e.error !== 'aborted' && e.error !== 'no-speech') toast("Didn't catch that. Tap 🎤 and try again.", 8000); };
-  r.onend = () => { if (micRec === r) micStop(); };
-  try { r.start(); } catch(e) { micRec = null; micBtnOn = null; return; }
-  btn.textContent = '⏹'; btn.setAttribute('aria-pressed', 'true'); btn.classList.add('on'); }
+  micBtnOn = btn; btn.textContent = '⏹'; btn.setAttribute('aria-pressed', 'true'); btn.classList.add('on');
+  const stopIt = listenLong({ lang: navigator.language || 'en-US',
+    onError: c => { if (c === 'not-allowed' || c === 'service-not-allowed') toast('Allow the microphone for this app, then try again.', 8000); else if (c === 'network') toast('Speaking needs the internet. Type it instead.', 8000); },
+    onEnd: said => { if (micRec === stopIt) micRec = null; if (micBtnOn === btn) { btn.textContent = '🎤'; btn.setAttribute('aria-pressed', 'false'); btn.classList.remove('on'); micBtnOn = null; } if (said) micPut(el, said); } });
+  micRec = stopIt; }
 function micScan(root){ if (!MIC_SR) return;
   (root || document).querySelectorAll('input[type=text]:not([data-mic]),input:not([type]):not([data-mic]),input[type=number]:not([data-mic]),textarea:not([data-mic])').forEach(el => {
     el.dataset.mic = '1'; if (MIC_SKIP.test(el.id || '') || el.readOnly || el.closest('#mpRows,#phLists,#ixRows,#termsModal,[data-nomic]') || el.classList.contains('hidden')) return;

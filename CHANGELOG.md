@@ -1,5 +1,9 @@
 # Changelog
 
+## Health Monitor 1.11.1 (2026-12-21)
+Speaking takes its time (Eric 2026-12-21; every Health Monitor copy, same as Greg's and Jacen's RULES 39). Greg's tools/patch_listen_long.py run on src/health/template.html.
+- **🎤 Say a reading, 🎤 Say what you ate, 🎤 beside every box** keep listening until 15 seconds of quiet (was: the first short pause, about 1 second). 15 s for the first word, 2 minutes at most, ⏹ Done stops at once, the words show as they come.
+
 ## Study Buddy 1.13.0 + Health Monitor 1.11.0 (2026-12-21, not live yet)
 Updates come by themselves, and you can go back (Eric 2026-12-21; the same engine as Greg's and Jacen's 1.11.0, RULES 38 there). tools/patch_version_1_13.py, tools/patch_self_update.py, tools/self_update/.
 - **⟳ Updates by itself**, also while open, on the study page and in the Health Monitor (which now checks by itself: 4 s after opening, every 30 minutes, when the internet comes back, when shown again). Waits while a lecture records or within 90 s of typing; saves first; "✔ Updated to version …, your things stay." Two tries per version, then 6 hours of rest (no loops).
