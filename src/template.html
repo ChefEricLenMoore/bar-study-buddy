@@ -12,6 +12,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* Self-repair: two failed starts in a row = clear saved update files, reload once. Your things stay. */
+(function(){try{var k='sb_'+'boot',n=+(localStorage.getItem(k)||0);localStorage.setItem(k,String(n+1));
+if(n>=2&&!sessionStorage.getItem('sb_repaired')){sessionStorage.setItem('sb_repaired','1');localStorage.setItem(k,'0');
+var go=function(){location.reload()},w=[];
+if(navigator.serviceWorker)w.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
+if(window.caches)w.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(x){return caches.delete(x)}))}));
+Promise.all(w).then(go,go);}}catch(e){}})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#5b3a8c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -712,6 +720,54 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
       </div></details>
     </div>
 </div>
+<div class="grid two" style="margin-top:1rem">
+    <div class="card stack" id="sbSpeechCard">
+      <h2>🔊 Speech and alerts</h2>
+      <p class="small muted">Everything here starts off. Turn on only what you want. Saved on this device only.</p>
+      <label class="chk"><input type="checkbox" id="spOn"> Read things out loud</label>
+      <div id="spMore" class="stack" style="margin-left:1.6rem">
+        <label>Voice <select id="spVoice"><option value="">The device's normal voice</option></select></label>
+        <label>Speed <input type="range" id="spRate" min="0.6" max="1.4" step="0.05" value="0.95" aria-label="Speaking speed"></label>
+        <label>Pitch <input type="range" id="spPitch" min="0.6" max="1.4" step="0.05" value="1" aria-label="Voice pitch"></label>
+        <div class="row"><button type="button" id="spTest">▶ Try this voice</button></div>
+        <p class="small muted">Tip: voices with "Natural" or "Online" in the name (Edge on Windows) or "Enhanced" (iPhone, Mac) sound the most like a person.</p>
+        <label class="chk"><input type="checkbox" id="spTodo"> Read my to-dos due today (once a day, when the app opens)</label>
+        <label class="chk"><input type="checkbox" id="spTimer"> Say when a study timer starts and stops</label>
+        <label class="chk"><input type="checkbox" id="spDaily"> Daily update: a short summary of today when the app first opens each day</label>
+      </div>
+      <label class="chk"><input type="checkbox" id="spChime"> Play a short sound when a switch here is turned on or off</label>
+      <label class="chk"><input type="checkbox" id="spPop"> Pop-up notifications for the same alerts</label>
+      <p class="msg" id="spMsg"></p>
+      <h3>Messages from other apps</h3>
+      <p class="small muted">Tick the ones you want read out. An app in the browser can't open other apps' messages itself, so ticking one shows the short steps to have this device read them.</p>
+      <div class="stack" id="spApps">
+        <label class="chk"><input type="checkbox" data-spapp="windows"> Windows notifications</label>
+        <label class="chk"><input type="checkbox" data-spapp="facebook"> Facebook and Messenger</label>
+        <label class="chk"><input type="checkbox" data-spapp="whatsapp"> WhatsApp</label>
+        <label class="chk"><input type="checkbox" data-spapp="signal"> Signal</label>
+        <label class="chk"><input type="checkbox" data-spapp="telegram"> Telegram</label>
+        <label class="chk"><input type="checkbox" data-spapp="zangi"> Zangi</label>
+        <label class="chk"><input type="checkbox" data-spapp="tiktok"> TikTok</label>
+        <label class="chk"><input type="checkbox" data-spapp="other"> Other social apps</label>
+      </div>
+      <div class="notice small hidden" id="spHow"></div>
+    </div>
+    <div class="card stack" id="sbHelpCard">
+      <h2>❓ Help and fixes</h2>
+      <h3>Talk to your computer instead of typing</h3>
+      <ul class="small">
+        <li><a href="https://support.microsoft.com/en-us/office/dictate-help-171a9efd-a810-4f76-84b6-7bde8e5db642" target="_blank" rel="noopener">Word Dictate: what you can say</a> (for example "new line", "new paragraph", "delete that", "bold that")</li>
+        <li><a href="https://support.microsoft.com/en-us/topic/voice-access-command-list-dac0f091-87ce-454d-8d57-bef38d3d8563" target="_blank" rel="noopener">Windows Voice Access: run the whole computer by voice</a> (for example "click Save", "press Control S"). This is how people who can't type use Windows.</li>
+        <li><a href="https://support.apple.com/en-us/111778" target="_blank" rel="noopener">iPhone and iPad Voice Control</a></li>
+        <li><a href="https://support.apple.com/guide/mac-help/use-voice-control-mh40719/mac" target="_blank" rel="noopener">Mac Voice Control</a></li>
+        <li><a href="https://support.google.com/accessibility/android/answer/6151848" target="_blank" rel="noopener">Android Voice Access</a></li>
+      </ul>
+      <p class="small muted">Saving by voice: in Word, Dictate types words and does not save. Turn on AutoSave (top left of Word), or with Voice Access say "press Control S".</p>
+      <h3>If the app acts up</h3>
+      <p class="small">Fix my app clears a stuck update and opens the newest version. Your lists, notes and health numbers stay.</p>
+      <div class="row"><button type="button" id="fixApp">🛠 Fix my app</button><span class="msg" id="fixMsg"></span></div>
+    </div>
+</div>
 </section>
 </main>
 <footer>Paulina's Study Buddy · version <span id="verFoot"></span> · works offline · your progress stays on your devices</footer>
@@ -906,6 +962,7 @@ const LAW_UPDATES = [
 // ===================== APP CHANGES (add new ones at the top) =====================
 // Shown once in the same "What's new" box after an update (not law changes: those go in LAW_UPDATES).
 const APP_NEWS = [
+  {v: '1.12.0', title: 'Speech and alerts, help, and a Fix my app button', items: ['🔊 Setup › Speech and alerts: a daily hello out loud, pick a voice that sounds more like a person, speed and pitch, a short on/off sound, pop-up notifications, and steps to hear Facebook, WhatsApp, Signal, Telegram, Zangi, TikTok and Windows messages. Everything starts off.', '❓ Setup › Help and fixes: how to talk to Word, Windows, iPhone, Mac and Android instead of typing, and a 🛠 Fix my app button. The app also fixes itself if it fails to start twice.', 'The Install button stays hidden once the app is installed on that device.', 'Health Monitor 1.10.0: Say a reading, no double entries, meals laid out like the full Health Monitor, a side menu you can drag wider or narrower.']},
   {v: '1.11.0', title: 'Where to start, Health Monitor on the top row, your own top bar', items: ["First time it opens: the terms, then What's new, then 📍 Where to start, a short list of first steps with Show me and a tick. All three are always in ℹ️ About This App ▾.", "❤️ Health Monitor is on the top row now, like Greg's and Jacen's. Tap it, then pick whose: on a computer each person opens in a fresh window; on a phone or tablet on the same screen.", "The ▾ next to your app's name opens a menu: My to-dos, My classes, Flashcards, Essays, Health Monitor, Settings and Back up.", "📲 Install this app sits at the top until the app is installed.", "Setup › 🧭 My top bar: add your own buttons (a part of the app or a web page like the State Bar), move, rename, hide or remove them, one step at a time.", "Setup › 🏷 Your Study Buddy's name: change the main name and the extra name beside it, with numbered steps.", "◀ ▶ Back and forward arrows sit just left of your app's name. The ▾ at the end of the name row opens the full menu.", "📝 Schoolwork task in the ▾ menu: Essay writing (start a new essay or open one you wrote), Quiz me, Flashcards and Notes.", "✍️ Write it here: write your essay right in the app. It saves as you type and shows the word count, spell check, reading level and your AI's latest feedback beside it.", "Your top bar can also get a button for any to-do list, any class, or any person's Health Monitor."]},
   {v: '1.10.3', title: 'A new home address', items: ['Your Study Buddy now lives at paulinas-study-buddy.web.app (the same place as Greg\'s and Jacen\'s). Nothing else changes.', 'Opening the old address once on each device brings that device\'s things over (flashcards, practice, classes, lectures and the Health Monitor). Nothing is deleted at the old address.', 'If you open the new address first, the blue box at the top brings them over with one tap.']},
   {v: '1.10.2', title: 'A fun name, and About This App', items: ['Next to your name at the top there is a small list: pick a fun name like Honeybunny, and the top says "Paulina\'s, Honeybunny Study Buddy". Add your own in Setup.', 'At the top right there is now <b>ℹ️ About This App</b>: tap it to see your version and <b>⬆ Upgrade App</b>. The button is blue when a newer version is ready and gray when you already have the newest. What\'s new and the terms are in there too (the 📜 Terms button moved inside it).', 'It opens only when you tap it, and closes when you tap anywhere else.']},
@@ -946,7 +1003,7 @@ const JURIS = {
     glance: 'Day 1: five 1-hour essays + one 90-minute Performance Test. Day 2: 200 MBE questions. Written and MBE count 50% each. Passing: 1390 of 2000. Graders score each essay 40–100 in 5-point steps.',
     essaySubjects: ['Business Associations','Civil Procedure','Community Property','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Professional Responsibility','Real Property','Remedies','Torts','Trusts','Wills & Succession']}
 };
-const APP_VERSION = '1.11.0', CONTENT_DATE = '/*__BUILD_DATE__*/';
+const APP_VERSION = '1.12.0', CONTENT_DATE = '/*__BUILD_DATE__*/';
 const HOME_URL = 'https://paulinas-study-buddy.web.app/';
 const UPDATE_URL = HOME_URL + 'version.json';   // {version, date, notes}
 const HOSTED = /^https?:/.test(location.protocol);
@@ -2897,7 +2954,9 @@ const INSTALLED = matchMedia('(display-mode: standalone)').matches || navigator.
 const HM_PHONE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 let instEvt2 = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEvt2 = e; });
-function instShow(){ document.querySelectorAll('[data-inst]').forEach(b => b.classList.toggle('hidden', !HOSTED || INSTALLED)); }
+function instShow(){ try { if (INSTALLED) localStorage.setItem('sb_installed', '1'); } catch(e) {} const done = INSTALLED || localStorage.getItem('sb_installed') === '1'; document.querySelectorAll('[data-inst]').forEach(b => b.classList.toggle('hidden', !HOSTED || done)); }
+window.addEventListener('appinstalled', () => { try { localStorage.setItem('sb_installed', '1'); } catch(e) {} instShow(); });
+window.addEventListener('beforeinstallprompt', () => { try { localStorage.removeItem('sb_installed'); } catch(e) {} instShow(); });
 async function instGo(){ if (instEvt2) { const e = instEvt2; instEvt2 = null; try { await e.prompt(); const r = await e.userChoice; if (r && r.outcome === 'accepted') return; } catch(err) {} }
   location.search = '?install'; }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-inst]'); if (!b) return; e.preventDefault(); instGo(); });
@@ -3037,6 +3096,42 @@ document.getElementById('tbOpen').onclick = tbOpen;
 window.addEventListener('storage', e => { if (e.key === TB_KEY) tbApply(); });
 tbApply();
 
+
+/* ===== Speech and alerts, Help and fixes (Eric's notes 2026-12-21; every switch starts OFF) ===== */
+(function(){
+  const $s = id => document.getElementById(id), KEY = 'sb_speech';
+  const esc2 = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const get = () => { try { return Object.assign({on: false, voice: '', rate: .95, pitch: 1, daily: false, chime: false, pop: false, apps: {}}, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) { return {on: false, apps: {}}; } };
+  const save = patch => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign(get(), patch))); } catch(e) {} };
+  const say = t => { try { speechSynthesis.cancel(); const c = get(), u = new SpeechSynthesisUtterance(t); u.rate = +c.rate || .95; u.pitch = +c.pitch || 1; const v = c.voice && speechSynthesis.getVoices().find(x => x.voiceURI === c.voice); if (v) { u.voice = v; u.lang = v.lang; } speechSynthesis.speak(u); return true; } catch(e) { return false; } };
+  const chime = up => { if (!get().chime) return; try { const A = window.AudioContext || window.webkitAudioContext, a = new A(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = up ? 880 : 440; g.gain.setValueAtTime(.12, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .25); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .26); } catch(e) {} };
+  window.sbSayAlert = (kind, text) => { const c = get(); if (!c[kind]) return; if (c.on) say(text); if (c.pop && 'Notification' in window && Notification.permission === 'granted') { try { new Notification(document.title || 'Study Buddy', {body: text}); } catch(e) {} } };
+  if (!$s('spOn')) return;
+  ['spTodo', 'spTimer'].forEach(id => { const b = $s(id); if (b) b.closest('label').remove(); });   // this app has no to-do list or study timer
+  const voices = () => { const sel = $s('spVoice'); if (!window.speechSynthesis) return; sel.innerHTML = '<option value="">The device\'s normal voice</option>' + speechSynthesis.getVoices().map(v => `<option value="${esc2(v.voiceURI)}">${esc2(v.name)} (${esc2(v.lang)})</option>`).join(''); sel.value = get().voice || ''; };
+  const c0 = get(); ['on', 'daily', 'chime', 'pop'].forEach(k => { const b = $s('sp' + k[0].toUpperCase() + k.slice(1)); b.checked = !!c0[k];
+    b.onchange = async () => { if (k === 'pop' && b.checked) { if (!('Notification' in window)) { b.checked = false; $s('spMsg').textContent = 'This browser cannot show pop-ups.'; return; }
+      const r = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission(); if (r !== 'granted') { b.checked = false; $s('spMsg').textContent = 'Pop-ups are blocked for this app. Allow notifications in the browser settings, then try again.'; return; } }
+      save({[k]: b.checked}); chime(b.checked); $s('spMsg').textContent = b.checked ? '✓ On.' : 'Off.'; }; });
+  $s('spRate').value = c0.rate; $s('spPitch').value = c0.pitch; voices(); if (window.speechSynthesis) speechSynthesis.onvoiceschanged = voices;
+  $s('spVoice').onchange = () => save({voice: $s('spVoice').value}); $s('spRate').oninput = () => save({rate: +$s('spRate').value}); $s('spPitch').oninput = () => save({pitch: +$s('spPitch').value});
+  $s('spTest').onclick = () => { if (!say('Hello. This is how I will sound when I read things out loud.')) $s('spMsg').textContent = 'This browser cannot read out loud.'; };
+  const how = () => { const ua = navigator.userAgent, on = [...document.querySelectorAll('[data-spapp]')].filter(b => b.checked).map(b => b.parentNode.textContent.trim()), box = $s('spHow');
+    box.classList.toggle('hidden', !on.length); if (!on.length) return;
+    const t = /iPhone|iPad/.test(ua) ? 'On this iPhone or iPad: Settings › Notifications › Announce Notifications › turn it on, then pick each app (it reads them through AirPods or CarPlay).'
+      : /Android/.test(ua) ? 'On this Android phone: Settings › Accessibility › TalkBack (reads everything), or install Google\'s Voice Access. Samsung: Settings › Accessibility › Hearing enhancements › Speak notifications if your phone has it.'
+      : /Mac/.test(ua) ? 'On this Mac: System Settings › Accessibility › Spoken Content › turn on "Speak announcements".'
+      : 'On this Windows computer: press Windows + Control + Enter to start Narrator; it reads notifications as they pop up. To start it with Windows: Settings › Accessibility › Narrator.';
+    box.innerHTML = '<b>To hear ' + esc2(on.join(', ')) + ':</b> ' + esc2(t); };
+  document.querySelectorAll('[data-spapp]').forEach(b => { b.checked = !!(get().apps || {})[b.dataset.spapp]; b.onchange = () => { const a = Object.assign({}, get().apps || {}); a[b.dataset.spapp] = b.checked; save({apps: a}); chime(b.checked); how(); }; });
+  how();
+  $s('fixApp').onclick = async () => { $s('fixMsg').textContent = 'Fixing… the app opens again in a moment. Your things stay.';
+    try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch(e) {}
+    setTimeout(() => location.reload(), 600); };
+  setTimeout(() => { const c = get(); if (!c.daily || !(c.on || c.pop)) return; const n = new Date(), d = n.toDateString(); if (localStorage.getItem('sb_spDay') === d) return; localStorage.setItem('sb_spDay', d);
+    sbSayAlert('daily', 'Good ' + (n.getHours() < 12 ? 'morning' : n.getHours() < 17 ? 'afternoon' : 'evening') + '. Today is ' + n.toLocaleDateString(undefined, {weekday: 'long', month: 'long', day: 'numeric'}) + '.'); }, 2500);
+})();
+setTimeout(() => { try { localStorage.setItem('sb_boot', '0'); } catch(e) {} }, 4000);
 </script>
 <script>
 // ===== BACK AND FORWARD (Eric 2026-12-17, every copy): ◀ ▶ just left of the name. Each window keeps its own list of screens. =====
