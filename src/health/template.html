@@ -253,7 +253,7 @@ body.teaching{padding-top:var(--teach-h,0px)}body.teaching .top{top:var(--teach-
 .modal{position:fixed;inset:0;background:rgba(5,20,30,.55);display:grid;place-items:center;z-index:50;padding:1rem}
 .modal .card{max-width:560px;width:100%;max-height:92vh;overflow:auto}
 footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem 2.5rem}
-@media (max-width:600px){.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0}.tabs button{padding:.5rem .2rem;font-size:.9rem;border-bottom-width:3px}.subnav{grid-template-columns:1fr 1fr}#hdrTimer{font-size:.75rem}}
+@media (max-width:600px){.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}.tabs button{padding:.5rem .2rem;font-size:.9rem;border-bottom-width:3px;white-space:normal;min-width:0;line-height:1.15;overflow-wrap:anywhere}.subnav{grid-template-columns:1fr 1fr}#hdrTimer{font-size:.75rem}}
 @media (max-width:600px){main{padding:.7rem}.card{padding:.85rem}.hello h2{font-size:1.3rem}#appSub{display:none}.logo{width:36px;height:36px;font-size:20px}.top{padding:.45rem .7rem 0}}
 /* Phone top row (2026-12-17): the name keeps room for itself (the timer moves to its own line when needed); 3 tabs a row, narrow padding, "…" if a name still doesn't fit. */
 @media (max-width:600px){.brand{flex-wrap:wrap;gap:.35rem .5rem}.brand .grow{flex:1 1 150px}.navarrows button{min-width:36px}#hdrTimer{margin-left:auto}.app-h1{font-size:1.15rem;line-height:1.2}.tabs button{min-width:0;padding:.55rem .2rem;overflow:hidden;text-overflow:ellipsis}.hm-range{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:100%;margin-left:0}.hm-range button{padding:6px 2px;white-space:nowrap}}
