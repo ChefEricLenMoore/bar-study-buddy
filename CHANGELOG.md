@@ -2,6 +2,7 @@
 
 ## Study Buddy 1.12.0 (2026-12-21, not live yet)
 - Setup › 🔊 Speech and alerts (all off by default): daily hello out loud, voice/speed/pitch, on/off sound, pop-ups, per-app switches (Windows, Facebook, WhatsApp, Signal, Telegram, Zangi, TikTok, other) that show this device's steps to hear them. ❓ Help and fixes: voice-control help links and 🛠 Fix my app. Self-repair after two failed starts (sb_boot). Install button stays hidden once installed (sb_installed). tools/patch_study_basics.py; Health Monitor got the same via tools/patch_basics.py (key prefix hm_).
+- **🔔 More switches + 📰 Daily news** (tools/patch_alerts_more.py, tools/patch_news.py + tools/news_snippet.js): medicine due, low/high blood sugar, not logged yet, appointment in an hour, due tomorrow, a list someone sent; daily news from a mix of ticked subjects plus your own (free Google News feeds via rss2json/allorigins). Every spoken message is one short sentence (spShort strips folders, files, web addresses). All off by default.
 
 ## Health Monitor 1.10.0 (2026-12-21, not live yet)
 The same as Greg's and Jacen's 1.10.0 (Eric's own Health Monitor 1.3.0 changes), made by tools/patch_hm_130.py and tools/patch_meal_layout.py (copied from gregs-study-buddy).

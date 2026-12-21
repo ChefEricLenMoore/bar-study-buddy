@@ -879,7 +879,21 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
         <label class="chk"><input type="checkbox" id="spTodo"> Read my to-dos due today (once a day, when the app opens)</label>
         <label class="chk"><input type="checkbox" id="spTimer"> Say when a study timer starts and stops</label>
         <label class="chk"><input type="checkbox" id="spDaily"> Daily update: a short summary of today when the app first opens each day</label>
+        <label class="chk"><input type="checkbox" id="spMeds"> Say when a medicine is due</label>
+        <label class="chk"><input type="checkbox" id="spSugar"> Say when a blood sugar reading is low or high</label>
+        <label class="chk"><input type="checkbox" id="spLog"> Remind me to log (no breakfast by 10 AM, lunch by 2 PM, dinner by 8 PM, blood pressure by noon)</label>
+        <label class="chk"><input type="checkbox" id="spAppt"> Say when an appointment is an hour away</label>
+        <label class="chk"><input type="checkbox" id="spDue"> Say when an assignment or exam is due tomorrow</label>
+        <label class="chk"><input type="checkbox" id="spShared"> Say when someone sends me a list</label>
       </div>
+      <h3>📰 Daily news</h3>
+      <label class="chk"><input type="checkbox" id="spNews"> Read a few news headlines once a day, when the app first opens</label>
+      <p class="small muted">Tick as many subjects as you like for a mix. Add your own too.</p>
+      <div id="spNewsTopics" class="stack" style="margin-left:1.6rem"></div>
+      <label>My own subjects (a comma between them) <input type="text" id="spNewsOwn" maxlength="200" placeholder="e.g. Dodgers, Ceylon cinnamon"></label>
+      <label>How many headlines <select id="spNewsN"><option>3</option><option>5</option><option>8</option></select></label>
+      <div class="row"><button type="button" id="spNewsNow">▶ Read the news now</button><span class="msg" id="spNewsMsg"></span></div>
+      <p class="small muted">Headlines come from Google News's free public feeds. Only your subjects are sent, to look them up.</p>
       <label class="chk"><input type="checkbox" id="spChime"> Play a short sound when a switch here is turned on or off</label>
       <label class="chk"><input type="checkbox" id="spPop"> Pop-up notifications for the same alerts</label>
       <p class="msg" id="spMsg"></p>
@@ -3373,7 +3387,7 @@ var qrcode = function() {
 'use strict';
 // ===================== APP CHANGES (add new ones at the top) =====================
 const APP_NEWS = [
-  {v: '1.10.0', title: 'Say a reading, no double entries, and meals like the full Health Monitor', items: ['Health Management › 📋 Medical history: add past surgeries, planned ones, hospital stays and injuries. Edit them any time, and tap ✓ It\'s done when a planned one has happened.', '📝 Health questions: your own and your family\'s health history, tobacco, alcohol, implants and vaccines. Answers save by themselves and can be changed any time.', '🫘 Kidney health, for anyone whose kidneys need extra care: kidney facts, kidney numbers, blood pressure, pain relievers to ask about, and questions for the kidney doctor. Turn it on in Settings › What to track.', 'Medical history and Kidney health each have their own part of the doctor report, and past surgeries show on the health card.', '🎤 Say a reading at the top of Today: say or type a blood pressure, insulin (fast or long acting and the units), a meal (breakfast, lunch, dinner or snack and what you had), "medications" for the pills due now, a blood sugar or a weight. Spoken ones save by themselves, with an Undo.', 'No more double entries: the same reading, dose or meal saved twice is kept once.', '🔊 Setup › Speech and alerts: read to-dos due today, the study timer and a daily update out loud, pick a voice that sounds more like a person, a short on/off sound, pop-up notifications, and steps to hear Facebook, WhatsApp, Signal, Telegram, Zangi, TikTok and Windows messages. Everything starts off.', '❓ Setup › Help and fixes: how to talk to Word, Windows, iPhone, Mac and Android instead of typing, and a 🛠 Fix my app button. The app also fixes itself if it fails to start twice.', 'The Install button stays hidden once the app is installed on that device.', 'The side menu can be dragged wider or narrower by its right edge, like the laptop Health Monitor. Drag it all the way left to fold it to icons, double-click the edge to reset.', 'New readings, doses and meals use the time right now unless you change it, even if the app was left open for hours.', 'Meals look like the full Health Monitor: My saved meals, Photos of my meal, then Main dish, Side dishes, Dessert and Drink with amounts, what it cost and where.', 'Pills: Schedule can now be Once a month (on a day you pick) or Never taken (a supply, like pen needles).', 'A blood pressure reading you delete is not brought back by the next cuff import.']},
+  {v: '1.10.0', title: 'Say a reading, no double entries, and meals like the full Health Monitor', items: ['Health Management › 📋 Medical history: add past surgeries, planned ones, hospital stays and injuries. Edit them any time, and tap ✓ It\'s done when a planned one has happened.', '📝 Health questions: your own and your family\'s health history, tobacco, alcohol, implants and vaccines. Answers save by themselves and can be changed any time.', '🫘 Kidney health, for anyone whose kidneys need extra care: kidney facts, kidney numbers, blood pressure, pain relievers to ask about, and questions for the kidney doctor. Turn it on in Settings › What to track.', 'Medical history and Kidney health each have their own part of the doctor report, and past surgeries show on the health card.', '🎤 Say a reading at the top of Today: say or type a blood pressure, insulin (fast or long acting and the units), a meal (breakfast, lunch, dinner or snack and what you had), "medications" for the pills due now, a blood sugar or a weight. Spoken ones save by themselves, with an Undo.', 'No more double entries: the same reading, dose or meal saved twice is kept once.', '🔊 Setup › Speech and alerts: read to-dos due today, the study timer and a daily update out loud, pick a voice that sounds more like a person, a short on/off sound, pop-up notifications, and steps to hear Facebook, WhatsApp, Signal, Telegram, Zangi, TikTok and Windows messages. Everything starts off.', '❓ Setup › Help and fixes: how to talk to Word, Windows, iPhone, Mac and Android instead of typing, and a 🛠 Fix my app button. The app also fixes itself if it fails to start twice.', 'The Install button stays hidden once the app is installed on that device.', '🔔 More switches in Speech and alerts (each off until you turn it on, each a short message): medicine due, low or high blood sugar, meals or blood pressure not logged yet, an appointment an hour away, an assignment or exam due tomorrow, and a list someone sent you.', 'The side menu can be dragged wider or narrower by its right edge, like the laptop Health Monitor. Drag it all the way left to fold it to icons, double-click the edge to reset.', 'New readings, doses and meals use the time right now unless you change it, even if the app was left open for hours.', 'Meals look like the full Health Monitor: My saved meals, Photos of my meal, then Main dish, Side dishes, Dessert and Drink with amounts, what it cost and where.', 'Pills: Schedule can now be Once a month (on a day you pick) or Never taken (a supply, like pen needles).', 'A blood pressure reading you delete is not brought back by the next cuff import.']},
   {v: '1.9.0', title: 'Pictures for every exercise, and your own workouts', items: ['Weight › My workouts: Chair Tai Chi is ready for you, free. Tap its box to open it.', 'Every move has a small moving picture on the right. Tap it to see it big, tap the big one to make it small again.', 'Inside Chair Tai Chi are more kinds of moves: stretch, strength, seated cardio, balance, breathing, and hands and feet. Chair yoga has its own box.', '＋ Build my own workout: name it and add moves of any kind, in your order. It shows up as a new box. Rename or delete it any time. ✓ I did it today saves it to your exercise log.', '⚙ Arrange my list: tick which boxes to show and put them in your order. Unticking only hides a box; Bring back the defaults shows them all again.', '💡 More moves: write your own moves, search hundreds of free exercises (needs the internet), and 🎬 find videos of any move or workout.', 'Not medical advice: check with your doctor or physical therapist before you start new exercises.']},
   {v: '1.8.6', title: 'A new home address', items: ['The Health Monitor now lives at paulinas-study-buddy.web.app/health/. What you saved at the old address comes over when the Study Buddy brings your things over.']},
   {v: '1.8.5', title: 'Tidier on a phone', items: ['On a narrow phone the name at the top no longer squeezes into a thin column: the study timer moves to its own line when there isn\'t room.', 'The tab names along the top fit again ("My projects" was cut off).', 'Health: the row of buttons at the top (Home, Today, Appointments, Doctor report, Settings ...) is one tidy row on a phone. Slide it sideways to see the rest.', 'With the phone turned sideways, the top part scrolls away so you see more.', 'Nothing is wider than the screen any more (the meal plan table, a long drop-down list, boxes on a small phone), so the page never zooms out.', 'Making a remote: the yellow bar at the top no longer covers the buttons you want to teach.']},
@@ -6275,22 +6289,22 @@ document.addEventListener('click', () => setTimeout(bxcApply, 0), true);
 
 /* ===== Speech and alerts, Help and fixes (Eric's notes 2026-12-21; every switch starts OFF) ===== */
 const SP_KEY = 'hm_speech';
-function spGet(){ try { return Object.assign({on: false, voice: '', rate: .95, pitch: 1, todo: false, timer: false, daily: false, chime: false, pop: false, apps: {}}, JSON.parse(ls.get(SP_KEY) || '{}')); } catch(e) { return {on: false}; } }
+function spGet(){ try { return Object.assign({on: false, voice: '', rate: .95, pitch: 1, todo: false, timer: false, daily: false, meds: false, sugar: false, log: false, appt: false, due: false, shared: false, chime: false, pop: false, apps: {}}, JSON.parse(ls.get(SP_KEY) || '{}')); } catch(e) { return {on: false}; } }
 function spApply(u){ const c = spGet(); u.rate = +c.rate || .95; u.pitch = +c.pitch || 1; try { const v = c.voice && speechSynthesis.getVoices().find(x => x.voiceURI === c.voice); if (v) { u.voice = v; u.lang = v.lang; } } catch(e) {} }
 function spChime(up){ if (!spGet().chime) return; try { const A = window.AudioContext || window.webkitAudioContext, a = new A(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = up ? 880 : 440; g.gain.setValueAtTime(.12, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .25); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .26); } catch(e) {} }
 /* Spoken alerts stay short (Eric 2026-12-21): one sentence, one detail, never a folder, file path or web address. */
 function spShort(t){ t = String(t || '').replace(/https?:\/\/\S+/g, ' ').replace(/[A-Za-z]:\\\S*/g, ' ').replace(/(^|\s)\/(?:[\w.-]+\/)+[\w.-]*/g, ' ').replace(/\S+\.(?:docx?|xlsx?|pdf|txt|html?|jpe?g|png|md)\b/gi, ' ').replace(/\s+/g, ' ').trim();
-  const m = t.match(/^.*?[.!?](?=\s|$)/); if (m) t = m[0]; const w = t.split(' '); if (w.length > 14) t = w.slice(0, 14).join(' ').replace(/[,;:]$/, '') + '.'; return t; }
+  const ps = t.split(/(?<=[.!?])\s+/); let o = ps[0] || '', i = 1; while (i < ps.length && /\b(Dr|Mr|Mrs|Ms|St|Jr|Sr|No|vs)\.$/i.test(o)) o += ' ' + ps[i++]; t = o; const w = t.split(' '); if (w.length > 14) t = w.slice(0, 14).join(' ').replace(/[,;:]$/, '') + '.'; return t; }
 function sayAlert(kind, text){ const c = spGet(); if (!c[kind]) return; text = spShort(text); if (!text) return; if (c.on) speak(text);
   if (c.pop && 'Notification' in window && Notification.permission === 'granted') { try { new Notification(document.title || 'Study Buddy', {body: text}); } catch(e) {} } }
 function spVoices(){ const sel = $('spVoice'); if (!sel || !window.speechSynthesis) return; const c = spGet(), vs = speechSynthesis.getVoices();
   sel.innerHTML = '<option value="">The device\'s normal voice</option>' + vs.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join(''); sel.value = c.voice || ''; }
 function spDraw(){ const c = spGet(); if (!$('spOn')) return;
-  ['on', 'todo', 'timer', 'daily', 'chime', 'pop'].forEach(k => { $('sp' + k[0].toUpperCase() + k.slice(1)).checked = !!c[k]; });
+  ['on', 'todo', 'timer', 'daily', 'meds', 'sugar', 'log', 'appt', 'due', 'shared', 'chime', 'pop'].forEach(k => { $('sp' + k[0].toUpperCase() + k.slice(1)).checked = !!c[k]; });
   $('spRate').value = c.rate; $('spPitch').value = c.pitch; $('spMore').classList.toggle('fold-hid', false); spVoices(); }
 function spSave(patch){ ls.set(SP_KEY, JSON.stringify(Object.assign(spGet(), patch))); }
 (function spWire(){ if (!$('spOn')) return;
-  ['on', 'todo', 'timer', 'daily', 'chime', 'pop'].forEach(k => { const b = $('sp' + k[0].toUpperCase() + k.slice(1)); b.onchange = async () => {
+  ['on', 'todo', 'timer', 'daily', 'meds', 'sugar', 'log', 'appt', 'due', 'shared', 'chime', 'pop'].forEach(k => { const b = $('sp' + k[0].toUpperCase() + k.slice(1)); b.onchange = async () => {
     if (k === 'pop' && b.checked) { if (!('Notification' in window)) { b.checked = false; $('spMsg').textContent = 'This browser cannot show pop-ups.'; return; }
       const r = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission(); if (r !== 'granted') { b.checked = false; $('spMsg').textContent = 'Pop-ups are blocked for this app. Allow notifications in the browser settings, then try again.'; return; } }
     spSave({[k]: b.checked}); spChime(b.checked); $('spMsg').textContent = b.checked ? '✓ On.' : 'Off.'; }; });
@@ -6319,6 +6333,71 @@ setTimeout(() => { const c = spGet(); if (!(c.on || c.pop) || !(c.todo || c.dail
   if (c.daily) sayAlert('daily', hi + ', ' + (due.length || 'no') + ' to-do' + (due.length === 1 ? '' : 's') + ' due today.');
   if (c.todo && due.length) setTimeout(() => sayAlert('todo', 'Next to-do: ' + String(due[0].i.text).replace(/[.!?]+$/, '') + '.'), c.daily ? 4000 : 0);
 }, 2500);
+
+/* Every minute: things the app can announce, each switched on separately, each said once (Eric 2026-12-21). */
+const SP_SAID = 'hm_spSaid';
+function spOnce(id){ const d = today(); let o = {}; try { o = JSON.parse(ls.get(SP_SAID) || '{}'); } catch(e) {} if (o.d !== d) o = {d, ids: []}; if (o.ids.includes(id)) return false; o.ids.push(id); if (o.ids.length > 300) o.ids = o.ids.slice(-300); ls.set(SP_SAID, JSON.stringify(o)); return true; }
+function spTick(){ const c = spGet(); if (!(c.on || c.pop)) return; const now = new Date(), d = today(), hm = n => String(n).padStart(2, '0'), hhmm = hm(now.getHours()) + ':' + hm(now.getMinutes());
+  try {
+    if (c.meds && typeof medDue === 'function' && S.meds) { const taken = (S.medsTaken || []).filter(t => dstr(new Date(t.when)) === d);
+      S.meds.filter(m => medDue(m, d)).forEach(m => (m.times || []).forEach(t => { if (!t || t > hhmm) return; const late = (now - new Date(d + 'T' + t)) / 60000; if (late > 30) return;
+        if (taken.some(x => x.med === m.id && (x.time || '') === t)) return; if (spOnce('med:' + m.id + ':' + t)) sayAlert('meds', 'Time for ' + m.name + '.'); })); }
+    if (c.sugar && typeof gluLevel === 'function' && S.glucose && S.glucose.length) { const g = [...S.glucose].sort((a, b) => a.when < b.when ? 1 : -1)[0];
+      if (g && Date.now() - tOf(g.when) < 30 * 60000) { const [lv, word] = gluLevel(+g.mg); if (lv !== 'good' && spOnce('glu:' + g.id)) sayAlert('sugar', 'Blood sugar ' + word.toLowerCase() + ', ' + g.mg + '.'); } }
+    if (c.log) { const meals = (S.meals || []).filter(x => dstr(new Date(x.when)) === d).map(x => String(x.slot || '').toLowerCase());
+      [['breakfast', '10:00'], ['lunch', '14:00'], ['dinner', '20:00']].forEach(([slot, by]) => { if (hhmm >= by && hhmm < by.replace(/^(\d\d)/, (h) => hm(+h + 2)) && !meals.includes(slot) && spOnce('log:' + slot)) sayAlert('log', 'No ' + slot + ' logged yet.'); });
+      if (hhmm >= '12:00' && hhmm < '14:00' && S.bp && !S.bp.some(x => dstr(new Date(x.when)) === d) && spOnce('log:bp')) sayAlert('log', 'No blood pressure logged yet today.'); }
+    if (c.appt && S.appts) S.appts.forEach(a => { const t = tOf(a.when), mins = (t - Date.now()) / 60000; if (mins > 0 && mins <= 60 && String(a.when).length > 10 && spOnce('appt:' + a.id))
+      sayAlert('appt', (a.doc ? a.doc + ' visit' : 'Appointment') + ' at ' + new Date(t).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) + '.'); });
+    if (c.due && S.dues) { const tm = dstr(new Date(Date.now() + 864e5)); S.dues.filter(x => !x.done && x.date === tm).slice(0, 3).forEach(x => { if (spOnce('due:' + x.id)) sayAlert('due', 'Due tomorrow: ' + String(x.what || x.title || '').replace(/[.!?]+$/, '') + '.'); }); }
+  } catch(e) {}
+}
+setInterval(spTick, 60000); setTimeout(spTick, 5000);
+
+const NEWS_GET = spGet, NEWS_SAVE = spSave, NEWS_APPLY = spApply, NEWS_SHORT = t => spShort(t), NEWS_LOCAL = '';
+/* 📰 Daily news in Speech and alerts (Eric 2026-12-21): each person ticks a mix of subjects and adds their own.
+   Free Google News feeds, no AI, no cost. A few short headlines, one per message. Off until switched on.
+   Needs: NEWS_GET() prefs, NEWS_SAVE(patch), NEWS_APPLY(utterance), NEWS_SHORT(text), NEWS_LOCAL (a same-site /api/news, or '') */
+const NEWS_TOPICS = [['top', 'Top stories', ''], ['us', 'U.S.', 'NATION'], ['world', 'World', 'WORLD'], ['ai', 'AI (artificial intelligence)', '?artificial intelligence'],
+  ['tech', 'Technology', 'TECHNOLOGY'], ['science', 'Science', 'SCIENCE'], ['health', 'Health', 'HEALTH'], ['diabetes', 'Diabetes and heart health', '?diabetes OR "blood pressure" research'],
+  ['business', 'Business', 'BUSINESS'], ['money', 'Money and saving', '?personal finance'], ['sports', 'Sports', 'SPORTS'], ['ent', 'Entertainment', 'ENTERTAINMENT'],
+  ['politics', 'Politics', '?politics'], ['education', 'Education and college', '?education college students'], ['food', 'Food and cooking', '?food cooking chefs'], ['travel', 'Travel', '?travel']];
+const NEWS_Q = '&hl=en-US&gl=US&ceid=US:en';
+function newsUrl(code){ if (!code) return 'https://news.google.com/rss?' + NEWS_Q.slice(1);
+  if (code[0] === '?') return 'https://news.google.com/rss/search?q=' + encodeURIComponent(code.slice(1) + ' when:1d') + NEWS_Q;
+  return 'https://news.google.com/rss/headlines/section/topic/' + code + '?' + NEWS_Q.slice(1); }
+async function newsFeed(url){
+  const tries = NEWS_LOCAL ? [[NEWS_LOCAL + '?url=' + encodeURIComponent(url), 'xml']] : [['https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(url), 'json'], ['https://api.allorigins.win/raw?url=' + encodeURIComponent(url), 'xml']];
+  for (const [u, kind] of tries) { try { const r = await fetch(u); if (!r.ok) continue;
+    if (kind === 'json') { const j = await r.json(); if (j && j.items) return j.items.map(x => x.title); continue; }
+    const doc = new DOMParser().parseFromString(await r.text(), 'text/xml'); const t = [...doc.querySelectorAll('item > title')].map(x => x.textContent); if (t.length) return t; } catch(e) {} }
+  return []; }
+const newsClean = t => String(t || '').replace(/\s+-\s+[^-]{2,40}$/, '').replace(/\s+/g, ' ').trim();   // drop " - Source name"
+async function newsHeadlines(){ const c = NEWS_GET(), want = (c.newsTopics && c.newsTopics.length) ? c.newsTopics : ['top'], n = +c.newsN || 5;
+  const codes = NEWS_TOPICS.filter(t => want.includes(t[0])).map(t => t[2]);
+  String(c.newsOwn || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 5).forEach(x => codes.push('?' + x));
+  const lists = await Promise.all(codes.map(cd => newsFeed(newsUrl(cd)))), out = [], seen = new Set();
+  for (let i = 0; out.length < n && i < 30; i++) lists.forEach(l => { const h = l[i] && newsClean(l[i]); if (h && out.length < n && !seen.has(h.toLowerCase())) { seen.add(h.toLowerCase()); out.push(h); } });
+  return out; }
+async function newsRead(msgEl){ if (msgEl) msgEl.textContent = 'Getting the news…'; const hs = await newsHeadlines();
+  if (!hs.length) { if (msgEl) msgEl.textContent = "Couldn't get the news right now. Check the internet and try again."; return false; }
+  if (msgEl) msgEl.textContent = '✓ ' + hs.length + ' headlines.';
+  const c = NEWS_GET();
+  if (c.pop && 'Notification' in window && Notification.permission === 'granted') { try { new Notification('Today\'s news', {body: hs.slice(0, 3).join('\n')}); } catch(e) {} }
+  if (!c.on && msgEl == null) return true;
+  try { speechSynthesis.cancel(); ['Here is your news.'].concat(hs.map(h => NEWS_SHORT(h.replace(/[.!?]*$/, '.')))).forEach(t => { const u = new SpeechSynthesisUtterance(t); NEWS_APPLY(u); speechSynthesis.speak(u); }); } catch(e) {}
+  return true; }
+function newsMount(){ const box = document.getElementById('spNewsTopics'); if (!box || box.dataset.ready) return; box.dataset.ready = '1'; const c = NEWS_GET(), on = (c.newsTopics && c.newsTopics.length) ? c.newsTopics : ['top'];
+  box.innerHTML = NEWS_TOPICS.map(([id, label]) => `<label class="chk"><input type="checkbox" data-news="${id}"${on.includes(id) ? ' checked' : ''}> ${label}</label>`).join('');
+  box.querySelectorAll('[data-news]').forEach(b => b.addEventListener('change', () => NEWS_SAVE({newsTopics: [...box.querySelectorAll('[data-news]:checked')].map(x => x.dataset.news)})));
+  const own = document.getElementById('spNewsOwn'), num = document.getElementById('spNewsN'), sw = document.getElementById('spNews'), now = document.getElementById('spNewsNow'), msg = document.getElementById('spNewsMsg');
+  own.value = c.newsOwn || ''; own.addEventListener('change', () => NEWS_SAVE({newsOwn: own.value.trim()}));
+  num.value = String(c.newsN || 5); num.addEventListener('change', () => NEWS_SAVE({newsN: +num.value}));
+  sw.checked = !!c.news; sw.addEventListener('change', () => { NEWS_SAVE({news: sw.checked}); msg.textContent = sw.checked ? '✓ On. The news is read once a day, when the app first opens.' : 'Off.'; });
+  now.addEventListener('click', () => newsRead(msg)); }
+function newsDaily(dayKey){ const c = NEWS_GET(); if (!c.news || !(c.on || c.pop)) return; const d = new Date().toDateString(); try { if (localStorage.getItem(dayKey) === d) return; localStorage.setItem(dayKey, d); } catch(e) { return; } newsRead(null); }
+
+newsMount(); setTimeout(() => newsDaily('hm_newsDay'), 8000);
 /* Self-repair: this start worked, so reset the failed-start count. */
 setTimeout(() => ls.set('hm_boot', '0'), 4000);
 </script>
