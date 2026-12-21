@@ -50,7 +50,7 @@ p{margin:.3rem 0 .75rem}a{color:var(--brand)}.muted{color:var(--muted)}.small{fo
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 body.hm .top{display:none}
 body.hm #tab-health > .subnav{display:none}
-.hm-bar,.hm-side,.hm-burger,.hm-scrim{display:none}
+.hm-bar,.hm-side,.hm-burger,.hm-scrim,.hm-resize{display:none}
 body.hm .hm-bar{display:flex;align-items:flex-start;gap:8px;padding:8px 6px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;flex-wrap:wrap}
 .hm-tabs{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto;align-items:center}.hm-right{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto;align-items:center}
 .hm-pair{display:inline-flex;flex-direction:column;gap:3px}
@@ -107,7 +107,12 @@ html.calm details.hm-fold > summary::before{transition:none}
 }
 @media screen and (min-width:801px){
   body.hm{--fgap:8px;--ftop:calc(var(--topbar-h,60px) + 2 * var(--fgap));--fleft:calc(var(--fgap) + var(--side-w,270px) + var(--fgap))}
+  body.hm{--side-w:var(--side-user,270px)}
   body.hm.hm-col{--side-w:60px}
+  body.hm .hm-resize{display:block;position:fixed;top:var(--ftop);bottom:var(--fgap);left:calc(var(--fgap) + var(--side-w,270px) - 4px);width:12px;cursor:col-resize;z-index:48;touch-action:none;background:transparent}
+  body.hm .hm-resize::after{content:"";position:absolute;top:50%;left:4px;width:4px;height:48px;margin-top:-24px;border-radius:4px;background:var(--brand);opacity:.35}
+  body.hm .hm-resize:hover::after,body.hm .hm-resize:focus-visible::after,body.hm.hm-resizing .hm-resize::after{opacity:1;top:0;height:100%;margin-top:0}
+  body.hm.hm-resizing{cursor:col-resize;user-select:none}
   html:has(body.hm){scroll-padding-top:calc(var(--topbar-h,60px) + 32px)}
   body.hm .hm-bar{position:fixed;top:var(--fgap);left:var(--fgap);right:var(--fgap);z-index:47;border:2px solid var(--brand);border-radius:14px}
   body.hm .hm-side{top:var(--ftop);left:var(--fgap);bottom:var(--fgap);z-index:46;border:2px solid var(--brand);border-radius:14px;width:var(--side-w,270px)}
@@ -115,7 +120,7 @@ html.calm details.hm-fold > summary::before{transition:none}
   body.hm main{max-width:none;margin-left:calc(var(--fleft) + 2px);margin-right:calc(var(--fgap) + 2px);padding:calc(var(--ftop) + 12px) 18px calc(var(--fgap) + 24px)}
   body.hm footer{display:none}
 }
-@media print{body.hm .hm-bar,body.hm .hm-side,body.hm .hm-range{display:none!important}body.hm::after{display:none}body.hm main{margin:0!important;padding:0!important}}
+@media print{body.hm .hm-resize,body.hm .hm-bar,body.hm .hm-side,body.hm .hm-range{display:none!important}body.hm::after{display:none}body.hm main{margin:0!important;padding:0!important}}
 .winbar{display:flex;gap:.6rem;align-items:center;margin-top:.45rem;padding:.35rem 0 .55rem}.winbar b{flex:1;font-size:1.1rem;color:var(--brand)}
 body.solo .tabs,body.paged .tabs{display:none}
 .navarrows{display:inline-flex;gap:4px;align-self:center}.navarrows button{min-width:40px;padding:.35rem .5rem;font-size:1rem;line-height:1}.navarrows button:disabled{opacity:.35;cursor:default}
@@ -408,6 +413,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 <section class="tab" id="tab-health" role="tabpanel" hidden>
   <div class="hm-bar" id="hmBar" role="navigation" aria-label="Health Monitor sections"></div>
   <nav class="hm-side" id="hmSide" aria-label="Health Monitor menu"></nav>
+  <div class="hm-resize" id="hmResize" role="separator" aria-orientation="vertical" aria-label="Menu width" tabindex="0" title="Drag to resize · double-click to reset"></div>
   <div class="hm-scrim" id="hmScrim"></div>
   <header class="hm-head"><button type="button" class="hm-burger" id="hmBurger" aria-controls="hmSide">☰ Menu</button><h1>Health Monitor</h1><div class="hm-who" id="hmWho"></div><nav class="hm-range" id="hmRange" aria-label="Date range"></nav></header>
   <div class="notice small" style="margin-bottom:1rem">Your health numbers stay on your own devices. This is a log to share with your doctor, not medical advice. If a number worries you, call your doctor (or 911 in an emergency).</div>
@@ -3273,7 +3279,7 @@ var qrcode = function() {
 'use strict';
 // ===================== APP CHANGES (add new ones at the top) =====================
 const APP_NEWS = [
-  {v: '1.10.0', title: 'Say a reading, no double entries, and meals like the full Health Monitor', items: ['🎤 Say a reading at the top of Today: say or type a blood pressure, insulin (fast or long acting and the units), a meal (breakfast, lunch, dinner or snack and what you had), "medications" for the pills due now, a blood sugar or a weight. Spoken ones save by themselves, with an Undo.', 'No more double entries: the same reading, dose or meal saved twice is kept once.', 'New readings, doses and meals use the time right now unless you change it, even if the app was left open for hours.', 'Meals look like the full Health Monitor: My saved meals, Photos of my meal, then Main dish, Side dishes, Dessert and Drink with amounts, what it cost and where.', 'Pills: Schedule can now be Once a month (on a day you pick) or Never taken (a supply, like pen needles).', 'A blood pressure reading you delete is not brought back by the next cuff import.']},
+  {v: '1.10.0', title: 'Say a reading, no double entries, and meals like the full Health Monitor', items: ['🎤 Say a reading at the top of Today: say or type a blood pressure, insulin (fast or long acting and the units), a meal (breakfast, lunch, dinner or snack and what you had), "medications" for the pills due now, a blood sugar or a weight. Spoken ones save by themselves, with an Undo.', 'No more double entries: the same reading, dose or meal saved twice is kept once.', 'The side menu can be dragged wider or narrower by its right edge, like the laptop Health Monitor. Drag it all the way left to fold it to icons, double-click the edge to reset.', 'New readings, doses and meals use the time right now unless you change it, even if the app was left open for hours.', 'Meals look like the full Health Monitor: My saved meals, Photos of my meal, then Main dish, Side dishes, Dessert and Drink with amounts, what it cost and where.', 'Pills: Schedule can now be Once a month (on a day you pick) or Never taken (a supply, like pen needles).', 'A blood pressure reading you delete is not brought back by the next cuff import.']},
   {v: '1.9.0', title: 'Pictures for every exercise, and your own workouts', items: ['Weight › My workouts: Chair Tai Chi is ready for you, free. Tap its box to open it.', 'Every move has a small moving picture on the right. Tap it to see it big, tap the big one to make it small again.', 'Inside Chair Tai Chi are more kinds of moves: stretch, strength, seated cardio, balance, breathing, and hands and feet. Chair yoga has its own box.', '＋ Build my own workout: name it and add moves of any kind, in your order. It shows up as a new box. Rename or delete it any time. ✓ I did it today saves it to your exercise log.', '⚙ Arrange my list: tick which boxes to show and put them in your order. Unticking only hides a box; Bring back the defaults shows them all again.', '💡 More moves: write your own moves, search hundreds of free exercises (needs the internet), and 🎬 find videos of any move or workout.', 'Not medical advice: check with your doctor or physical therapist before you start new exercises.']},
   {v: '1.8.6', title: 'A new home address', items: ['The Health Monitor now lives at paulinas-study-buddy.web.app/health/. What you saved at the old address comes over when the Study Buddy brings your things over.']},
   {v: '1.8.5', title: 'Tidier on a phone', items: ['On a narrow phone the name at the top no longer squeezes into a thin column: the study timer moves to its own line when there isn\'t room.', 'The tab names along the top fit again ("My projects" was cut off).', 'Health: the row of buttons at the top (Home, Today, Appointments, Doctor report, Settings ...) is one tidy row on a phone. Slide it sideways to see the rest.', 'With the phone turned sideways, the top part scrolls away so you see more.', 'Nothing is wider than the screen any more (the meal plan table, a long drop-down list, boxes on a small phone), so the page never zooms out.', 'Making a remote: the yellow bar at the top no longer covers the buttons you want to teach.']},
@@ -3774,6 +3780,30 @@ if ($('hmBar')) { $('hmBar').addEventListener('scroll', () => { hmBarEdges(false
 $('hmBurger').onclick = () => document.body.classList.add('hm-open'); $('hmScrim').onclick = () => document.body.classList.remove('hm-open');
 $('hmQPrint').onclick = () => { $('docBody').innerHTML = '<h2>Questions for my doctors</h2>' + $('hmQ').innerHTML; $('docModal').classList.remove('hidden'); };
 if (ls.get(PFX + 'hmcol') === '1') document.body.classList.add('hm-col');
+/* Side menu resize bar (same feel as the laptop Health Monitor). */
+(function () {
+  const W = { min: 110, max: 480, initial: 270, step: 16, collapseBelow: 90 };
+  const clamp = w => { w = Math.round(Number(w)); return Number.isFinite(w) ? Math.min(W.max, Math.max(W.min, w)) : W.initial; };
+  const bar = $('hmResize'); if (!bar) return;
+  let width = clamp(ls.get(PFX + 'hmw') || W.initial);
+  const show = () => { document.body.style.setProperty('--side-user', width + 'px'); const c = document.body.classList.contains('hm-col'); bar.setAttribute('aria-valuenow', c ? 60 : width); bar.setAttribute('aria-valuemin', W.min); bar.setAttribute('aria-valuemax', W.max); };
+  const setCol = c => { if (document.body.classList.contains('hm-col') === c) return; document.body.classList.toggle('hm-col', c); ls.set(PFX + 'hmcol', c ? '1' : '0'); const sd = $('hmSide'); if (sd) sd.classList.toggle('collapsed', c); if (typeof hmRender === 'function') hmRender(); };
+  const setW = w => { width = clamp(w); ls.set(PFX + 'hmw', String(width)); show(); };
+  show();
+  let startX = 0, startW = 0, raf = 0, last = null;
+  bar.addEventListener('pointerdown', e => { if (e.button !== 0) return; e.preventDefault(); bar.setPointerCapture(e.pointerId); startX = e.clientX; startW = document.body.classList.contains('hm-col') ? 60 : width; document.body.classList.add('hm-resizing'); });
+  bar.addEventListener('pointermove', e => { if (!bar.hasPointerCapture(e.pointerId)) return; last = startW + e.clientX - startX; if (raf) return; raf = requestAnimationFrame(() => { raf = 0; if (last < W.collapseBelow) setCol(true); else { setCol(false); width = clamp(last); show(); } }); });
+  const end = e => { if (!bar.hasPointerCapture(e.pointerId)) return; bar.releasePointerCapture(e.pointerId); document.body.classList.remove('hm-resizing'); if (!document.body.classList.contains('hm-col')) setW(width); };
+  bar.addEventListener('pointerup', end); bar.addEventListener('pointercancel', end);
+  bar.addEventListener('dblclick', () => { setCol(false); setW(W.initial); });
+  bar.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault();
+    const c = document.body.classList.contains('hm-col');
+    if (e.key === 'ArrowRight') { if (c) setCol(false); else setW(width + W.step); }
+    else if (!c) { if (width - W.step < W.min) setCol(true); else setW(width - W.step); }
+  });
+})();
+
 new ResizeObserver(() => document.body.style.setProperty('--topbar-h', $('hmBar').offsetHeight + 'px')).observe($('hmBar'));
 
 // ===================== TABS =====================
