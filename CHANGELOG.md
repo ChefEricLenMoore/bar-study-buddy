@@ -1,5 +1,11 @@
 # Changelog
 
+## Health Monitor 1.11.0 (2026-12-21, not live yet)
+Medical history and kidney health, the same as Greg's and Jacen's 1.11.0 (Eric's Offline Notes item 25), made by tools/patch_med_history.py (copied from gregs-study-buddy).
+- 📋 Medical history (Health Management): surgeries and procedures, hospital stays, injuries, past and planned; ✎ Edit, ✕ delete, ✓ It's done for a planned one. Health questions (own and family history, tobacco, alcohol, implants, vaccines, anything else) save by themselves. Per person (list `hx`, profile `hxq`).
+- 🫘 Kidney health: off for everyone until ticked in Settings › What to track (or "Turn it on" when a kidney surgery or answer is entered). Kidney facts (profile `kidney`), kidney numbers (go into Lab results), 30-day BP, NSAIDs on the medicine list to ask about, questions for the kidney doctor.
+- Both have their own section in the doctor report and rows in the spreadsheet; past surgeries and kidney facts go on the health card. No personal facts in the code: this repo is public.
+
 ## Health Monitor 1.10.0 (2026-12-21, not live yet)
 The same as Greg's and Jacen's 1.10.0 (Eric's own Health Monitor 1.3.0 changes), made by tools/patch_hm_130.py and tools/patch_meal_layout.py (copied from gregs-study-buddy).
 - 🎤 Say a reading first on Today (BP, insulin fast/long + units, meals, "medications", blood sugar, weight; spoken saves by itself; Undo).
