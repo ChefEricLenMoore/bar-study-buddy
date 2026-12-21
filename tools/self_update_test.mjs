@@ -28,7 +28,11 @@ const [V1, V2, V3, V4] = [1, 2, 3, 4].map(n => bump(V0, n));
 
 // a made-up release: the built page with another version number (head check included)
 const page_ = v => built.replace(`APP_VERSION = '${V0}'`, `APP_VERSION = '${v}'`).replace(`String("${V0}")`, `String("${v}")`);
-const pinned = v => execFileSync('python3', ['-I', '-c', `import importlib.util,sys
+// Windows: "python3" is usually only the Microsoft Store stub, so use the first Python that really runs.
+const PY = (() => { for (const [cmd, pre] of (process.platform === 'win32' ? [['python', []], ['py', ['-3']], ['python3', []]] : [['python3', []], ['python', []]])) {
+  try { execFileSync(cmd, [...pre, '-c', 'import sys; assert sys.version_info >= (3, 8)'], { stdio: 'ignore', timeout: 15000 }); return [cmd, pre]; } catch (e) { /* try the next one */ } }
+  throw new Error('No Python 3 found (tried python3, python, py -3).'); })();
+const pinned = v => execFileSync(PY[0], [...PY[1], '-I', '-c', `import importlib.util,sys
 s=importlib.util.spec_from_file_location('su',sys.argv[1]);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
 h=sys.stdin.read();sys.stdout.write(m._inject_head(h,m.pin_snippet(sys.argv[2],sys.argv[3])))`, join(ROOT, 'tools', 'self_update', 'su_build.py'), PFX, v], { input: page_(v), maxBuffer: 64 << 20 }).toString();
 const missing = readFileSync(join(site, 'v', 'missing.html'), 'utf8');
@@ -62,7 +66,11 @@ let MK = '';   // a saved key the app counts as its own (the family Health Monit
 const mark = (page, v) => page.evaluate(([v]) => { const k = SU.cfg.ours(SU.cfg.prefix + 'marker') ? SU.cfg.prefix + 'marker' : PFX + 'marker'; localStorage.setItem(k, v); return k; }, [v]).then(k => (MK = k));
 const get = (page, k) => page.evaluate(k => localStorage.getItem(k), k);
 
-const browser = await chromium.launch();
+// The same browsers load_test.mjs tries: Playwright's own, then Chrome, then Edge (or CHROME_PATH if set).
+const browser = await (async () => { let last;
+  for (const t of (process.env.CHROME_PATH ? [{ executablePath: process.env.CHROME_PATH }] : [{}, { channel: 'chrome' }, { channel: 'msedge' }])) {
+    try { return await chromium.launch(t); } catch (e) { last = e; } }
+  throw last; })();
 async function newPage(name) {
   const ctx = await browser.newContext({ viewport: { width: 900, height: 900 }, serviceWorkers: 'block' });
   await ctx.route(u => u.href.startsWith(HOME), web);
