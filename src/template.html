@@ -771,6 +771,14 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
         <label class="chk"><input type="checkbox" id="spTimer"> Say when a study timer starts and stops</label>
         <label class="chk"><input type="checkbox" id="spDaily"> Daily update: a short summary of today when the app first opens each day</label>
       </div>
+      <h3>📰 Daily news</h3>
+      <label class="chk"><input type="checkbox" id="spNews"> Read a few news headlines once a day, when the app first opens</label>
+      <p class="small muted">Tick as many subjects as you like for a mix. Add your own too.</p>
+      <div id="spNewsTopics" class="stack" style="margin-left:1.6rem"></div>
+      <label>My own subjects (a comma between them) <input type="text" id="spNewsOwn" maxlength="200" placeholder="e.g. Dodgers, Ceylon cinnamon"></label>
+      <label>How many headlines <select id="spNewsN"><option>3</option><option>5</option><option>8</option></select></label>
+      <div class="row"><button type="button" id="spNewsNow">▶ Read the news now</button><span class="msg" id="spNewsMsg"></span></div>
+      <p class="small muted">Headlines come from Google News's free public feeds. Only your subjects are sent, to look them up.</p>
       <label class="chk"><input type="checkbox" id="spChime"> Play a short sound when a switch here is turned on or off</label>
       <label class="chk"><input type="checkbox" id="spPop"> Pop-up notifications for the same alerts</label>
       <p class="msg" id="spMsg"></p>
@@ -998,7 +1006,7 @@ const LAW_UPDATES = [
 // ===================== APP CHANGES (add new ones at the top) =====================
 // Shown once in the same "What's new" box after an update (not law changes: those go in LAW_UPDATES).
 const APP_NEWS = [
-  {v: '1.12.0', title: 'Speech and alerts, help, and a Fix my app button', items: ['🔊 Setup › Speech and alerts: a daily hello out loud, pick a voice that sounds more like a person, speed and pitch, a short on/off sound, pop-up notifications, and steps to hear Facebook, WhatsApp, Signal, Telegram, Zangi, TikTok and Windows messages. Everything starts off.', '❓ Setup › Help and fixes: how to talk to Word, Windows, iPhone, Mac and Android instead of typing, and a 🛠 Fix my app button. The app also fixes itself if it fails to start twice.', 'The Install button stays hidden once the app is installed on that device.', 'Health Monitor 1.10.0: Say a reading, no double entries, meals laid out like the full Health Monitor, a side menu you can drag wider or narrower.', '🎓 My classes › 🎯 Continue a course at the top: pick the class or subject you are working on. The class time log, quiz results and cheat sheets follow that one course.', 'Each course is entered once, with a start and an end date, and meters for topics done and the course dates.', 'Two start and stop buttons with your own names (Start online study, Start offline study) and a class time log. Starting one stops the other, and the time counts in Progress.', 'Course setup: lecture recording, assignments, instructions and documents, quiz prep, flashcards, the course link, the course\'s own to-do list (it shows in ✅ My to-dos), syllabus, exam dates, office hours, grades and group project notes.', 'The top bar starts with your program (California Bar Exam; change it in Setup › 🎓 Program and courses) with your courses and tools.']},
+  {v: '1.12.0', title: 'Speech and alerts, help, and a Fix my app button', items: ['🔊 Setup › Speech and alerts: a daily hello out loud, pick a voice that sounds more like a person, speed and pitch, a short on/off sound, pop-up notifications, and steps to hear Facebook, WhatsApp, Signal, Telegram, Zangi, TikTok and Windows messages. Everything starts off.', '❓ Setup › Help and fixes: how to talk to Word, Windows, iPhone, Mac and Android instead of typing, and a 🛠 Fix my app button. The app also fixes itself if it fails to start twice.', 'The Install button stays hidden once the app is installed on that device.', '📰 Daily news in Speech and alerts: tick a mix of subjects and add your own, then hear a few short headlines once a day. Free Google News feeds; off until you turn it on.', 'Health Monitor 1.10.0: Say a reading, no double entries, meals laid out like the full Health Monitor, a side menu you can drag wider or narrower.', '🎓 My classes › 🎯 Continue a course at the top: pick the class or subject you are working on. The class time log, quiz results and cheat sheets follow that one course.', 'Each course is entered once, with a start and an end date, and meters for topics done and the course dates.', 'Two start and stop buttons with your own names (Start online study, Start offline study) and a class time log. Starting one stops the other, and the time counts in Progress.', 'Course setup: lecture recording, assignments, instructions and documents, quiz prep, flashcards, the course link, the course\'s own to-do list (it shows in ✅ My to-dos), syllabus, exam dates, office hours, grades and group project notes.', 'The top bar starts with your program (California Bar Exam; change it in Setup › 🎓 Program and courses) with your courses and tools.']},
   {v: '1.11.0', title: 'Where to start, Health Monitor on the top row, your own top bar', items: ["First time it opens: the terms, then What's new, then 📍 Where to start, a short list of first steps with Show me and a tick. All three are always in ℹ️ About This App ▾.", "❤️ Health Monitor is on the top row now, like Greg's and Jacen's. Tap it, then pick whose: on a computer each person opens in a fresh window; on a phone or tablet on the same screen.", "The ▾ next to your app's name opens a menu: My to-dos, My classes, Flashcards, Essays, Health Monitor, Settings and Back up.", "📲 Install this app sits at the top until the app is installed.", "Setup › 🧭 My top bar: add your own buttons (a part of the app or a web page like the State Bar), move, rename, hide or remove them, one step at a time.", "Setup › 🏷 Your Study Buddy's name: change the main name and the extra name beside it, with numbered steps.", "◀ ▶ Back and forward arrows sit just left of your app's name. The ▾ at the end of the name row opens the full menu.", "📝 Schoolwork task in the ▾ menu: Essay writing (start a new essay or open one you wrote), Quiz me, Flashcards and Notes.", "✍️ Write it here: write your essay right in the app. It saves as you type and shows the word count, spell check, reading level and your AI's latest feedback beside it.", "Your top bar can also get a button for any to-do list, any class, or any person's Health Monitor."]},
   {v: '1.10.3', title: 'A new home address', items: ['Your Study Buddy now lives at paulinas-study-buddy.web.app (the same place as Greg\'s and Jacen\'s). Nothing else changes.', 'Opening the old address once on each device brings that device\'s things over (flashcards, practice, classes, lectures and the Health Monitor). Nothing is deleted at the old address.', 'If you open the new address first, the blue box at the top brings them over with one tap.']},
   {v: '1.10.2', title: 'A fun name, and About This App', items: ['Next to your name at the top there is a small list: pick a fun name like Honeybunny, and the top says "Paulina\'s, Honeybunny Study Buddy". Add your own in Setup.', 'At the top right there is now <b>ℹ️ About This App</b>: tap it to see your version and <b>⬆ Upgrade App</b>. The button is blue when a newer version is ready and gray when you already have the newest. What\'s new and the terms are in there too (the 📜 Terms button moved inside it).', 'It opens only when you tap it, and closes when you tap anywhere else.']},
@@ -3401,7 +3409,7 @@ tbApply();
   const save = patch => { try { localStorage.setItem(KEY, JSON.stringify(Object.assign(get(), patch))); } catch(e) {} };
   const say = t => { try { speechSynthesis.cancel(); const c = get(), u = new SpeechSynthesisUtterance(t); u.rate = +c.rate || .95; u.pitch = +c.pitch || 1; const v = c.voice && speechSynthesis.getVoices().find(x => x.voiceURI === c.voice); if (v) { u.voice = v; u.lang = v.lang; } speechSynthesis.speak(u); return true; } catch(e) { return false; } };
   const chime = up => { if (!get().chime) return; try { const A = window.AudioContext || window.webkitAudioContext, a = new A(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = up ? 880 : 440; g.gain.setValueAtTime(.12, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .25); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .26); } catch(e) {} };
-  const spShort = (t) => { t = String(t || '').replace(/https?:\/\/\S+/g, ' ').replace(/[A-Za-z]:\\\S*/g, ' ').replace(/(^|\s)\/(?:[\w.-]+\/)+[\w.-]*/g, ' ').replace(/\S+\.(?:docx?|xlsx?|pdf|txt|html?|jpe?g|png|md)\b/gi, ' ').replace(/\s+/g, ' ').trim(); const m = t.match(/^.*?[.!?](?=\s|$)/); if (m) t = m[0]; const w = t.split(' '); if (w.length > 14) t = w.slice(0, 14).join(' ').replace(/[,;:]$/, '') + '.'; return t; };  // short: one sentence, one detail, no folder or file paths (Eric 2026-12-21)
+  const spShort = (t) => { t = String(t || '').replace(/https?:\/\/\S+/g, ' ').replace(/[A-Za-z]:\\\S*/g, ' ').replace(/(^|\s)\/(?:[\w.-]+\/)+[\w.-]*/g, ' ').replace(/\S+\.(?:docx?|xlsx?|pdf|txt|html?|jpe?g|png|md)\b/gi, ' ').replace(/\s+/g, ' ').trim(); const ps = t.split(/(?<=[.!?])\s+/); let o = ps[0] || '', i = 1; while (i < ps.length && /\b(Dr|Mr|Mrs|Ms|St|Jr|Sr|No|vs)\.$/i.test(o)) o += ' ' + ps[i++]; t = o; const w = t.split(' '); if (w.length > 14) t = w.slice(0, 14).join(' ').replace(/[,;:]$/, '') + '.'; return t; };  // short: one sentence, one detail, no folder or file paths (Eric 2026-12-21)
   window.sbSayAlert = (kind, text) => { const c = get(); if (!c[kind]) return; text = spShort(text); if (!text) return; if (c.on) say(text); if (c.pop && 'Notification' in window && Notification.permission === 'granted') { try { new Notification(document.title || 'Study Buddy', {body: text}); } catch(e) {} } };
   if (!$s('spOn')) return;
   ['spTodo', 'spTimer'].forEach(id => { const b = $s(id); if (b) b.closest('label').remove(); });   // this app has no to-do list or study timer
@@ -3428,6 +3436,54 @@ tbApply();
   setTimeout(() => { const c = get(); if (!c.daily || !(c.on || c.pop)) return; const n = new Date(), d = n.toDateString(); if (localStorage.getItem('sb_spDay') === d) return; localStorage.setItem('sb_spDay', d);
     sbSayAlert('daily', 'Good ' + (n.getHours() < 12 ? 'morning' : n.getHours() < 17 ? 'afternoon' : 'evening') + ', it is ' + n.toLocaleDateString(undefined, {weekday: 'long', month: 'long', day: 'numeric'}) + '.'); }, 2500);
 })();
+
+const NEWS_GET = () => { try { return JSON.parse(localStorage.getItem('sb_speech') || '{}'); } catch(e) { return {}; } };
+const NEWS_SAVE = patch => { try { localStorage.setItem('sb_speech', JSON.stringify(Object.assign(NEWS_GET(), patch))); } catch(e) {} };
+const NEWS_APPLY = u => { const c = NEWS_GET(); u.rate = +c.rate || .95; u.pitch = +c.pitch || 1; try { const v = c.voice && speechSynthesis.getVoices().find(x => x.voiceURI === c.voice); if (v) { u.voice = v; u.lang = v.lang; } } catch(e) {} };
+const NEWS_SHORT = t => String(t).split(' ').slice(0, 18).join(' '), NEWS_LOCAL = '';
+/* 📰 Daily news in Speech and alerts (Eric 2026-12-21): each person ticks a mix of subjects and adds their own.
+   Free Google News feeds, no AI, no cost. A few short headlines, one per message. Off until switched on.
+   Needs: NEWS_GET() prefs, NEWS_SAVE(patch), NEWS_APPLY(utterance), NEWS_SHORT(text), NEWS_LOCAL (a same-site /api/news, or '') */
+const NEWS_TOPICS = [['top', 'Top stories', ''], ['us', 'U.S.', 'NATION'], ['world', 'World', 'WORLD'], ['ai', 'AI (artificial intelligence)', '?artificial intelligence'],
+  ['tech', 'Technology', 'TECHNOLOGY'], ['science', 'Science', 'SCIENCE'], ['health', 'Health', 'HEALTH'], ['diabetes', 'Diabetes and heart health', '?diabetes OR "blood pressure" research'],
+  ['business', 'Business', 'BUSINESS'], ['money', 'Money and saving', '?personal finance'], ['sports', 'Sports', 'SPORTS'], ['ent', 'Entertainment', 'ENTERTAINMENT'],
+  ['politics', 'Politics', '?politics'], ['education', 'Education and college', '?education college students'], ['food', 'Food and cooking', '?food cooking chefs'], ['travel', 'Travel', '?travel']];
+const NEWS_Q = '&hl=en-US&gl=US&ceid=US:en';
+function newsUrl(code){ if (!code) return 'https://news.google.com/rss?' + NEWS_Q.slice(1);
+  if (code[0] === '?') return 'https://news.google.com/rss/search?q=' + encodeURIComponent(code.slice(1) + ' when:1d') + NEWS_Q;
+  return 'https://news.google.com/rss/headlines/section/topic/' + code + '?' + NEWS_Q.slice(1); }
+async function newsFeed(url){
+  const tries = NEWS_LOCAL ? [[NEWS_LOCAL + '?url=' + encodeURIComponent(url), 'xml']] : [['https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(url), 'json'], ['https://api.allorigins.win/raw?url=' + encodeURIComponent(url), 'xml']];
+  for (const [u, kind] of tries) { try { const r = await fetch(u); if (!r.ok) continue;
+    if (kind === 'json') { const j = await r.json(); if (j && j.items) return j.items.map(x => x.title); continue; }
+    const doc = new DOMParser().parseFromString(await r.text(), 'text/xml'); const t = [...doc.querySelectorAll('item > title')].map(x => x.textContent); if (t.length) return t; } catch(e) {} }
+  return []; }
+const newsClean = t => String(t || '').replace(/\s+-\s+[^-]{2,40}$/, '').replace(/\s+/g, ' ').trim();   // drop " - Source name"
+async function newsHeadlines(){ const c = NEWS_GET(), want = (c.newsTopics && c.newsTopics.length) ? c.newsTopics : ['top'], n = +c.newsN || 5;
+  const codes = NEWS_TOPICS.filter(t => want.includes(t[0])).map(t => t[2]);
+  String(c.newsOwn || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 5).forEach(x => codes.push('?' + x));
+  const lists = await Promise.all(codes.map(cd => newsFeed(newsUrl(cd)))), out = [], seen = new Set();
+  for (let i = 0; out.length < n && i < 30; i++) lists.forEach(l => { const h = l[i] && newsClean(l[i]); if (h && out.length < n && !seen.has(h.toLowerCase())) { seen.add(h.toLowerCase()); out.push(h); } });
+  return out; }
+async function newsRead(msgEl){ if (msgEl) msgEl.textContent = 'Getting the news…'; const hs = await newsHeadlines();
+  if (!hs.length) { if (msgEl) msgEl.textContent = "Couldn't get the news right now. Check the internet and try again."; return false; }
+  if (msgEl) msgEl.textContent = '✓ ' + hs.length + ' headlines.';
+  const c = NEWS_GET();
+  if (c.pop && 'Notification' in window && Notification.permission === 'granted') { try { new Notification('Today\'s news', {body: hs.slice(0, 3).join('\n')}); } catch(e) {} }
+  if (!c.on && msgEl == null) return true;
+  try { speechSynthesis.cancel(); ['Here is your news.'].concat(hs.map(h => NEWS_SHORT(h.replace(/[.!?]*$/, '.')))).forEach(t => { const u = new SpeechSynthesisUtterance(t); NEWS_APPLY(u); speechSynthesis.speak(u); }); } catch(e) {}
+  return true; }
+function newsMount(){ const box = document.getElementById('spNewsTopics'); if (!box || box.dataset.ready) return; box.dataset.ready = '1'; const c = NEWS_GET(), on = (c.newsTopics && c.newsTopics.length) ? c.newsTopics : ['top'];
+  box.innerHTML = NEWS_TOPICS.map(([id, label]) => `<label class="chk"><input type="checkbox" data-news="${id}"${on.includes(id) ? ' checked' : ''}> ${label}</label>`).join('');
+  box.querySelectorAll('[data-news]').forEach(b => b.addEventListener('change', () => NEWS_SAVE({newsTopics: [...box.querySelectorAll('[data-news]:checked')].map(x => x.dataset.news)})));
+  const own = document.getElementById('spNewsOwn'), num = document.getElementById('spNewsN'), sw = document.getElementById('spNews'), now = document.getElementById('spNewsNow'), msg = document.getElementById('spNewsMsg');
+  own.value = c.newsOwn || ''; own.addEventListener('change', () => NEWS_SAVE({newsOwn: own.value.trim()}));
+  num.value = String(c.newsN || 5); num.addEventListener('change', () => NEWS_SAVE({newsN: +num.value}));
+  sw.checked = !!c.news; sw.addEventListener('change', () => { NEWS_SAVE({news: sw.checked}); msg.textContent = sw.checked ? '✓ On. The news is read once a day, when the app first opens.' : 'Off.'; });
+  now.addEventListener('click', () => newsRead(msg)); }
+function newsDaily(dayKey){ const c = NEWS_GET(); if (!c.news || !(c.on || c.pop)) return; const d = new Date().toDateString(); try { if (localStorage.getItem(dayKey) === d) return; localStorage.setItem(dayKey, d); } catch(e) { return; } newsRead(null); }
+
+newsMount(); setTimeout(() => newsDaily('sb_newsDay'), 8000);
 setTimeout(() => { try { localStorage.setItem('sb_boot', '0'); } catch(e) {} }, 4000);
 </script>
 <script>
