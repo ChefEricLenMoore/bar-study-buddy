@@ -4,13 +4,19 @@
 // "↩ Go back to version …" offers). Only versions that were really online are ever offered.
 //
 // Usage:  node tools/self_update/keep_live.mjs SITE_FOLDER WEB_ADDRESS
-//   e.g.  node tools/self_update/keep_live.mjs site https://gregs-study-buddy.web.app/
+//   e.g.  node tools/self_update/keep_live.mjs site gregs-study-buddy.web.app
+// In firebase.json give the address WITHOUT "https://": on Windows the Firebase CLI runs predeploy commands through
+// cross-env-shell, which path-normalizes the whole line; a ":" makes Node prefix ".\" to it (so "node" is not found)
+// and every "/" becomes "\". So the address is taken with or without https://, and "\" is read as "/".
 // It never stops an upload: if the web address can't be reached, it keeps what it already has and says so.
 import { readFileSync, writeFileSync, readdirSync, unlinkSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-const [dirArg, home] = process.argv.slice(2);
-if (!dirArg || !/^https?:\/\/.+\/$/.test(home || '')) { console.error('Usage: node tools/self_update/keep_live.mjs SITE_FOLDER WEB_ADDRESS/'); process.exit(2); }
+const [dirArg, addrArg] = process.argv.slice(2);
+let home = (addrArg || '').replace(/\\/g, '/');
+if (home && !/^https?:\/\//i.test(home)) home = 'https://' + home.replace(/^\/+/, '');
+if (home && !home.endsWith('/')) home += '/';
+if (!dirArg || !/^https?:\/\/[^/]+\/.*$/.test(home)) { console.error('Usage: node tools/self_update/keep_live.mjs SITE_FOLDER WEB_ADDRESS'); process.exit(2); }
 const dir = resolve(dirArg), vdir = join(dir, 'v'), KEEP = 3;
 const VER = /APP_VERSION = '(\d+(?:\.\d+){0,3})'/;
 const cmp = (a, b) => a.localeCompare(b, undefined, { numeric: true });
