@@ -111,7 +111,7 @@ try {
   await phoneFit(browser);
   if (PLAIN) throw 'plain';
   check((await fresh.evaluate(() => (window.SB_FAILS || []).length)) === 0, 'every part starts (no safeStart failures)');
-  for (const tab of await fresh.evaluate(() => [...document.querySelectorAll('.tabs button')].map(b => b.dataset.tab))) {
+  for (const tab of await fresh.evaluate(() => [...document.querySelectorAll('.tabs button[data-tab]')].map(b => b.dataset.tab))) {
     await fresh.evaluate(t => go(t), tab);   // the Health Monitor has its own top bar, so go there the way its buttons do
     check(await fresh.evaluate(t => !document.getElementById('tab-' + t).hidden, tab), `tab "${tab}" opens`);
   }

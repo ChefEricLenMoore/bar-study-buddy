@@ -1,10 +1,12 @@
 # Changelog
 
 ## Study Buddy 1.12.0 (2026-12-21, not live yet)
+- **📨 Shared lists** (Offline Notes 10, 11, 13): ✅ To-dos ▾ on the top bar (main list, Shared lists, each of her Health Monitor lists, Make a new list) and 📨 Shared lists on the Today to-do card. Same engine and same saved links as her Health Monitor (hm_paulina_trust), so an incoming list is announced here too. tools/patch_share_lists.py --glue tools/share_lists/glue_study.js (engine copied from gregs-study-buddy tools/share_lists/sharelists.js).
 - Setup › 🔊 Speech and alerts (all off by default): daily hello out loud, voice/speed/pitch, on/off sound, pop-ups, per-app switches (Windows, Facebook, WhatsApp, Signal, Telegram, Zangi, TikTok, other) that show this device's steps to hear them. ❓ Help and fixes: voice-control help links and 🛠 Fix my app. Self-repair after two failed starts (sb_boot). Install button stays hidden once installed (sb_installed). tools/patch_study_basics.py; Health Monitor got the same via tools/patch_basics.py (key prefix hm_).
 
 ## Health Monitor 1.10.0 (2026-12-21, not live yet)
 The same as Greg's and Jacen's 1.10.0 (Eric's own Health Monitor 1.3.0 changes), made by tools/patch_hm_130.py and tools/patch_meal_layout.py (copied from gregs-study-buddy).
+- 📨 Shared to-do lists with a trusted person (link with a 6-digit code; send a list; spoken "Incoming to-do list"; both edit; chat per list; locked, same storage as device sync), 🛒 shopping lists sorted by store (stores start blank), 📅 Started and Due dates on every list, ✅ To-dos ▾ on the top bar, upload a text file in + Add from Claude. Same as Greg's (tools/patch_share_lists.py + tools/share_lists/, copied from gregs-study-buddy). Each person (?who=) has their own trusted people.
 - 🎤 Say a reading first on Today (BP, insulin fast/long + units, meals, "medications", blood sugar, weight; spoken saves by itself; Undo).
 - No double entries (same BP/sugar/insulin within 10 min, same meal within 30 min). Time boxes stay "now" until changed.
 - Meals laid out like Eric's (saved meals, photos, Meal + Time eaten + Now, Main / Sides / Dessert / Drink with amounts, cost and where).
