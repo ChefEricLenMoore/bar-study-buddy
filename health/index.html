@@ -6863,7 +6863,8 @@ setTimeout(() => ls.set('hm_boot', '0'), 4000);
   function drawTb(n) { if (n != null) unread = n; const nav = document.querySelector('.tabs'); if (!nav) return;
     let b = document.getElementById('slTbBtn'); if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'slTbBtn'; b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); b.onclick = e => { e.stopPropagation(); menu(); }; }
     const today_ = nav.querySelector('button[data-tab="today"]'); if (b.parentElement !== nav || b.previousElementSibling !== today_) { if (today_) today_.after(b); else nav.prepend(b); }
-    b.innerHTML = '✅ To-dos ▾' + (unread ? ` <span class="sl-new" style="background:var(--bad,#b42318);color:#fff;border-radius:8px;padding:0 .35rem;font-size:.8rem">${unread} new</span>` : ''); b.title = 'My main to-do list, shared lists and every list'; }
+    if (!document.getElementById('slTbCss')) { const st = document.createElement('style'); st.id = 'slTbCss'; st.textContent = '@media (max-width: 900px){#slTbBtn .sl-tbw{display:none}}'; document.head.appendChild(st); }
+    b.setAttribute('aria-label', 'To-dos' + (unread ? ', ' + unread + ' new' : '')); b.innerHTML = '✅<span class="sl-tbw"> To-dos</span> ▾' + (unread ? ` <span class="sl-new" style="background:var(--bad,#b42318);color:#fff;border-radius:8px;padding:0 .35rem;font-size:.8rem">${unread} new</span>` : ''); b.title = 'My main to-do list, shared lists and every list'; }
   function menu() { let m = document.getElementById('slTbMenu'); const b = document.getElementById('slTbBtn');
     if (m) { m.remove(); b.setAttribute('aria-expanded', 'false'); return; }
     m = document.createElement('div'); m.id = 'slTbMenu'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', 'To-do lists');
