@@ -3,7 +3,7 @@
   "private": true,
   "description": "Paulina's Study Buddy + family Health Monitor (Firebase Hosting site paulinas-study-buddy in study-buddy-sync). Only the load tests and the deploy need Node.",
   "scripts": {
-    "test": "node tools/load_test.mjs . --plain && node tools/load_test.mjs . --start \"health/?who=paulina\" --prefix hm_paulina_ && node tools/study_classes_test.mjs",
+    "test": "node tools/load_test.mjs . --plain && node tools/load_test.mjs . --start \"health/?who=paulina\" --prefix hm_paulina_ && node tools/study_classes_test.mjs && node tools/course_module_test.cjs demo",
     "deploy": "npx firebase-tools deploy --only hosting:paulina"
   },
   "devDependencies": {
