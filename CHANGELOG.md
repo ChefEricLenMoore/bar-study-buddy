@@ -1,5 +1,12 @@
 # Changelog
 
+## Health Monitor 1.10.0 (2026-12-21, not live yet)
+The same as Greg's and Jacen's 1.10.0 (Eric's own Health Monitor 1.3.0 changes), made by tools/patch_hm_130.py and tools/patch_meal_layout.py (copied from gregs-study-buddy).
+- 🎤 Say a reading first on Today (BP, insulin fast/long + units, meals, "medications", blood sugar, weight; spoken saves by itself; Undo).
+- No double entries (same BP/sugar/insulin within 10 min, same meal within 30 min). Time boxes stay "now" until changed.
+- Meals laid out like Eric's (saved meals, photos, Meal + Time eaten + Now, Main / Sides / Dessert / Drink with amounts, cost and where).
+- Pills: Once a month and Never taken schedules. Deleted BP readings (per person, hm_<who>_bpgone) aren't brought back by a cuff import.
+
 ## Study Buddy 1.11.0 (2026-12-17)
 - **Every box rolls up and down** (tap its heading, ▾ / ▸): the way it is left is how it opens next time. Health Monitor too, per person. **↺ Back to default** next to every colour. Health Monitor › Settings › 🖌 Colour of each box, side menu items follow.
 - ◀ ▶ back/forward just left of the name; separate ▾ at the end of the name row opens the full menu.
