@@ -164,7 +164,7 @@ function kdLab(r){ return /\b(e?gfr|creatinine|cystatin|bun|urea|urine albumin|a
 // pain relievers (NSAIDs) on the medicine list: something to ask the doctor about, never a rule
 function kdNsaids(){ const re = /\b(ibuprofen|advil|motrin|naproxen|aleve|meloxicam|mobic|diclofenac|voltaren|celecoxib|celebrex|ketorolac|indomethacin|nabumetone|etodolac|ketoprofen|piroxicam)\b/i;
   return S.meds.filter(m => re.test((m.name || '') + ' ' + (m.generic || ''))); }
-function kdText(){ const k = S.profile.kidney || {}; return [KD_STATUS[k.status] || '', k.status === 'removed' && k.side ? (k.side === 'left' ? 'left' : 'right') + ' removed' : '', k.when].filter(Boolean).join(', '); }
+function kdText(){ const k = S.profile.kidney || {}, st = k.status === 'removed' && k.side ? 'One kidney (the ' + (k.side === 'left' ? 'left' : 'right') + ' one was removed)' : KD_STATUS[k.status] || ''; return [st, k.when].filter(Boolean).join(', '); }
 function renderKidney(){ if (!$('kdLabs')) return; const k = S.profile.kidney || {};
   if (!$('kdTest').options.length) $('kdTest').innerHTML = KD_TESTS().map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
   if (!$('kdAt').value) $('kdAt').value = today();
@@ -199,7 +199,7 @@ function kidneyReport(){ if (!trk('kidney')) return ''; const k = S.profile.kidn
   const ask = String(k.ask || '').split('\n').map(x => x.trim()).filter(Boolean);
   return `<h3>Kidney health</h3>${facts.length ? '<table class="res">' + facts.map(([a, b]) => `<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join('') + '</table>' : '<p class="muted">Kidney facts not filled in yet.</p>'}
   <h4>Kidney numbers</h4>${labs.length ? `<table class="res"><tr><th>Date</th><th>Test</th><th>Result</th><th>Normal range</th></tr>${labs.slice(0, 20).map(r => `<tr><td>${esc(r.when)}</td><td>${esc(r.name)}</td><td>${esc(r.val)}${r.flag ? ' ⚠ ' + esc(r.flag) : ''}</td><td>${esc(r.range || '')}</td></tr>`).join('')}</table>` : '<p class="muted">None entered</p>'}
-  ${trk('bp') ? `<p><b>Blood pressure, last 30 days:</b> ${bp.length ? 'average ' + avg(bp.map(x => +x.sys)) + '/' + avg(bp.map(x => +x.dia)) + ' (' + bp.length + ' readings)' : 'no readings'}</p>` : ''}
+  ${trk('bp') ? `<p><b>Blood pressure, last 30 days:</b> ${bp.length ? 'average ' + avg(bp.map(x => +x.sys)) + '/' + avg(bp.map(x => +x.dia)) + ' (' + bp.length + (bp.length === 1 ? ' reading)' : ' readings)') : 'no readings'}</p>` : ''}
   ${ns.length ? '<p><b>Pain relievers (NSAIDs) on the medicine list:</b> ' + ns.map(m => esc(medName(m))).join(', ') + '</p>' : ''}
   ${ask.length ? '<h4>Questions for the kidney doctor</h4><ul>' + ask.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : ''}${k.notes ? '<p><b>Notes:</b> ' + esc(k.notes) + '</p>' : ''}`; }
 function hxCard(){ const past = trk('hx') ? hxSorted(false).filter(x => x.kind === 'surgery') : [], kd = trk('kidney') ? kdText() : '';
@@ -220,20 +220,19 @@ if "const WTS_STEPS = [" in s:
         "  {id: 'hx', icon: '📋', title: 'Fill in your medical history', text: 'Health Monitor › Health Management › 📋 Medical history: past and planned surgeries and a few health questions. It goes on your doctor report.', show: () => go('health', 'hx'), done: () => S.hx.length > 0 || !!(S.profile.hxq && S.profile.hxq.at)},\n"
         "  {id: 'link', icon: '🔗', title: 'Link your other devices',")
 
-# ---- version and What's new ----
-m = re.search(r"const APP_VERSION = '(\d+)\.(\d+)\.(\d+)'", s)
+# ---- What's new: added to the newest version's notes (Eric 12/21: one push for everything, so no new version number) ----
+m = re.search(r"const APP_VERSION = '([\d.]+)'", s)
 if not m:
     sys.exit("APP_VERSION not found")
-new_v = f"{m.group(1)}.{int(m.group(2)) + 1}.0"
-s = s.replace(m.group(0), f"const APP_VERSION = '{new_v}'", 1)
-news = ("  {v: '%s', title: 'Medical history and kidney health', items: ['Health Management › 📋 Medical history: add past surgeries, planned ones, hospital stays and injuries. Edit them any time, and tap ✓ It\\'s done when a planned one has happened.', "
-        "'📝 Health questions: your own and your family\\'s health history, tobacco, alcohol, implants and vaccines. Answers save by themselves and can be changed any time.', "
-        "'🫘 Kidney health, for anyone whose kidneys need extra care: kidney facts, kidney numbers, blood pressure, pain relievers to ask about, and questions for the kidney doctor. Turn it on in Settings › What to track.', "
-        "'Both have their own part of the doctor report, and past surgeries show on the health card.']},\n") % new_v
-anchor = re.search(r"\n  \{v: '\d+\.\d+\.\d+', title:", s)
-if not anchor:
-    sys.exit("What's new list not found")
-s = s[:anchor.start() + 1] + news + s[anchor.start() + 1:]
+new_v = m.group(1)
+items = ("'Health Management › 📋 Medical history: add past surgeries, planned ones, hospital stays and injuries. Edit them any time, and tap ✓ It\\'s done when a planned one has happened.', "
+         "'📝 Health questions: your own and your family\\'s health history, tobacco, alcohol, implants and vaccines. Answers save by themselves and can be changed any time.', "
+         "'🫘 Kidney health, for anyone whose kidneys need extra care: kidney facts, kidney numbers, blood pressure, pain relievers to ask about, and questions for the kidney doctor. Turn it on in Settings › What to track.', "
+         "'Medical history and Kidney health each have their own part of the doctor report, and past surgeries show on the health card.', ")
+top = re.search(r"\n  \{v: '" + re.escape(new_v) + r"', title: '[^\n]*?', items: \[", s)
+if not top:
+    sys.exit("What's new entry for " + new_v + " not found")
+s = s[:top.end()] + items + s[top.end():]
 
 open(path, "w", encoding="utf-8").write(s)
-print("patched", path, "->", new_v)
+print("patched", path, "(What's new " + new_v + ")")

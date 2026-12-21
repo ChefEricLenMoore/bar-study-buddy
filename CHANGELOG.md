@@ -1,13 +1,11 @@
 # Changelog
 
-## Health Monitor 1.11.0 (2026-12-21, not live yet)
-Medical history and kidney health, the same as Greg's and Jacen's 1.11.0 (Eric's Offline Notes item 25), made by tools/patch_med_history.py (copied from gregs-study-buddy).
-- 📋 Medical history (Health Management): surgeries and procedures, hospital stays, injuries, past and planned; ✎ Edit, ✕ delete, ✓ It's done for a planned one. Health questions (own and family history, tobacco, alcohol, implants, vaccines, anything else) save by themselves. Per person (list `hx`, profile `hxq`).
-- 🫘 Kidney health: off for everyone until ticked in Settings › What to track (or "Turn it on" when a kidney surgery or answer is entered). Kidney facts (profile `kidney`), kidney numbers (go into Lab results), 30-day BP, NSAIDs on the medicine list to ask about, questions for the kidney doctor.
-- Both have their own section in the doctor report and rows in the spreadsheet; past surgeries and kidney facts go on the health card. No personal facts in the code: this repo is public.
+## Study Buddy 1.12.0 (2026-12-21, not live yet)
+- Setup › 🔊 Speech and alerts (all off by default): daily hello out loud, voice/speed/pitch, on/off sound, pop-ups, per-app switches (Windows, Facebook, WhatsApp, Signal, Telegram, Zangi, TikTok, other) that show this device's steps to hear them. ❓ Help and fixes: voice-control help links and 🛠 Fix my app. Self-repair after two failed starts (sb_boot). Install button stays hidden once installed (sb_installed). tools/patch_study_basics.py; Health Monitor got the same via tools/patch_basics.py (key prefix hm_).
 
 ## Health Monitor 1.10.0 (2026-12-21, not live yet)
 The same as Greg's and Jacen's 1.10.0 (Eric's own Health Monitor 1.3.0 changes), made by tools/patch_hm_130.py and tools/patch_meal_layout.py (copied from gregs-study-buddy).
+- 📋 Medical history and 🫘 Kidney health (Eric's Offline Notes item 25), the same as Greg's and Jacen's, by tools/patch_med_history.py: surgeries, hospital stays and injuries, past and planned (✎ Edit, ✕, ✓ It's done); health questions that save by themselves; Kidney health off for everyone until ticked in Settings › What to track (this repo is public: no personal facts in the code). Own doctor report sections, spreadsheet rows, health card lines. Per person: list `hx`, profile `hxq` and `kidney`.
 - 🎤 Say a reading first on Today (BP, insulin fast/long + units, meals, "medications", blood sugar, weight; spoken saves by itself; Undo).
 - No double entries (same BP/sugar/insulin within 10 min, same meal within 30 min). Time boxes stay "now" until changed.
 - Meals laid out like Eric's (saved meals, photos, Meal + Time eaten + Now, Main / Sides / Dessert / Drink with amounts, cost and where).
