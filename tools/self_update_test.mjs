@@ -30,7 +30,7 @@ const [V1, V2, V3, V4] = [1, 2, 3, 4].map(n => bump(V0, n));
 const page_ = v => built.replace(`APP_VERSION = '${V0}'`, `APP_VERSION = '${v}'`).replace(`String("${V0}")`, `String("${v}")`);
 // Windows: "python3" is usually only the Microsoft Store stub, so use the first Python that really runs.
 const PY = (() => { for (const [cmd, pre] of (process.platform === 'win32' ? [['python', []], ['py', ['-3']], ['python3', []]] : [['python3', []], ['python', []]])) {
-  try { execFileSync(cmd, [...pre, '-c', 'import sys; assert sys.version_info >= (3, 8)'], { stdio: 'ignore' }); return [cmd, pre]; } catch (e) { /* try the next one */ } }
+  try { execFileSync(cmd, [...pre, '-c', 'import sys; assert sys.version_info >= (3, 8)'], { stdio: 'ignore', timeout: 15000 }); return [cmd, pre]; } catch (e) { /* try the next one */ } }
   throw new Error('No Python 3 found (tried python3, python, py -3).'); })();
 const pinned = v => execFileSync(PY[0], [...PY[1], '-I', '-c', `import importlib.util,sys
 s=importlib.util.spec_from_file_location('su',sys.argv[1]);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
