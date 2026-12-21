@@ -1,5 +1,5 @@
 // Paulina's Study Buddy service worker: makes the app work offline and pick up new versions.
-const CACHE = 'study-buddy-1.12.0-2026-12-21';
+const CACHE = 'study-buddy-1.13.0-2026-12-21';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 // The word maker for lecture sound (asr/, about 15 MB) is kept in its own cache the first time it is used, so it works
@@ -13,9 +13,11 @@ self.addEventListener('fetch', e => {
     const fresh = /\/worker\.js$/.test(new URL(req.url).pathname);
     e.respondWith(caches.open(ASR_CACHE).then(c => { const net = () => fetch(req, fresh ? {cache: 'no-store'} : {}).then(n => { if (n.ok) c.put(req, n.clone()).catch(() => {}); return n; });
       return fresh ? Promise.race([net(), new Promise((_, rej) => setTimeout(rej, 4000))]).catch(() => c.match(req).then(r => r || net())) : c.match(req).then(r => r || net()); })); return; }
-  const isPage = req.mode === 'navigate' || /\/(index\.html)?$/.test(new URL(req.url).pathname) || req.url.endsWith('version.json');
+  // an older version a device went back to (v/1.2.3.html) is a page too, kept under its own name (Eric 2026-12-21, Go back)
+  const path = new URL(req.url).pathname, old = /\/v\/[\w.-]+\.html$/.test(path), list = /\/(version|versions)\.json$/.test(path);
+  const isPage = req.mode === 'navigate' || /\/(index\.html)?$/.test(path) || old || list;
   if (isPage) {   // network first (fresh content when online), cache when offline
-    e.respondWith(Promise.race([fetch(req, {cache: 'no-store'}).then(r => { if (r.ok && !req.url.includes('version.json')) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req.mode === 'navigate' ? './' : req, cp)); } return r; }),
-      new Promise((_, rej) => setTimeout(rej, 4000))]).catch(() => caches.match(req).then(r => r || caches.match('./'))));
+    e.respondWith(Promise.race([fetch(req, {cache: 'no-store'}).then(r => { if (r.ok && !list) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(old ? path : req.mode === 'navigate' ? './' : req, cp)); } return r; }),
+      new Promise((_, rej) => setTimeout(rej, 4000))]).catch(() => caches.match(old ? path : req, {ignoreSearch: old}).then(r => r || caches.match('./'))));
   } else e.respondWith(caches.match(req).then(r => r || fetch(req)));
 });

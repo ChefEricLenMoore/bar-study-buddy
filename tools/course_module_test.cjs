@@ -23,6 +23,6 @@ const fails = []; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m
   ok(await p.evaluate(() => crsCur().id === 'k2' && /Torts/.test($('crsInfo').textContent) && $('crsMod').disabled), 'a new course in box 3 becomes the course');
   await p.selectOption('#crsPick', 'k1'); await p.waitForTimeout(150);
   ok(await p.evaluate(() => /Next in Remedies/.test($('crsInfo').textContent)), 'going back remembers the module');
-  ok(await p.evaluate(() => APP_VERSION === '1.12.1'), 'version 1.12.1');
+  ok(await p.evaluate(() => APP_VERSION.localeCompare('1.12.1', undefined, {numeric: true}) >= 0), 'version 1.12.1 or newer');
   ok(!errs.length, 'no page errors ' + errs.join(' | '));
   await b.close(); srv.close(); process.exit(fails.length ? 1 : 0); })().catch(e => { console.log('FAIL ' + e.message); process.exit(1); });

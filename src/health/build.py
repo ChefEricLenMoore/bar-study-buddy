@@ -20,6 +20,11 @@ t = t.replace('/*__SYNC_PART__*/', sync_part).replace('/*__STARTER__*/null', 'nu
 t = t.replace('/*__BUILD_DATE__*/', today).replace('/*__HOME_URL__*/', cfg['home_url']).replace('/*__IDEA_TO__*/', cfg['idea_to']).replace('/*__MAIL_DEFAULT__*/', cfg.get('mail_default', 'app')).replace('/*__MY_EMAIL__*/', cfg.get('my_email', ''))
 t = t.replace('/*__QRCODE__*/', open(os.path.join(SRC, 'qrcode.js'), encoding='utf-8').read().replace('</', '<\\/'))
 assert '/*__' not in t, 'a placeholder was not filled in'
+# ↩ Go back (Eric 2026-12-21): health/v/missing.html and v/.pin; the version online is kept at upload (tools/self_update/keep_live.mjs)
+import importlib.util
+_spec = importlib.util.spec_from_file_location('su_build', os.path.join(os.path.dirname(SRC), 'tools', 'self_update', 'su_build.py'))
+su = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(su)
+su.prepare(OUT, 'hm_')
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(t)
 import shutil   # the free on-device text reader for photos of lists (vendor/ocr, Tesseract), served as health/ocr/
 shutil.copytree(os.path.join(os.path.dirname(SRC), 'vendor', 'ocr'), os.path.join(OUT, 'ocr'), dirs_exist_ok=True)

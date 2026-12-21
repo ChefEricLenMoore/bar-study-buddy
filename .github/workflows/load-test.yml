@@ -26,3 +26,5 @@ jobs:
         run: node tools/move_test.mjs
       - name: Preview copies
         run: node tools/load_test.mjs demo --plain && node tools/load_test.mjs demo --start 'health/?who=paulina' --plain
+      - name: Updates by itself, safety copy and Go back (study page and Health Monitor, nothing online)
+        run: node tools/self_update_test.mjs . && node tools/self_update_test.mjs health --start '?who=paulina'

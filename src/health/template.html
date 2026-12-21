@@ -12,6 +12,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- SU-HEAD:BEGIN -->
+<script>/* SU-PIN (tools/self_update): this device went back to an older version: open that one. */
+(function(){try{if(!/^https?:/.test(location.protocol)||window.SB_PINNED||/\/v\/[^\/]*$/.test(location.pathname))return;var k="hm_pin",p=JSON.parse(localStorage.getItem(k)||'null');if(!p||!p.v)return;
+if(!/^\d+(\.\d+){0,3}$/.test(p.v)){localStorage.removeItem(k);return;}
+var h=+sessionStorage.getItem(k+'_hop')||0;if(Date.now()-h<15000)return;sessionStorage.setItem(k+'_hop',String(Date.now()));
+location.replace(location.pathname.replace(/[^/]*$/,'')+'v/'+p.v+'.html'+location.search);}catch(e){}})();
+</script>
+<!-- SU-HEAD:END -->
 <script>/* Self-repair: two failed starts in a row = clear saved update files, reload once. Your things stay. */
 (function(){try{var k='hm_'+'boot',n=+(localStorage.getItem(k)||0);localStorage.setItem(k,String(n+1));
 if(n>=2&&!sessionStorage.getItem('hm_repaired')){sessionStorage.setItem('hm_repaired','1');localStorage.setItem(k,'0');
@@ -220,6 +228,7 @@ table.res th{color:var(--muted);font-weight:600}
 .invite-box{border:2px solid var(--brand);border-radius:14px;padding:1rem;text-align:center}.invite-box .row{justify-content:center}
 .invite-qr svg{width:210px;height:210px;max-width:70vw;background:#fff;border-radius:8px;display:inline-block}
 .invite-code{font:700 2.2rem ui-monospace,Consolas,monospace;letter-spacing:.14em;margin:.2rem 0}
+/* BIG-CODE */#inviteView:not(.hidden){position:fixed;inset:0;margin:auto;width:min(92vw,480px);height:fit-content;max-height:92vh;overflow:auto;z-index:9500;background:var(--card);color:var(--text);border-width:3px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55),0 12px 40px rgba(0,0,0,.35);padding:1.2rem 1rem}#inviteView .invite-code{font-size:clamp(2.8rem,13vw,4.2rem);letter-spacing:.12em;margin:.4rem 0;white-space:nowrap;color:var(--brand-dark)}#inviteView h3{font-size:1.35rem}#inviteClose{font-size:1.3rem;min-width:2.8rem;min-height:2.8rem}
 .invite-ask{margin-top:.6rem;padding:.8rem;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
 .remote{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;max-width:380px;margin:.6rem auto}
 .remote button{border-radius:50%;aspect-ratio:1;display:grid;place-items:center;font-size:.8rem;font-weight:600;padding:.3rem;line-height:1.15;background:var(--brand-soft);color:var(--brand-dark);border:2px solid var(--brand)}
@@ -261,7 +270,8 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 @media print{.top,.tabs,footer,button,.noprint{display:none!important}.card{box-shadow:none;border:0}}
 .meal-fold > summary{list-style:none;display:inline-block;cursor:pointer;margin:.15rem 0}.meal-fold > summary::-webkit-details-marker{display:none}.meal-fold[open]{border:1px solid var(--line);border-radius:12px;padding:.5rem}
 .meal-part{display:flex;flex-direction:column;gap:.2rem}.meal-when{align-items:flex-end}
-.better-plate{margin:.35rem 0 .1rem;padding:.35rem .5rem;border-left:3px solid var(--brand,#2563eb);background:rgba(37,99,235,.05);border-radius:4px;min-width:0;overflow-wrap:anywhere}.better-plate ul{margin:.2rem 0 0;padding-left:0;list-style:none}.better-plate li{margin:.15rem 0;font-size:.92rem}.chg{display:inline-block;font-size:.78rem;font-weight:700;padding:.05rem .4rem;border-radius:999px;border:1px solid currentColor;margin-right:.15rem;white-space:nowrap}.chg-keep{color:#047857}.chg-smaller{color:#b45309}.chg-swap{color:#7c3aed}.chg-add{color:#1d4ed8}.chg-btn{background:none;cursor:pointer;font:inherit;font-size:.78rem;font-weight:700;min-height:28px}</style>
+.better-plate{margin:.35rem 0 .1rem;padding:.35rem .5rem;border-left:3px solid var(--brand,#2563eb);background:rgba(37,99,235,.05);border-radius:4px;min-width:0;overflow-wrap:anywhere}.better-plate ul{margin:.2rem 0 0;padding-left:0;list-style:none}.better-plate li{margin:.15rem 0;font-size:.92rem}.chg{display:inline-block;font-size:.78rem;font-weight:700;padding:.05rem .4rem;border-radius:999px;border:1px solid currentColor;margin-right:.15rem;white-space:nowrap}.chg-keep{color:#047857}.chg-smaller{color:#b45309}.chg-swap{color:#7c3aed}.chg-add{color:#1d4ed8}.chg-btn{background:none;cursor:pointer;font:inherit;font-size:.78rem;font-weight:700;min-height:28px}#suBox{display:flex;flex-direction:column;gap:.35rem}#suBox button{font-size:.9rem;text-align:left}/* SU-CSS */
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the main part</a>
@@ -1090,6 +1100,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 'use strict';
 // ===================== APP CHANGES (add new ones at the top) =====================
 const APP_NEWS = [
+  {v: '1.11.0', title: 'Updates come by themselves, and you can go back', items: ["Your Health Monitor now updates by itself, also while it is open: nobody has to tap Update. It waits until you stop typing. It saves everything first, then a short note says \"Updated to …, your things stay.\"", "Before every update it keeps a safety copy of your things on this device. Setup › 🛟 Bring back my things from before the update adds back anything missing (it never removes anything).", "Setup › ↩ Go back to version …: if a new version has a problem, this device goes back to the one before. Your things stay. It moves forward again by itself when a fixed version comes out."]},
   {v: '1.10.1', title: 'A better plate under each meal', items: ['Under each meal you saved today: 🍽 A better plate, like the full Health Monitor. Each part says Keep, Smaller, Swap or Add, following the diabetes plate method. Tap + Add to put a suggestion on that meal. General guidance, not medical advice.']},
   {v: '1.10.0', title: 'Say a reading, no double entries, and meals like the full Health Monitor', items: ['Health Management › 📋 Medical history: add past surgeries, planned ones, hospital stays and injuries. Edit them any time, and tap ✓ It\'s done when a planned one has happened.', '📝 Health questions: your own and your family\'s health history, tobacco, alcohol, implants and vaccines. Answers save by themselves and can be changed any time.', '🫘 Kidney health, for anyone whose kidneys need extra care: kidney facts, kidney numbers, blood pressure, pain relievers to ask about, and questions for the kidney doctor. Turn it on in Settings › What to track.', 'Medical history and Kidney health each have their own part of the doctor report, and past surgeries show on the health card.', '🎤 Say a reading at the top of Today: say or type a blood pressure, insulin (fast or long acting and the units), a meal (breakfast, lunch, dinner or snack and what you had), "medications" for the pills due now, a blood sugar or a weight. Spoken ones save by themselves, with an Undo.', 'No more double entries: the same reading, dose or meal saved twice is kept once.', '🔊 Setup › Speech and alerts: read to-dos due today, the study timer and a daily update out loud, pick a voice that sounds more like a person, a short on/off sound, pop-up notifications, and steps to hear Facebook, WhatsApp, Signal, Telegram, Zangi, TikTok and Windows messages. Everything starts off.', '❓ Setup › Help and fixes: how to talk to Word, Windows, iPhone, Mac and Android instead of typing, and a 🛠 Fix my app button. The app also fixes itself if it fails to start twice.', 'The Install button stays hidden once the app is installed on that device.', '🔔 More switches in Speech and alerts (each off until you turn it on, each a short message): medicine due, low or high blood sugar, meals or blood pressure not logged yet, an appointment an hour away, an assignment or exam due tomorrow, and a list someone sent you.', 'The side menu can be dragged wider or narrower by its right edge, like the laptop Health Monitor. Drag it all the way left to fold it to icons, double-click the edge to reset.', 'New readings, doses and meals use the time right now unless you change it, even if the app was left open for hours.', 'Meals look like the full Health Monitor: My saved meals, Photos of my meal, then Main dish, Side dishes, Dessert and Drink with amounts, what it cost and where.', 'Pills: Schedule can now be Once a month (on a day you pick) or Never taken (a supply, like pen needles).', 'A blood pressure reading you delete is not brought back by the next cuff import.', '📨 Shared lists: link once with someone you trust (one shows a 6-number code, the other types it). Then send them a list, like today\'s shopping list. It arrives on their Study Buddy, and says "Incoming to-do list" out loud if they turn on Setup › Speech and alerts › Say when someone sends me a list.', '👪 Create your own group in Setup › My group and trusted people: add family or friends with ➕ Add someone, and one list goes to everyone in the group. Each person picks the name others see.', 'You both can change a shared list: tick things off (they get a line through), add, change or delete. Each list has its own chat for talking about it.', '🛒 Any list can be a shopping list: give each thing a store and the list sorts itself by store. Set your stores in 🛒 My stores.', '✅ To-dos on the top bar: your main list, your shared lists and every list, one tap away.', '📅 Every list has a Started date and a Due date you can pick.', '📄 + Add from Claude can now upload a file Claude made (Word or text) as well as paste. Each line becomes a to-do. Free, no AI.']},
   {v: '1.9.0', title: 'Pictures for every exercise, and your own workouts', items: ['Weight › My workouts: Chair Tai Chi is ready for you, free. Tap its box to open it.', 'Every move has a small moving picture on the right. Tap it to see it big, tap the big one to make it small again.', 'Inside Chair Tai Chi are more kinds of moves: stretch, strength, seated cardio, balance, breathing, and hands and feet. Chair yoga has its own box.', '＋ Build my own workout: name it and add moves of any kind, in your order. It shows up as a new box. Rename or delete it any time. ✓ I did it today saves it to your exercise log.', '⚙ Arrange my list: tick which boxes to show and put them in your order. Unticking only hides a box; Bring back the defaults shows them all again.', '💡 More moves: write your own moves, search hundreds of free exercises (needs the internet), and 🎬 find videos of any move or workout.', 'Not medical advice: check with your doctor or physical therapist before you start new exercises.']},
@@ -1111,7 +1122,7 @@ const APP_NEWS = [
   {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];
-const APP_VERSION = '1.10.1', BUILD_DATE = '/*__BUILD_DATE__*/';
+const APP_VERSION = '1.11.0', BUILD_DATE = '/*__BUILD_DATE__*/';
 const HOME_URL = '/*__HOME_URL__*/';
 const UPDATE_URL = HOME_URL + 'version.json';
 const HOSTED = /^https?:/.test(location.protocol);
@@ -4431,5 +4442,155 @@ setTimeout(() => ls.set('hm_boot', '0'), 4000);
 })();
 </script>
 <!-- SHARE-LISTS:END -->
+<!-- BIG-CODE --><script>(function(){function open_(){var v=document.getElementById("inviteView");return v&&!v.classList.contains("hidden")?v:null}function shut(){var b=document.getElementById("inviteClose");if(b)b.click()}document.addEventListener("keydown",function(e){if(e.key==="Escape"&&open_())shut()});document.addEventListener("pointerdown",function(e){var v=open_();if(v&&!v.contains(e.target)&&!document.getElementById("inviteAsk").offsetParent)shut()},true);})();</script>
+<!-- SELF-UPDATE:BEGIN (tools/patch_self_update.py) -->
+<script>
+// ⟳ Updates by itself, 🛟 a safety copy before every update, ↩ Go back to the last version
+// (Eric 2026-12-21, the same file in every Study Buddy copy and Health Monitor; tools/patch_self_update.py puts it in).
+//
+// What it does:
+// - The app already checks for a newer version (About This App: a few seconds after opening, when the menu opens,
+//   when the internet comes back and every 30 minutes). When it finds one, it now switches to it by itself: nobody taps
+//   Update, and the app does not have to be closed. It waits for a safe moment: never while a lecture is recording or
+//   while someone typed in the last 90 seconds or used the page in the last 3 minutes (a hidden page goes straight
+//   away). Text typed but not saved yet is kept for that tab and put back after the switch.
+// - Before switching it saves, and keeps a safety copy of everything saved on this device (newest 3, in this
+//   device's own database). "🛟 Bring back my things from before the update" adds back anything missing; it never
+//   removes or overwrites what is there now.
+// - ↩ Go back to the last version: this device keeps using the older version (the person's things stay, the same
+//   saved data is used) until a newer, fixed version comes out; then it moves forward by itself.
+// - The online app (and an installed app) reloads into the new version. A downloaded copy opened from a file
+//   (the starter file made by build.py) reloads, and the starter gets the newest version from the web address.
+// - It never loops: if a switch did not take (very slow internet), it tries twice per version, then waits 6 hours
+//   and leaves the blue ⬆ Upgrade App button for the person.
+//
+// The app calls suStart(cfg) once, and suAfterCheck() after each check. cfg:
+//   prefix   where this app's saved keys start (e.g. 'gsb_'); ours(key) says if a localStorage key is the app's
+//   version  APP_VERSION;  hosted  true on the web address;  newer()  is a newer version out?;  latest()  its number
+//   save()   saves everything now;  busy()  true while something must not be interrupted (a lecture recording)
+//   swUpdate()  a promise that fetches the new service worker (web only)
+//   merge(key, nowText, oldText)  optional: combine the main data (returns text) when bringing back a safety copy
+//   toast(text)  optional: shows a short note (default: suNote);  mount  the element the ↩ and 🛟 buttons go after (About This App menu)
+//   db  optional: the safety-copy database name (default prefix + 'safety'; per person in the family Health Monitor)
+/* eslint-disable no-var */
+var SU = {cfg: null, waiting: 0, going: false, typed: 0, used: 0, versions: null, armed: ''};
+function suKey(k){ return SU.cfg.prefix + k; }
+function suGet(k){ try { return JSON.parse(localStorage.getItem(suKey(k)) || 'null'); } catch(e) { return null; } }
+function suPut(k, v){ try { if (v === null) localStorage.removeItem(suKey(k)); else localStorage.setItem(suKey(k), JSON.stringify(v)); return true; } catch(e) { return false; } }
+function suCmp(a, b){ return String(a).localeCompare(String(b), undefined, {numeric: true}); }
+function suOkVer(v){ return typeof v === 'string' && /^\d+(\.\d+){0,3}$/.test(v); }
+function suPinned(){ return !!window.SB_PINNED; }
+function suLoader(){ return !SU.cfg.hosted && !!window.SB_LOADER; }
+function suCan(){ return SU.cfg.hosted || suLoader(); }   // an old downloaded file without the starter can't switch itself
+
+// ---- the safety copy (this device's own database, so it never fills the small localStorage) ----
+function suDb(){ return new Promise((ok, no) => { try { const r = indexedDB.open(SU.cfg.db || SU.cfg.prefix + 'safety', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('snap', {keyPath: 'at'}); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); r.onblocked = () => no(new Error('blocked')); } catch(e) { no(e); } }); }
+function suTx(mode, fn){ return suDb().then(db => new Promise((ok, no) => { const tx = db.transaction('snap', mode), st = tx.objectStore('snap'); let out;
+  try { out = fn(st); } catch(e) { db.close(); return no(e); } tx.oncomplete = () => { db.close(); ok(out && typeof out === 'object' && 'result' in out ? out.result : out); };
+  tx.onerror = tx.onabort = () => { db.close(); no(tx.error); }; })); }
+function suSnaps(){ return suTx('readonly', st => st.getAll()).then(a => (a || []).sort((x, y) => y.at - x.at)).catch(() => []); }
+function suSnapshot(why){ const keys = {};
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && SU.cfg.ours(k) && k.indexOf(suKey('au_')) !== 0) keys[k] = localStorage.getItem(k); } } catch(e) { return Promise.resolve(false); }
+  const snap = {at: Date.now(), from: SU.cfg.version, why: why || '', keys};
+  const work = suTx('readwrite', st => { st.put(snap); const g = st.getAllKeys(); g.onsuccess = () => { (g.result || []).sort((a, b) => b - a).slice(3).forEach(k => st.delete(k)); }; return true; });
+  return Promise.race([work.then(() => true, () => false), new Promise(r => setTimeout(() => r(false), 5000))]); }
+// Bring back a safety copy: adds back keys that are gone, combines the main data when the app knows how; never removes anything.
+function suRestore(snap){ let added = 0;
+  for (const [k, v] of Object.entries(snap.keys || {})) { if (typeof v !== 'string' || !SU.cfg.ours(k)) continue; let cur = null; try { cur = localStorage.getItem(k); } catch(e) {}
+    let next = null; if (cur === null) next = v; else if (cur !== v && SU.cfg.merge) { try { next = SU.cfg.merge(k, cur, v); } catch(e) { next = null; } }
+    if (next !== null && next !== cur) { try { localStorage.setItem(k, next); added++; } catch(e) { return -1; } } }
+  return added; }
+
+// ---- switching to the new version ----
+// a safe moment: nothing recording, and the page is hidden, or nobody typed for 90 s and nobody used it for 3 minutes
+function suBusy(){ try { if (SU.cfg.busy()) return true; } catch(e) {} if (document.hidden) return false;
+  return Date.now() - SU.typed < 90e3 || Date.now() - SU.used < 180e3; }
+// typing that was not saved yet survives the switch: kept for this tab only and put back after it opens again
+function suStash(){ const o = {}; try { document.querySelectorAll('input[id], textarea[id]').forEach(el => {
+    if (el.tagName === 'INPUT' && !/^(text|search|number|date|time|datetime-local|email|url|tel)$/.test(el.type)) return;
+    if (el.value && el.value !== el.defaultValue && el.value.length < 20000) o[el.id] = el.value; });
+  if (Object.keys(o).length) sessionStorage.setItem(suKey('au_typed'), JSON.stringify(o)); } catch(e) {} }
+function suUnstash(){ let o = null; try { o = JSON.parse(sessionStorage.getItem(suKey('au_typed')) || 'null'); sessionStorage.removeItem(suKey('au_typed')); } catch(e) {}
+  if (!o) return; const put = () => { for (const [id, v] of Object.entries(o)) { const el = document.getElementById(id);
+    if (el && !el.value && typeof v === 'string') { el.value = v; delete o[id]; } } };
+  setTimeout(put, 1500); setTimeout(put, 5000); }
+function suAfterCheck(){ const c = SU.cfg; if (!c || SU.going || suPinned() || !suCan()) return; let v = ''; try { if (!c.newer()) return; v = c.latest(); } catch(e) { return; }
+  if (!suOkVer(v) || suCmp(v, c.version) <= 0) return;
+  const t = suGet('au_try'); if (t && t.v === v && t.n >= 2 && Date.now() - t.at < 6 * 3600e3) return;   // tried twice: the button is left for the person
+  if (SU.waiting) return; const tick = () => { if (SU.going) return; if (suBusy()) return; clearInterval(SU.waiting); SU.waiting = 0; suGo(v); };
+  SU.waiting = setInterval(tick, 10e3); tick(); }
+function suGo(v){ if (SU.going) return Promise.resolve(); SU.going = true; const c = SU.cfg, t = suGet('au_try');
+  suPut('au_try', {v, n: t && t.v === v ? t.n + 1 : 1, at: Date.now()}); suPut('au_from', {from: c.version, to: v, at: Date.now()});
+  try { c.toast('⟳ Updating to version ' + v + '. Your things stay.'); } catch(e) {}
+  try { c.save(); } catch(e) {}
+  suStash();
+  return suSnapshot('before ' + v).then(() => { try { c.save(); } catch(e) {}
+    return c.hosted ? Promise.race([Promise.resolve().then(() => c.swUpdate()).catch(() => {}), new Promise(r => setTimeout(r, 8000))]) : null; })
+    .then(() => setTimeout(() => location.reload(), 600)); }
+
+// ---- ↩ Go back to the last version ----
+function suBackTarget(){ const c = SU.cfg, from = suGet('au_last');   // the version this device had before its last update
+  if (suLoader()) { const p = window.SB_LOADER.prev; return p && suOkVer(p) && suCmp(p, c.version) < 0 ? {v: p} : null; }
+  const list = (SU.versions || []).filter(x => x && suOkVer(x.v) && typeof x.file === 'string' && /^v\/[\w.-]+\.html$/.test(x.file) && suCmp(x.v, c.version) < 0);
+  if (!list.length) return null; return list.find(x => from && x.v === from) || list.sort((a, b) => suCmp(b.v, a.v))[0]; }
+function suGoBack(){ const c = SU.cfg, tg = suBackTarget(), b = document.getElementById('suBack'); if (!tg || SU.going) return;
+  if (SU.armed !== 'back') { SU.armed = 'back'; b.textContent = 'Tap again to go back to version ' + tg.v + ' (your things stay)'; setTimeout(() => { if (SU.armed === 'back') { SU.armed = ''; suDraw(); } }, 6000); return; }
+  SU.armed = ''; SU.going = true; b.disabled = true; b.textContent = 'Going back to version ' + tg.v + '…';
+  try { c.save(); } catch(e) {}
+  suSnapshot('before going back to ' + tg.v).then(() => { try { c.save(); } catch(e) {}
+    suPut('pin', {v: tg.v, from: c.version, at: Date.now()});
+    if (suLoader()) location.reload(); else location.replace(location.pathname.replace(/[^/]*$/, '') + tg.file + location.search); }); }
+// on an older version this device went back to: forward to the newest (the About menu's Upgrade App and the note at the bottom)
+function suNewest(){ suPut('pin', null); if (!SU.cfg.hosted) location.reload(); else location.replace(location.pathname.replace(/v\/[^/]*$/, '') + location.search); }
+function suBringBack(){ const b = document.getElementById('suRestore');
+  suSnaps().then(list => { const s = list[0]; if (!s) return suDraw();
+    if (SU.armed !== 'restore') { SU.armed = 'restore'; b.textContent = 'Tap again: add back anything missing from ' + new Date(s.at).toLocaleString(); setTimeout(() => { if (SU.armed === 'restore') { SU.armed = ''; suDraw(); } }, 6000); return; }
+    SU.armed = ''; try { SU.cfg.save(); } catch(e) {} const n = suRestore(s);
+    b.textContent = n < 0 ? '✗ This device is full: nothing more could be added back.' : n ? '✔ Added back. Opening again…' : '✔ Nothing was missing. Your things are all here.';
+    if (n > 0) setTimeout(() => location.reload(), 900); }); }
+function suDraw(){ const c = SU.cfg, m = c && c.mount && document.getElementById(c.mount); if (!m) return;
+  let box = document.getElementById('suBox');
+  if (!box) { box = document.createElement('div'); box.id = 'suBox'; box.className = 'su-box';
+    box.innerHTML = '<button type="button" id="suBack" class="hidden"></button><button type="button" id="suRestore" class="hidden">🛟 Bring back my things from before the update</button>';
+    m.insertAdjacentElement('afterend', box); document.getElementById('suBack').onclick = suGoBack; document.getElementById('suRestore').onclick = suBringBack; }
+  const tg = suPinned() ? null : suBackTarget(), b = document.getElementById('suBack');
+  if (SU.armed !== 'back' && !SU.going) { b.classList.toggle('hidden', !tg); if (tg) b.textContent = '↩ Go back to version ' + tg.v; }
+  if (SU.armed !== 'restore') suTx('readonly', st => st.count()).catch(() => 0).then(n => document.getElementById('suRestore').classList.toggle('hidden', !n)); }
+
+// a short note at the bottom of the screen, for apps without their own toast()
+function suNote(text){ const d = document.createElement('div'); d.setAttribute('role', 'status'); d.dataset.suNote = '1'; d.textContent = text;
+  d.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;max-width:92vw;background:#1d3540;color:#fff;padding:10px 16px;border-radius:10px;font:15px/1.4 system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.3)';
+  document.body.appendChild(d); setTimeout(() => d.remove(), 7000); }
+function suStart(cfg){ if (typeof cfg.toast !== 'function') cfg.toast = suNote; SU.cfg = cfg;
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { SU.used = Date.now(); }, {capture: true, passive: true}));
+  suUnstash();
+  ['input', 'keydown', 'compositionstart'].forEach(ev => document.addEventListener(ev, e => { const el = e.target; if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName || ''))) SU.typed = Date.now(); }, true));
+  const done = suGet('au_from');   // just switched: say so once
+  if (done && done.to && suCmp(cfg.version, done.from) > 0) { suPut('au_from', null); suPut('au_try', null); suPut('au_last', done.from);
+    setTimeout(() => { try { cfg.toast('✔ Updated to version ' + cfg.version + '. Your things stay.'); } catch(e) {} }, 1500); }
+  const pin = suGet('pin'); if (pin && !suPinned() && pin.from && suCmp(cfg.version, pin.from) > 0) suPut('pin', null);   // a newer fixed version is out: forward again
+  if (cfg.hosted && !suPinned()) fetch('versions.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(d => { SU.versions = d && Array.isArray(d.list) ? d.list : []; suDraw(); }).catch(() => {});
+  suDraw(); }
+</script>
+<script>
+// ⟳ Self-update glue for the family Health Monitor (health/?who=...). It has no About This App menu, so it checks for a
+// newer version itself: 4 seconds after opening, every 30 minutes, when the internet comes back and when it is shown again.
+const HU = {latest: '', at: 0, busy: false};
+function huCheck(){ if (HU.busy) return; HU.busy = true;
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null, t = setTimeout(() => ctl && ctl.abort(), 15000);
+  fetch(UPDATE_URL + '?t=' + Date.now(), {cache: 'no-store', signal: ctl ? ctl.signal : undefined}).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(d => { const v = d && typeof d.version === 'string' ? d.version.trim() : ''; if (/^\d+(\.\d+){0,3}$/.test(v)) { HU.latest = v; HU.at = Date.now(); } })
+    .catch(() => {}).then(() => { clearTimeout(t); HU.busy = false; suAfterCheck(); }); }
+suStart({prefix: 'hm_', db: PFX + 'safety', version: APP_VERSION, hosted: HOSTED, ours: OURS,
+  newer: () => !!HU.latest && HU.latest.localeCompare(APP_VERSION, undefined, {numeric: true}) > 0, latest: () => HU.latest,
+  save: () => save(), busy: () => typeof REC !== 'undefined' && !!REC, swUpdate: () => (swReg ? swReg.update() : null),
+  merge: (k, a, b) => (k === KEY ? JSON.stringify(mergeState(JSON.parse(a), JSON.parse(b))) : null),
+  toast: t => toast(esc(t), 6000), mount: 'updMsg'});
+window.addEventListener('online', huCheck);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - HU.at > 30 * 60e3) huCheck(); });
+setTimeout(huCheck, 4000); setInterval(() => { if (!document.hidden) huCheck(); }, 30 * 60e3);
+</script>
+<!-- SELF-UPDATE:END -->
 </body>
 </html>

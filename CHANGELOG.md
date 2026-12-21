@@ -1,5 +1,14 @@
 # Changelog
 
+## Study Buddy 1.13.0 + Health Monitor 1.11.0 (2026-12-21, not live yet)
+Updates come by themselves, and you can go back (Eric 2026-12-21; the same engine as Greg's and Jacen's 1.11.0, RULES 38 there). tools/patch_version_1_13.py, tools/patch_self_update.py, tools/self_update/.
+- **⟳ Updates by itself**, also while open, on the study page and in the Health Monitor (which now checks by itself: 4 s after opening, every 30 minutes, when the internet comes back, when shown again). Waits while a lecture records or within 90 s of typing; saves first; "✔ Updated to version …, your things stay." Two tries per version, then 6 hours of rest (no loops).
+- **🛟 Safety copy** before every update and before going back (study: sb_safety; Health: one per person, hm_<who>_safety; newest 3). 🛟 Bring back my things from before the update only adds back what is missing (main data combined with mergeState).
+- **↩ Go back to version …** (About This App; Health: Setup next to Check for updates): opens v/<version>.html (health/v/…) with all saved things and a note, until a version newer than the one left is out. The version online is kept at every upload (tools/self_update/keep_live.mjs, predeploy; newest 3, versions.json, not in git). A version no longer kept sends the device to the newest (v/missing.html, firebase.json rewrites).
+- Both service workers treat v/*.html as pages (work offline too). The web address lets a downloaded copy read version.json and index.html (Access-Control-Allow-Origin). Test: tools/self_update_test.mjs (also in CI and before every upload).
+- **A quiet moment only:** it switches when nothing is recording and nobody typed for 90 seconds or used the page for 3 minutes (a page in the background switches straight away). Words typed but not saved yet come back after the switch.
+- **📱 Add a device, big code:** + Add a device opens a pop-up in the middle of the screen with the 6-digit code in very large numbers and the QR code. ✕, Esc or a tap outside closes it (tools/patch_big_code.py).
+
 ## Study Buddy 1.12.1 (2026-12-21)
 - **Module in 🎯 Continue a course** (Eric 2026-12-21): Module list under the course, Next in <module> with tick boxes, Next module ▶, module remembered per course. tools/patch_course_module.py (shared with Greg's).
 

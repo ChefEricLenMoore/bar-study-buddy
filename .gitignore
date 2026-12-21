@@ -1,3 +1,9 @@
 node_modules/
 .firebase/
 firebase-debug.log
+# ↩ Go back: older versions are kept on the laptop at upload (tools/self_update/keep_live.mjs), not in git
+/v/[0-9]*.html
+/versions.json
+/health/v/[0-9]*.html
+/health/versions.json
+__pycache__/

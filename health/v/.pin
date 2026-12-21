@@ -1,0 +1,21 @@
+<base href="../"><script>/* SU-PINNED (tools/self_update) */
+(function(){var k="hm_pin",V="__V__",WEB=true,VJ="version.json";window.SB_PINNED={v:V};
+function pin(){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function home(){if(WEB)location.replace(location.pathname.replace(/v\/[^\/]*$/,'')+location.search);else location.reload();}
+var p=pin();if(!p||p.v!==V){if(WEB){home();return;}p={v:V,from:V};}
+function newest(){try{localStorage.removeItem(k)}catch(e){}home();}
+var typed=0,used=0;['input','keydown'].forEach(function(e){addEventListener(e,function(){typed=Date.now()},true)});
+['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){used=Date.now()},{capture:true,passive:true})});
+function busy(){if(typeof suBusy==='function'&&window.SU&&SU.cfg)return suBusy();return !document.hidden&&(Date.now()-typed<90000||Date.now()-used<180000);}
+function when(){if(busy())return setTimeout(when,10000);try{if(typeof suStash==='function')suStash();if(window.SU&&SU.cfg)SU.cfg.save();}catch(e){}newest();}
+function check(){fetch(VJ+(VJ.indexOf('?')<0?'?':'&')+'t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){var n=d&&d.version;
+if(typeof n==='string'&&/^\d+(\.\d+){0,3}$/.test(n)&&n.localeCompare(String(p.from),undefined,{numeric:true})>0)when();}).catch(function(){});}
+setTimeout(check,800);setInterval(check,1800000);addEventListener('online',check);
+function bar(){if(document.getElementById('suPinBar')||!document.body)return;var d=document.createElement('div');d.id='suPinBar';d.setAttribute('role','status');
+d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#fff8e1;color:#4a3b00;border:2px solid #e0b300;border-radius:12px;padding:8px 12px;font:15px/1.4 system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;flex-wrap:wrap';
+var t=document.createElement('span');t.textContent='\u21a9 You went back to version '+V+'. This device stays on it until a fixed version comes out. Your things are all here.';
+var b=document.createElement('button');b.type='button';b.textContent='Use the newest version';b.style.cssText='font:inherit;padding:6px 12px;border-radius:8px;border:1px solid #8a6d00;background:#fff;cursor:pointer';b.onclick=newest;
+var x=document.createElement('button');x.type='button';x.textContent='\u2715';x.setAttribute('aria-label','Hide this note');x.style.cssText='font:inherit;margin-left:auto;border:0;background:none;cursor:pointer';x.onclick=function(){d.remove()};
+d.appendChild(t);d.appendChild(b);d.appendChild(x);document.body.appendChild(d);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bar);else bar();})();
+</script>
