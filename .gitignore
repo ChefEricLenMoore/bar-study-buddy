@@ -6,3 +6,4 @@ firebase-debug.log
 /versions.json
 /health/v/[0-9]*.html
 /health/versions.json
+__pycache__/
