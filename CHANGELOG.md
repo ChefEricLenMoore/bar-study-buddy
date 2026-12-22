@@ -1,5 +1,13 @@
 # Changelog
 
+## Study Buddy 1.21.0, Health Monitor 1.16.0 (2026-12-22)
+KFI AM 640, own news sources and a Save settings line in Speech and alerts (Eric 2026-12-22).
+- **📡 News sources**: tick KFI AM 640 to hear its own newest headlines with the news. **➕ Add a news source** takes the web address of any station or paper. The headlines come from the same free Google News feeds, and only the story is read, not the station and show names after it.
+- **▶ Play live** opens KFI's own player from iHeart (its Embed code) at the bottom of the screen, on every page, until ✕ Stop and close. iHeart stations found under Radio and TV play there too.
+- **💾 Save settings** at the bottom of the card, as in the Health Monitor, with Close and ↶ Undo my changes. Every change still saves by itself; the button checks that it did. Undo only puts back what was changed on that page.
+- **Stability**: the player stays under every alarm and question; one player at a time, and it can't take the app's page anywhere else; reading out loud stops when a player opens; a browser without room to save now says so; a source that brings no headlines says so.
+- Tests: tools/speech_test.mjs.
+
 ## Study Buddy 1.20.0, Health Monitor 1.15.0 (2026-12-22)
 Say a word, hear the weather (Eric 2026-12-22). One page for every copy: tools/weather/, built with tools/weather/build.py; the way to it is put in with tools/patch_weather.py.
 - **🌤 Weather screen**: say one of your words ("weather", "AccuWeather", or your own), or touch one big button, and it tells you the weather out loud, always in the same order. Again and Stop. It has its own icon, so it can be opened without the rest of the app.
