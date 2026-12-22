@@ -472,6 +472,19 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
       <div id="hmPeopleBox" class="stack"></div>
       <div class="row"><button id="lookReset">↺ Put the look back to the standard (blue)</button></div>
     </div>
+    <!-- Check-in, reminders, my week (Eric 2026-12-22) -->
+    <div class="card stack" data-part="check">
+      <h2>🌙 Evening check-in</h2>
+      <div id="bhCheck"></div>
+    </div>
+    <div class="card stack" data-part="remind">
+      <h2>⏰ Reminders</h2>
+      <div id="bhRemind"></div>
+    </div>
+    <div class="card stack" data-part="myweek">
+      <h2>📖 My week out loud</h2>
+      <div id="bhWeek"></div>
+    </div>
     <!-- Say a reading (Eric 2026-12-21): one line at the top of Today -->
     <div class="card stack" data-part="say">
       <div class="row" data-nomic><b>🎤 Say a reading</b><button id="sayGo">🎤 Speak</button><input type="text" id="sayText" placeholder="Press Speak, or type: blood pressure 128 over 82" style="flex:1;min-width:12rem" aria-label="What was said, or type it"><button class="primary" id="saySave">Save</button><button class="link" id="sayHelpBtn" aria-expanded="false">What can I say?</button></div>
@@ -3421,7 +3434,7 @@ const APP_NEWS = [
   {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];
-const APP_VERSION = '1.11.1', BUILD_DATE = '2026-12-21';
+const APP_VERSION = '1.11.1', BUILD_DATE = '2026-12-22';
 const HOME_URL = 'https://paulinas-study-buddy.web.app/health/';
 const UPDATE_URL = HOME_URL + 'version.json';
 const HOSTED = /^https?:/.test(location.protocol);
@@ -3463,7 +3476,7 @@ const fmtMin = m => { m = Math.round(m); return m < 60 ? m + ' min' : Math.floor
 const fmtWhen = iso => new Date(iso).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', hour12: HOUR12(), minute: '2-digit'});
 const KEY = PFX + 'state';
 // Lists are arrays of objects with an id and an "at" time, so two devices can be combined item by item.
-const LISTS = ['projects', 'classes', 'dues', 'cards', 'sessions', 'bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms', 'ideas', 'people', 'dx', 'allergies', 'hx', 'remotes'];
+const LISTS = ['projects', 'classes', 'dues', 'cards', 'sessions', 'bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms', 'ideas', 'people', 'dx', 'allergies', 'hx', 'checkins', 'remotes'];
 const DEFAULT = () => { const o = {v: 1, profile: {name: HMP_NAME, easy: false, welcomed: false, at: null}, gone: {}, updated: null}; LISTS.forEach(k => o[k] = []); return o; };
 function fill(n){ const d = DEFAULT(), o = Object.assign(d, n || {}); o.profile = Object.assign(DEFAULT().profile, (n || {}).profile || {}); LISTS.forEach(k => { if (!Array.isArray(o[k])) o[k] = []; }); o.gone = o.gone || {}; return o; }
 // Moved to a new address (1.8.6, 2026-12-17): the Study Buddy brought this person's Health Monitor over from the old
@@ -3523,7 +3536,7 @@ let LOOK = (() => { try { return Object.assign({}, LOOK_STD, JSON.parse(ls.get(L
 // How it works: every health item carries `who` (empty = the main user). While someone else is shown in the Health
 // Monitor, S holds only that person's items and S.profile is that person's record; the rest wait in WHO_HID and
 // save() puts them all back together, so sync and backups always see everything.
-const HM_LISTS = ['bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms', 'dx', 'allergies', 'hx'];
+const HM_LISTS = ['bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms', 'dx', 'allergies', 'hx', 'checkins'];
 let WHO = ls.get(PFX + 'who') || '', WHO_SPLIT = false, WHO_ACTIVE = '', WHO_ME = null, WHO_HID = {};
 // What to track, per person (Eric 2026-12-16: not everyone tracks blood sugar). Kept in that person's profile, so it syncs.
 // Every topic can be turned on or off for each person (Eric 2026-12-16). Off only hides it; saved data is kept.
@@ -3531,13 +3544,13 @@ let WHO = ls.get(PFX + 'who') || '', WHO_SPLIT = false, WHO_ACTIVE = '', WHO_ME 
 const TRK = [['week', '📊', 'Trends'], ['bp', '❤', 'Blood pressure and heart rate'], ['sysdia', '🩺', 'Top and bottom numbers', 'bp'], ['pulse', '♥', 'Heart rate (pulse)', 'bp'], ['cuff', '📡', 'Blood pressure cuff hookup', 'bp'], ['glu', '🩸', 'Blood sugar'], ['ins', '💉', 'Insulin', 'glu'], ['cgm', '📡', 'Sensor hookup (Dexcom and others)', 'glu'],
   ['meds', '💊', 'Medicines'], ['supp', '🌿', 'Supplements', 'meds'], ['meals', '🍽', 'Meals'], ['photo', '📷', 'Meal photos', 'meals'], ['est', '🔢', 'Calorie and carb estimates', 'meals'], ['ai', '🤖', 'Break it down with Claude', 'meals'], ['mealplan', '📅', 'Meal plan', 'meals'], ['wt', '⚖', 'Weight'], ['wtplan', '🎯', 'Weight plan', 'wt'],
   ['move', '🏃', 'Exercise'], ['chair', '🪑', 'Chair workout and exercise ideas', 'move'], ['appts', '📅', 'Appointments'], ['team', '👩‍⚕️', 'Physicians'], ['questions', '❓', 'Doctor questions', 'team'],
-  ['card', '🚑', 'Health card'], ['allergy', '⚠', 'Allergies and food reactions'], ['dx', '🩺', 'Diagnoses'], ['labs', '🧪', 'Labs and A1C'], ['sym', '📝', 'Symptoms and notes'], ['hx', '📋', 'Medical history and surgeries'], ['kidney', '🫘', 'Kidney health']];
+  ['card', '🚑', 'Health card'], ['allergy', '⚠', 'Allergies and food reactions'], ['dx', '🩺', 'Diagnoses'], ['labs', '🧪', 'Labs and A1C'], ['sym', '📝', 'Symptoms and notes'], ['hx', '📋', 'Medical history and surgeries'], ['kidney', '🫘', 'Kidney health'], ['daily', '🌙', 'Check-in, reminders and my week']];
 // Off until someone ticks them (Eric 2026-12-21: kidney health is for people who need it). A copy's build can turn one on
 // for that copy with "track_on" in its settings file; the person can still untick it.
 const TRK_ON_COPY = [];
 const TRK_OFF_STD = ['kidney'].filter(k => !TRK_ON_COPY.includes(k));
 // which topic each page part, section heading and menu item belongs to
-const TRK_PART = {week: 'week', bp: 'bp', glu: 'glu', meds: 'meds', meals: 'meals', wt: 'wt', move: 'move', appts: 'appts', team: 'team', hx: 'hx', kidney: 'kidney'};
+const TRK_PART = {week: 'week', bp: 'bp', glu: 'glu', meds: 'meds', meals: 'meals', wt: 'wt', move: 'move', appts: 'appts', team: 'team', hx: 'hx', kidney: 'kidney', check: 'daily', remind: 'daily', myweek: 'daily'};
 const TRK_ANCHOR = {hmAllergy: 'allergy', hmDx: 'dx', hmSuppList: 'supp', hmIns: 'ins', hmMealPlan: 'mealplan', hmWtPlan: 'wtplan', hmChair: 'chair', hmQH: 'questions', hmLabs: 'labs', hmSym: 'sym'};
 const TRK_VIEW = {appointments: 'appts', doctors: 'team'};
 function trkSet(k){ const t = (S.profile || {}).track || {}; return k in t ? t[k] !== false : !TRK_OFF_STD.includes(k); }
@@ -3800,7 +3813,7 @@ async function nsFetch(loud){ if (LOOK.cgm !== 'nightscout' || !LOOK.nsUrl || !n
 // Weight / Health Management, Doctor report, Settings over Edit layout, the account menu); frame 2 is the left
 // side bar for the chosen tab; frame 3 is the page with "Health Monitor" and the patient's name at the top.
 // A view shows one or more of the Health cards (data-part) at once; side bar items jump to a card or a part of one.
-const HM_VIEWS = {main: ['home'], today: ['say', 'week', 'bp', 'glu', 'meds', 'meals'], appointments: ['appts'], doctors: ['team'], weight: ['wt', 'move', 'meals'], health: ['meds', 'me', 'hx', 'kidney'], report: ['report'], settings: ['settings']};
+const HM_VIEWS = {main: ['home'], today: ['say', 'week', 'bp', 'glu', 'meds', 'meals'], daily: ['check', 'remind', 'myweek'], appointments: ['appts'], doctors: ['team'], weight: ['wt', 'move', 'meals'], health: ['meds', 'me', 'hx', 'kidney'], report: ['report'], settings: ['settings']};
 const hmIt = (v, a, icon, label, desc) => ({v, a, icon, label, desc, k: v + ':' + (a || '')});
 const hmTab = (id, icon, heading, items) => ({id, icon, heading, items});
 const HM_NAV = () => [
@@ -3810,7 +3823,7 @@ const HM_NAV = () => [
   hmTab('today', '☀', 'Today', [hmIt('today', '', '☀', 'Today', 'The dashboard, top of the page'), hmIt('today', 'week', '📊', 'Trends', 'This week compared with last week'),
     hmIt('today', 'bp', '❤', 'Blood pressure', 'Add a reading; averages, chart and list'), hmIt('today', 'glu', '🩸', 'Blood sugar', 'Add a reading; averages, chart and list'),
     hmIt('today', 'hmIns', '💉', 'Insulin', 'Doses, only if you take it'), hmIt('today', 'meds', '💊', "Today's medicines", 'Dose times and Took it check-offs'),
-    hmIt('today', 'meals', '🍽', 'Add a meal or snack', "Log a meal; today's meals")]),
+    hmIt('today', 'meals', '🍽', 'Add a meal or snack', "Log a meal; today's meals"), hmIt('daily', 'check', '🌙', 'Evening check-in', 'How you felt today, and your sleep'), hmIt('daily', 'remind', '⏰', 'Reminders', 'Water, medicines and your own, out loud'), hmIt('daily', 'myweek', '📖', 'My week out loud', 'Meals, sleep and more, read to you')]),
   hmTab('appointments', '📅', 'Appointments', [hmIt('appointments', '', '📅', 'Appointments', 'Doctor visits, blood tests, questions to ask')]),
   hmTab('doctors', '👩‍⚕️', hmPossessive() + ' Physicians', [hmIt('doctors', 'team', '👩‍⚕️', 'Care team', 'Who your doctors are'), hmIt('doctors', 'hmQH', '❓', 'Doctor questions', 'What to ask each doctor (printable)')]),
   hmTab('weight', '⚖', 'Weight Management', [hmIt('weight', 'wt', '⚖', 'Weight', 'Weigh-ins and the weight chart'), hmIt('weight', 'hmWtPlan', '🎯', 'Weight plan', 'Goal weight and pace'),
@@ -3844,7 +3857,7 @@ function hmGo(view, anchor, fromHome){ if (!HM_VIEWS[view]) view = 'main'; hmVie
   const fc = el && el.closest('.card.folded'), fh = fc && fc.querySelector(':scope > .fold-h');
   if (fh && typeof foldSet === 'function') { foldSet(fh.dataset.fold, false); foldApply(); }
   if (el && anchor !== show[0]) setTimeout(() => el.scrollIntoView({block: 'start'}), 30); else window.scrollTo(0, 0); }
-function hmShowPart(part){ const order = [hmView, 'today', 'health', 'weight', 'appointments', 'doctors', 'report', 'settings', 'main'];
+function hmShowPart(part){ const order = [hmView, 'today', 'daily', 'health', 'weight', 'appointments', 'doctors', 'report', 'settings', 'main'];
   const v = order.find(x => HM_VIEWS[x] && HM_VIEWS[x].includes(part)) || 'main'; hmGo(v, HM_VIEWS[v][0] === part ? '' : part); }
 function hmRender(){ if (!$('hmBar')) return; const gs = hmGroups(), byId = id => gs.find(g => g.id === id), solo = typeof SOLO !== 'undefined' && SOLO === 'health';
   const tb = (g) => !g || (!['home', 'today'].includes(g.id) && !g.items.some(trkOk)) ? '' : `<button type="button" data-hmtab="${g.id}" class="${hmTabId === g.id && !['settings', 'report'].includes(hmView) ? 'active' : ''}">${g.icon} ${esc(g.heading)}</button>`;
@@ -7142,5 +7155,414 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && Da
 setTimeout(huCheck, 4000); setInterval(() => { if (!document.hidden) huCheck(); }, 30 * 60e3);
 </script>
 <!-- SELF-UPDATE:END -->
+<!-- SPOKEN-HELPERS:BEGIN (tools/patch_helpers.py) -->
+<script>
+/* ===================== Spoken helpers (Eric 2026-12-22, "all of them") =====================
+ One engine for every app: Greg's, Jacen's, the standard copy, Paulina's and Eric's own two apps.
+ Source: gregs-study-buddy tools/helpers/helpers.js. Each app has a small glue file that gives it the app's own data.
+ Study Buddy:    ❓ Quiz me out loud · ☕ breaks for the study timer · 📅 deadline reminders
+ Health Monitor: 💧 water, medicine and own reminders · 🌙 evening check-in · 📖 my week, read out loud
+ Rules: every switch starts off. No AI: questions are made here, from the person's own flashcards and notes.
+ Lists let people add their own. Health parts are the person's own log, never medical advice.
+ Settings stay on this device. A reminder always shows a message in the app; the voice follows Speech and alerts. */
+(function (root) {
+  'use strict';
+
+  // ---------- plain logic (no page needed; tested in tools/helpers_test.mjs) ----------
+  const STOP = new Set(('a an the and or but if of to in on at by for from with without into onto over under about as is are was were be been being am do does did done has have had having will would can could should may might must shall not no nor so than then that this these those there here it its he she they them his her their our your my we you i me us who whom whose which what when where why how all any each every both few more most other some such only own same too very just also because while during before after above below between through again further once called means refers known used using use one two').split(' '));
+  const pad = n => String(n).padStart(2, '0');
+  const dayOf = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const hhmm = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
+  const addDays = (day, n) => { const d = new Date(day + 'T12:00:00'); d.setDate(d.getDate() + n); return dayOf(d); };
+  const daysTo = (day, from) => Math.round((new Date(day + 'T12:00:00') - new Date(from + 'T12:00:00')) / 864e5);
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many || one + 's');
+  const words = t => (String(t || '').toLowerCase().replace(/[’']/g, '').match(/[\p{L}\p{N}]+(?:\.\d+)?/gu) || []);
+  const clean = t => String(t || '').replace(/\s+/g, ' ').trim();
+  const isTime = t => /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+
+  function sentences(text) {
+    const out = [];
+    String(text || '').split(/\n+/).forEach(line => {
+      line = clean(line.replace(/^\s*(?:[-*•▪◦]|\d{1,3}[.)]|#{1,6})\s+/, ''));
+      if (!line) return;
+      const parts = line.split(/(?<=[.!?])\s+(?=["“(]?[\p{Lu}\d])/u);
+      for (let i = 0; i < parts.length; i++) {   // "Dr. Smith" and "e.g. This" are not two sentences
+        while (i + 1 < parts.length && /\b(?:Dr|Mr|Mrs|Ms|St|vs|e\.g|i\.e|etc|No|Fig)\.$/i.test(parts[i])) { parts[i + 1] = parts[i] + ' ' + parts[i + 1]; i++; }
+        const p = clean(parts[i]), w = p.split(' ');
+        if (w.length > 40 && !/[.!?]/.test(p.slice(0, -1))) for (let k = 0; k + 8 <= w.length; k += 16) out.push(w.slice(k, k + 16).join(' '));   // a recording with no full stops
+        else if (p) out.push(p);
+      }
+    });
+    return out;
+  }
+
+  // Questions from the person's own notes: "Q: / A:" pairs, "Term: meaning", "X is Y", then fill in the missing word.
+  function makeQuestions(text, from) {
+    const out = [], seen = new Set();
+    const add = (kind, q, a, full) => { q = clean(q); a = clean(a); const k = q.toLowerCase(); if (!q || !a || seen.has(k)) return; seen.add(k); out.push({id: 'n' + out.length + ':' + (from || ''), kind, q, a, full: full || '', from: from || 'My notes'}); };
+    const lines = String(text || '').split(/\n+/).map(l => clean(l.replace(/^\s*(?:[-*•▪◦]|\d{1,3}[.)]|#{1,6})\s+/, ''))).filter(Boolean), rest = [];
+    for (let i = 0; i < lines.length; i++) {
+      const q = lines[i].match(/^(?:q|question)\s*\d*\s*[:.)]\s*(.+)$/i), a = lines[i + 1] && lines[i + 1].match(/^(?:a|answer)\s*\d*\s*[:.)]\s*(.+)$/i);
+      if (q && a) { add('qa', q[1], a[1]); i++; continue; }
+      const d = lines[i].match(/^([^:=]{2,60}?)\s*(?::|=|\s[–—-])\s+(.{4,400})$/), t = d && clean(d[1]);
+      if (d && t.split(' ').length <= 7 && !/[.!?,]$/.test(t) && !/^(?:https?|note|notes|example|e\.g|i\.e|date|page|chapter|lecture|remember|homework|due|time|warning|tip)$/i.test(t) && !/^\d+$/.test(t)) {
+        add('def', /\?$/.test(t) ? t : 'What does "' + t + '" mean?', d[2]); continue; }
+      rest.push(lines[i]);
+    }
+    const sents = sentences(rest.join('\n')), freq = new Map();
+    words(rest.join(' ')).forEach(w => { if (w.length > 3 && !STOP.has(w)) freq.set(w, (freq.get(w) || 0) + 1); });
+    sents.forEach(s => {
+      const w = s.split(' ');
+      if (w.length < 5 || w.length > 40 || /\?$/.test(s)) return;
+      const m = s.match(/^(?:(?:the|a|an)\s+)?(.{2,60}?)\s+(is called|is defined as|refers to|means|is|are)\s+(.{8,})$/i);
+      if (m && m[1].split(' ').length <= 5 && !/[,;:]/.test(m[1]) && !/^(?:it|this|that|these|those|there|he|she|they|we|you|i|who|what|which|here|one|some|many|most|if|when|because|but|and|so|for|in|on|at)\b/i.test(m[1]) && !/^(?:not|also|often|usually|very|still)\b/i.test(m[3])) {
+        const subj = s.slice(0, s.toLowerCase().indexOf(' ' + m[2].toLowerCase() + ' ')); const name = /^(?:The|A|An)\s/.test(subj) ? subj[0].toLowerCase() + subj.slice(1) : subj;
+        add('def', (/^are$/i.test(m[2]) ? 'What are ' : 'What is ') + name + '?', s, s); return; }
+      // the missing word: a number or name first, otherwise the word these notes use most
+      let best = null, score = 0;
+      w.forEach((raw, i) => { const x = raw.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}%]+$/gu, ''), lw = x.toLowerCase(); if (!x || STOP.has(lw)) return;
+        const n = /^\d[\d.,]*%?$/.test(x), v = n ? (x.length > 1 ? 6 : 3) : x.length < 4 ? 0 : (freq.get(lw) || 1) * 1.5 + Math.min(x.length, 12) / 4 + (i > 0 && /^\p{Lu}/u.test(x) ? 2 : 0);
+        if (v > score) { score = v; best = {i, x}; } });
+      if (!best) return;
+      const gap = w.slice(); gap[best.i] = gap[best.i].replace(best.x, '_____');
+      add('gap', 'Fill in the missing word: ' + gap.join(' '), best.x, s);
+    });
+    return out;
+  }
+  const forVoice = t => clean(String(t).replace(/_{2,}/g, ' blank ').replace(/[*#`|]/g, ' '));
+
+  function near(a, b) {   // one or two letters off still counts, because speech-to-text spells its own way
+    if (a === b) return true; if (/\d/.test(a + b)) return false;
+    const max = Math.min(a.length, b.length) >= 8 ? 2 : Math.min(a.length, b.length) >= 5 ? 1 : 0;
+    if (!max || Math.abs(a.length - b.length) > max) return false;
+    let p = Array.from({length: b.length + 1}, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
+    return p[b.length] <= max;
+  }
+  // 'right' | 'close' | 'different'. Only a hint: the person always decides whether they knew it.
+  function compareAnswer(said, answer, question) {
+    const key = l => l.filter(w => !STOP.has(w)), s = words(said), inQ = new Set(words(question));
+    let a = [...new Set(key(words(answer)))]; const fresh = a.filter(w => !inQ.has(w)); if (fresh.length) a = fresh; if (!a.length) a = words(answer);
+    if (!s.length || !a.length) return 'different';
+    const hit = a.filter(w => s.some(x => near(w, x))).length / a.length;
+    return hit >= (a.length <= 2 ? 1 : .6) ? 'right' : hit >= .3 ? 'close' : 'different';
+  }
+
+  function dueLines(dues, days, today, most) {   // [{id, text}] for things due exactly n days from now
+    const set = new Set(days.map(Number)), name = x => { const w = clean(x.what).replace(/[.!?]+$/, '').split(' '); return w.length > 8 ? w.slice(0, 8).join(' ').replace(/[,;:]$/, '') + '…' : w.join(' '); }, list = dues.filter(x => x && !x.done && /^\d{4}-\d\d-\d\d/.test(x.date || '') && clean(x.what)).map(x => ({x, n: daysTo(x.date.slice(0, 10), today)})).filter(o => set.has(o.n)).sort((a, b) => a.n - b.n);
+    const out = list.slice(0, most || 3).map(({x, n}) => ({id: 'due:' + x.id, text: name(x) + ' is due ' + (n === 0 ? 'today' : n === 1 ? 'tomorrow' : 'in ' + n + ' days') + '.'}));
+    if (list.length > out.length) out.push({id: 'due:more', text: plural(list.length - out.length, 'more thing is', 'more things are') + ' coming up.'});
+    return out;
+  }
+  function spread(from, to, every) {   // times from "from" to "to", every so many minutes
+    const m = t => +t.slice(0, 2) * 60 + +t.slice(3), out = []; if (!isTime(from) || !isTime(to) || !(every >= 15)) return out;
+    for (let t = m(from); t <= m(to); t += every) out.push(pad(Math.floor(t / 60)) + ':' + pad(t % 60)); return out; }
+  // The one time that is due now: the newest that passed in the last "late" minutes, so a closed app never catches up in a burst.
+  function dueTime(times, now, late) { const n = now.getHours() * 60 + now.getMinutes(); return [...times].filter(isTime).sort().reverse().find(t => { const m = +t.slice(0, 2) * 60 + +t.slice(3); return m <= n && n - m <= (late || 20); }) || null; }
+
+  const avg = l => l.length ? l.reduce((a, b) => a + b, 0) / l.length : null;
+  const half = n => { n = Math.round(n * 2) / 2; return n % 1 ? (Math.floor(n) ? Math.floor(n) + ' and a half' : 'half an') : String(n); };
+  const WEEK_PARTS = [['meals', 'Meals'], ['sleep', 'Sleep'], ['feel', 'How I felt'], ['bp', 'Blood pressure'], ['glu', 'Blood sugar'], ['move', 'Exercise'], ['meds', 'Medicines'], ['water', 'Water'], ['own', 'My own questions']];
+  const GOOD = ['great', 'good'], FEEL = ['Great', 'Good', 'OK', 'Not so good', 'Bad'];
+  /* d = {meals:[day], sleep:[{day, h}], checkins:[{day, feel, own:{q: answer}}], bp:[{day, sys, dia}], glu:[{day, mg}], move:[{day, min}], meds:[day], water:[{day, n}]}
+     Says what was logged, and compares with the week before. It never says what is good or bad for a person. */
+  function weekLines(d, today, skip) {
+    skip = new Set(skip || []); const from = addDays(today, -6), p0 = addDays(today, -13), p1 = addDays(today, -7);
+    const wk = l => (l || []).filter(x => (x.day || x) >= from && (x.day || x) <= today), pr = l => (l || []).filter(x => (x.day || x) >= p0 && (x.day || x) <= p1);
+    const out = [], none = [], days = l => new Set(l.map(x => x.day || x)).size, on = k => !skip.has(k);
+    if (on('meals')) { const m = wk(d.meals); if (m.length) out.push('You logged ' + plural(m.length, 'meal') + ', on ' + days(m) + ' of 7 days.'); else none.push('meals'); }
+    if (on('sleep')) { const s = wk(d.sleep).filter(x => x.h > 0), b = pr(d.sleep).filter(x => x.h > 0); if (s.length) { const a = avg(s.map(x => x.h)); let t = 'You slept about ' + half(a) + ' hours a night, from ' + plural(s.length, 'night') + ' noted';
+      if (b.length >= 3 && s.length >= 3) { const c = a - avg(b.map(x => x.h)); t += Math.abs(c) < .25 ? ', about the same as the week before' : ', ' + (Math.abs(c) < .75 ? 'about half an hour' : 'about ' + half(Math.abs(c)) + (Math.abs(c) < 1.25 ? ' hour' : ' hours')) + (c > 0 ? ' more' : ' less') + ' than the week before'; } out.push(t + '.'); } else none.push('sleep'); }
+    if (on('feel')) { const c = wk(d.checkins).filter(x => x.feel); if (c.length) { const n = new Map(); c.forEach(x => n.set(x.feel, (n.get(x.feel) || 0) + 1)); const top = [...n].sort((a, b) => b[1] - a[1]), g = c.filter(x => GOOD.includes(x.feel.toLowerCase())).length;
+      out.push(g ? 'You felt good or great on ' + g + ' of ' + plural(c.length, 'evening') + '.' : 'Most often you said you felt ' + top[0][0].toLowerCase() + ', on ' + top[0][1] + ' of ' + plural(c.length, 'evening') + '.'); } else none.push('evening check-ins'); }
+    if (on('bp')) { const b = wk(d.bp).filter(x => x.sys > 0 && x.dia > 0); if (b.length) out.push('Your blood pressure averaged ' + Math.round(avg(b.map(x => x.sys))) + ' over ' + Math.round(avg(b.map(x => x.dia))) + ', from ' + plural(b.length, 'reading') + '.'); }
+    if (on('glu')) { const g = wk(d.glu).filter(x => x.mg > 0); if (g.length) out.push('Your blood sugar averaged ' + Math.round(avg(g.map(x => x.mg))) + ', from ' + plural(g.length, 'reading') + '.'); }
+    if (on('move')) { const m = wk(d.move), t = m.reduce((a, x) => a + (+x.min || 0), 0); if (t) out.push('You exercised ' + plural(Math.round(t), 'minute') + ' in all, on ' + plural(days(m), 'day') + '.'); }
+    if (on('meds')) { const m = wk(d.meds); if (m.length) out.push('You ticked your medicines ' + plural(m.length, 'time') + ', on ' + days(m) + ' of 7 days.'); }
+    if (on('water')) { const w = wk(d.water), t = w.reduce((a, x) => a + (+x.n || 0), 0); if (t) out.push('You noted ' + plural(t, 'glass', 'glasses') + ' of water.'); }
+    if (on('own')) { const q = new Map(); wk(d.checkins).forEach(c => Object.entries(c.own || {}).forEach(([k, v]) => { if (!v) return; const o = q.get(k) || {yes: 0, n: 0}; o.n++; if (/^yes$/i.test(v)) o.yes++; q.set(k, o); })); q.forEach((o, k) => out.push(k.replace(/[?.!]+$/, '') + ': yes on ' + o.yes + ' of ' + plural(o.n, 'evening') + '.')); }
+    if (!out.length) return ['Nothing is logged for this week yet.'];
+    if (none.length) out.push('Nothing noted this week for ' + none.join(' or ') + '.');
+    return ['Here is your week.'].concat(out, 'This is your own log, not medical advice.');
+  }
+
+  // ---------- the app side ----------
+  let A = null, box = null, talk = 0;
+  const DEF = {brk: {on: false, plan: '25/5', own: [], auto: false}, due: {on: false, days: [1], own: [], time: '09:00'}, water: {on: false, from: '09:00', to: '19:00', every: 120}, again: {on: false, every: 15},
+    mine: [], check: {on: false, time: '20:00', feels: [], qs: []}, week: {on: false, day: 0, time: '18:00', skip: []}, quiz: {n: 10, from: 'cards', mic: false, notes: ''}};
+  function get() { let o = {}; try { o = JSON.parse(A.get(A.key) || '{}') || {}; } catch (e) {} const r = {}; for (const k in DEF) r[k] = Array.isArray(DEF[k]) ? (Array.isArray(o[k]) ? o[k] : []) : Object.assign({}, DEF[k], o[k]); return r; }
+  function put(k, v) { const c = get(); c[k] = Array.isArray(v) ? v : Object.assign(c[k], v); let o = {}; try { o = JSON.parse(A.get(A.key) || '{}') || {}; } catch (e) {} o[k] = c[k]; return A.set(A.key, JSON.stringify(o)); }
+  // once a day for each id, also with several windows of the app open
+  function once(id) { if (A.once) return A.once(id); const k = A.key + '_said', d = dayOf(new Date()); let o = {}; try { o = JSON.parse(A.get(k) || '{}') || {}; } catch (e) {} if (o.d !== d) o = {d, ids: []}; if (o.ids.includes(id)) return false; o.ids.push(id); A.set(k, JSON.stringify(o)); return true; }
+
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const nice = t => new Date('2000-01-01T' + t).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+  const CSS = `.bh{display:flex;flex-direction:column;gap:.6rem}.bh [hidden]{display:none!important}.bh-row{display:flex;flex-wrap:wrap;gap:.5rem .8rem;align-items:center}.bh p{margin:0}.bh label.bh-t{display:inline-flex;align-items:center;gap:.45rem;min-height:32px;width:auto}
+.bh label.bh-t input{width:1.2rem;height:1.2rem;min-height:0;margin:0;flex:none}.bh select,.bh input[type=text],.bh input[type=number],.bh input[type=time],.bh textarea{max-width:100%;box-sizing:border-box;width:auto}.bh textarea{width:100%}.bh button{min-height:40px}.bh-q{font-size:1.25rem;line-height:1.45;padding:1rem;border:2px solid currentColor;border-radius:12px;overflow-wrap:anywhere}
+.bh-small{font-size:.9rem;opacity:.85}.bh-set{display:flex;flex-direction:column;gap:.5rem;margin-left:1.6rem}.bh-chip{display:inline-flex;align-items:center;gap:.3rem;border:1px solid currentColor;border-radius:999px;padding:.1rem .3rem .1rem .7rem}.bh-chip button{min-height:28px;min-width:28px;padding:0 .4rem;border-radius:999px}
+.bh-on{outline:3px solid currentColor;outline-offset:1px;font-weight:700}
+#bhNotes{position:fixed;right:12px;bottom:12px;left:auto;z-index:9000;display:flex;flex-direction:column;gap:8px;max-width:min(26rem,calc(100vw - 24px))}.bh-note{background:#fff;color:#111;border:2px solid #1f5f99;border-radius:12px;padding:.7rem .9rem;box-shadow:0 4px 16px rgba(0,0,0,.3);font-size:1rem}.bh-note p{margin:0 0 .5rem}.bh-note button{background:#fff;color:#123a5e;border:1px solid #1f5f99;border-radius:8px;min-height:40px;padding:.3rem .8rem;font:inherit}.bh-note button.go{background:#1f5f99;color:#fff}@media print{#bhNotes{display:none}}`;
+
+  // a message inside the app, with its own buttons; stays until answered, newest 3
+  function note(text, btns, id) {
+    if (!box || !box.isConnected) { box = document.createElement('div'); box.id = 'bhNotes'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Reminders'); document.body.appendChild(box); }
+    if (id) [...box.children].filter(x => x.dataset.id === id).forEach(x => x.remove());
+    const n = document.createElement('div'); n.className = 'bh-note'; n.setAttribute('role', 'status'); n.dataset.id = id || ''; n.innerHTML = '<p></p><div class="bh-row"></div>'; n.querySelector('p').textContent = text;
+    (btns || []).concat([['Close', null]]).forEach(([label, fn], i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (fn && !i) b.className = 'go'; b.onclick = () => { n.remove(); if (fn) fn(); }; n.querySelector('.bh-row').appendChild(b); });
+    box.appendChild(n); while (box.children.length > 3) box.firstChild.remove(); return n;
+  }
+  function announce(kind, text, btns, id) { note(text, btns, id || kind); A.announce(text, kind); }
+  const later = (kind, text, btns, id) => ['Remind me in 10 minutes', () => setTimeout(() => announce(kind, text, btns(), id), 600000)];
+
+  // Speak a few short pieces one after another. Long text in one piece stops halfway in some browsers.
+  function sayAll(list, done) {
+    const me = ++talk; let i = 0; const ss = root.speechSynthesis; if (!ss || !root.SpeechSynthesisUtterance) { if (done) done(false); return false; }
+    ss.cancel(); const next = () => { if (me !== talk) return; if (i >= list.length) { if (done) done(true); return; } const u = new root.SpeechSynthesisUtterance(forVoice(list[i++])); if (A.voice) A.voice(u);
+      let over = false; const go = () => { if (over) return; over = true; clearTimeout(guard); setTimeout(next, 120); }; const guard = setTimeout(go, 4000 + u.text.length * 160 / (u.rate || 1)); u.onend = u.onerror = go; ss.speak(u); };
+    next(); return true;
+  }
+  function hush() { talk++; try { root.speechSynthesis.cancel(); } catch (e) {} }
+
+  // ---------- small pieces of screen ----------
+  const tick = (id, on, label) => `<label class="bh-t"><input type="checkbox" data-b="${id}"${on ? ' checked' : ''}> <span>${label}</span></label>`;
+  const voiceNote = () => A.voiceOn && !A.voiceOn() ? '<p class="bh-small">Reminders show as a message in the app. To hear them too, turn on <b>Read things out loud</b> in Speech and alerts.</p>' : '';
+  const openNote = '<p class="bh-small">The app has to be open for this. For anything you must not miss, also use your phone\'s own alarm.</p>';
+  const on = (el, sel, ev, fn) => el.querySelectorAll(sel).forEach(x => x.addEventListener(ev, e => fn(x, e)));
+  const B = (el, n) => el.querySelector('[data-b="' + n + '"]');
+
+  // ---------- ❓ Quiz me out loud ----------
+  function mountQuiz(el) {
+    let Q = null, mic = null; const SR = root.SpeechRecognition || root.webkitSpeechRecognition;
+    const stopMic = () => { if (mic) { const m = mic; mic = null; try { m.abort(); } catch (e) {} } };
+    async function pool(from, own) {
+      if (from === 'own') return makeQuestions(own, 'My notes');
+      if (from.startsWith('cards')) { const d = from.slice(6), t = dayOf(new Date()), all = (await A.cards()).filter(c => !d || c.deck === d), due = all.filter(c => !c.next || c.next <= t);
+        return (due.length ? due : all).map(c => ({id: c.id, kind: 'card', q: c.q, a: c.a, from: c.deck, card: true})); }
+      const n = (await A.notes()).find(x => 'note:' + x.id === from); return n ? makeQuestions(await n.text(), n.title) : [];
+    }
+    async function setup(msg) {
+      hush(); stopMic(); Q = null; const c = get().quiz, cards = await A.cards(), notes = await A.notes(), decks = [...new Set(cards.map(x => x.deck))].sort();
+      const opts = [['cards', 'All my flashcards (' + cards.length + ')']].concat(decks.map(d => ['cards:' + d, '🗂️ ' + d]), notes.map(n => ['note:' + n.id, '📝 ' + n.title]), [['own', '✍️ Notes I type or paste here']]);
+      const from = opts.some(o => o[0] === c.from) && !(c.from === 'cards' && !cards.length) ? c.from : cards.length ? 'cards' : notes.length ? 'note:' + notes[0].id : 'own', ns = [...new Set([5, 10, 20, +c.n || 10])].sort((a, b) => a - b);
+      el.innerHTML = `<div class="bh"><p>The app reads each question out loud, waits for you, then reads the answer. Questions come from your own flashcards and notes. No AI is used.</p>
+        <label>Ask me from <select data-b="from">${opts.map(([v, t]) => `<option value="${esc(v)}"${v === from ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+        <label data-b="ownBox">My notes <textarea data-b="own" rows="6" maxlength="60000" placeholder="Paste or type your notes here. Short facts work best, like: Mitosis: when a cell splits in two.">${esc(c.notes)}</textarea></label>
+        <div class="bh-row"><label>How many questions <select data-b="n">${ns.map(n => `<option${n === +c.n ? ' selected' : ''}>${n}</option>`).join('')}<option value="other">Another number</option></select></label><label data-b="nBox" hidden>Number <input type="number" data-b="nOwn" min="1" max="200" style="width:6rem"></label></div>
+        ${SR ? tick('mic', c.mic, 'Let me answer by voice (uses the microphone)') : ''}
+        <div class="bh-row"><button type="button" class="primary" data-b="go">▶ Quiz me</button></div><p role="status" data-b="msg">${esc(msg || '')}</p></div>`;
+      const show = () => { B(el, 'ownBox').hidden = B(el, 'from').value !== 'own'; B(el, 'nBox').hidden = B(el, 'n').value !== 'other'; }; show(); B(el, 'from').onchange = B(el, 'n').onchange = show;
+      B(el, 'go').onclick = async () => { const f = B(el, 'from').value, own = B(el, 'own').value, n = Math.min(200, Math.max(1, Math.round(+(B(el, 'n').value === 'other' ? B(el, 'nOwn').value : B(el, 'n').value)) || 10)), m = !!(B(el, 'mic') && B(el, 'mic').checked);
+        put('quiz', {from: f, n, mic: m, notes: own}); let qs = []; try { qs = await pool(f, own); } catch (e) {}
+        if (!qs.length) { B(el, 'msg').textContent = f === 'own' && !own.trim() ? 'Type or paste some notes first.' : "I couldn't make a question from that. Full sentences, or lines like \"word: meaning\", work best."; return; }
+        for (let i = qs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [qs[i], qs[j]] = [qs[j], qs[i]]; }
+        Q = {list: qs.slice(0, n), i: 0, knew: 0, total: Math.min(n, qs.length), mic: m, again: new Set()}; ask(); };
+    }
+    function listen(onWords, onDone, quick) {   // waits for 15 seconds of quiet, the same as every 🎤 in the apps; "done" ends it at once
+      if (!SR) return false; stopMic(); const r = new SR(), me = r; r.lang = document.documentElement.lang || 'en-US'; r.continuous = true; r.interimResults = true; mic = r; let heard = '', kept = '', t, ended = false, tries = 0; const began = Date.now();
+      const end = () => { if (ended) return; ended = true; clearTimeout(t); if (mic === me) { mic = null; try { r.stop(); } catch (e) {} onDone(clean(heard).replace(/\s*\bdone\b\.?$/i, '')); } }, wait = () => { clearTimeout(t); t = setTimeout(end, 15000); };
+      r.onresult = e => { let s = ''; for (let i = 0; i < e.results.length; i++) { const p = e.results[i][0].transcript.trim(); s = p.toLowerCase().startsWith(s.trim().toLowerCase()) ? p : s + ' ' + p; } heard = clean(kept + ' ' + s); onWords(heard); wait(); if (/\bdone\b\.?$/i.test(heard) || (quick && quick.test(heard))) end(); };
+      r.onerror = e => { if (e.error === 'no-speech') return; if (mic === me && e.error !== 'aborted') { ended = true; mic = null; clearTimeout(t); onDone('', e.error); } };
+      r.onend = () => { if (ended || mic !== me) return; kept = heard; if (++tries < 8 && Date.now() - began < 120000) { try { r.start(); return; } catch (e) {} } end(); };
+      try { r.start(); wait(); return true; } catch (e) { mic = null; return false; }
+    }
+    function ask() {
+      stopMic(); if (!Q) return; if (Q.i >= Q.list.length) return finish(); const q = Q.list[Q.i], me = Q, at = Q.i, here = () => Q === me && Q.i === at && el.isConnected;
+      el.innerHTML = `<div class="bh"><p class="bh-small">Question ${at + 1} of ${Q.list.length} · ${esc(q.from)}</p><div class="bh-q" data-b="q" tabindex="-1">${esc(q.q)}</div>
+        <p role="status" data-b="st"></p>${Q.mic ? '<p>You said: <b data-b="heard">…</b></p>' : ''}
+        <div class="bh-row"><button type="button" class="primary" data-b="show">Show answer</button><button type="button" data-b="rep">🔁 Say it again</button><button type="button" data-b="skip">Skip</button><button type="button" data-b="stop">⏹ Stop</button></div></div>`;
+      let said = ''; const st = t => { const x = B(el, 'st'); if (x) x.textContent = t; };
+      const hear = () => { if (!here() || !Q.mic || !B(el, 'show')) return; const ok = listen(t => { said = t; const h = B(el, 'heard'); if (h) h.textContent = t; }, (t, err) => { if (!here()) return; if (err) { Q.mic = false; st("The microphone isn't available, so use the buttons."); return; } if (t) { said = t; answer(said); } else st('Take your time. Press Show answer when you are ready.'); });
+        st(ok ? '🎤 Listening. Say your answer, then say "done".' : 'Press Show answer when you are ready.'); };
+      const read = () => { stopMic(); if (!sayAll([q.q], () => { if (here()) hear(); })) st("This browser can't read out loud, so read the question here."); };
+      B(el, 'show').onclick = () => answer(said); B(el, 'rep').onclick = read; B(el, 'skip').onclick = () => { hush(); Q.i++; ask(); }; B(el, 'stop').onclick = finish; B(el, 'q').focus(); read();
+    }
+    function answer(said) {
+      stopMic(); const q = Q.list[Q.i], me = Q, at = Q.i, here = () => Q === me && Q.i === at && el.isConnected, r = said ? compareAnswer(said, q.a, q.q) : '', hint = {right: 'That sounds right.', close: 'You are close.', different: 'That sounds different.'}[r] || '';
+      el.innerHTML = `<div class="bh"><p class="bh-small">${esc(q.q)}</p><div class="bh-q" data-b="q" tabindex="-1">${esc(q.a)}</div>${q.full && q.full !== q.a ? `<p class="bh-small">${esc(q.full)}</p>` : ''}${said ? `<p>You said: <b>${esc(said)}</b> ${esc(hint)}</p>` : ''}
+        <p>Did you know it?</p><div class="bh-row"><button type="button" data-b="no">✗ Not yet</button><button type="button" class="primary" data-b="yes">✓ I knew it</button><button type="button" data-b="rep">🔁 Say it again</button>${!q.card && A.addCard ? '<button type="button" data-b="keep">🗂️ Keep as a flashcard</button>' : ''}<button type="button" data-b="stop">⏹ Stop</button></div><p role="status" data-b="st"></p></div>`;
+      const grade = ok => { if (!here()) return; hush(); stopMic(); const repeat = Q.again.has(q); if (ok && !repeat) Q.knew++; if (q.card && !repeat && A.gradeCard) A.gradeCard(q.id, ok); if (!ok && !repeat) { Q.again.add(q); Q.list.push(q); } Q.i++; ask(); };
+      const read = () => sayAll([hint, 'The answer is: ' + q.a].filter(Boolean).concat(me.mic ? ['Did you know it? Say yes or no.'] : []), () => { if (!here() || !me.mic) return; if (listen(() => {}, t => { if (!here()) return; if (/\b(?:no|nope|not)\b/i.test(t)) grade(false); else if (/\b(?:yes|yeah|yep)\b/i.test(t)) grade(true); }, /\b(?:yes|yeah|yep|no|nope|not yet)\b/i)) B(el, 'st').textContent = '🎤 Say yes or no, or press a button.'; });
+      B(el, 'yes').onclick = () => grade(true); B(el, 'no').onclick = () => grade(false); B(el, 'rep').onclick = () => { stopMic(); read(); }; B(el, 'stop').onclick = finish;
+      const k = B(el, 'keep'); if (k) k.onclick = async () => { k.disabled = true; const ok = await A.addCard(q.q, q.a, q.from); k.textContent = ok === false ? "Couldn't save it" : '✓ Kept in ' + q.from; }; B(el, 'q').focus(); read();
+    }
+    function finish() { hush(); stopMic(); const q = Q; if (!q) return setup(); const asked = Math.min(q.i, q.total), t = asked ? 'You knew ' + Math.min(q.knew, asked) + ' of ' + asked + '.' : ''; setup(t); if (t) sayAll([q.i >= q.list.length ? 'All done. ' + t : t]); }
+    el._bhBusy = () => !!Q; el._bhStop = () => { hush(); stopMic(); Q = null; }; el._bhAway = () => { if (Q && !el.getClientRects().length) setup('The quiz stopped because you left this page.'); }; return setup();
+  }
+
+  // ---------- ☕ breaks for the study timer ----------
+  const PLANS = [[25, 5], [50, 10], [15, 3]], plan = c => { const [w, r] = String(c.plan).split('/').map(Number); return {w: w > 0 ? w : 25, r: r > 0 ? r : 5}; };
+  const bGet = () => { try { return JSON.parse(A.get(A.key + '_break') || 'null'); } catch (e) { return null; } }, bSet = v => A.set(A.key + '_break', JSON.stringify(v));
+  function mountBreaks(el) {
+    const c = get().brk, all = PLANS.concat(c.own), stops = !A.timer.keepsRunning;
+    el.innerHTML = `<div class="bh"><h3 style="margin:.4rem 0 0">☕ Breaks</h3>${tick('on', c.on, 'Tell me out loud when to take a break and when it is over')}
+      <div class="bh-set" ${c.on ? '' : 'hidden'}><label>Study, then rest <select data-b="plan">${all.map(([w, r]) => `<option value="${w}/${r}"${c.plan === w + '/' + r ? ' selected' : ''}>${w} minutes, then ${r} minutes' break</option>`).join('')}<option value="own">Add my own</option></select></label>
+      <div class="bh-row" data-b="ownBox" hidden><label>Study minutes <input type="number" data-b="w" min="1" max="240" style="width:5.5rem"></label><label>Break minutes <input type="number" data-b="r" min="1" max="120" style="width:5.5rem"></label><button type="button" data-b="add">Add</button></div>
+      ${stops ? tick('auto', c.auto, 'Start the next study time by itself after the break') : ''}<p class="bh-small">${stops ? 'Your study time is saved at each break, and the break is not counted.' : 'Your study timer keeps running in the break. Stop it yourself if the break should not count.'}</p></div>
+      <p role="status" data-b="st"></p></div>`;
+    B(el, 'on').onchange = e => { put('brk', {on: e.target.checked}); if (!e.target.checked) bSet(null); mountBreaks(el); B(el, 'on').focus(); };
+    B(el, 'plan').onchange = e => { const o = e.target.value === 'own'; B(el, 'ownBox').hidden = !o; if (!o) put('brk', {plan: e.target.value}); };
+    B(el, 'add').onclick = () => { const w = Math.round(+B(el, 'w').value), r = Math.round(+B(el, 'r').value); if (!(w >= 1 && w <= 240 && r >= 1 && r <= 120)) { B(el, 'st').textContent = 'Type the minutes for both.'; return; } const own = get().brk.own; if (!all.some(x => x[0] === w && x[1] === r)) own.push([w, r]); put('brk', {own, plan: w + '/' + r}); mountBreaks(el); };
+    if (B(el, 'auto')) B(el, 'auto').onchange = e => put('brk', {auto: e.target.checked});
+    el._bhDraw = () => { const s = bGet(), x = B(el, 'st'); if (!x) return; const left = s && s.until ? Math.max(0, s.until - Date.now()) : 0; const t = left ? '☕ Break: ' + Math.floor(left / 60000) + ':' + pad(Math.floor(left / 1000) % 60) + ' left' : ''; if (t || /^☕/.test(x.textContent)) x.textContent = t; };
+  }
+  function breakTick() {
+    if (!A.timer) return; const c = get().brk; if (!c.on) return; const t = A.timer.get(), s = bGet(), p = plan(c), now = Date.now(), mark = t && String(t.start);
+    const goAgain = tok => { if (!A.timer.get()) A.timer.start(tok); };
+    if (s && s.until) {
+      if (t && !A.timer.keepsRunning && mark !== s.mark) { bSet(null); return; }   // the person started again before the break was over
+      if (!t && A.timer.keepsRunning) { bSet(null); return; }
+      if (now >= s.until) { bSet(t ? {mark, from: now} : null); if (now - s.until > 1800000 || !once('brkend:' + s.until)) return;
+        if (c.auto && !t && now - s.until < 60000) { goAgain(s.tok); announce('brk', 'Break is over, and your study timer is running again.', [], 'brk'); } else announce('brk', t ? 'Break is over, back to studying.' : 'Break is over, start again when you are ready.', t ? [] : [['▶ Start studying', () => goAgain(s.tok)]], 'brk'); }
+      return; }
+    if (!t) return; const from = s && s.mark === mark && s.from ? s.from : t.start;
+    if (now - from >= p.w * 60000) { const until = now + p.r * 60000; if (!once('brk:' + mark + ':' + from)) return; let tok = null; if (!A.timer.keepsRunning) tok = A.timer.stop(); bSet({until, mark, tok}); announce('brk', 'Time for a ' + p.r + ' minute break.', tok !== null ? [['Skip the break', () => { bSet(null); goAgain(tok); }]] : [], 'brk'); }
+  }
+
+  // ---------- 📅 deadline reminders ----------
+  const DAYN = n => n === 0 ? 'The same day' : n === 1 ? 'The day before' : n + ' days before';
+  function mountDue(el) {
+    const c = get().due, all = [...new Set([7, 3, 1, 0].concat(c.own))].sort((a, b) => b - a);
+    el.innerHTML = `<div class="bh"><h3 style="margin:.4rem 0 0">🔔 Remind me before something is due</h3>${tick('on', c.on, 'Give me a gentle reminder')}
+      <div class="bh-set" ${c.on ? '' : 'hidden'}><div class="bh-row" role="group" aria-label="When to remind me">${all.map(n => tick('d' + n, c.days.includes(n), DAYN(n))).join('')}</div>
+      <div class="bh-row"><label>Another number of days <input type="number" data-b="n" min="0" max="365" style="width:5.5rem"></label><button type="button" data-b="add">Add</button></div>
+      <label>Not before <input type="time" data-b="time" value="${esc(c.time)}"></label>${voiceNote()}${openNote}</div></div>`;
+    B(el, 'on').onchange = e => { put('due', {on: e.target.checked}); mountDue(el); B(el, 'on').focus(); if (e.target.checked) tickNow(); };
+    all.forEach(n => { B(el, 'd' + n).onchange = e => { const s = new Set(get().due.days); if (e.target.checked) s.add(n); else s.delete(n); put('due', {days: [...s]}); }; });
+    B(el, 'add').onclick = () => { const v = B(el, 'n').value, n = Math.round(+v); if (v === '' || !(n >= 0 && n <= 365)) return; const d = get().due; put('due', {own: [...new Set(d.own.concat(n))], days: [...new Set(d.days.concat(n))]}); mountDue(el); };
+    B(el, 'time').onchange = e => { if (isTime(e.target.value)) put('due', {time: e.target.value}); };
+  }
+  let dueBusy = false;
+  async function dueTick() {
+    if (!A.dues || dueBusy) return; const c = get().due, now = new Date(); if (!c.on || hhmm(now) < c.time) return; dueBusy = true;
+    try { dueLines(await A.dues(), c.days, dayOf(now), 3).filter(x => once(x.id)).forEach((x, i) => setTimeout(() => announce('due', x.text, A.openDue ? [['Show my due dates', A.openDue]] : [], x.id), i * 5000)); } catch (e) {} dueBusy = false;
+  }
+
+  // ---------- 💧 water, medicine and own reminders ----------
+  const waterKey = () => A.key + '_water' + (A.who ? '_' + A.who() : '');
+  const waterAll = () => { let l = []; try { l = JSON.parse(A.get(waterKey()) || '[]'); } catch (e) {} return Array.isArray(l) ? l : []; };
+  function drank(n) { const d = dayOf(new Date()), l = waterAll().slice(-60), x = l.find(y => y.day === d); if (x) x.n = Math.max(0, x.n + n); else if (n > 0) l.push({day: d, n}); A.set(waterKey(), JSON.stringify(l)); document.querySelectorAll('[data-bhwater]').forEach(e => { e.textContent = waterToday(); }); }
+  const waterToday = () => { const x = waterAll().find(y => y.day === dayOf(new Date())); return x ? x.n : 0; };
+  function mountRemind(el) {
+    const c = get(), w = c.water, ev = [...new Set([60, 90, 120, 180, +w.every])].sort((a, b) => a - b), ag = [...new Set([10, 15, 30, +c.again.every])].sort((a, b) => a - b);
+    el.innerHTML = `<div class="bh">${tick('water', w.on, '💧 Remind me to drink some water')}
+      <div class="bh-set" ${w.on ? '' : 'hidden'}><div class="bh-row"><label>From <input type="time" data-b="from" value="${esc(w.from)}"></label><label>to <input type="time" data-b="to" value="${esc(w.to)}"></label><label>every <select data-b="every">${ev.map(n => `<option value="${n}"${n === +w.every ? ' selected' : ''}>${n % 60 ? n + ' minutes' : plural(n / 60, 'hour')}</option>`).join('')}<option value="own">Another time</option></select></label><label data-b="evBox" hidden>minutes <input type="number" data-b="evOwn" min="15" max="720" style="width:5.5rem"></label></div>
+      <div class="bh-row"><span>Today: <b data-bhwater>${waterToday()}</b> glasses</span><button type="button" data-b="plus">+ I had a glass</button><button type="button" data-b="minus">Undo one</button></div>
+      <p class="bh-small">If a doctor has told you how much to drink, for example for your heart or kidneys, follow that instead.</p></div>
+      ${A.missedMeds ? tick('again', c.again.on, '💊 Remind me again if a medicine that is due is not ticked') + `<div class="bh-set" ${c.again.on ? '' : 'hidden'}><label>After <select data-b="agEv">${ag.map(n => `<option${n === +c.again.every ? ' selected' : ''}>${n}</option>`).join('')}</select> minutes</label><p class="bh-small">Said twice at most for each time. If you missed a dose, check the label or ask your pharmacist before you take more.</p></div>` : ''}
+      <h3 style="margin:.4rem 0 0">➕ My own reminders</h3>${c.mine.length ? c.mine.map(r => `<div class="bh-row">${tick('m' + esc(r.id), r.on, esc(r.text) + ' · ' + esc(r.times.map(nice).join(', ')))}<button type="button" data-del="${esc(r.id)}" aria-label="Delete ${esc(r.text)}">✕</button></div>`).join('') : '<p class="bh-small">None yet. For example: stretch, check my feet, call the clinic.</p>'}
+      <div class="bh-row"><label>Remind me to <input type="text" data-b="txt" maxlength="80"></label><label>at <input type="time" data-b="tm"></label><button type="button" data-b="tmAdd">+ Another time</button><button type="button" class="primary" data-b="add">Add</button></div><p data-b="tms" class="bh-small"></p><p role="status" data-b="msg"></p>${voiceNote()}${openNote}</div>`;
+    const flip = (n, k) => { const b = B(el, n); if (b) b.onchange = () => { put(k, {on: b.checked}); mountRemind(el); B(el, n).focus(); }; }; flip('water', 'water'); flip('again', 'again');
+    ['from', 'to'].forEach(k => { B(el, k).onchange = e => { if (isTime(e.target.value)) put('water', {[k]: e.target.value}); }; });
+    B(el, 'every').onchange = e => { const o = e.target.value === 'own'; B(el, 'evBox').hidden = !o; if (!o) put('water', {every: +e.target.value}); }; B(el, 'evOwn').onchange = e => { const n = Math.round(+e.target.value); if (n >= 15 && n <= 720) { put('water', {every: n}); mountRemind(el); } };
+    B(el, 'plus').onclick = () => drank(1); B(el, 'minus').onclick = () => drank(-1); if (B(el, 'agEv')) B(el, 'agEv').onchange = e => put('again', {every: +e.target.value});
+    c.mine.forEach(r => { B(el, 'm' + r.id).onchange = e => put('mine', get().mine.map(x => x.id === r.id ? Object.assign(x, {on: e.target.checked}) : x)); }); on(el, '[data-del]', 'click', b => { put('mine', get().mine.filter(x => x.id !== b.dataset.del)); mountRemind(el); });
+    const times = [], addT = () => { const v = B(el, 'tm').value; if (isTime(v) && !times.includes(v)) { times.push(v); times.sort(); } B(el, 'tm').value = ''; B(el, 'tms').textContent = times.length ? 'Times: ' + times.map(nice).join(', ') : ''; };
+    B(el, 'tmAdd').onclick = addT; B(el, 'add').onclick = () => { addT(); const t = clean(B(el, 'txt').value); if (!t || !times.length) { B(el, 'msg').textContent = 'Type what to remind you about, and pick a time.'; return; } put('mine', get().mine.concat({id: Date.now().toString(36), text: t, times, on: true}).slice(-50)); mountRemind(el); };
+  }
+  function remindTick() {
+    if (!A.health) return; const c = get(), now = new Date(), day = dayOf(now);
+    if (c.water.on) { const t = dueTime(spread(c.water.from, c.water.to, +c.water.every), now, 14); if (t && once('water:' + t)) announce('water', 'Time for some water.', [['✓ I had a glass', () => drank(1)]], 'water'); }
+    c.mine.filter(r => r.on).forEach(r => { const t = dueTime(r.times, now, 20); if (t && once('mine:' + r.id + ':' + t)) { const text = 'Reminder: ' + r.text.replace(/[.!?]+$/, '') + '.', b = () => [['✓ Done', () => {}], later('mine', text, b, r.id)]; announce('mine', text, b(), r.id); } });
+    if (c.again.on && A.missedMeds) { const n = now.getHours() * 60 + now.getMinutes(); try { A.missedMeds(day).forEach(m => { const late = n - (+m.time.slice(0, 2) * 60 + +m.time.slice(3)), k = Math.floor(late / c.again.every); if (late < c.again.every || k > 2 || !once('again:' + m.id + ':' + m.time + ':' + k)) return; announce('again', m.name + ' is not ticked yet.', A.openMeds ? [['Show my medicines', A.openMeds]] : [], 'again:' + m.id); }); } catch (e) {} }
+  }
+
+  // ---------- 🌙 evening check-in ----------
+  async function mountCheck(el) {
+    const c = get().check, today = dayOf(new Date()), all = (await A.checkins()).slice().sort((a, b) => a.day < b.day ? 1 : -1), mine = all.find(x => x.day === today) || {day: today, own: {}}, feels = [...new Set(FEEL.concat(c.feels, mine.feel || []))].filter(Boolean); let feel = mine.feel || '';
+    el.innerHTML = `<div class="bh"><p><b>How did you feel today?</b></p><div class="bh-row" role="group" aria-label="How did you feel today?">${feels.map(f => `<button type="button" data-feel="${esc(f)}" aria-pressed="${f === feel}"${f === feel ? ' class="bh-on"' : ''}>${esc(f)}</button>`).join('')}<button type="button" data-b="fAdd">+ My own word</button></div><div class="bh-row" data-b="fBox" hidden><label>My word <input type="text" data-b="fTxt" maxlength="30"></label><button type="button" data-b="fGo">Add</button></div>
+      <label>Hours I slept last night <input type="number" data-b="sleep" min="0" max="24" step="0.25" value="${mine.sleep != null ? esc(mine.sleep) : ''}" style="width:6rem"></label>
+      ${c.qs.map((q, i) => `<div class="bh-row"><span id="bhq${i}">${esc(q)}</span><select data-q="${i}" aria-labelledby="bhq${i}"><option value=""></option>${['Yes', 'No'].map(v => `<option${(mine.own || {})[q] === v ? ' selected' : ''}>${v}</option>`).join('')}</select><button type="button" data-qdel="${i}" aria-label="Stop asking: ${esc(q)}">✕</button></div>`).join('')}
+      <label>Anything to add? <textarea data-b="note" rows="2" maxlength="600">${esc(mine.note || '')}</textarea></label><div class="bh-row"><button type="button" class="primary" data-b="save">Save my check-in</button><span role="status" data-b="msg"></span></div>
+      <p class="bh-small">If something feels wrong or worries you, call your doctor. In an emergency, call your emergency number.</p>
+      <details><summary>Add my own yes or no question</summary><div class="bh-row" style="margin-top:.5rem"><label>Question <input type="text" data-b="qTxt" maxlength="80" placeholder="Did I take a walk?"></label><button type="button" data-b="qGo">Add</button></div></details>
+      ${tick('on', c.on, 'Ask me every evening')}<div class="bh-set" ${c.on ? '' : 'hidden'}><label>At <input type="time" data-b="time" value="${esc(c.time)}"></label>${voiceNote()}${openNote}</div>
+      ${all.length ? `<details><summary>My last check-ins</summary>${all.slice(0, 14).map(x => `<div class="bh-row"><span>${esc(new Date(x.day + 'T12:00:00').toLocaleDateString([], {weekday: 'short', month: 'short', day: 'numeric'}))}: ${esc([x.feel, x.sleep != null ? 'slept ' + x.sleep + ' h' : '', x.note].filter(Boolean).join(' · '))}</span><button type="button" data-cdel="${esc(x.day)}" aria-label="Delete this check-in">✕</button></div>`).join('')}</details>` : ''}</div>`;
+    const read = () => { const own = Object.assign({}, mine.own); el.querySelectorAll('[data-q]').forEach(s => { own[c.qs[+s.dataset.q]] = s.value; }); const s = B(el, 'sleep').value, n = +s; return Object.assign({}, mine, {feel, sleep: s === '' || !(n >= 0 && n <= 24) ? null : n, note: clean(B(el, 'note').value), own}); };
+    const pick = f => { feel = f; el.querySelectorAll('[data-feel]').forEach(b => { const y = b.dataset.feel === f; b.classList.toggle('bh-on', y); b.setAttribute('aria-pressed', y); }); };
+    const again = async fn => { const now = read(); fn(); Object.assign(mine, now); if (now.feel || now.sleep != null || now.note) await A.saveCheckin(now); return mountCheck(el); };   // typed answers are kept when the list of questions changes
+    on(el, '[data-feel]', 'click', b => pick(b.dataset.feel)); B(el, 'fAdd').onclick = () => { B(el, 'fBox').hidden = false; B(el, 'fTxt').focus(); };
+    B(el, 'fGo').onclick = () => { const v = clean(B(el, 'fTxt').value); if (v) { feel = v; again(() => put('check', {feels: [...new Set(get().check.feels.concat(v))].slice(-20)})); } };
+    B(el, 'qGo').onclick = () => { const v = clean(B(el, 'qTxt').value); if (v) again(() => put('check', {qs: [...new Set(get().check.qs.concat(v))].slice(-12)})); }; on(el, '[data-qdel]', 'click', b => again(() => put('check', {qs: get().check.qs.filter((_, i) => i !== +b.dataset.qdel)})));
+    B(el, 'save').onclick = async () => { const x = read(), m = B(el, 'msg'); if (!x.feel && x.sleep == null && !x.note && !Object.values(x.own).some(Boolean)) { m.textContent = 'Pick how you felt first.'; return; } let ok = true; try { ok = await A.saveCheckin(x); } catch (e) { ok = false; } if (ok === false) { m.textContent = "Couldn't save it. Your answers are still here. Try again."; return; } await mountCheck(el); B(el, 'msg').textContent = '✓ Saved.'; };
+    B(el, 'on').onchange = e => { const v = e.target.checked; again(() => put('check', {on: v})).then(() => B(el, 'on').focus()); }; B(el, 'time').onchange = e => { if (isTime(e.target.value)) put('check', {time: e.target.value}); };
+    on(el, '[data-cdel]', 'click', async b => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to delete'; return; } await A.deleteCheckin(b.dataset.cdel); mountCheck(el); });
+  }
+  async function checkTick() { if (!A.checkins) return; const c = get().check; if (!c.on || !dueTime([c.time], new Date(), 120)) return; const d = dayOf(new Date()); try { if ((await A.checkins()).some(x => x.day === d && x.feel)) return; } catch (e) { return; } if (!once('check')) return; const t = 'How did you feel today?', b = () => [['Answer now', A.openCheckin], later('check', t, b, 'check')]; announce('check', t, b(), 'check'); }
+
+  // ---------- 📖 my week, read out loud ----------
+  const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  async function weekNow() { const d = await A.week(); d.water = waterAll(); return weekLines(d, dayOf(new Date()), get().week.skip); }
+  async function mountWeek(el) {
+    const c = get().week; let lines = []; try { lines = await weekNow(); } catch (e) { lines = ["Your week couldn't be read just now. Try again."]; }
+    el.innerHTML = `<div class="bh"><div class="bh-row"><button type="button" class="primary" data-b="say">🔊 Read my week</button><button type="button" data-b="stop">⏹ Stop</button></div><ul style="margin:0;padding-left:1.2rem">${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul><p role="status" data-b="msg"></p>
+      <details><summary>Choose what it reads</summary><div class="bh-row" style="margin-top:.5rem">${WEEK_PARTS.map(([k, t]) => tick('p' + k, !c.skip.includes(k), t)).join('')}</div></details>
+      ${tick('on', c.on, 'Read it to me once a week')}<div class="bh-set" ${c.on ? '' : 'hidden'}><div class="bh-row"><label>On <select data-b="day">${WD.map((n, i) => `<option value="${i}"${i === +c.day ? ' selected' : ''}>${n}</option>`).join('')}</select></label><label>at <input type="time" data-b="time" value="${esc(c.time)}"></label></div>${voiceNote()}${openNote}</div></div>`;
+    B(el, 'say').onclick = () => { if (!sayAll(lines)) B(el, 'msg').textContent = "This browser can't read out loud."; }; B(el, 'stop').onclick = hush; B(el, 'on').onchange = e => { put('week', {on: e.target.checked}); mountWeek(el).then(() => B(el, 'on').focus()); };
+    B(el, 'day').onchange = e => put('week', {day: +e.target.value}); B(el, 'time').onchange = e => { if (isTime(e.target.value)) put('week', {time: e.target.value}); };
+    WEEK_PARTS.forEach(([k]) => { B(el, 'p' + k).onchange = async e => { const s = new Set(get().week.skip); if (e.target.checked) s.delete(k); else s.add(k); put('week', {skip: [...s]}); const l = await weekNow(); lines = l; el.querySelector('ul').innerHTML = l.map(x => `<li>${esc(x)}</li>`).join(''); }; });
+  }
+  async function weekTick() { if (!A.week) return; const c = get().week, now = new Date(); if (!c.on || now.getDay() !== +c.day || !dueTime([c.time], now, 180)) return; let l; try { l = await weekNow(); } catch (e) { return; } if (!once('week')) return;
+    note('Your week is ready.', [['🔊 Read my week', () => sayAll(l)]].concat(A.openWeek ? [['Show it', A.openWeek]] : []), 'week'); if (A.canTalk ? A.canTalk() : A.voiceOn && A.voiceOn()) sayAll(l); else A.announce('Your week is ready.', 'week'); }
+
+  function tickNow() { if (!A) return; try { dueTick(); remindTick(); checkTick(); weekTick(); } catch (e) {} }
+  function init(adapter) {
+    A = adapter; if (typeof document === 'undefined') return; const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    setInterval(tickNow, 30000); setTimeout(tickNow, 6000);
+    if (A.cards) setInterval(() => document.querySelectorAll('[data-bh=quiz]').forEach(e => e._bhAway && e._bhAway()), 1000);   // leaving the page turns the microphone and the voice off
+    if (A.timer) setInterval(() => { try { breakTick(); document.querySelectorAll('[data-bh=breaks]').forEach(e => e._bhDraw && e._bhDraw()); } catch (e) {} }, 1000);
+  }
+  const MOUNT = {quiz: mountQuiz, breaks: mountBreaks, due: mountDue, remind: mountRemind, check: mountCheck, week: mountWeek};
+  const api = {init, mount: (kind, el) => { if (!el || !A) return; el.dataset.bh = kind; return MOUNT[kind](el); }, stop: el => { if (el && el._bhStop) el._bhStop(); }, hush, tick: tickNow, breakTick,
+    pure: {sentences, makeQuestions, compareAnswer, dueLines, spread, dueTime, weekLines, dayOf, addDays}};
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BuddyHelpers = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+/* Glue between the spoken helpers (helpers.js) and the Study Buddy code: Greg's, Jacen's, the standard copy, and Paulina's
+   Health Monitor (which has no study part). Source: gregs-study-buddy tools/helpers/glue_gsb.js, put in by tools/patch_helpers.py. */
+(function () {
+  if (typeof S === 'undefined' || !window.BuddyHelpers) return;
+  const BH = window.BuddyHelpers, P = typeof PFX === 'string' ? PFX : 'gsb_', by = id => document.getElementById(id);
+  const study = !!by('bhQuiz'), day = w => dstr(new Date(w)), split = () => typeof WHO_SPLIT !== 'undefined' && WHO_SPLIT;
+  const own = l => split() ? l || [] : (l || []).filter(x => !x.who);   // outside the Health Monitor every person's entries are together: only the main person's count here
+  const hmShow = part => { showTab('health'); subShow('health', part); };   // right here, in the window that asked
+  const weekAgain = () => setTimeout(() => BH.mount('week', by('bhWeek')), 0);
+  const A = {
+    key: P + 'helpers', get: k => ls.get(k), set: (k, v) => ls.set(k, v), once: spOnce, health: true, voice: spApply, voiceOn: () => !!spGet().on,
+    who: () => split() && WHO_ACTIVE || '',
+    announce: t => { const c = spGet(); t = spShort(t); if (c.on) speak(t); if (c.pop && 'Notification' in window && Notification.permission === 'granted') { try { new Notification(document.title || 'Study Buddy', {body: t}); } catch (e) {} } },
+    checkins: async () => own(S.checkins),
+    saveCheckin: async x => { const o = own(S.checkins).find(y => y.day === x.day); if (o) touch(Object.assign(o, x)); else S.checkins.push(touch(Object.assign({id: uid()}, x))); save(); weekAgain(); return true; },
+    deleteCheckin: async d => { const o = own(S.checkins).find(y => y.day === d); if (o) { remove('checkins', o.id); weekAgain(); } },
+    week: async () => ({meals: own(S.meals).map(x => day(x.when)), checkins: own(S.checkins), sleep: own(S.checkins).filter(x => x.sleep != null).map(x => ({day: x.day, h: +x.sleep})),
+      bp: own(S.bp).map(x => ({day: day(x.when), sys: +x.sys, dia: +x.dia})), glu: own(S.glucose).map(x => ({day: day(x.when), mg: +x.mg})), move: own(S.exercise).map(x => ({day: day(x.when), min: +x.min})),
+      meds: own(S.medsTaken).filter(x => x.status !== 'skipped').map(x => day(x.when))}),
+    missedMeds: d => { const t = own(S.medsTaken).filter(x => day(x.when) === d); return own(S.meds).filter(m => medDue(m, d)).flatMap(m => (m.times || []).filter(Boolean).filter(tm => !t.some(x => x.med === m.id && (x.time || '') === tm)).map(tm => ({id: m.id, name: m.name, time: tm}))); },
+    openMeds: () => hmShow('meds'), openCheckin: () => hmShow('check'), openWeek: () => hmShow('myweek')
+  };
+  if (study) Object.assign(A, {
+    dues: async () => S.dues, openDue: () => go('study', 'due'),
+    cards: async () => S.cards.map(c => ({id: c.id, q: c.front, a: c.back, deck: c.deck || 'My cards', next: c.next})),
+    gradeCard: (id, ok) => { const c = S.cards.find(x => x.id === id); if (!c) return; c.box = ok ? Math.min(5, (c.box || 1) + 1) : 1; c.next = dstr(new Date(Date.now() + BOX_DAYS[c.box] * 864e5)); touch(c); save(); },
+    addCard: async (q, a, from) => { if (!S.cards.some(c => c.front === q && c.back === a)) { S.cards.push(touch({id: uid(), deck: from || 'My notes', front: q, back: a, box: 1, next: null})); save(); } return true; },
+    notes: async () => S.lectures.filter(l => !l.live).sort((a, b) => a.start < b.start ? 1 : -1).map(l => ({id: l.id, title: (l.title || 'Lecture') + (S.classes.find(c => c.id === l.cls) ? ' (' + S.classes.find(c => c.id === l.cls).name + ')' : ''), text: async () => ((await lecGet(l.id)) || {}).text || ''})),
+    timer: {get: timerGet, start: t => timerStart(t && t.cls, t && t.kind), stop: () => { const t = timerGet(); timerStop(); return t ? {cls: t.cls, kind: t.kind} : null; }}
+  });
+  BH.init(A);
+  if (study) { BH.mount('breaks', by('bhBreaks')); BH.mount('due', by('bhDue'));
+    const old = subShow; subShow = function (tab, part) { const r = old.apply(this, arguments), q = by('bhQuiz'); if (tab === 'study' && part === 'quiz' && !q._bhBusy()) BH.mount('quiz', q); return r; };   // new cards and lectures show in the list
+    BH.mount('quiz', by('bhQuiz')); }
+  // The health cards follow the person that is shown; typed answers are never swapped under someone's hands.
+  const seen = {}, stamp = () => [A.who(), today(), own(S.checkins).map(x => x.at).join()].join('|');
+  const health = force => { const who = A.who();
+    ['check', 'remind', 'week'].forEach(k => { const el = by({check: 'bhCheck', remind: 'bhRemind', week: 'bhWeek'}[k]); if (!el) return;
+      const now = k === 'week' ? stamp() + S.updated : k === 'remind' ? who : stamp(), o = seen[k] || {};
+      if (o.v === now || (!force && o.who === who && el.dataset.typed)) return; seen[k] = {v: now, who}; delete el.dataset.typed; BH.mount(k, el); }); };
+  ['bhCheck', 'bhRemind'].forEach(i => { const el = by(i); if (!el) return; el.addEventListener('input', () => { el.dataset.typed = 1; }); el.addEventListener('click', e => { if (e.target.closest('[data-feel]')) el.dataset.typed = 1; if (e.target.closest('[data-b=save]')) setTimeout(() => { delete el.dataset.typed; }, 300); }); });
+  const oldHealth = renderHealth; renderHealth = function () { const r = oldHealth.apply(this, arguments); try { health(); } catch (e) { console.warn('helpers', e); } return r; };
+  if (current === 'health') health();
+})();
+</script>
+<!-- SPOKEN-HELPERS:END -->
 </body>
 </html>
