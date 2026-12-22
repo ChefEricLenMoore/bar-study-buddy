@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>Signing in</title>
+<p>You can close this window.</p>
+<script>
+// Microsoft sends the person back here after signing in. Hand the answer to the app's own window, then close.
+const c = new BroadcastChannel('visitlink-signin'); c.postMessage(location.search.slice(1)); history.replaceState(null, '', location.pathname); setTimeout(() => close(), 300);
+</script></html>

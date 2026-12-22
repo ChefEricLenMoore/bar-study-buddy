@@ -1,5 +1,10 @@
 # Changelog
 
+## Health Monitor 1.15.0 (2026-12-22)
+Join your video visit (Eric 2026-12-22). Same engine as every copy: gregs-study-buddy tools/visit_link/.
+- **Video visit** tick on a doctor visit, a box to paste the clinic's link in, and a big **Join my visit** button.
+- **✉ Find it in my email**: off until the person turns it on; reading only, the clinic's address only, the sign-in is never saved.
+
 ## Study Buddy 1.19.1, Health Monitor 1.14.1 (2026-12-22)
 Towns in Speech and alerts (Eric 2026-12-22). One card for every copy: tools/speech/.
 - **Town or zip code** (Eric 2026-12-22): the box takes either, a saved U.S. town reads "Fresno, CA. 93701", and a list offers that town's zip codes. A period at the end, a missing comma or small letters no longer give "No town found".

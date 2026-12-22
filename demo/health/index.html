@@ -685,8 +685,9 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
       <h2>👨‍⚕️ Doctor visits</h2>
       <div class="row"><input type="text" id="apDoc" placeholder="Doctor or clinic" style="flex:1;min-width:10rem"><input type="datetime-local" id="apAt"></div>
       <textarea id="apAsk" rows="2" placeholder="Questions to ask (one per line)"></textarea>
-      <div class="row"><label class="chk" style="padding:0"><input type="checkbox" id="apFast"> <span>Blood test: don't eat before</span></label><button class="primary" id="apAdd">Add visit</button></div>
+      <div class="row"><label class="chk" style="padding:0"><input type="checkbox" id="apFast"> <span>Blood test: don't eat before</span></label><label class="chk" style="padding:0"><input type="checkbox" id="apVid"> <span>Video visit</span></label><button class="primary" id="apAdd">Add visit</button></div>
       <div id="apList"></div>
+      <details id="vlMail"><summary class="small">✉ Find visit links in my email (off until you turn it on)</summary><div id="vlSettings"></div></details>
     </div>
     <!-- Health card -->
     <div class="card stack" data-part="me">
@@ -3436,6 +3437,7 @@ var qrcode = function() {
 'use strict';
 // ===================== APP CHANGES (add new ones at the top) =====================
 const APP_NEWS = [
+  {v: '1.15.0', title: 'Join your video visit', items: ['🎥 Health Monitor › Appointments: tick Video visit, then paste the link the clinic sent you. A big Join my visit button shows on the visit.', "✉ If you want, the app can look for the clinic's link in your own email. It is off until you turn it on, and it can only read, never send or delete."]},
   {v: '1.14.1', title: 'Towns are easier', items: ['📍 Speech and alerts › Mine and family and friends\' towns: type a town or a zip code, and pick the zip code from a list. A period or a missing comma no longer matters.', '👪 Every person is on their own line, with ✏️ Edit for when they move, and room for their phone, address and notes. ✕ asks before it takes anyone away.', 'Pick a town you already typed from a list, instead of typing it again.', '▶ Hear it now, beside each person, reads their town just this once. You pick what you want to hear when you add them.', '⚠ Warnings right away: with the app open, you hear about severe weather or an earthquake near a ticked town within about 5 minutes. For your own town, turn it on under Weather.', 'Start typing a town and a list comes up to pick from.', '📍 Use my location shows the town it found.']},
   {v: '1.14.0', title: 'Spoken quizzes, reminders and your week', items: ['💧 Reminders for water, medicines that are not ticked yet, and anything of your own.', '🌙 Evening check-in: how you felt, how you slept, and your own questions.', '📖 My week, read out loud: what you logged in the last 7 days.', 'Everything starts off. No AI is used.']},
   {v: '1.13.1', title: 'Timers on the remotes you make', items: ['⏰ My schedule: every remote you make can now press one of its buttons by itself, at the time and on the days you pick. Open the remote and tap ⏰ My schedule, then + Add a time.', 'The Health Monitor must be open on that device at that time, with the device awake. If it was closed, it tells you what it missed and you can do it then.', 'When two timers overlap, a list lets you tap the one to keep. Every overlap stays in the list, so you can change your mind.']},
@@ -3463,7 +3465,7 @@ const APP_NEWS = [
   {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];
-const APP_VERSION = '1.14.1', BUILD_DATE = '2026-12-22';
+const APP_VERSION = '1.15.0', BUILD_DATE = '2026-12-22';
 const HOME_URL = 'https://paulinas-study-buddy.web.app/health/';
 const UPDATE_URL = HOME_URL + 'version.json';
 const HOSTED = /^https?:/.test(location.protocol);
@@ -4939,6 +4941,14 @@ function renderWeek(){ const w = weekNumbers(7, 0), l = weekNumbers(14, 7), row 
 // Pill times: "8:00 AM, 8 pm, 20:30" -> ['08:00', '20:00', '20:30']
 function parseTimes(t){ return String(t || '').split(/[,;]+/).map(s => s.trim().toLowerCase()).filter(Boolean).map(s => { const m = s.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm|a|p)?$/); if (!m) return null; let h = +m[1]; const mi = +(m[2] || 0); if (m[3] && m[3][0] === 'p' && h < 12) h += 12; if (m[3] && m[3][0] === 'a' && h === 12) h = 0; return h < 24 && mi < 60 ? String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0') : null; }).filter(Boolean); }
 const timeText = t => { const [h, m] = t.split(':').map(Number); return new Date(2000, 0, 1, h, m).toLocaleTimeString([], {hour: 'numeric', hour12: HOUR12(), minute: '2-digit'}); };
+// 🎥 Join my video visit (tools/visit_link/visitlink.js): the box shows from 3 days before the visit until a day after
+function vlSpot(a){ const t = tOf(a.when); if (t < Date.now() - 864e5) return '';
+  if (!a.video) return `<div><button class="link small" data-apvid="${esc(a.id)}">🎥 This is a video visit</button></div>`;
+  return t - Date.now() > 3 * 864e5 ? '<div class="small">🎥 Video visit. The box for the link shows here 3 days before.</div>' : `<div data-apvl="${esc(a.id)}"></div>${a.link ? '' : `<div><button class="link small" data-apvid="${esc(a.id)}">Not a video visit</button></div>`}`; }
+function vlMount(){ if (!window.VisitLink) return; const one = id => S.appts.find(x => x.id === id);
+  $('apList').querySelectorAll('[data-apvid]').forEach(b => b.onclick = () => { const a = one(b.dataset.apvid); if (!a) return; a.video = !a.video; touch(a); save(); renderHealth(); });
+  $('apList').querySelectorAll('[data-apvl]').forEach(d => { const a = one(d.dataset.apvl); if (a) VisitLink.box(d, {id: a.id, link: a.link || null, save: async x => { const v = one(a.id); if (!v) throw new Error('gone'); v.link = x; touch(v); save(); }}); });
+  if (!$('vlSettings').firstChild) VisitLink.settings($('vlSettings')); }
 function renderHealth(){ ['bpAt', 'gluAt', 'insAt', 'mealAt', 'apAt'].forEach(i => { if (!$(i).dataset.set) $(i).value = localDT(new Date()); }); ['wtAt', 'labAt'].forEach(i => { if (!$(i).value) $(i).value = today(); });
   renderWeek();
   // Blood pressure
@@ -5030,9 +5040,9 @@ function renderHealth(){ ['bpAt', 'gluAt', 'insAt', 'mealAt', 'apAt'].forEach(i 
   else $('wtPlan').innerHTML = cur && goal && cur <= goal ? '<p>🎉 You are at your goal. Keep it up!</p>' : '<p class="muted">Save a weight, then pick a goal and a pace to see your plan.</p>';
   // Doctor visits
   const ap = [...S.appts].sort((a, b) => a.when < b.when ? -1 : 1), up = ap.filter(a => tOf(a.when) >= Date.now() - 864e5), past = ap.filter(a => tOf(a.when) < Date.now() - 864e5).reverse();
-  const apHtml = a => `<div class="card" style="margin:.5rem 0;padding:.7rem .9rem"><div class="row"><b style="flex:1">${esc(a.doc)}</b><span class="small">${esc(fmtWhen(a.when))}</span>${xBtn(a.id)}</div>${a.fast ? '<div class="small due-soon">Blood test: don\'t eat before</div>' : ''}${a.ask ? '<div class="small"><b>Ask:</b><ul style="margin:.2rem 0">' + a.ask.split('\n').filter(Boolean).map(q => `<li>${esc(q)}</li>`).join('') + '</ul></div>' : ''}${a.notes ? '<div class="small"><b>What the doctor said:</b> ' + esc(a.notes) + '</div>' : ''}<div class="row"><input type="text" placeholder="What the doctor said (optional)" data-apnote="${esc(a.id)}" style="flex:1;min-width:10rem" value="${esc(a.notes || '')}"><button data-apbp="${esc(a.id)}">🩺 Add BP from this visit</button></div></div>`;
+  const apHtml = a => `<div class="card" style="margin:.5rem 0;padding:.7rem .9rem"><div class="row"><b style="flex:1">${esc(a.doc)}</b><span class="small">${esc(fmtWhen(a.when))}</span>${xBtn(a.id)}</div>${a.fast ? '<div class="small due-soon">Blood test: don\'t eat before</div>' : ''}${a.ask ? '<div class="small"><b>Ask:</b><ul style="margin:.2rem 0">' + a.ask.split('\n').filter(Boolean).map(q => `<li>${esc(q)}</li>`).join('') + '</ul></div>' : ''}${vlSpot(a)}${a.notes ? '<div class="small"><b>What the doctor said:</b> ' + esc(a.notes) + '</div>' : ''}<div class="row"><input type="text" placeholder="What the doctor said (optional)" data-apnote="${esc(a.id)}" style="flex:1;min-width:10rem" value="${esc(a.notes || '')}"><button data-apbp="${esc(a.id)}">🩺 Add BP from this visit</button></div></div>`;
   $('apList').innerHTML = (up.length ? '<div class="sect">Coming up</div>' + up.map(apHtml).join('') : '<p class="small muted">No visits coming up.</p>') + (past.length ? '<div class="sect">Past visits</div>' + past.slice(0, 5).map(apHtml).join('') : '');
-  wireDeletes($('apList'), 'appts');
+  wireDeletes($('apList'), 'appts'); vlMount();
   $('apList').querySelectorAll('[data-apnote]').forEach(i => i.addEventListener('change', () => { const a = S.appts.find(x => x.id === i.dataset.apnote); a.notes = i.value.trim(); touch(a); save(); renderHealth(); }));
   $('apList').querySelectorAll('[data-apbp]').forEach(b => b.onclick = () => { const a = S.appts.find(x => x.id === b.dataset.apbp); subShow('health', 'bp'); $('bpWhere').value = 'At the doctor'; $('bpAt').value = localDT(new Date(Math.min(Date.now(), tOf(a.when)))); $('bpNote').value = a.doc; $('bpSys').focus(); });
   // Health card, labs, symptoms
@@ -5405,7 +5415,7 @@ $('exAdd').onclick = () => { const w = $('exWhat').value.trim(), m = +$('exMin')
 // ✓ I did it today is now on each workout box (data-exdone).
 $('wtAdd').onclick = () => { const v = +$('wtVal').value; if (!(v >= 50 && v <= 700)) return; S.weight.push(touch({id: uid(), when: $('wtAt').value || today(), lb: v})); save(); $('wtVal').value = ''; renderHealth(); };
 ['wtGoal', 'wtPace'].forEach(i => $(i).addEventListener('change', () => { S.profile.wtGoal = +$('wtGoal').value || null; S.profile.wtPace = +$('wtPace').value || 0; touch(S.profile); save(); renderHealth(); }));
-$('apAdd').onclick = () => { const d = $('apDoc').value.trim(); if (!d) return; S.appts.push(touch({id: uid(), doc: d, when: new Date($('apAt').value || Date.now()).toISOString(), ask: $('apAsk').value.trim(), fast: $('apFast').checked, notes: ''})); save(); $('apDoc').value = $('apAsk').value = ''; $('apFast').checked = false; $('apAt').value = ''; renderHealth(); };
+$('apAdd').onclick = () => { const d = $('apDoc').value.trim(); if (!d) return; S.appts.push(touch({id: uid(), doc: d, when: new Date($('apAt').value || Date.now()).toISOString(), ask: $('apAsk').value.trim(), fast: $('apFast').checked, video: $('apVid').checked, notes: ''})); save(); $('apDoc').value = $('apAsk').value = ''; $('apFast').checked = $('apVid').checked = false; $('apAt').value = ''; renderHealth(); };
 $('hcSave').onclick = () => { S.profile.card = {cond: $('hcCond').value.trim(), all: $('hcAll').value.trim(), cont: $('hcCont').value.trim(), docs: $('hcDocs').value.trim(), notes: $('hcNotes').value.trim()}; touch(S.profile); save(); flashMsg('hcMsg', '✔ Saved'); };
 $('dxAdd').onclick = () => { const n = $('dxName').value.trim(); if (!n) return; if (S.dx.some(d => d.name.toLowerCase() === n.toLowerCase())) { toast('That one is already on your list.', 8000); return; } S.dx.push(touch({id: uid(), name: n, since: $('dxSince').value.trim(), note: $('dxNote').value.trim(), status: 'active', added: now()})); save(); $('dxName').value = $('dxSince').value = $('dxNote').value = ''; renderHealth(); };
 $('labAdd').onclick = () => { const n = $('labName').value.trim(), v = $('labVal').value.trim(); if (!n || !v) return; S.labs.push(touch(labTidy({id: uid(), when: $('labAt').value || today(), name: n, val: v, range: $('labRange').value.trim()}))); save(); $('labName').value = $('labVal').value = $('labRange').value = ''; renderHealth(); };
@@ -8261,5 +8271,243 @@ setTimeout(huCheck, 4000); setInterval(() => { if (!document.hidden) huCheck(); 
 })();
 </script>
 <!-- SPOKEN-HELPERS:END -->
+<!-- VISIT-LINK:BEGIN (tools/patch_visit_link.py) -->
+<script>
+/* 🎥 Join my video visit (Eric 2026-12-22): one engine for every copy.
+   Source of truth: gregs-study-buddy tools/visit_link/visitlink.js. tools/patch_visit_link.py puts it into a web page and
+   tools/copy_visit_link.py copies it into Eric's Health Monitor.
+
+   What it does
+   - A box on the appointment to paste the clinic's link (or their whole text message) in. This needs no email access.
+   - "Find it in my email", off until the person turns it on: signs in at Google or Microsoft for READING ONLY, looks for
+     the newest email from the clinic's address in the last 24 hours, and shows its link.
+
+   Rules it keeps
+   - The link is never opened, checked or previewed by the app: a clinic's link often works only once.
+   - The sign-in is asked for at each click and lives only in memory for that one search. Nothing of it is saved.
+   - Only an email from exactly that address (or website) counts. Nothing from any email is kept but the link and its code.
+   - Only https links are accepted, and the person always sees which website a link goes to.
+
+   Start: VisitLink.start({key, get, set}), then VisitLink.box(el, {id, link, save}) and VisitLink.settings(el). */
+window.VisitLink = (() => {
+  // Public names of the app at Google and Microsoft (not secrets). Empty = that sign-in is not set up yet.
+  const IDS = {google: '', microsoft: ''};
+  const GMAIL = 'https://www.googleapis.com/auth/gmail.readonly', HOURS = 24, WAIT = 20000, SIGNIN_WAIT = 180000;
+  const NAMES = {google: 'Gmail', microsoft: 'Outlook'};
+  const PUBLIC_MAIL = /^(gmail|googlemail|outlook|hotmail|live|msn|yahoo|ymail|aol|icloud|me|mac|proton|protonmail)\.[a-z.]+$/i;
+  let env = null; const boxes = new Map(), state = new Map(), panels = new Set();
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const say = m => Object.assign(new Error(m), {plain: true});
+
+  // ---- links ----
+  const JOIN = /join|video|visit|telehealth|televisit|virtual|meeting|zoom\.|teams\.|webex|doxy\.me|mychart|meet\./i;
+  const NOISE = /unsubscribe|preferences|privacy|terms|facebook\.|twitter\.|instagram\.|linkedin\.|youtube\.|play\.google|apps\.apple|maps\.|\.(png|jpe?g|gif|css|js)(\?|$)/i;
+  function toUrl(t) {
+    let u; try { u = new URL(t); } catch { return null; }
+    if (u.protocol !== 'https:' || u.username || u.password || !u.hostname.includes('.') || u.href.length > 2000) return null;
+    return u.href;
+  }
+  const score = l => (JOIN.test(l.url) ? 2 : 0) + (JOIN.test(l.text || '') ? 3 : 0) - (NOISE.test(l.url) || NOISE.test(l.text || '') ? 10 : 0);
+  function rank(list) {
+    const seen = new Set();
+    return list.filter(l => l.url && !seen.has(l.url) && seen.add(l.url)).map((l, i) => ({...l, s: score(l), i})).filter(l => l.s > -5).sort((a, b) => b.s - a.s || a.i - b.i);
+  }
+  function linksInText(text) {
+    const out = [], t = String(text || '');
+    for (const m of t.matchAll(/https:\/\/[^\s<>"']+/gi)) out.push({url: toUrl(m[0].replace(/[).,;:!?\]]+$/, '')), text: ''});
+    return rank(out);
+  }
+  function linksInHtml(html) {   // DOMParser: nothing in the email is loaded or run
+    const d = new DOMParser().parseFromString(String(html || ''), 'text/html');
+    return rank([...d.querySelectorAll('a[href]')].map(a => ({url: toUrl(a.getAttribute('href').trim()), text: a.textContent.trim().slice(0, 120)})));
+  }
+  const htmlText = h => { const d = new DOMParser().parseFromString(String(h || ''), 'text/html'); d.querySelectorAll('style,script').forEach(x => x.remove()); return d.body.textContent; };
+  function findCode(text) {
+    const t = String(text || '').replace(/https?:\/\/\S+/g, ' ');
+    const m = /\b(?:pass\s?code|access code|meeting id|code|pin|password)\b\s*(?:is|[:#-])?\s*([A-Z0-9][A-Z0-9-]{2,14}[A-Z0-9])\b/i.exec(t);
+    return m && /\d/.test(m[1]) ? m[1] : '';
+  }
+  function readPaste(text) {   // a link, or the clinic's whole message
+    const t = String(text || '').trim();
+    if (!t) return {error: 'Paste the link first.'};
+    let l = linksInText(t)[0];
+    if (!l && /^http:\/\//i.test(t)) return {error: 'That link is not a secure one (it starts with http, not https). Please check it with the clinic.'};
+    if (!l && /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(t)) { const u = toUrl('https://' + t); l = u && {url: u}; }
+    if (!l) return {error: "I don't see a link in that. Copy the clinic's whole message and paste it here."};
+    return {url: l.url, code: findCode(t)};
+  }
+
+  // ---- the person's choices (this device only) ----
+  const conf = () => { let c = {}; try { c = JSON.parse(env.get(env.key) || '{}') || {}; } catch { /* unreadable: start from off */ } return {on: false, mail: 'google', from: '', ...c}; };
+  const keep = x => { env.set(env.key, JSON.stringify({...conf(), ...x})); redraw(); };
+  function readFrom(v) {   // "visits@clinic.org", or the clinic's website "clinic.org"
+    const t = String(v || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/^www\./, '');
+    if (/^[^\s@"()<>:]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(t)) return t;
+    if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(t) && !PUBLIC_MAIL.test(t)) return t;
+    return '';
+  }
+  const isFrom = (addr, want) => { const a = String(addr || '').trim().toLowerCase(); if (want.includes('@')) return a === want; const d = a.split('@').pop(); return a.includes('@') && (d === want || d.endsWith('.' + want)); };
+  const webOk = () => location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname);
+
+  // ---- email, reading only ----
+  async function ask(url, token, more) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), WAIT); let r;
+    try { r = await fetch(url, {...more, signal: c.signal, cache: 'no-store', headers: {...(token ? {Authorization: 'Bearer ' + token} : {}), ...((more || {}).headers || {})}}); if (r.ok) return await r.json(); }
+    catch { throw say("The internet dropped or your email didn't answer. Please try again."); } finally { clearTimeout(t); }
+    throw say(r.status === 401 || r.status === 403 ? "Your email didn't allow reading. Click again and allow it, or paste the link in the box." : r.status === 429 ? 'Your email is busy. Please try again in a minute.' : 'Your email had a problem (' + r.status + '). Please try again.');
+  }
+  let gis = null;
+  function loadGoogle() {   // fetched only after the person turned the switch on
+    if (window.google?.accounts?.oauth2) return Promise.resolve();
+    return gis ||= new Promise((ok, no) => {
+      const s = document.createElement('script'); let done = false;
+      const end = good => { if (done) return; done = true; clearTimeout(t); if (good && window.google?.accounts?.oauth2) ok(); else { gis = null; s.remove(); no(say("Google's sign-in didn't load. Check the internet and try again.")); } };
+      const t = setTimeout(() => end(false), WAIT);
+      s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = () => end(true); s.onerror = () => end(false); document.head.append(s);
+    });
+  }
+  const signinTimer = no => setTimeout(() => no(say('The sign-in took too long. Click to try again.')), SIGNIN_WAIT);
+  function googleToken() {
+    return new Promise((ok, no) => {
+      const t = signinTimer(no), end = (f, v) => { clearTimeout(t); f(v); };
+      window.google.accounts.oauth2.initTokenClient({
+        client_id: IDS.google, scope: GMAIL, include_granted_scopes: false,
+        callback: r => r && r.access_token && String(r.scope || '').split(' ').includes(GMAIL) ? end(ok, r.access_token) : end(no, say("Reading your email wasn't allowed, so nothing was looked at. You can paste the link in the box.")),
+        error_callback: e => end(no, say(e && e.type === 'popup_failed_to_open' ? 'The sign-in window was blocked. Allow pop-ups for this page, then click again.' : 'The sign-in window was closed. Nothing was looked at.'))
+      }).requestAccessToken();
+    });
+  }
+  const b64 = s => new TextDecoder().decode(Uint8Array.from(atob(String(s || '').replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
+  function parts(p, out = {html: '', text: ''}) {
+    if (!p) return out;
+    if (p.body?.data && p.mimeType === 'text/html') out.html += b64(p.body.data); else if (p.body?.data && p.mimeType === 'text/plain') out.text += b64(p.body.data);
+    (p.parts || []).forEach(x => parts(x, out)); return out;
+  }
+  async function fromGmail(want) {
+    const token = await googleToken(), api = 'https://gmail.googleapis.com/gmail/v1/users/me/messages', since = Date.now() - HOURS * 36e5;
+    const list = await ask(`${api}?maxResults=10&q=${encodeURIComponent(`from:(${want}) after:${Math.floor(since / 1000)}`)}`, token), mails = [];
+    for (const {id} of list.messages || []) {
+      const m = await ask(`${api}/${encodeURIComponent(id)}?format=full`, token), h = m.payload?.headers || [], one = n => h.find(x => x.name.toLowerCase() === n)?.value || '';
+      const from = (/<([^<>]+)>\s*$/.exec(one('from')) || [, one('from')])[1];
+      // Google's own check that the sender is real is the first of these headers
+      mails.push({from, at: +m.internalDate, sure: /^\s*mx\.google\.com;/i.test(one('authentication-results')) && /\bdmarc=pass\b/i.test(one('authentication-results')), ...parts(m.payload)});
+    }
+    return mails;
+  }
+  const rnd = n => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(n)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  async function microsoftToken() {   // sign-in window + PKCE; visit-signin.html beside the page hands the answer back
+    const w = window.open('about:blank', 'visitlink', 'width=520,height=680'), back = new URL('visit-signin.html', location.href.split(/[?#]/)[0]).href, verifier = rnd(48), st = rnd(18);
+    if (!w) throw say('The sign-in window was blocked. Allow pop-ups for this page, then click again.');
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))), challenge = btoa(String.fromCharCode(...hash)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const base = 'https://login.microsoftonline.com/common/oauth2/v2.0/', scope = 'https://graph.microsoft.com/Mail.Read', ch = new BroadcastChannel('visitlink-signin'); let t;
+    try {
+      const code = await new Promise((ok, no) => {
+        t = signinTimer(no);
+        ch.onmessage = e => { const q = new URLSearchParams(String(e.data || '')); if (q.get('state') !== st) return; if (q.get('code')) ok(q.get('code')); else no(say("Reading your email wasn't allowed, so nothing was looked at. You can paste the link in the box.")); };
+        w.location.href = base + 'authorize?' + new URLSearchParams({client_id: IDS.microsoft, response_type: 'code', redirect_uri: back, scope, state: st, code_challenge: challenge, code_challenge_method: 'S256', prompt: 'select_account'});
+      });
+      const r = await ask(base + 'token', '', {method: 'POST', body: new URLSearchParams({client_id: IDS.microsoft, grant_type: 'authorization_code', code, redirect_uri: back, scope, code_verifier: verifier})});
+      if (!r.access_token) throw say("The sign-in didn't finish. Please try again."); return r.access_token;
+    } finally { clearTimeout(t); ch.close(); try { w.close(); } catch { /* already closed */ } }
+  }
+  async function fromOutlook(want) {
+    const token = await microsoftToken(), q = new URLSearchParams({$search: `"from:${want}"`, $top: '10', $select: 'from,receivedDateTime,body'});
+    const r = await ask('https://graph.microsoft.com/v1.0/me/messages?' + q, token);
+    return (r.value || []).map(m => ({from: m.from?.emailAddress?.address || '', at: Date.parse(m.receivedDateTime), sure: null, html: m.body?.contentType === 'html' ? m.body.content : '', text: m.body?.contentType === 'html' ? '' : m.body?.content || ''}));
+  }
+  async function search() {
+    const c = conf(), since = Date.now() - HOURS * 36e5;
+    if (navigator.onLine === false) throw say("You're not on the internet right now.");
+    if (c.mail === 'google') await loadGoogle();
+    const mails = (await (c.mail === 'google' ? fromGmail : fromOutlook)(c.from)).filter(m => isFrom(m.from, c.from) && m.at >= since).sort((a, b) => b.at - a.at);
+    if (!mails.length) throw say(`No email from ${c.from} in the last ${HOURS} hours. If the clinic just sent it, wait a minute and click again.`);
+    for (const m of mails) {
+      const all = m.html ? linksInHtml(m.html) : [], links = all.length ? all : linksInText(m.text); if (!links.length) continue;
+      return {url: links[0].url, others: links.slice(1, 4).map(l => l.url), code: findCode(m.text || htmlText(m.html)), from: m.from, sent: m.at, sure: m.sure};
+    }
+    throw say(`There is an email from ${c.from}, but no link in it. Please open the email yourself.`);
+  }
+
+  // ---- screens ----
+  const CSS = `.vl{border:1px solid var(--border,#93c5fd);border-radius:10px;padding:12px;margin:8px 0;display:grid;gap:8px;text-align:left}
+.vl{grid-template-columns:minmax(0,1fr)}.vl>*{min-width:0;overflow-wrap:anywhere}.vl select{max-width:100%}.vl p{margin:0}.vl .vl-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.vl input[type=text]{flex:1 1 200px;min-width:0;padding:10px;font:inherit;border:1px solid var(--border,#93c5fd);border-radius:8px;box-sizing:border-box}
+.vl a.vl-go{display:block;background:#047857;color:#fff;text-align:center;text-decoration:none;font-weight:700;font-size:1.25rem;padding:14px;border-radius:10px}.vl a.vl-go:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.vl .vl-host,.vl .vl-code{overflow-wrap:anywhere}.vl .vl-code b{font-size:1.2rem;letter-spacing:.05em}.vl .vl-warn{background:#fef3c7;color:#451a03;padding:8px 10px;border-radius:8px}.vl button{min-height:40px}.vl label.vl-on{display:flex;gap:8px;align-items:center;font-weight:600}.vl label.vl-on input{width:22px;height:22px;flex:none}`;
+  function css() { if (document.getElementById('vl-css')) return; const s = document.createElement('style'); s.id = 'vl-css'; s.textContent = CSS; document.head.append(s); }
+  const host = u => { try { return new URL(u).hostname; } catch { return ''; } };
+  const time = t => new Date(t).toLocaleString([], {weekday: 'short', hour: 'numeric', minute: '2-digit'});
+  const st = id => { if (!state.has(id)) state.set(id, {draft: '', msg: '', busy: null}); return state.get(id); };
+  const ready = c => c.on && !!NAMES[c.mail] && !!IDS[c.mail] && !!c.from && webOk();
+
+  function box(el, o) { if (!el) return; css(); boxes.set(o.id, {el, o}); if (conf().on && conf().mail === 'google' && ready(conf())) loadGoogle().catch(() => {}); draw(o.id); }
+  function draw(id) {
+    const b = boxes.get(id); if (!b) return; if (!b.el.isConnected && b.shown) { boxes.delete(id); return; } b.shown = b.el.isConnected;
+    const s = st(id), l = b.o.link && toUrl(b.o.link.url) ? b.o.link : null, c = conf(), q = n => b.el.querySelector(`[data-vl=${n}]`);
+    b.el.innerHTML = `<div class="vl">` + (l ? `<p><b>🎥 Your video visit link</b>${l.from ? ` · from ${esc(l.from)}${l.sent ? ', ' + esc(time(l.sent)) : ''}` : ''}</p>
+      ${l.sure === false ? `<p class="vl-warn" role="alert">⚠ Google could not confirm this email is really from the clinic. Call the clinic before you click.</p>` : ''}
+      <a class="vl-go" data-vl="go" href="${esc(toUrl(l.url))}" target="_blank" rel="noopener noreferrer">🎥 Join my visit</a>
+      <p class="small vl-host">Goes to <b>${esc(host(l.url))}</b>. Click it only if you know that name.</p>
+      ${l.code ? `<p class="vl-code">Code: <b>${esc(l.code)}</b></p>` : ''}
+      ${l.opened ? `<p class="small">Opened ${esc(time(l.opened))}. If it won't open again, ask the clinic for a new link.</p>` : ''}
+      ${(l.others || []).length ? `<details class="small"><summary>Not the right one? Other links in that email</summary><div class="vl-row">${l.others.map((u, i) => `<button type="button" data-vlother="${i}">Use ${esc(host(u))}</button>`).join('')}</div></details>` : ''}
+      <div class="vl-row"><button type="button" data-vl="new">Use a different link</button></div>`
+      : `<p><b>🎥 Join my video visit</b></p><label class="small" for="vl-in-${esc(id)}">Paste the link the clinic sent you. You can paste their whole message.</label>
+      <div class="vl-row"><input type="text" id="vl-in-${esc(id)}" data-vl="in" data-nomic autocomplete="off" placeholder="Paste the link here"><button type="button" class="primary" data-vl="use">Use this link</button></div>
+      ${ready(c) ? `<div class="vl-row"><button type="button" data-vl="mail">${s.busy ? '⏹ Stop looking' : '✉ Find it in my email'}</button><span class="small">Looks only for ${esc(c.from)}. Reading only.</span></div>` : ''}`)
+      + `<p class="small" role="status" data-vl="msg">${esc(s.msg)}</p></div>`;
+    const put = async x => { try { await b.o.save(x); b.o.link = x; s.msg = ''; s.draft = ''; } catch { s.msg = "That didn't save. Please try again."; } draw(id); };
+    if (l) {
+      q('go').addEventListener('click', () => { const x = {...l, opened: Date.now()}; Promise.resolve(b.o.save(x)).then(() => { b.o.link = x; draw(id); }).catch(() => {}); });
+      q('new').onclick = () => put(null);
+      b.el.querySelectorAll('[data-vlother]').forEach(x => { x.onclick = () => { const i = +x.dataset.vlother, u = l.others[i]; put({...l, url: u, others: [l.url, ...l.others.filter((_, j) => j !== i)], opened: null}); }; });
+      return;
+    }
+    const inp = q('in'), use = () => { const r = readPaste(inp.value); if (r.error) { s.msg = r.error; q('msg').textContent = r.error; inp.focus(); return; } put({url: r.url, code: r.code, at: Date.now()}); };
+    inp.value = s.draft; inp.oninput = () => { s.draft = inp.value; };
+    inp.onpaste = () => setTimeout(() => { s.draft = inp.value; if (inp.isConnected && !readPaste(inp.value).error) use(); }, 0);
+    inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); use(); } };
+    q('use').onclick = use;
+    if (q('mail')) q('mail').onclick = async () => {
+      if (s.busy) { s.busy = null; s.msg = 'Stopped.'; return draw(id); }
+      const me = s.busy = {}; s.msg = 'Looking…'; draw(id);
+      try {
+        const r = {...await search(), at: Date.now()}, now = boxes.get(id) || b; if (s.busy !== me) return;   // stopped meanwhile
+        s.busy = null; if (now.o.link) return draw(id);   // a link was pasted meanwhile: that one stays
+        await now.o.save(r); now.o.link = r; s.msg = '';
+      } catch (e) { if (s.busy && s.busy !== me) return; s.busy = null; if (s.msg !== 'Stopped.') s.msg = e && e.plain ? e.message : "That didn't work. You can paste the link in the box instead."; }
+      draw(id);
+    };
+  }
+
+  function settings(el) { if (!el) return; css(); panels.add(el); drawSettings(el); }
+  function drawSettings(el, msg) {
+    const c = conf(), q = n => el.querySelector(`[data-vl=${n}]`), other = c.mail === 'other';
+    el.innerHTML = `<div class="vl"><label class="vl-on"><input type="checkbox" data-vl="on"${c.on ? ' checked' : ''}> ✉ Find visit links in my email</label>
+      <p class="small">Off until you turn it on. It is only for this app on this device.</p>` + (!c.on ? '' : !webOk() ? `<p class="small">This works in the app from its web address, not in the copy saved as a file. The paste box works here.</p>` : `
+      <div class="vl-row"><label>My email is <select data-vl="kind"><option value="google">Gmail</option><option value="microsoft">Outlook or Hotmail</option><option value="other">Something else</option></select></label></div>
+      ${other ? `<p class="small">Only Gmail and Outlook can be read this way. Please use the paste box on your appointment.</p>` : !IDS[c.mail] ? `<p class="small">The ${NAMES[c.mail]} sign-in isn't set up yet. The paste box works now.</p>` : `
+      <label class="small" for="vl-from">The clinic's email address, or their website</label>
+      <div class="vl-row"><input type="text" id="vl-from" data-vl="from" data-nomic autocomplete="off" inputmode="email" placeholder="visits@clinic.org" value="${esc(c.from)}"><button type="button" class="primary" data-vl="save">Save</button></div>
+      <p class="small" role="status" data-vl="msg">${esc(msg || (c.from ? '✓ Ready. On visit day, click “Find it in my email” on your appointment.' : 'Look at an old email from them to find it.'))}</p>
+      <p class="small"><b>What it can do:</b> read. It can't send, delete or change your email. While you are signed in it could read any email, but it only searches for the clinic's address and keeps only the link and its code. You sign in on ${c.mail === 'google' ? 'Google' : 'Microsoft'}'s own page each time, and the sign-in is never saved.</p>
+      ${c.mail === 'google' ? `<p class="small">Google will warn that it hasn't reviewed this app.</p>` : ''}`}`) + '</div>';
+    q('on').onchange = e => keep({on: e.target.checked});
+    if (q('kind')) { q('kind').value = c.mail; q('kind').onchange = e => keep({mail: e.target.value}); }
+    if (q('save')) { const go = () => { const v = q('from').value, f = readFrom(v); if (v.trim() && !f) { q('msg').textContent = 'That doesn\'t look like a clinic\'s email address or website. An example: visits@clinic.org'; return; } keep({from: f}); }; q('save').onclick = go; q('from').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }; }
+  }
+  function redraw() { panels.forEach(p => p.isConnected ? drawSettings(p) : panels.delete(p)); [...boxes.keys()].forEach(id => { const b = boxes.get(id); if (b.el.isConnected) box(b.el, b.o); else boxes.delete(id); }); }
+  return {start: e => { env = e; }, box, settings, readPaste, readFrom, isFrom, findCode, linksInText, linksInHtml, toUrl};
+})();
+</script>
+<script>
+/* Glue between 🎥 Join my video visit (visitlink.js) and the Study Buddy code: Greg's, Jacen's, the standard copy and
+   Paulina's Health Monitor. Put in by tools/patch_visit_link.py. vlMount() is in the page, next to the list of visits. */
+(function () {
+  if (typeof S === 'undefined' || !window.VisitLink) return;
+  VisitLink.start({key: (typeof PFX === 'string' ? PFX : 'gsb_') + 'visitlink', get: k => ls.get(k), set: (k, v) => ls.set(k, v)});
+  vlMount();
+})();
+</script>
+<!-- VISIT-LINK:END -->
 </body>
 </html>
