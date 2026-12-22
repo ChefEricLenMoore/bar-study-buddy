@@ -7226,7 +7226,7 @@ suStart({prefix: 'sb_', version: APP_VERSION, hosted: HOSTED, ours: OURS, newer:
     if (on('sleep')) { const s = wk(d.sleep).filter(x => x.h > 0), b = pr(d.sleep).filter(x => x.h > 0); if (s.length) { const a = avg(s.map(x => x.h)); let t = 'You slept about ' + half(a) + ' hours a night, from ' + plural(s.length, 'night') + ' noted';
       if (b.length >= 3 && s.length >= 3) { const c = a - avg(b.map(x => x.h)); t += Math.abs(c) < .25 ? ', about the same as the week before' : ', ' + (Math.abs(c) < .75 ? 'about half an hour' : 'about ' + half(Math.abs(c)) + (Math.abs(c) < 1.25 ? ' hour' : ' hours')) + (c > 0 ? ' more' : ' less') + ' than the week before'; } out.push(t + '.'); } else none.push('sleep'); }
     if (on('feel')) { const c = wk(d.checkins).filter(x => x.feel); if (c.length) { const n = new Map(); c.forEach(x => n.set(x.feel, (n.get(x.feel) || 0) + 1)); const top = [...n].sort((a, b) => b[1] - a[1]), g = c.filter(x => GOOD.includes(x.feel.toLowerCase())).length;
-      out.push(g ? 'You felt good or great on ' + g + ' of ' + plural(c.length, 'evening') + '.' : 'Most often you said you felt ' + top[0][0].toLowerCase() + ', on ' + top[0][1] + ' of ' + plural(c.length, 'evening') + '.'); } else none.push('evening check-ins'); }
+      out.push(g ? 'You felt good or great on ' + g + ' of ' + plural(c.length, 'evening') + '.' : 'Most often you said you felt ' + (top[0][0] === 'OK' ? 'OK' : top[0][0].toLowerCase()) + ', on ' + top[0][1] + ' of ' + plural(c.length, 'evening') + '.'); } else none.push('evening check-ins'); }
     if (on('bp')) { const b = wk(d.bp).filter(x => x.sys > 0 && x.dia > 0); if (b.length) out.push('Your blood pressure averaged ' + Math.round(avg(b.map(x => x.sys))) + ' over ' + Math.round(avg(b.map(x => x.dia))) + ', from ' + plural(b.length, 'reading') + '.'); }
     if (on('glu')) { const g = wk(d.glu).filter(x => x.mg > 0); if (g.length) out.push('Your blood sugar averaged ' + Math.round(avg(g.map(x => x.mg))) + ', from ' + plural(g.length, 'reading') + '.'); }
     if (on('move')) { const m = wk(d.move), t = m.reduce((a, x) => a + (+x.min || 0), 0); if (t) out.push('You exercised ' + plural(Math.round(t), 'minute') + ' in all, on ' + plural(days(m), 'day') + '.'); }
@@ -7474,7 +7474,7 @@ suStart({prefix: 'sb_', version: APP_VERSION, hosted: HOSTED, ours: OURS, newer:
   const MOUNT = {quiz: mountQuiz, breaks: mountBreaks, due: mountDue, remind: mountRemind, check: mountCheck, week: mountWeek};
   const api = {init, mount: (kind, el) => { if (!el || !A) return; el.dataset.bh = kind; return MOUNT[kind](el); }, stop: el => { if (el && el._bhStop) el._bhStop(); }, hush, speech, tick: tickNow, breakTick,
     pure: {sentences, makeQuestions, compareAnswer, dueLines, spread, dueTime, weekLines, dayOf, addDays}};
-  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.BuddyHelpers = api;
+  root.BuddyHelpers = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;   // the second for the tests and for bundled apps
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>
