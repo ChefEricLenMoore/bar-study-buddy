@@ -5907,8 +5907,13 @@ window.EXPLAIN_WORDS = {
       if (w.before ? anchor.previousElementSibling !== b.el : anchor.nextElementSibling !== b.el) anchor[w.before ? 'before' : 'after'](b.el);
     });
   }
-  let due = false, off = 0;
-  function soon() { if (due || off > 2) return; due = true; (document.hidden ? f => setTimeout(f, 300) : requestAnimationFrame)(() => { due = false; try { draw(); } catch (e) { off++; console.warn('explanations', e); } }); }
+  let due = false, off = 0, last = 0, rest = 0;   // rest: after a slow drawing on a very full page it waits ten times as long before the next one
+  function soon() {
+    if (due || off > 2) return; due = true;
+    const go = () => { due = false; const t = performance.now(); try { draw(); } catch (e) { off++; console.warn('explanations', e); } last = performance.now(); rest = Math.min(3000, (last - t) * 10); };
+    const wait = last + rest - performance.now();
+    if (document.hidden || wait > 16) setTimeout(go, Math.max(wait, document.hidden ? 300 : 0)); else requestAnimationFrame(go);
+  }
   const mine = x => x.nodeType !== 1 || x.classList.contains('opt-help');
   new MutationObserver(ms => { if (ms.some(m => m.type === 'attributes' ? !m.target.classList.contains('opt-help') : ![...m.addedNodes, ...m.removedNodes].every(mine))) soon(); })
     .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'open', 'style'] });
