@@ -53,7 +53,16 @@ function wfLock(fn){ const go = () => { WF_DIRS.clear(); return fn(); }, run = (
 async function wfDir(root, path, make){ let d = root; for (const x of path.split('/').slice(0, -1)) d = await d.getDirectoryHandle(x, {create: !!make}); return d; }
 const wfName = p => p.split('/').pop();
 async function wfHandle(root, path){ try { return await (await wfDir(root, path)).getFileHandle(wfName(path)); } catch(e) { if (e && (e.name === 'NotFoundError' || e.name === 'TypeMismatchError')) return null; throw e; } }
-// Word keeps a hidden "~$" file beside a document while it is open; LibreOffice a ".~lock." one
+// Word keeps a hidden "~$" file beside a document while it is open; LibreOffice a ".~lock." one. In a OneDrive folder Word
+// makes none (seen on Eric's laptop 2026-12-21), so a file opened from here in the last 12 hours also counts as maybe open.
+const wfMaybeOpen = r => Date.now() - (r.opened || 0) < 12 * 36e5;
+async function wfOpened(id){ await wfLock(async () => { const r = await WF.recGet('w:' + id); if (r) { r.opened = Date.now(); await WF.recPut(r); } }); }
+// What the app changed in a file that may have been open in Word. Word's next save came from the old file when it has none of
+// the added lines (and still has a line that was taken out, if there was one): then both are kept and the person picks.
+const wfLines = s => wfNorm(s).split('\n').map(x => x.trim()).filter(Boolean);
+function wfOver(r, was, is){ const a = wfLines(was), b = wfLines(is), o = r.over || {add: [], gone: []}, A = new Set(a), B = new Set(b);
+  r.over = {add: [...o.add, ...b.filter(x => !A.has(x))].slice(-400), gone: [...o.gone, ...a.filter(x => !B.has(x))].slice(-400)}; }
+const wfMissed = (r, T) => { const o = r.over; if (!o || !o.add.length) return false; const has = new Set(wfLines(T)); return !o.add.some(x => has.has(x)) && (!o.gone.length || o.gone.some(x => has.has(x))); };
 async function wfOpenInWord(dir, name){ for (const n of ['~$' + name, '~$' + name.slice(1), '~$' + name.slice(2), '.~lock.' + name + '#']) { try { await dir.getFileHandle(n); return true; } catch(e) {} } return false; }
 const WF_IDS = new Map();   // path|size|time → the essay mark in that file (so each file is read once)
 async function wfFiles(root, folder){ if (WF_DIRS.has(folder)) return WF_DIRS.get(folder); const out = []; let dir; try { dir = await wfDir(root, folder + '/x'); } catch(e) { return out; }
@@ -93,15 +102,17 @@ async function wfOne(root, stamp, id, open){ let e = wfEssay(id); if (!e) return
     else { let T; try { T = wfBody(await docxText(buf), r.head, e.feedback); } catch(x) { return {r, state: 'busy'}; }   // half saved: looked at again in a few seconds
       wfFlush(); e = wfEssay(id); if (!e) return {state: 'gone'};
       const sT = wfSig(T), sD = wfSig(e.draft), whole = T; r.edited = true; T = T.slice(0, ES_DRAFT_MAX);
+      const missed = wfMissed(r, T) && wfCount(e.draft) > 0; delete r.over;
       if (sT === r.base || sT === sD || !wfCount(T)) { if (wfCount(T)) r.base = sT; }   // same words (only the looks changed), or an empty file: nothing to bring in
-      else if (sD === r.base || !wfCount(e.draft)) { if (wfCount(T) < wfCount(e.draft) / 2) wfKeepOld(e, e.draft, 'before the last save in Word'); e.draft = T; delete e.fromWord; r.base = wfSig(T); state = 'read'; }
+      else if ((sD === r.base || !wfCount(e.draft)) && !missed) { if (wfCount(T) < wfCount(e.draft) / 2) wfKeepOld(e, e.draft, 'before the last save in Word'); e.draft = T; delete e.fromWord; r.base = wfSig(T); state = 'read'; }
       else { e.fromWord = {at: now(), text: T}; r.base = sT; state = 'both'; }
       wfNote(e, r, true, f.lastModified, wfCount(whole)); await wfRemember(r, f, u); wfShowRead(e, state, whole.length > T.length); return {r, state}; } }
   // nothing new in the file. Is it still the app's own, and is there something newer here?
-  if (!r.edited && r.sig !== wfWant(e)) { const dir = await wfDir(root, r.path), name = wfName(r.path); if (await wfOpenInWord(dir, name)) return {r, state: 'busy'};
-    if (![r.path.replace(/\.docx$/i, ''), r.path.replace(/( \(\d+\))?\.docx$/i, '')].includes(wfPlace(e))) {   // new title or course: a new file, and the old one goes (nobody wrote in it)
+  if (!r.edited && r.sig !== wfWant(e)) { const dir = await wfDir(root, r.path), name = wfName(r.path); if (await wfOpenInWord(dir, name) || (!open && wfMaybeOpen(r))) return {r, state: 'busy'};   // the new words go in when the person opens the file again
+    if (!wfMaybeOpen(r) && ![r.path.replace(/\.docx$/i, ''), r.path.replace(/( \(\d+\))?\.docx$/i, '')].includes(wfPlace(e))) {   // new title or course: a new file, and the old one goes (nobody wrote in it)
       const nr = await wfNew(root, e, stamp); await dir.removeEntry(name).catch(() => {}); wfNote(e, nr, false); return {r: nr, state}; }
     f = await fh.getFile(); let u = new Uint8Array(await f.arrayBuffer()); if (wfCrc(u) !== r.crc) return {r, state: 'busy'};   // saved this very second
+    if (r.opened) wfOver(r, wfBody(await docxText(u.buffer), r.head, e.feedback), e.draft);
     u = new Uint8Array(await wfBlob(e).arrayBuffer()); const nf = await wfWrite(fh, u); r.sig = wfWant(e); r.base = wfSig(e.draft); r.head = wfHead(e); await wfRemember(r, nf, u); wfNote(e, r, false); }
   if (!e.word) wfNote(e, r, false);
   return {r, state}; }
@@ -112,7 +123,7 @@ function wfNote(e, r, saved, mt, n){ e = wfEssay(e.id) || e; const w = {file: wf
 async function wfAll(){ const root = await WF.root(); if (!root) return; const stamp = await WF.stamp(); let bad = null;
   await wfLock(async () => { for (const id of WF.list().map(e => e.id)) { try { await wfOne(root, stamp, id, false); } catch(x) { if (x && (x.name === 'NotAllowedError' || x.name === 'SecurityError')) throw x; bad = x; console.warn('word file', x); } }
     for (const r of await WF.recs()) { if (r.root !== stamp || wfEssay(r.id.slice(2))) continue;   // deleted in the app: its file goes only if nobody ever wrote in it
-      try { const fh = await wfHandle(root, r.path); if (fh && !r.edited) { const dir = await wfDir(root, r.path); if (!await wfOpenInWord(dir, wfName(r.path)) && wfCrc(new Uint8Array(await (await fh.getFile()).arrayBuffer())) === r.crc) await dir.removeEntry(wfName(r.path)); } await WF.recDel(r.id); } catch(x) { console.warn('word file', x); } } });
+      try { const fh = await wfHandle(root, r.path); if (fh && !r.edited) { const dir = await wfDir(root, r.path); if (!await wfOpenInWord(dir, wfName(r.path)) && !wfMaybeOpen(r) && wfCrc(new Uint8Array(await (await fh.getFile()).arrayBuffer())) === r.crc) await dir.removeEntry(wfName(r.path)); } await WF.recDel(r.id); } catch(x) { console.warn('word file', x); } } });
   return bad; }
 // Coming back from Word, and every 6 seconds while an essay is on the screen
 let WF_T = 0;
@@ -128,7 +139,9 @@ function wfShowRead(e, state, long){ const on = ES && ES.id === e.id && !$('esMo
   if (on) wfBar(e.id); WF.draw(); }
 const wfLine = e => { const n = wfCount(e.draft); return (n ? n + ' words' : 'nothing written yet') + (e.word && e.word.at ? ' · 📄 saved in ' + (e.word.by || 'Word') + ' ' + wfTime(e.word.at) : e.word ? ' · 📄 file ready' : ''); };
 // The strip on the essay's screens: where the Word file is, when it was last read, a choice when both were changed, earlier words.
-async function wfBar(id){ const box = document.getElementById('wfBar'), e = wfEssay(id); if (!box || !e) return; const link = await WF.linked(), root = link && await WF.root(); if (!box.isConnected) return;
+async function wfBar(id){ const box = document.getElementById('wfBar'), e = wfEssay(id); if (!box || !e) return; const words = document.getElementById('wfWords');
+  if (words) { const n = wfCount(e.draft); words.classList.toggle('hidden', !n); words.firstElementChild.textContent = (esWork(e) ? 'My document' : 'My essay') + ': ' + n + (n === 1 ? ' word' : ' words'); words.lastElementChild.textContent = e.draft || ''; }
+  const link = await WF.linked(), root = link && await WF.root(); if (!box.isConnected) return;
   let h = ''; if (e.fromWord) h += `<div class="notice"><b>Your saved file and this page both have new words.</b> Nothing is lost: pick the one to show here, the other is kept under "Earlier words".<div class="row"><button class="primary" data-wfuse="word">Use the words from my file (${wfCount(e.fromWord.text)})</button><button data-wfuse="here">Keep the words here (${wfCount(e.draft)})</button></div></div>`;
   if (e.word) h += `<div class="small muted">📄 <b>${esc(e.word.file)}</b> in ${esc(e.word.folder)}${e.word.at ? ' · last saved in ' + esc(e.word.by || 'Word') + ' ' + esc(wfTime(e.word.at)) + ', ' + (+e.word.n || 0) + ' words' : ''}</div>`;
   if (e.word && link && !root) h += '<button data-wfask>🔗 Reconnect my folder, to read what I saved</button>';
@@ -145,12 +158,12 @@ const wfWin = () => /Windows/.test(navigator.userAgent) && !WF.phone();
 const wfAuto = () => wfWin() && ls.get(WF.key + '_helper') === 'on' && ['word', 'libre', 'other'].includes(wfProg());
 // in a hidden frame, so the page itself never leaves (a lecture may be recording)
 function wfLaunch(what){ const f = document.createElement('iframe'); f.style.display = 'none'; f.src = 'studybuddy-open:v1/' + what; document.body.append(f); setTimeout(() => f.remove(), 15000); }
-async function wfOpenFile(id, path){ const root = await WF.rootName(); wfLaunch('open?id=' + encodeURIComponent(id) + '&p=' + wfProg() + '&d=' + encodeURIComponent(root) + '&f=' + encodeURIComponent(path)); }
+async function wfOpenFile(id, path){ wfOpened(id).catch(() => {}); const root = await WF.rootName(); wfLaunch('open?id=' + encodeURIComponent(id) + '&p=' + wfProg() + '&d=' + encodeURIComponent(root) + '&f=' + encodeURIComponent(path)); }
 function wfHelper(id){ const e = wfEssay(id); if (!e) return;
   esShow('Open essays by themselves', `<p>Chrome doesn't let an app start ${esc(wfPn() === 'my writing program' ? 'another program' : wfPn())}. A small helper on this computer does it. You set it up <b>one time</b>.</p>
-    <ol style="margin:0;padding-left:1.2rem"><li><button class="primary" data-wfget>⬇ Get the helper</button><br><span class="small muted">If the browser asks, pick <b>Keep</b>.</span></li>
-    <li style="margin-top:.6rem">Open the downloaded file, <b>Study Buddy Helper</b>.<br><span class="small muted">Windows may say it doesn't know the publisher. Pick <b>Run</b>, or <b>More info</b> and then <b>Run anyway</b>.</span></li>
-    <li style="margin-top:.6rem"><button data-wftry>▶ Try it</button><br><span class="small muted">If the browser asks, tick <b>Always allow</b>, then <b>Open</b>. A small window should say it works.</span></li></ol>
+    <ol style="margin:0;padding-left:1.2rem"><li><button class="primary" data-wfget>⬇ Get the helper</button><br><span class="small muted">If the browser asks, pick <b>Keep</b>. Leave this page open.</span></li>
+    <li style="margin-top:.6rem">Open the downloaded file: press the <b>download arrow</b> at the top right of the browser (or <b>Ctrl + J</b>) and click <b>Study Buddy Helper</b>.<br><span class="small muted">A small window says Done and closes by itself. Windows may say it doesn't know the publisher. Pick <b>Run</b>, or <b>More info</b> and then <b>Run anyway</b>.</span></li>
+    <li style="margin-top:.6rem"><button data-wftry>▶ Try it</button><br><span class="small muted">Come back to this page first. The browser asks to open <b>Study Buddy Helper</b> (it may say Windows PowerShell): tick <b>Always allow</b>, then <b>Open</b>. A small window should say it works.</span></li></ol>
     <div class="row hidden" data-wfdid><button class="primary" data-wfyes>✓ Yes, it works</button><button data-wfno>Nothing happened</button></div><div class="msg small" id="esMsg"></div>
     <p class="small muted">It only opens your own essays. To remove it: Windows Settings › Apps › Study Buddy Helper.</p><div class="row"><button data-esback>← Back</button></div>`, e.cls);
   ES = {id, cls: e.cls}; const B = s => $('esBody').querySelector(s); B('[data-esback]').onclick = () => wfReady(id, false, true);
@@ -160,10 +173,12 @@ function wfHelper(id){ const e = wfEssay(id); if (!e) return;
   B('[data-wfyes]').onclick = () => { ls.set(WF.key + '_helper', 'on'); esEditor(id); }; }
 // 📄 Open in my writing program
 async function esEditor(id){ wfFlush(); const e = wfEssay(id); if (!e) return; if (!wfProg()) return wfChoose(id, true); if (wfProg() === 'google') return wfGoogle(id); if (!WF.ok()) return wfCopy(id);
-  if (!await WF.linked()) { esShow('Where should your essays go?', `<p>Pick a folder on this computer <b>one time</b>. Each essay gets its own file there, inside its course.</p><p>Write in ${esc(wfYour())} and save. Study Buddy then reads what you saved by itself.</p>
-      <button class="primary big" data-wfpick>📁 Pick my folder</button><p class="small muted">Tip: in Documents, make a new folder called Study Buddy and pick that one.</p>
+  if (!await WF.linked()) { const win = wfWin(); esShow('Where should your essays go?', `<p>Make one folder on this computer for your essays. You do this <b>one time</b>. When you save in ${esc(wfYour())}, Study Buddy reads it from there by itself.</p>
+      <ol style="margin:0;padding-left:1.2rem"><li>Press <b>Pick my folder</b> below. ${win ? 'Click <b>Documents</b> on the left.' : 'Go to <b>Documents</b>.'}</li><li>Press <b>New folder</b> and name it <b>Study Buddy</b>.</li><li>${win ? 'Double-click that new folder so you are inside it, then press <b>Select Folder</b>.' : 'Pick that new folder.'}</li><li>If the browser asks to edit files there, press <b>Allow</b>.</li></ol>
+      <p class="small notice" style="margin:0"><b>Can't open this folder?</b> The browser doesn't allow Documents itself, only a folder inside it.</p>
+      <button class="primary big" data-wfpick>📁 Pick my folder</button><div class="msg small" id="esMsg"></div>
       <div class="row"><button data-esback>← Back</button><button data-wfcopy>This computer won't let me pick a folder</button></div>`, e.cls); ES = {id, cls: e.cls};
-    const B = s => $('esBody').querySelector(s); B('[data-esback]').onclick = () => esOpen(id); B('[data-wfcopy]').onclick = () => wfCopy(id); B('[data-wfpick]').onclick = async () => { await WF.pick(); if (await WF.root()) wfReady(id); }; return; }
+    const B = s => $('esBody').querySelector(s); B('[data-esback]').onclick = () => esOpen(id); B('[data-wfcopy]').onclick = () => wfCopy(id); B('[data-wfpick]').onclick = async () => { await WF.pick(); if (await WF.root()) wfReady(id); else WF.msg('esMsg', 'No folder picked yet. Press 📁 Pick my folder, make a new folder inside Documents, and pick that one.', true); }; return; }
   if (!await WF.root() && !await WF.ask()) { WF.toast('Study Buddy needs your OK to use your folder. Tap ' + esc(wfBtn()) + ' again, then Allow.', 8000); return; }
   return wfReady(id); }
 async function wfReady(id, fresh, stay){ let o; try { const root = await WF.root(), stamp = await WF.stamp();
@@ -171,10 +186,10 @@ async function wfReady(id, fresh, stay){ let o; try { const root = await WF.root
   catch(x) { console.warn('word file', x); WF.toast("Couldn't make the file (" + esc(x && x.message || 'error') + '). Your words are safe here in Study Buddy.', 9000); return; }
   const e = wfEssay(id); if (!e || !o.r) return; const newer = o.r.edited && wfCount(e.draft) && wfSig(e.draft) !== o.r.base && !e.fromWord;
   const pr = wfProg(), pages = pr === 'pages', auto = wfAuto(), can = wfWin() && ['word', 'libre', 'other'].includes(pr), go = auto && !newer && !stay;
-  if (go) wfOpenFile(id, o.r.path);
+  await wfOpened(id); if (go) wfOpenFile(id, o.r.path);
   esShow(go ? '📄 Opening your essay' : '📄 Your file is ready', `<div class="notice"><b>${esc(wfName(o.r.path))}</b><br>in your folder <b>${esc(await WF.rootName())}</b> › ${o.r.path.split('/').slice(0, -1).map(esc).join(' › ')}</div>
     ${can && !auto ? `<button class="primary big" data-wfhelp>▶ Make it open by itself (one-time setup)</button><p class="small muted" style="margin:.5rem 0 0">Or open it yourself:</p>` : ''}
-    <ol style="margin:0;padding-left:1.2rem">${auto ? `<li>${go ? `It opens in ${esc(wfYour())} now. If the browser asks, tick <b>Always allow</b>, then <b>Open</b>.` : 'Press the button below to open your file.'}</li>` : `<li>Open that folder on this computer and double-click the file. ${pr === 'word' ? 'It opens in Word.' : pr === 'other' ? 'It opens in the program this computer uses for Word files.' : `It should open in ${esc(wfPn())}. If another program opens, right-click the file, pick <b>Open with</b>, then ${esc(wfPn())}.`}</li>`}<li>Write your ${esWork(e) ? 'document' : 'essay'}${pages ? '. To save it: <b>File › Export To › Word</b>, in the same folder with the same name, and tap Replace (Pages keeps its own kind of file, which Study Buddy can\'t read)' : pr === 'libre' ? ' and save it (Ctrl + S). If it asks, pick <b>Use Word format</b>' : ' and save it (Ctrl + S)'}.</li><li>Come back here. Study Buddy reads what you saved by itself.</li></ol>
+    <ol style="margin:0;padding-left:1.2rem">${auto ? `<li>${go ? `It opens in ${esc(wfYour())} now. That can take up to half a minute, so press only once. If the browser asks, tick <b>Always allow</b>, then <b>Open</b>.` : 'Press the button below to open your file.'}</li>` : `<li>Open that folder on this computer and double-click the file. ${pr === 'word' ? 'It opens in Word.' : pr === 'other' ? 'It opens in the program this computer uses for Word files.' : `It should open in ${esc(wfPn())}. If another program opens, right-click the file, pick <b>Open with</b>, then ${esc(wfPn())}.`}</li>`}<li>Write your ${esWork(e) ? 'document' : 'essay'}${pages ? '. To save it: <b>File › Export To › Word</b>, in the same folder with the same name, and tap Replace (Pages keeps its own kind of file, which Study Buddy can\'t read)' : pr === 'libre' ? ' and save it (Ctrl + S). If it asks, pick <b>Use Word format</b>' : ' and save it (Ctrl + S)'}.</li><li>Come back here. Study Buddy reads what you saved by itself.</li></ol>
     ${pr === 'word' ? '<p class="small muted">If Word says <b>Protected View</b>, click <b>Enable Editing</b>.</p>' : ''}
     ${auto ? '<details class="small"><summary>It didn\'t open?</summary><p>Open the folder above on this computer and double-click the file. Or <button data-wfhelp>set up the helper again</button></p></details>' : ''}
     ${newer ? `<div class="notice">You typed new words in Study Buddy after your last save. Your file was <b>not</b> changed.<div class="row"><button data-wffresh>Make a new file with the words from Study Buddy</button></div></div>` : ''}

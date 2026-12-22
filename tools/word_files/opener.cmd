@@ -40,7 +40,11 @@ function Stop-Here { if ($env:SBH_TEST) { Set-Content -LiteralPath (Join-Path $H
 function Get-Mark([string]$Path) {
   $file = $null; $zip = $null; $in = $null
   try {
-    $file = New-Object IO.FileStream($Path, [IO.FileMode]::Open, [IO.FileAccess]::Read, ([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete))
+    # Word or OneDrive can hold the file for a moment while it is being saved: try again for up to 5 seconds
+    for ($try = 0; -not $file; $try++) {
+      try { $file = New-Object IO.FileStream($Path, [IO.FileMode]::Open, [IO.FileAccess]::Read, ([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete)) }
+      catch { if ($try -ge 20 -or (($_.Exception.GetBaseException().HResult -band 0xFFFF) -notin 32, 33)) { throw }; Start-Sleep -Milliseconds 250 }
+    }
     $zip = New-Object IO.Compression.ZipArchive($file, [IO.Compression.ZipArchiveMode]::Read)
     $part = $zip.GetEntry('docProps/custom.xml')
     if (-not $part -or $part.Length -gt 1MB) { return '' }
@@ -151,7 +155,7 @@ try {
   [void](New-Item -Path "$key\shell\open\command" -Force)
   Set-ItemProperty -LiteralPath $key -Name '(default)' -Value 'URL:Study Buddy Helper'
   Set-ItemProperty -LiteralPath $key -Name 'URL Protocol' -Value ''
-  Set-ItemProperty -LiteralPath $key -Name 'FriendlyAppName' -Value 'Study Buddy Helper'
+  Set-ItemProperty -LiteralPath "$key\shell\open" -Name 'FriendlyAppName' -Value 'Study Buddy Helper'   # the name the browser shows
   Set-ItemProperty -LiteralPath "$key\shell\open\command" -Name '(default)' -Value ('"{0}" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "{1}" "%1"' -f $ps, (Join-Path $Dir 'open.ps1'))
   if (-not $Quiet) {
     [IO.File]::WriteAllText((Join-Path $Dir 'remove.ps1'), $Gone, $bom)

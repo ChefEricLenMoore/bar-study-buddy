@@ -6,6 +6,8 @@ Essays open by themselves on Windows, also from the installed standalone copy (E
 - Then 📄 Open in Word (LibreOffice, another program) opens the essay straight away. Without the helper everything works as before (double-click the file).
 - **Safe**: it only opens a Word file that carries the asked essay's own mark, in the folder picked in Study Buddy. It never changes, sends or runs anything from the link.
 - The file screen says what to do when Word shows Protected View.
+- From Eric's own test in Chrome on Windows (tools/patch_essay_box.py): the essay's first screen shows **its words**, and the box has an **✕** that stays in view. The folder and helper steps say exactly where to click, that Documents itself can't be picked, and that Word can take half a minute. The browser asks to open "Study Buddy Helper" instead of "Windows PowerShell".
+- **Word open in a OneDrive folder leaves no "~$" file**, so a file opened from Study Buddy in the last 12 hours counts as maybe open and isn't touched by itself. If Word saves from an older version than the page, both are kept and the person picks.
 
 ## Study Buddy 1.14.0 (2026-12-21)
 Essays in the person's own writing program, read back after each save (Eric 2026-12-21, Offline Notes 23; every copy). tools/patch_word_files.py, tools/word_files/ (word.js, docx.js), test tools/word_files_test.mjs.
