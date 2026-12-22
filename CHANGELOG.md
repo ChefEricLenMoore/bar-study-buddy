@@ -1,5 +1,12 @@
 # Changelog
 
+## Study Buddy 1.19.0 (2026-12-22)
+What every option does (Eric 2026-12-22). One engine for every copy: tools/explain/ in gregs-study-buddy, put in with tools/patch_explain.py.
+- **💬 A plain line under the options** on every page: what a button, box or choice does, before it is pressed. A button that repeats on every row is explained once, above the list.
+- What used to be only hover text on a computer can now be read on a phone or tablet too.
+- **Stability**: it only adds its own lines and never moves or changes an option; it redraws at most once per screen refresh, stands still when nothing changes, and turns itself off if it ever fails, so the app carries on without it. It needs no internet and saves nothing.
+- Test: gregs-study-buddy tools/explain_test.mjs with this folder.
+
 ## Study Buddy 1.18.0 (2026-12-22)
 Talking tutor (Eric 2026-12-22). One engine for every copy: tools/tutor/ in gregs-study-buddy, put in with tools/patch_tutor.py.
 - **🎧 Talking tutor**: hands-free, like a phone call. It teaches the person's own lesson out loud in small parts, asks a question about each, listens, gives a hint, tells the answer, brings missed ones back, and says how it went. It keeps the place in each lesson on every device.

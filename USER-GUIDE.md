@@ -69,6 +69,9 @@ Go to **Setup** (Settings) and find the name card. There are two names:
   nothing is missing.
 - Tap **❓ How this works** on the tab for these steps inside the app.
 
+## 💬 What does this button do?
+Look right under it. Every option has a short line that says what it does before you press it.
+
 ## 🎧 Talking tutor
 1. On **My classes**, find **Talking tutor** (also in ▾ › Schoolwork task).
 2. Pick your lesson and press **🎧 Start talking**. Allow the microphone if the browser asks.
