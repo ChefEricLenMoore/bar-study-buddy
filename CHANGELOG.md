@@ -10,6 +10,8 @@ Timers on the remotes people make, with the overlap list (Eric 2026-12-21; every
 
 ## Study Buddy 1.15.0 (2026-12-21)
 Essays open by themselves on Windows, also from the installed standalone copy (Eric 2026-12-21; every web copy). tools/patch_opener.py, tools/word_files/opener.cmd (the Study Buddy Helper), tests tools/word_files_test.mjs, tools/opener_test.ps1 and tools/word_roundtrip_test.ps1 (on Windows).
+- **Setup made easy** (Eric: for a student, an old man or a mother): one step on the screen at a time, one main button, drawings of what to press, no separate Try it: the last press opens the essay. Anyone can skip it.
+- A big green **✓ SAVED** flashes when a save comes in and stays with the time; the essay's words show in their own box. No PowerShell window shows, and the helper's messages come up on the screen the person is using.
 - **▶ Make it open by itself**: Chrome doesn't let any web app start a program, installed or not, so a small helper on the computer does it. Set up once per computer, step by step, with ▶ Try it. No administrator needed; removed from Windows Settings › Apps.
 - Then 📄 Open in Word (LibreOffice, another program) opens the essay straight away. Without the helper everything works as before (double-click the file).
 - **Safe**: it only opens a Word file that carries the asked essay's own mark, in the folder picked in Study Buddy. It never changes, sends or runs anything from the link.
