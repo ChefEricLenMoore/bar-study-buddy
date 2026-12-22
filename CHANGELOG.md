@@ -5,7 +5,8 @@ KFI AM 640, own news sources and a Save settings line in Speech and alerts (Eric
 - **📡 News sources**: tick KFI AM 640 to hear its own newest headlines with the news. **➕ Add a news source** takes the web address of any station or paper. The headlines come from the same free Google News feeds, and only the story is read, not the station and show names after it.
 - **▶ Play live** opens KFI's own player from iHeart (its Embed code) at the bottom of the screen, on every page, until ✕ Stop and close. iHeart stations found under Radio and TV play there too.
 - **💾 Save settings** at the bottom of the card, as in the Health Monitor, with Close and ↶ Undo my changes. Every change still saves by itself; the button checks that it did. Undo only puts back what was changed on that page.
-- **Stability**: the player stays under every alarm and question; one player at a time, and it can't take the app's page anywhere else; reading out loud stops when a player opens; a browser without room to save now says so; a source that brings no headlines says so.
+- **⏸ Pause** beside Stop and Repeat while the news is read, and **▶ Carry on**, which starts with the headline it was in. Alerts are still said while it is paused.
+- **Stability**: a medicine alert waiting behind a headline is no longer lost when the reading is stopped, paused or repeated; the news at a set time no longer cuts off a reading that is going on; the player stays under every alarm and question; one player at a time, and it can't take the app's page anywhere else; reading out loud stops when a player opens; a browser without room to save now says so; a source that brings no headlines says so.
 - Tests: tools/speech_test.mjs.
 
 ## Study Buddy 1.20.0, Health Monitor 1.15.0 (2026-12-22)
