@@ -11,7 +11,7 @@ END = '// ===== end of the shared writing part =====\n'
 OLD_END = "WF.save(e); wfShowRead(e, state, long); }\n"   # the last line before 1.13.0, without the end line
 NEWS = ("  {v: '%s', title: 'Your essay opens by itself in Word', items: ["
         "'▶ On a Windows computer, 📄 Open in Word (or LibreOffice, or your own program) now opens your essay by itself.', "
-        "'It needs one small setup per computer: open an essay, press 📄 Open in Word, then ▶ Make it open by itself. It shows you each step.', "
+        "'It needs one small setup per computer: open an essay and press 📄 Open in Word. It shows you one step at a time.', "
         "'Phones, tablets and Google Docs work as before: write there, then tap 📥 Bring my file back.']},\n")
 
 def patch(path):
