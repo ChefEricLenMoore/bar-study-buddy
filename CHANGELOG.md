@@ -1,5 +1,22 @@
 # Changelog
 
+## Study Buddy 1.20.0, Health Monitor 1.15.0 (2026-12-22)
+Say a word, hear the weather (Eric 2026-12-22). One page for every copy: tools/weather/, built with tools/weather/build.py; the way to it is put in with tools/patch_weather.py.
+- **🌤 Weather screen**: say one of your words ("weather", "AccuWeather", or your own), or touch one big button, and it tells you the weather out loud, always in the same order. Again and Stop. It has its own icon, so it can be opened without the rest of the app.
+- **You choose** the words, the town, what it tells you, and a woman's or a man's voice and its speed.
+- **⚠ Warnings on a slider**: not spoken, gentle words (at the start), read in full, firm (said twice, speaks up by itself), and an alarm that repeats until "I heard it" is touched. Turning them off first says what is given up. A warning always shows in writing.
+- **🚨 The phone's own emergency alerts**: the screen says to keep them on and why. It never touches them, and its alarm does not sound like them.
+- The weather comes from Open-Meteo.com; official warnings from the weather services. It listens only while the screen is open and lit.
+- **Stability**: it opens beside the app, so timers, the alarm clock and health alerts keep running. The microphone is off while it speaks, while the screen is hidden and in its settings. No internet, no microphone, a voice that never finishes and full storage are each handled. The offline copies of the app and of the weather screen can't take each other's place.
+- **Stability, the whole app**: opening it three times quickly with no internet could make the self-repair throw away the offline copy, so nothing opened until the internet was back. It now repairs itself only when the internet answers.
+- Tests: tools/weather_test.mjs, tools/weather_link_test.mjs.
+
+Fuller weather in Speech and alerts (Eric 2026-12-22). The sentences are tools/weather/forecast.js, the same as the weather screen.
+- **What the weather tells me**: a box to tick for each: temperature, sky, rain or snow, wind, humidity, tonight's low, air quality, tomorrow, the days after. At the start only temperature and sky are ticked, as before. The same boxes are used for family and friends' towns.
+- **▶ Hear my weather now** reads it just this once.
+- **Milder weather notices**, like a wind advisory: a switch of its own, off at the start. They come with the news updates and never interrupt.
+- **Turning warnings off** first says what is given up and that the phone's own emergency alerts must stay on; nothing changes until the person chooses.
+
 ## Study Buddy 1.19.1, Health Monitor 1.14.1 (2026-12-22)
 Towns in Speech and alerts (Eric 2026-12-22). One card for every copy: tools/speech/.
 - **Town or zip code** (Eric 2026-12-22): the box takes either, a saved U.S. town reads "Fresno, CA. 93701", and a list offers that town's zip codes. A period at the end, a missing comma or small letters no longer give "No town found".

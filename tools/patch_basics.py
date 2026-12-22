@@ -30,11 +30,13 @@ sub1('<head>\n<meta charset="utf-8">', '''<head>
 <meta charset="utf-8">
 <script>/* Self-repair: two failed starts in a row = clear saved update files, reload once. Your things stay. */
 (function(){try{var k='KP'+'boot',n=+(localStorage.getItem(k)||0);localStorage.setItem(k,String(n+1));
-if(n>=2&&!sessionStorage.getItem('KPrepaired')){sessionStorage.setItem('KPrepaired','1');localStorage.setItem(k,'0');
+if(n>=2&&!sessionStorage.getItem('KPrepaired'))
+/* only when the app's own address answers: with no internet the saved copy is all there is, so it is kept */
+fetch(location.pathname.replace(/(v[/])?[^/]*$/,'')+'version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(){sessionStorage.setItem('KPrepaired','1');localStorage.setItem(k,'0');
 var go=function(){location.reload()},w=[];
 if(navigator.serviceWorker)w.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
 if(window.caches)w.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(x){return caches.delete(x)}))}));
-Promise.all(w).then(go,go);}}catch(e){}})();
+return Promise.all(w).then(go,go);}).catch(function(){});}catch(e){}})();
 </script>'''.replace('KP', K))
 
 # 2. Setup menu entries and cards.
