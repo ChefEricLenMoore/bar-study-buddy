@@ -271,6 +271,28 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 .meal-fold > summary{list-style:none;display:inline-block;cursor:pointer;margin:.15rem 0}.meal-fold > summary::-webkit-details-marker{display:none}.meal-fold[open]{border:1px solid var(--line);border-radius:12px;padding:.5rem}
 .meal-part{display:flex;flex-direction:column;gap:.2rem}.meal-when{align-items:flex-end}
 .better-plate{margin:.35rem 0 .1rem;padding:.35rem .5rem;border-left:3px solid var(--brand,#2563eb);background:rgba(37,99,235,.05);border-radius:4px;min-width:0;overflow-wrap:anywhere}.better-plate ul{margin:.2rem 0 0;padding-left:0;list-style:none}.better-plate li{margin:.15rem 0;font-size:.92rem}.chg{display:inline-block;font-size:.78rem;font-weight:700;padding:.05rem .4rem;border-radius:999px;border:1px solid currentColor;margin-right:.15rem;white-space:nowrap}.chg-keep{color:#047857}.chg-smaller{color:#b45309}.chg-swap{color:#7c3aed}.chg-add{color:#1d4ed8}.chg-btn{background:none;cursor:pointer;font:inherit;font-size:.78rem;font-weight:700;min-height:28px}#suBox{display:flex;flex-direction:column;gap:.35rem}#suBox button{font-size:.9rem;text-align:left}/* SU-CSS */
+/* 🔊 speech:begin */
+.sp-voice{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.35rem 0}.sp-voice label{min-width:3.6rem;margin:0}.sp-voice select{flex:1 1 14rem;min-width:0;max-width:100%;width:auto}.sp-voice input[type=range]{flex:1 1 10rem;min-width:0;max-width:22rem;padding:0}
+.sp-main{border:2px solid var(--brand,var(--accent,#1f5f7a));border-radius:10px;padding:.4rem .6rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.4rem 1rem}.sp-main p{margin:0 0 0 1.8rem}.sp-group{margin:.35rem 0 0!important}.sp-topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:0 .8rem}
+.sp-tick{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;text-align:left!important;width:auto!important;gap:.5rem;align-items:center;margin:0!important;padding:0!important;min-height:26px;line-height:1.25;cursor:pointer}.sp-tick input{margin:0!important;flex:none;width:20px;height:20px}
+.sp-open{white-space:nowrap;flex:none}
+.sp-add input[type=text]{flex:1 1 11rem;min-width:0;width:auto}.sp-own{display:flex;align-items:center;gap:.4rem}.sp-own label{flex:1;min-width:0;overflow-wrap:anywhere}.sp-own button{min-width:28px;min-height:24px;padding:0 .4rem;line-height:1.2}
+.sp-when{border:1px solid #9bb3c0;border-radius:10px;margin:.4rem 0;padding:.35rem .7rem;min-width:0}.sp-when summary{cursor:pointer;min-height:26px}.sp-when input[type=time]{width:9rem;flex:none}.sp-when p{margin:.1rem 0 0}
+.sp-hours{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.2rem,1fr));gap:0 .5rem}
+.sp-alarm{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10000;width:min(26rem,calc(100vw - 24px));box-sizing:border-box;background:#fff;color:#1b2733;border:4px solid #1f5f7a;border-radius:16px;padding:1.2rem;text-align:center;box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}.sp-alarm p{font-size:1.4rem;margin:0 0 1rem}.sp-alarm div{display:grid;gap:.7rem}.sp-alarm button{min-height:60px;font-size:1.2rem;font-weight:700;border-radius:12px;border:2px solid #1f5f7a;background:#fff;color:#1b2733}.sp-alarm [data-alarmstop]{background:#8a1c1c;color:#fff;border-color:#8a1c1c}.sp-alarm button:focus-visible{outline:4px solid #f0b429;outline-offset:2px}
+.sp-today{display:flex;flex-wrap:wrap;gap:.4rem .6rem;align-items:center;margin:.6rem 0}.sp-today button{min-height:36px;padding:.25rem .8rem}
+.sp-menu{position:absolute;z-index:9997;width:15rem;max-width:calc(100vw - 16px);box-sizing:border-box;background:#fff;color:#1b2733;border:2px solid #1f5f7a;border-radius:12px;padding:.35rem;box-shadow:0 6px 20px rgba(0,0,0,.35);display:grid;gap:2px}.sp-grp{position:relative}
+.sp-menu button{color:#1b2733;background:#fff}.sp-menu label,.sp-menu span{color:#1b2733}.sp-grp>button{display:flex;gap:.4rem;align-items:center;width:100%;min-height:36px;padding:.25rem .6rem;border:0;border-radius:8px;text-align:left;font-weight:600}.sp-grp>button span:first-child{flex:1}.sp-grp>button[aria-expanded=true],.sp-grp>button:hover{background:#dcecf3}
+.sp-menu :focus-visible{outline:3px solid #1f5f7a;outline-offset:1px}.sp-fly{position:absolute;left:calc(100% + 4px);top:0;width:17rem;box-sizing:border-box;background:#fff;border:2px solid #1f5f7a;border-radius:12px;padding:.5rem .7rem;box-shadow:0 6px 20px rgba(0,0,0,.35)}.sp-fly[hidden]{display:none}.sp-fly.sp-left{left:auto;right:calc(100% + 4px)}.sp-fly button,.sp-menu [data-menudone]{border:1px solid #1f5f7a;border-radius:8px;min-height:32px}
+@media (max-width:760px){.sp-fly{position:static;width:auto;border-width:0 0 0 3px;border-radius:0;box-shadow:none;margin-left:.5rem}.sp-grp>button[aria-expanded=true] span:last-child{transform:rotate(90deg)}}
+.sp-fam{border-top:1px solid #c9d6dd;padding:.3rem 0}.sp-fam .sp-own b{flex:1;min-width:0;overflow-wrap:anywhere}.sp-fam-t{display:flex;flex-wrap:wrap;gap:0 1.2rem}.sp-hush label{min-width:0}.sp-hush input{width:9rem;flex:none}.sp-many input[type=number]{width:6.5rem;flex:none}.sp-bar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;display:flex;gap:8px;width:max-content;max-width:calc(100vw - 16px)}.sp-bar[hidden]{display:none}.sp-bar button{min-height:48px;padding:.5rem 1rem;font-weight:700;background:#fff;color:#1b2733;border:2px solid #1f5f7a;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.4)}.sp-bar #spStop{background:#8a1c1c;color:#fff;border-color:#fff}
+.sp-own .sp-st{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere;white-space:normal;min-height:32px;padding:.2rem .6rem}.sp-fly .sp-topics{grid-template-columns:1fr}.sp-fly .sp-own{margin:2px 0}
+.sp-notes{position:fixed;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:9998;width:min(26rem,calc(100vw - 24px));max-height:70vh;overflow:auto;display:grid;gap:8px}.sp-notes:empty{display:none}
+.sp-note{background:#fff;color:#1b2733;border:2px solid #1f5f7a;border-radius:12px;padding:.6rem .8rem;box-shadow:0 4px 16px rgba(0,0,0,.35);overflow-wrap:anywhere}.sp-note p{margin:.3rem 0 0}.sp-note ol{margin:.4rem 0 0;padding-left:2rem;max-height:45vh;overflow:auto}.sp-note li{margin:0 0 .25rem}
+.sp-note-h{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.sp-note-h span{font-size:.85rem}.sp-note-h button{margin-left:auto;background:#fff;color:#1b2733;border:1px solid #1f5f7a;border-radius:8px;min-height:32px;padding:.2rem .6rem}
+@media (max-width:1000px){.sp-open .hdr-tx{display:none}}
+@media (pointer:coarse){.sp-tick{min-height:34px}.sp-tick input{width:24px;height:24px}.sp-own button{min-width:36px;min-height:32px}}
+/* 🔊 speech:end */
 </style>
 </head>
 <body>
@@ -288,6 +310,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
         <button type="button" role="menuitem" data-am="study">📖 Study</button>
         <button type="button" role="menuitem" data-am="health">🩺 Health Monitor</button>
         <button type="button" role="menuitem" data-inst class="inst-menu">📲 Install this app</button>
+        <button type="button" role="menuitem" data-am="setup:speech">🔊 Speech and alerts</button>
         <button type="button" role="menuitem" data-am="setup:look">⚙ Settings</button>
         <button type="button" role="menuitem" data-am="setup:idea">💡 Send a review or suggestion</button>
         <button type="button" role="menuitem" data-am="terms">📜 Terms and disclaimer</button>
@@ -297,6 +320,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
       <p class="muted" id="appSub">Study, projects, health and your devices, all in one place</p>
     </div>
     <span class="pill" id="hdrTimer" title="Study timer">⏱ Not studying</span>
+    <button type="button" id="spOpen" class="sp-open" aria-label="Speech and alerts" title="Speech and alerts: pick the voice, and what is read out loud">🔊<span class="hdr-tx"> Speech and alerts</span></button>
   </div>
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button role="tab" aria-selected="true" data-tab="today">🏠 Today</button>
@@ -327,6 +351,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     <button id="welcomeDone">Got it, hide this</button>
   </div>
   <div class="card hello"><div><h2 id="helloText">Hello</h2><p class="quote" id="quote"></p></div></div>
+  <div data-sptoday></div>
   <div class="tiles" style="margin-top:1rem">
     <div class="tile" data-go="study:timer"><b id="tStudy">0 min</b><span>studied today</span></div>
     <div class="tile" data-go="projects"><b id="tTodo">0</b><span>things left to do</span></div>
@@ -435,6 +460,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
   <div class="hm-scrim" id="hmScrim"></div>
   <header class="hm-head"><button type="button" class="hm-burger" id="hmBurger" aria-controls="hmSide">☰ Menu</button><h1>Health Monitor</h1><div class="hm-who" id="hmWho"></div><nav class="hm-range" id="hmRange" aria-label="Date range"></nav></header>
   <div class="notice small" style="margin-bottom:1rem">Your health numbers stay on your own devices. This is a log to share with your doctor, not medical advice. If a number worries you, call your doctor (or 911 in an emergency).</div>
+  <div data-sptoday id="spHmToday"></div>
   <div class="subnav" data-sub="health">
     <button data-part="week"><span>📈</span>My week</button>
     <button data-part="bp"><span>🩺</span>Blood pressure</button>
@@ -795,12 +821,12 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 <section class="tab" id="tab-setup" role="tabpanel" hidden>
   <div class="subnav" data-sub="setup">
     <button data-part="idea"><span>💡</span>Send a review or suggestion</button>
+    <button data-part="speech"><span>🔊</span>Speech and alerts</button>
     <button data-part="claude"><span>🤝</span>Set up my Claude</button>
     <button data-part="me"><span>🙂</span>My name</button>
     <button data-part="look"><span>⚙</span>Settings</button>
     <button data-part="backup"><span>💾</span>Back up</button>
     <button data-part="terms"><span>📜</span>Terms and disclaimer</button>
-    <button data-part="speech"><span>🔊</span>Speech and alerts</button>
     <button data-part="help"><span>❓</span>Help and fixes</button>
     <button data-part="about"><span>ℹ️</span>About and updates</button>
   </div>
@@ -879,48 +905,6 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     </div>
     <div class="card stack" data-part="speech">
       <h2>🔊 Speech and alerts</h2>
-      <p class="small muted">Everything here starts off. Turn on only what you want. Saved on this device only.</p>
-      <label class="chk"><input type="checkbox" id="spOn"> Read things out loud</label>
-      <div id="spMore" class="stack" style="margin-left:1.6rem">
-        <label>Voice <select id="spVoice"><option value="">The device's normal voice</option></select></label>
-        <label>Speed <input type="range" id="spRate" min="0.6" max="1.4" step="0.05" value="0.95" aria-label="Speaking speed"></label>
-        <label>Pitch <input type="range" id="spPitch" min="0.6" max="1.4" step="0.05" value="1" aria-label="Voice pitch"></label>
-        <div class="row"><button type="button" id="spTest">▶ Try this voice</button></div>
-        <p class="small muted">Tip: voices with "Natural" or "Online" in the name (Edge on Windows) or "Enhanced" (iPhone, Mac) sound the most like a person.</p>
-        <label class="chk"><input type="checkbox" id="spTodo"> Read my to-dos due today (once a day, when the app opens)</label>
-        <label class="chk"><input type="checkbox" id="spTimer"> Say when a study timer starts and stops</label>
-        <label class="chk"><input type="checkbox" id="spDaily"> Daily update: a short summary of today when the app first opens each day</label>
-        <label class="chk"><input type="checkbox" id="spMeds"> Say when a medicine is due</label>
-        <label class="chk"><input type="checkbox" id="spSugar"> Say when a blood sugar reading is low or high</label>
-        <label class="chk"><input type="checkbox" id="spLog"> Remind me to log (no breakfast by 10 AM, lunch by 2 PM, dinner by 8 PM, blood pressure by noon)</label>
-        <label class="chk"><input type="checkbox" id="spAppt"> Say when an appointment is an hour away</label>
-        <label class="chk"><input type="checkbox" id="spDue"> Say when an assignment or exam is due tomorrow</label>
-        <label class="chk"><input type="checkbox" id="spShared"> Say when someone sends me a list</label>
-      </div>
-      <h3>📰 Daily news</h3>
-      <label class="chk"><input type="checkbox" id="spNews"> Read a few news headlines once a day, when the app first opens</label>
-      <p class="small muted">Tick as many subjects as you like for a mix. Add your own too.</p>
-      <div id="spNewsTopics" class="stack" style="margin-left:1.6rem"></div>
-      <label>My own subjects (a comma between them) <input type="text" id="spNewsOwn" maxlength="200" placeholder="e.g. Dodgers, Ceylon cinnamon"></label>
-      <label>How many headlines <select id="spNewsN"><option>3</option><option>5</option><option>8</option></select></label>
-      <div class="row"><button type="button" id="spNewsNow">▶ Read the news now</button><span class="msg" id="spNewsMsg"></span></div>
-      <p class="small muted">Headlines come from Google News's free public feeds. Only your subjects are sent, to look them up.</p>
-      <label class="chk"><input type="checkbox" id="spChime"> Play a short sound when a switch here is turned on or off</label>
-      <label class="chk"><input type="checkbox" id="spPop"> Pop-up notifications for the same alerts</label>
-      <p class="msg" id="spMsg"></p>
-      <h3>Messages from other apps</h3>
-      <p class="small muted">Tick the ones you want read out. An app in the browser can't open other apps' messages itself, so ticking one shows the short steps to have this device read them.</p>
-      <div class="stack" id="spApps">
-        <label class="chk"><input type="checkbox" data-spapp="windows"> Windows notifications</label>
-        <label class="chk"><input type="checkbox" data-spapp="facebook"> Facebook and Messenger</label>
-        <label class="chk"><input type="checkbox" data-spapp="whatsapp"> WhatsApp</label>
-        <label class="chk"><input type="checkbox" data-spapp="signal"> Signal</label>
-        <label class="chk"><input type="checkbox" data-spapp="telegram"> Telegram</label>
-        <label class="chk"><input type="checkbox" data-spapp="zangi"> Zangi</label>
-        <label class="chk"><input type="checkbox" data-spapp="tiktok"> TikTok</label>
-        <label class="chk"><input type="checkbox" data-spapp="other"> Other social apps</label>
-      </div>
-      <div class="notice small hidden" id="spHow"></div>
     </div>
     <div class="card stack" data-part="help">
       <h2>❓ Help and fixes</h2>
@@ -1101,6 +1085,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 'use strict';
 // ===================== APP CHANGES (add new ones at the top) =====================
 const APP_NEWS = [
+  {v: '1.13.0', title: 'Speech and alerts, easy to find', items: ['🔊 Speech and alerts is now a button at the top of the app.', 'Pick a voice from the list and you hear it right away. The ones that sound the most like a person come first.', 'Your Study Buddy and your Health Monitor share the same choices on this device. Tick something in one and it is ticked in the other, and nothing is read twice.', '📰 Daily news: new subject, World money and exchange rates. Pick any number of headlines, or all of them; ⏹ Stop ends the reading. ➕ Add your own subjects, and your own apps under Messages from other apps.', '▶ Read the news now is on the Today page, with 📰 News topics beside it to pick what you hear.', '🕗 Pick the times for the daily update and the news: any hour of the day, or any time you add. Each time brings new headlines.', '⏰ Alarm clock: your own times and a sound, then the time, your own words or the news if you like, with Stop and Snooze.', '📍 Save your town, and every news update starts with severe weather warnings, earthquakes reported nearby, and the top local stories. It works for any town in the world. New subject: Weather news.', '👪 Family and friends\' towns: add as many as you like to hear their warnings, weather and local news too.', '🌤 A short weather line for your town, 🌙 quiet hours when nothing speaks by itself, and 🔁 Repeat that.', '💬 Show me a message: get your alerts and the news in writing on the screen, instead of or as well as out loud.', 'Everything still starts off until you turn it on.', '📻 Radio and TV stations for your town and your family towns: a click opens the station in its own window, and you can add your own.']},
   {v: '1.11.1', title: 'Speaking takes its time', items: ['🎤 Say a reading, 🎤 Say what you ate and every 🎤 beside a box now keep listening until you have been quiet for 15 seconds. Before, they stopped at your first short pause (about a second). Now a whole breakfast, lunch or dinner fits.', 'The words show while you speak. It listens up to 2 minutes; tap ⏹ Done to stop sooner.']},
   {v: '1.11.0', title: 'Updates come by themselves, and you can go back', items: ["Your Health Monitor now updates by itself, also while it is open: nobody has to tap Update. It waits until you stop typing. It saves everything first, then a short note says \"Updated to …, your things stay.\"", "Before every update it keeps a safety copy of your things on this device. Setup › 🛟 Bring back my things from before the update adds back anything missing (it never removes anything).", "Setup › ↩ Go back to version …: if a new version has a problem, this device goes back to the one before. Your things stay. It moves forward again by itself when a fixed version comes out."]},
   {v: '1.10.1', title: 'A better plate under each meal', items: ['Under each meal you saved today: 🍽 A better plate, like the full Health Monitor. Each part says Keep, Smaller, Swap or Add, following the diabetes plate method. Tap + Add to put a suggestion on that meal. General guidance, not medical advice.']},
@@ -1124,7 +1109,7 @@ const APP_NEWS = [
   {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];
-const APP_VERSION = '1.11.1', BUILD_DATE = '/*__BUILD_DATE__*/';
+const APP_VERSION = '1.13.0', BUILD_DATE = '/*__BUILD_DATE__*/';
 const HOME_URL = '/*__HOME_URL__*/';
 const UPDATE_URL = HOME_URL + 'version.json';
 const HOSTED = /^https?:/.test(location.protocol);
@@ -1549,11 +1534,11 @@ function hmGo(view, anchor, fromHome){ if (!HM_VIEWS[view]) view = 'main'; hmVie
   if (el && anchor !== show[0]) setTimeout(() => el.scrollIntoView({block: 'start'}), 30); else window.scrollTo(0, 0); }
 function hmShowPart(part){ const order = [hmView, 'today', 'health', 'weight', 'appointments', 'doctors', 'report', 'settings', 'main'];
   const v = order.find(x => HM_VIEWS[x] && HM_VIEWS[x].includes(part)) || 'main'; hmGo(v, HM_VIEWS[v][0] === part ? '' : part); }
-function hmRender(){ if (!$('hmBar')) return; const gs = hmGroups(), byId = id => gs.find(g => g.id === id), solo = typeof SOLO !== 'undefined' && SOLO === 'health';
+function hmRender(){ if (!$('hmBar')) return; $('spHmToday').style.display = ['home', 'today'].includes(hmTabId) && !['settings', 'report'].includes(hmView) ? '' : 'none'; const gs = hmGroups(), byId = id => gs.find(g => g.id === id), solo = typeof SOLO !== 'undefined' && SOLO === 'health';
   const tb = (g) => !g || (!['home', 'today'].includes(g.id) && !g.items.some(trkOk)) ? '' : `<button type="button" data-hmtab="${g.id}" class="${hmTabId === g.id && !['settings', 'report'].includes(hmView) ? 'active' : ''}">${g.icon} ${esc(g.heading)}</button>`;
   $('hmBar').innerHTML = `<div class="hm-tabs">${navArrows()}${solo ? '' : '<button type="button" id="hmBackSB" title="Back to Study Buddy">📚 Study Buddy</button>'}${tb(byId('home'))}${tb(byId('today'))}
       <span class="hm-pair">${tb(byId('appointments'))}${tb(byId('doctors'))}</span><span class="hm-pair">${tb(byId('weight'))}${tb(byId('health'))}</span></div>
-    <div class="hm-right"><button type="button" data-hmgo="report" class="${hmView === 'report' ? 'active' : ''}">🩺 Doctor report</button>
+    <div class="hm-right"><button type="button" id="hmSpeech" title="Pick the voice, and what is read out loud">🔊 Speech and alerts</button><button type="button" data-hmgo="report" class="${hmView === 'report' ? 'active' : ''}">🩺 Doctor report</button>
       <span class="hm-stack"><button type="button" data-hmgo="settings" class="${hmView === 'settings' ? 'active' : ''}" aria-expanded="${hmView === 'settings'}">⚙ Settings</button>
       <button type="button" id="hmEdit" class="${hmNav.edit ? 'active' : ''}" aria-pressed="${hmNav.edit}">${hmNav.edit ? '✓ Done editing' : '✎ Edit layout'}</button></span>
       <span class="hm-acct"><button type="button" id="hmAcct" aria-haspopup="menu" aria-expanded="false">👤 ${esc(S.profile.name || HMP_NAME)} ▾</button>
@@ -1561,6 +1546,7 @@ function hmRender(){ if (!$('hmBar')) return; const gs = hmGroups(), byId = id =
         <button type="button" role="menuitem" id="hmUpd">🔄 Check for updates</button></span></span></div>`;
   $('hmBar').querySelectorAll('[data-hmtab]').forEach(b => b.onclick = () => { const g = byId(b.dataset.hmtab); hmTabId = g.id; const first = g.items.find(x => !hmNav.hidden.includes(x.k)) || g.items[0]; hmGo(first.v, first.a, true); });
   $('hmBar').querySelectorAll('[data-hmgo]').forEach(b => b.onclick = () => hmGo(hmView === b.dataset.hmgo && b.dataset.hmgo === 'settings' ? (ls.get(PFX + 'hmview') || 'main') : b.dataset.hmgo));
+  $('hmSpeech').onclick = () => { go('setup', 'speech'); SP.show(); };
   $('hmTerms').onclick = () => { $('hmAcctMenu').classList.add('hidden'); termsShow(); };
   $('hmEdit').onclick = () => { hmNav.edit = !hmNav.edit; if (hmNav.edit) document.body.classList.add('hm-open'); hmRender(); };
   if ($('hmBackSB')) $('hmBackSB').onclick = () => go('today');
@@ -3869,117 +3855,522 @@ function bxcBind(root){ root.querySelectorAll('[data-bxcset]').forEach(i => i.on
   const all = root.querySelector('#bxcAllDef'); if (all) all.onclick = () => { lookSet('boxCol', {}); lookSet('sideCol', {}); bxcApply(); }; }
 document.addEventListener('click', () => setTimeout(bxcApply, 0), true);
 
-/* ===== Speech and alerts, Help and fixes (Eric's notes 2026-12-21; every switch starts OFF) ===== */
-const SP_KEY = 'hm_speech';
-function spGet(){ try { return Object.assign({on: false, voice: '', rate: .95, pitch: 1, todo: false, timer: false, daily: false, meds: false, sugar: false, log: false, appt: false, due: false, shared: false, chime: false, pop: false, apps: {}}, JSON.parse(ls.get(SP_KEY) || '{}')); } catch(e) { return {on: false}; } }
-function spApply(u){ const c = spGet(); u.rate = +c.rate || .95; u.pitch = +c.pitch || 1; try { const v = c.voice && speechSynthesis.getVoices().find(x => x.voiceURI === c.voice); if (v) { u.voice = v; u.lang = v.lang; } } catch(e) {} }
-function spChime(up){ if (!spGet().chime) return; try { const A = window.AudioContext || window.webkitAudioContext, a = new A(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = up ? 880 : 440; g.gain.setValueAtTime(.12, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .25); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .26); } catch(e) {} }
-/* Spoken alerts stay short (Eric 2026-12-21): one sentence, one detail, never a folder, file path or web address. */
-function spShort(t){ t = String(t || '').replace(/https?:\/\/\S+/g, ' ').replace(/[A-Za-z]:\\\S*/g, ' ').replace(/(^|\s)\/(?:[\w.-]+\/)+[\w.-]*/g, ' ').replace(/\S+\.(?:docx?|xlsx?|pdf|txt|html?|jpe?g|png|md)\b/gi, ' ').replace(/\s+/g, ' ').trim();
-  const ps = t.split(/(?<=[.!?])\s+/); let o = ps[0] || '', i = 1; while (i < ps.length && /\b(Dr|Mr|Mrs|Ms|St|Jr|Sr|No|vs)\.$/i.test(o)) o += ' ' + ps[i++]; t = o; const w = t.split(' '); if (w.length > 14) t = w.slice(0, 14).join(' ').replace(/[,;:]$/, '') + '.'; return t; }
-function sayAlert(kind, text){ const c = spGet(); if (!c[kind]) return; text = spShort(text); if (!text) return; if (c.on) speak(text);
-  if (c.pop && 'Notification' in window && Notification.permission === 'granted') { try { new Notification(document.title || 'Study Buddy', {body: text}); } catch(e) {} } }
-function spVoices(){ const sel = $('spVoice'); if (!sel || !window.speechSynthesis) return; const c = spGet(), vs = speechSynthesis.getVoices();
-  sel.innerHTML = '<option value="">The device\'s normal voice</option>' + vs.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join(''); sel.value = c.voice || ''; }
-function spDraw(){ const c = spGet(); if (!$('spOn')) return;
-  ['on', 'todo', 'timer', 'daily', 'meds', 'sugar', 'log', 'appt', 'due', 'shared', 'chime', 'pop'].forEach(k => { $('sp' + k[0].toUpperCase() + k.slice(1)).checked = !!c[k]; });
-  $('spRate').value = c.rate; $('spPitch').value = c.pitch; $('spMore').classList.toggle('fold-hid', false); spVoices(); }
-function spSave(patch){ ls.set(SP_KEY, JSON.stringify(Object.assign(spGet(), patch))); }
-(function spWire(){ if (!$('spOn')) return;
-  ['on', 'todo', 'timer', 'daily', 'meds', 'sugar', 'log', 'appt', 'due', 'shared', 'chime', 'pop'].forEach(k => { const b = $('sp' + k[0].toUpperCase() + k.slice(1)); b.onchange = async () => {
-    if (k === 'pop' && b.checked) { if (!('Notification' in window)) { b.checked = false; $('spMsg').textContent = 'This browser cannot show pop-ups.'; return; }
-      const r = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission(); if (r !== 'granted') { b.checked = false; $('spMsg').textContent = 'Pop-ups are blocked for this app. Allow notifications in the browser settings, then try again.'; return; } }
-    spSave({[k]: b.checked}); spChime(b.checked); $('spMsg').textContent = b.checked ? '✓ On.' : 'Off.'; }; });
-  $('spVoice').onchange = () => spSave({voice: $('spVoice').value});
-  $('spRate').oninput = () => spSave({rate: +$('spRate').value}); $('spPitch').oninput = () => spSave({pitch: +$('spPitch').value});
-  $('spTest').onclick = () => { if (!speak('Hello. This is how I will sound when I read things out loud.')) $('spMsg').textContent = 'This browser cannot read out loud.'; };
-  const spHow = () => { const ua = navigator.userAgent, on = [...document.querySelectorAll('[data-spapp]')].filter(b => b.checked).map(b => b.parentNode.textContent.trim());
-    const box = $('spHow'); box.classList.toggle('hidden', !on.length); if (!on.length) return;
-    const how = /iPhone|iPad/.test(ua) ? 'On this iPhone or iPad: Settings › Notifications › Announce Notifications › turn it on, then pick each app (it reads them through AirPods or CarPlay).'
-      : /Android/.test(ua) ? 'On this Android phone: Settings › Accessibility › TalkBack (reads everything), or install Google\'s Voice Access. Samsung: Settings › Accessibility › Hearing enhancements › Speak notifications if your phone has it.'
+/* ===== 🔊 SPEECH AND ALERTS (Eric's notes 2026-12-21, one shared part since 2026-12-22; every switch starts OFF) =====
+   One file for every copy: Greg's, Jacen's, the standard copy, Paulina's (Study Buddy and Health Monitor) and Eric's own
+   Study Buddy (web/static/speech_core.js). Source of truth: gregs-study-buddy tools/speech/speech.js; tools/patch_speech.py
+   puts it into a page. Eric's own Health Monitor has the same card in React (client/src/speechAlerts.jsx): change both.
+   - The voice comes first, then the switches, the daily news, and messages from other apps.
+   - One person's Study Buddy and Health Monitor share the same choices: tick one in either app and the other shows it.
+   - Every alert with an id is said once, by whichever app gets there first, also with both open.
+   Start it with SP.start({key, said, row, apps, note, news, server, local}):
+     key     localStorage name of the choices            said    localStorage name of what was said today
+     row     class of a tick-box line                     apps    'both' (shared with the other app) or ''
+     news    a same-site /api/news, or ''                 server  '/api/speech' when the two apps live at two addresses
+     from    an older localStorage name whose choices are taken over once                how   text for "Messages from other apps" */
+const SP = (() => {
+  const STD = {on: false, voice: '', rate: .95, pitch: 1, daily: false, todo: false, timer: false, due: false, shared: false, meds: false, sugar: false, log: false, appt: false,
+    news: false, newsTopics: ['top'], newsOwn: '', newsMine: [], newsN: 5, newsAll: false, dailyWhen: ['open'], dailyMine: [], newsWhen: ['open'], newsMineT: [], alarm: false, alarmWhen: [], alarmMine: [], alarmSound: 'chime', alarmTime: false, alarmNews: false, alarmText: '', weather: false, town: '', place: null, towns: [], newsFrom: 'town', quiet: false, quietFrom: '22:00', quietTo: '07:00', chime: false, pop: false, apps: {}, appsMine: [], stations: []};
+  const DAILY = [['daily', 'Daily update: a short hello and what is on today'], ['todo', 'My to-dos due today']];
+  const STUDY = [['due', 'Tell me when something is due tomorrow'], ['timer', 'Tell me when a study timer starts and stops'], ['shared', 'Tell me when someone sends me a list']];
+  const HEALTH = [['meds', 'Tell me when a medicine is due'], ['appt', 'Tell me when an appointment is coming up'], ['sugar', 'Tell me when a blood sugar reading is low or high'],
+    ['log', 'Remind me to log (no breakfast by 10 AM, lunch by 2 PM, dinner by 8 PM, blood pressure by noon)']];
+  const OTHER = [['windows', 'Windows notifications'], ['facebook', 'Facebook and Messenger'], ['whatsapp', 'WhatsApp'], ['signal', 'Signal'], ['telegram', 'Telegram'], ['zangi', 'Zangi'], ['tiktok', 'TikTok'], ['other', 'Other social apps']];
+  const TOPICS = [['top', 'Top stories', ''], ['us', 'National news (my country)', 'NATION'], ['world', 'World', 'WORLD'], ['weathernews', 'Weather news (storms, forecasts, climate)', '?weather (storm OR forecast OR hurricane OR tornado OR climate)'], ['currency', 'World money and exchange rates', '?currency exchange rates'], ['ai', 'AI (artificial intelligence)', '?artificial intelligence'],
+    ['tech', 'Technology', 'TECHNOLOGY'], ['science', 'Science', 'SCIENCE'], ['health', 'Health', 'HEALTH'], ['diabetes', 'Diabetes and heart health', '?diabetes OR "blood pressure" research'],
+    ['business', 'Business', 'BUSINESS'], ['money', 'Money and saving', '?personal finance'], ['sports', 'Sports', 'SPORTS'], ['ent', 'Entertainment', 'ENTERTAINMENT'],
+    ['politics', 'Politics', '?politics'], ['education', 'Education and college', '?education college students'], ['food', 'Food and cooking', '?food cooking chefs'], ['travel', 'Travel', '?travel']];
+  /* More switches from other parts of the app, added BEFORE SP.start: SP.extra('checkin', 'Evening check-in', {group: 'Study', times: ['20:00']}).
+     The switch starts off and is shared like the others. times = give it its own list of times (these ones ticked); then SP.at('checkin', slot => …) runs at each one. */
+  const EXTRA = [];
+  function extra(k, label, o) { o = o || {}; if (EXTRA.some(x => x.k === k)) return; EXTRA.push({k, label, group: o.group || 'More', times: o.times, title: o.title || 'When'}); STD[k] = false; if (o.times) { STD[k + 'When'] = o.times; STD[k + 'Mine'] = []; WHEN[k] = k + 'Mine'; } }
+  let C = {key: 'speech', said: 'speech_said', row: 'chk'}, box = null, serverOn = false, pending = null, edits = 0;
+  const $s = id => document.getElementById(id), KINDS = () => ['on', ...[...DAILY, ...STUDY, ...HEALTH].map(x => x[0]), 'news', 'chime', 'pop'];
+  const esc2 = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const rd = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
+  const wr = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) { /* full */ } };
+  const get = () => Object.assign({}, STD, rd(C.key));
+  function save(patch) { edits++; wr(C.key, Object.assign(rd(C.key), patch)); if (C.server) { pending = Object.assign(pending || {}, patch); push(); } }
+
+  // ----- the two apps at two addresses on one computer: the choices are kept by the computer (see /api/speech) -----
+  const call = async (path, method, body) => { const r = await fetch(C.server + path, {method, headers: Object.assign(body ? {'Content-Type': 'application/json'} : {}, C.headers ? C.headers() : {}), body: body ? JSON.stringify(body) : undefined, cache: 'no-store'});
+    if (!r.ok) throw new Error(String(r.status)); return r.json(); };
+  async function push() { const p = pending; if (!p) return; try { await call('', 'POST', {patch: p}); serverOn = true; if (pending === p) pending = null; } catch (e) { /* kept here, sent with the next look */ } }
+  async function pull() { if (!C.server) return; if (pending) await push(); const was = edits;
+    try { const j = await call('', 'GET'); serverOn = true; if (was !== edits || pending) return; const now = JSON.stringify(rd(C.key)); if (JSON.stringify(j.prefs || {}) !== now) { wr(C.key, j.prefs || {}); draw(); } } catch (e) { serverOn = false; } }
+
+  // ----- said once: true for the first app or window that asks. secs = how long it counts (nothing = the rest of the day) -----
+  const day = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  function claimHere(id, secs) { let o = rd(C.said); if (o.d !== day()) o = {d: day(), ids: [], at: {}}; o.at = o.at || {}; o.ids = o.ids || [];
+    if (secs ? Date.now() - (o.at[id] || 0) < secs * 1000 : o.ids.includes(id)) return false;
+    if (secs) o.at[id] = Date.now(); else o.ids = o.ids.concat(id).slice(-300); wr(C.said, o); return true; }
+  async function claim(id, secs) {
+    if (C.server) { try { const j = await call('/claim', 'POST', {id, day: day(), secs: secs || 0}); return !!j.first; } catch (e) { /* on its own: this page decides */ } }
+    try { if (navigator.locks) return await navigator.locks.request('sp:' + C.said, () => claimHere(id, secs)); } catch (e) { /* older browser */ }
+    return claimHere(id, secs); }
+
+  // ----- the voice -----
+  const voices = () => { try { return speechSynthesis.getVoices(); } catch (e) { return []; } };
+  function apply(u, lang) { const c = get(), two = l => String(l || '').slice(0, 2).toLowerCase(); u.rate = +c.rate || .95; u.pitch = +c.pitch || 1; let v = c.voice && voices().find(x => x.voiceURI === c.voice || x.name === c.voice);
+    if (lang && two(lang) !== two(v ? v.lang : navigator.language)) { v = voices().find(x => x.lang === lang) || voices().find(x => two(x.lang) === two(lang)); u.lang = lang; }   // a headline in another language gets a voice for it, when the device has one
+    if (v) { u.voice = v; u.lang = v.lang; } return u; }
+  // Some browsers stay silent until the page is touched once: then it is said at the first press or key.
+  const onTouch = fn => { const go = () => { ['pointerdown', 'keydown'].forEach(e => removeEventListener(e, go, true)); setTimeout(fn, 50); }; ['pointerdown', 'keydown'].forEach(e => addEventListener(e, go, true)); };
+  function say(t, wait) { try { if (!wait) speechSynthesis.cancel(); const u = apply(new SpeechSynthesisUtterance(t), langOf.get(t)); u.onerror = e => { if (e.error === 'not-allowed') onTouch(() => say(t, true)); }; speechSynthesis.speak(u); return true; } catch (e) { return false; } }
+  function chime(up) { if (!get().chime) return; try { const A = window.AudioContext || window.webkitAudioContext, a = new A(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = up ? 880 : 440; g.gain.setValueAtTime(.12, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .25); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .26); } catch (e) { /* no sound */ } }
+  /* Spoken alerts stay short (Eric 2026-12-21): one sentence, one detail, never a folder, file path or web address. */
+  function short(t) { t = String(t || '').replace(/https?:\/\/\S+/g, ' ').replace(/[A-Za-z]:\\\S*/g, ' ').replace(/(^|\s)\/(?:[\w.-]+\/)+[\w.-]*/g, ' ').replace(/\S+\.(?:docx?|xlsx?|pdf|txt|html?|jpe?g|png|md)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+    const ps = t.split(/(?<=[.!?])\s+/); let o = ps[0] || '', i = 1; while (i < ps.length && /\b(Dr|Mr|Mrs|Ms|St|Jr|Sr|No|vs)\.$/i.test(o)) o += ' ' + ps[i++]; t = o; const w = t.split(' '); if (w.length > 14) t = w.slice(0, 14).join(' ').replace(/[,;:]$/, '') + '.'; return t; }
+  const popOk = () => 'Notification' in window && Notification.permission === 'granted';
+  /* 💬 The written way (Eric 2026-12-22): a message inside the app that stays until it is closed, with the whole list for the news.
+     When the browser allows it, the device shows a notification too, so it is seen with another window in front. */
+  function note(title, lines) { let w = $s('spNotes'); if (!w) { w = document.createElement('div'); w.id = 'spNotes'; w.className = 'sp-notes'; w.setAttribute('role', 'log'); w.setAttribute('aria-label', 'Messages from this app'); document.body.appendChild(w); }
+    const t = new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}), n = document.createElement('div'); n.className = 'sp-note';
+    n.innerHTML = `<div class="sp-note-h"><b>💬 ${esc2(title)}</b> <span>${esc2(t)}</span><button type="button" aria-label="Close this message">✕ Close</button></div>` + (lines.length > 1 ? `<ol tabindex="0" aria-label="${esc2(title)}">${lines.map(x => `<li>${esc2(x)}</li>`).join('')}</ol>` : `<p>${esc2(lines[0])}</p>`);
+    n.querySelector('button').addEventListener('click', () => n.remove()); w.prepend(n); while (w.children.length > 6) w.lastChild.remove(); }
+  function pop(title, lines) { note(title, lines); if (popOk()) try { new Notification(title, {body: lines.length > 3 ? lines.slice(0, 3).join('\n') + '\n… ' + (lines.length - 3) + ' more in the app' : lines.join('\n')}); } catch (e) { /* blocked */ } }
+  /* 🌙 Quiet hours (Eric 2026-12-22): nothing speaks by itself then; written messages still come. The alarm clock the person set
+     and a low or high blood sugar are the exceptions. What was held back comes when the quiet hours end, if its day or time is not over. */
+  const quietNow = c => { if (!c.quiet || !c.quietFrom || !c.quietTo || c.quietFrom === c.quietTo) return false; const t = nowT(); return c.quietFrom < c.quietTo ? t >= c.quietFrom && t < c.quietTo : t >= c.quietFrom || t < c.quietTo; };
+  let lastSaid = '';   // for 🔁 Repeat that
+  // Something longer (a summary, a quiz question): each line read one after the other with ⏹ Stop and 🔁 Repeat that, and/or shown as one message. id = once a day.
+  async function read(kind, title, lines, id) { if (C.server) await pull(); const c = get(), loud = c.on && !quietNow(c); lines = lines.map(x => String(x).trim()).filter(Boolean); if (!c[kind] || !lines.length || !(loud || c.pop)) return false; if (id && !await claim(id)) return false;
+    if (c.pop) pop(title, lines); if (loud) sayList([title.replace(/[.!?]*$/, '.'), ...lines], true); return true; }
+  // Says (and/or pops up) one alert if its switch is on. With an id it is said once, whichever app is first.
+  async function alert(kind, text, id, secs) { if (C.server) await pull(); const c = get(); text = short(text); if (!c[kind] || !text || !(c.on || c.pop)) return false; const loud = c.on && (kind === 'sugar' || !quietNow(c)); if (!loud && !c.pop) return false;
+    if (id && !await claim(id, secs)) return false;
+    if (loud) { lastSaid = text; say(text, true); } if (c.pop) pop(document.title || 'Study Buddy', [text]);
+    if (kind === 'daily') { const w = await weatherOnce(c); if (w.length) { if (loud) w.forEach(x => say(x, true)); if (c.pop) pop('Weather', w); } } return true; }
+
+  /* ----- 🌤 weather (Eric 2026-12-22): one short line, once a day, with the first daily update or news. Open-Meteo: free, no account.
+     Only the town (or, when the person presses 📍, a rounded location) is sent. ----- */
+  const SKY = c => c === 0 ? 'clear' : c <= 2 ? 'partly cloudy' : c === 3 ? 'cloudy' : c <= 48 ? 'foggy' : c <= 57 ? 'drizzle' : c <= 67 ? 'rain' : c <= 77 ? 'snow' : c <= 82 ? 'showers' : c <= 86 ? 'snow showers' : 'thunderstorms';
+  const getJ = async u => { const r = await fetch(u); if (!r.ok) throw new Error(String(r.status)); return r.json(); };
+  const STATE = {AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming'};
+  const ALSO = {uk: 'united kingdom', 'great britain': 'united kingdom', britain: 'united kingdom', usa: 'united states', 'u.s.': 'united states', 'u.k.': 'united kingdom', uae: 'united arab emirates', holland: 'netherlands'};
+  // Any town in the world. More than one by that name: all of them come back, and the person picks.
+  async function findTowns(t) { const [name, ...more] = t.split(',').map(x => x.trim()), j = await getJ('https://geocoding-api.open-meteo.com/v1/search?count=30&language=en&format=json&name=' + encodeURIComponent(name)), want = more.filter(Boolean).map(x => ALSO[x.toLowerCase()] || (STATE[x.toUpperCase()] || x).toLowerCase());
+    let l = (j.results || []).filter(x => want.every(w => [x.admin1, x.admin2, x.country, x.country_code].some(y => String(y || '').toLowerCase() === w))); const same = l.filter(x => x.name.toLowerCase() === name.toLowerCase()); if (same.length) l = same; const seen = new Set();
+    return l.map(x => ({name: x.name, full: [x.name, x.admin1, x.country].filter(Boolean).join(', '), lat: x.latitude, lon: x.longitude, cc: String(x.country_code || '').toLowerCase(), country: x.country || '', us: x.country_code === 'US'})).filter(x => !seen.has(x.full) && seen.add(x.full)).slice(0, 10); }
+  // Looks a town up and hands it to done(); with several by the same name it asks which one.
+  async function pickTown(text, m, done) { m.textContent = 'Looking for it…'; let l; try { l = await findTowns(text); } catch (e) { m.textContent = "Couldn't look it up right now. Check the internet and try again."; return; }
+    if (!l.length) { m.textContent = 'No town found by that name. Try the town and the state or country, like Fresno, CA or Leeds, UK.'; return; } if (l.length === 1) return done(l[0]);
+    m.innerHTML = '<b>Which one?</b> ' + l.map((x, i) => `<button type="button" data-pick="${i}">${esc2(x.full)}</button>`).join(' '); m.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => done(l[+b.dataset.pick]))); m.querySelector('button').focus(); }
+  async function weatherLine(c, t) { const p = t ? t.place : c.place; if (!p) return ''; const us = p.us === undefined ? /-US$/.test(navigator.language) : p.us;
+    try { const j = await getJ(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m&daily=weather_code,temperature_2m_max&forecast_days=1&timezone=auto` + (us ? '&temperature_unit=fahrenheit' : ''));
+      return `${t ? who(t) + ' weather' : 'Weather' + (p.name ? ' for ' + p.name : '')}: ${Math.round(j.current.temperature_2m)} degrees now, high of ${Math.round(j.daily.temperature_2m_max[0])}, ${SKY(j.daily.weather_code[0])}.`; } catch (e) { return ''; } }
+const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name;   // family and friends: whose town it is comes first
+  const towns = (c, k) => (c.towns || []).filter(t => t.place && t[k]);
+  const weatherAll = async c => (await Promise.all([c.weather ? weatherLine(c) : '', ...towns(c, 'wx').map(t => weatherLine(c, t))])).filter(Boolean);
+  async function weatherOnce(c) { if (!((c.weather && c.place) || towns(c, 'wx').length) || doneHere('weather')) return []; const w = await weatherAll(c); return w.length && await claim('weather') ? w : []; }
+
+  /* ----- 📰 daily news (Eric 2026-12-21): each person ticks a mix of subjects and adds their own. Free Google News feeds, no AI, no cost. ----- */
+  const EDITIONS = {en: 'au bw ca et gh in ie ke my na nz ng pk ph sg za tz ug gb us zw', de: 'de at ch', 'es-419': 'ar cl co cu mx pe ve', es: 'es', fr: 'be fr ma sn', it: 'it', nl: 'nl', no: 'no', pl: 'pl', 'pt-BR': 'br', 'pt-PT': 'pt', ro: 'ro', sv: 'se', cs: 'cz', sk: 'sk', sl: 'si', hu: 'hu', lt: 'lt', lv: 'lv', el: 'gr', bg: 'bg', ru: 'ru', sr: 'rs', uk: 'ua', tr: 'tr', he: 'il', ar: 'ae sa lb eg', th: 'th', vi: 'vn', id: 'id', ja: 'jp', ko: 'kr', bn: 'bd', 'zh-CN': 'cn', 'zh-TW': 'tw', 'zh-HK': 'hk'};
+  const HOME = {q: '&hl=en-US&gl=US&ceid=US:en', lang: 'en-US'}, langOf = new Map();
+  function edition(p) { const cc = p && p.cc, l = cc && Object.keys(EDITIONS).find(k => EDITIONS[k].split(' ').includes(cc)); if (!l || cc === 'us') return HOME; const C2 = cc.toUpperCase(); return {q: `&hl=${l === 'en' ? 'en-' + C2 : l}&gl=${C2}&ceid=${C2}:${l}`, lang: l === 'en' ? 'en-' + C2 : l === 'es-419' ? 'es-MX' : l}; }
+  const newsUrl = (code, ed) => { const Q = (ed || HOME).q; return /^geo:/.test(code) ? 'https://news.google.com/rss/headlines/section/geo/' + encodeURIComponent(code.slice(4)) + '?' + Q.slice(1) : !code ? 'https://news.google.com/rss?' + Q.slice(1) : code[0] === '?' ? 'https://news.google.com/rss/search?q=' + encodeURIComponent(code.slice(1) + ' when:1d') + Q
+    : 'https://news.google.com/rss/headlines/section/topic/' + code + '?' + Q.slice(1); };
+  // The first free helper gives at most 10 stories a subject, so when more are wanted the full feed is tried first.
+  async function feed(url, many) { const e = encodeURIComponent(url), tries = C.news ? [[C.news + '?url=' + e, 'xml']] : [['https://api.rss2json.com/v1/api.json?rss_url=' + e, 'json'], ['https://api.allorigins.win/raw?url=' + e, 'xml']]; if (many) tries.reverse();
+    for (const [u, kind] of tries) { try { const r = await fetch(u); if (!r.ok) continue;
+      if (kind === 'json') { const j = await r.json(); if (j && j.items) return j.items.map(x => x.title); continue; }
+      const t = [...new DOMParser().parseFromString(await r.text(), 'text/xml').querySelectorAll('item > title')].map(x => x.textContent); if (t.length) return t; } catch (e2) { /* the next way */ } }
+    return []; }
+  const clean = t => String(t || '').replace(/\s+-\s+[^-]{2,40}$/, '').replace(/\s+/g, ' ').trim();   // drop " - Source name"
+  const topicsOn = c => Array.isArray(c.newsTopics) && (c.newsTopics.length || String(c.newsOwn || '').trim()) ? c.newsTopics : ['top'];
+  // ➕ Lists a person can add to (Eric 2026-12-22): own subjects and own apps are tick boxes like the ready-made ones, with ✕ to take one away.
+  const ownSubjects = c => String(c.newsOwn || '').split(',').map(x => x.trim()).filter(Boolean);   // the ticked ones
+  const mineNews = c => [...new Set([...(c.newsMine || []), ...ownSubjects(c)])], mineApps = c => c.appsMine || [];
+  const ownRow = (kind, name) => `<span class="sp-own"><label class="${C.row} sp-tick"><input type="checkbox" data-own="${kind}" value="${esc2(name)}"> ${esc2(name)}</label><button type="button" data-ownx="${kind}" value="${esc2(name)}" aria-label="Remove ${esc2(name)}" title="Remove ${esc2(name)}">✕</button></span>`;
+  function ownDraw(c) { [['news', mineNews(c), x => ownSubjects(c).includes(x)], ['apps', mineApps(c), x => !!(c.apps || {})['own:' + x]]].forEach(([kind, list, on]) => { const h = list.map(x => ownRow(kind, x)).join('');
+    document.querySelectorAll(`[data-ownlist="${kind}"]`).forEach(el => { if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; } el.querySelectorAll('[data-own]').forEach(b => { b.checked = on(b.value); }); }); }); }
+  function ownSet(kind, name, on, gone) { const c = get();
+    if (kind === 'news') { const list = mineNews(c), t = ownSubjects(c).filter(x => x !== name); if (on) t.push(name); save({newsOwn: t.join(', '), newsMine: gone ? list.filter(x => x !== name) : [...new Set([...list, name])]}); }
+    else { const a = Object.assign({}, c.apps); if (gone) delete a['own:' + name]; else a['own:' + name] = on; save({apps: a, appsMine: gone ? mineApps(c).filter(x => x !== name) : [...new Set([...mineApps(c), name])]}); }
+    draw(); }
+  function ownAdd(kind, i) { const was = kind === 'news' ? mineNews(get()) : mineApps(get());
+    i.value.split(',').map(x => x.replace(/\s+/g, ' ').trim().slice(0, 60)).filter(Boolean).forEach(x => ownSet(kind, was.find(y => y.toLowerCase() === x.toLowerCase()) || x, true)); i.value = ''; i.focus(); }
+  // How many headlines: any number the person types, or all of them (Eric 2026-12-22: no upper limit).
+  // Headlines already given today, so a later reading brings only new ones (the news changes all day).
+  async function heads(add) { let o = rd(C.said + '_news'); if (o.d !== day()) o = {d: day(), h: []}; if (add) { o.h = [...new Set([...o.h, ...add])].slice(-2000); wr(C.said + '_news', o); }
+    if (C.server) try { const j = await call('/heads', 'POST', {day: day(), add: add || []}); return new Set([...o.h, ...(j.heads || [])]); } catch (e) { /* this page's own list */ } return new Set(o.h); }
+  /* ----- 📍 near the person's town (Eric 2026-12-22): at the start of every news update, whatever is ticked: official severe weather
+     warnings (National Weather Service, U.S.), earthquakes people nearby are likely to have felt (U.S. Geological Survey, the last 24 hours), then the two top local stories.
+     A warning is read every time while it lasts; an earthquake once a day by itself. When a check fails it says so in writing, never "no warnings". ----- */
+  const miles = (a, b, c2, d) => { const R = Math.PI / 180, h = Math.sin((c2 - a) * R / 2) ** 2 + Math.cos(a * R) * Math.cos(c2 * R) * Math.sin((d - b) * R / 2) ** 2; return 7918 * Math.asin(Math.sqrt(h)); };
+  const hour = t => new Date(t).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+  const until = x => { const e = new Date(x || NaN); return isNaN(e) ? '' : ' until ' + hour(e) + (e.toDateString() === new Date().toDateString() ? '' : ' ' + e.toLocaleDateString([], {weekday: 'long'})); };
+  const byWorst = l => { const seen = new Set(); return l.filter(a => a.event && !seen.has(a.event.toLowerCase()) && seen.add(a.event.toLowerCase())).sort((a, b) => (a.severity === 'Extreme' ? 0 : 1) - (b.severity === 'Extreme' ? 0 : 1)); };
+  async function usWarnings(p) { const j = await getJ(`https://api.weather.gov/alerts/active?point=${(+p.lat).toFixed(4)},${(+p.lon).toFixed(4)}`);
+    return (j.features || []).map(f => f.properties).filter(a => a && a.status === 'Actual' && a.messageType !== 'Cancel' && /^(Extreme|Severe)$/.test(a.severity)).map(a => ({event: a.event, severity: a.severity, end: a.ends || a.expires})); }
+  /* Every other country: Alert-Hub.org, the free public hub that collects the official warnings of about 150 countries (the CAP format of the World
+     Meteorological Organization's members). It lists a country's newest warnings; each one's own map area decides whether the town is inside. */
+  const caps = new Map(), HUB = 'https://cap-alerts.s3.amazonaws.com/';
+  const xml = async u => { const r = await fetch(u, {signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined}); if (!r.ok) throw new Error(String(r.status)); return new DOMParser().parseFromString(await r.text(), 'text/xml'); };
+  const tag = (el, n) => [...el.getElementsByTagNameNS('*', n)], txt = (el, n) => { const x = tag(el, n)[0]; return x ? x.textContent.trim() : ''; };
+  const inside = (lat, lon, poly) => { let hit = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [a, o] = poly[i], [b, q] = poly[j]; if ((o > lon) !== (q > lon) && lat < (b - a) * (lon - o) / (q - o) + a) hit = !hit; } return hit; };
+  async function capRead(u) { if (caps.has(u)) return caps.get(u); const d = await xml(u), infos = tag(d, 'info'), me = (navigator.language || 'en').slice(0, 2).toLowerCase(), by = l => infos.filter(i => txt(i, 'language').toLowerCase().startsWith(l)), best = [by(me), by('en'), infos].find(l => l.length) || [];
+    const o = {id: txt(d, 'identifier'), old: txt(d, 'references').split(/\s+/).map(x => x.split(',')[1]).filter(Boolean), off: txt(d, 'status') !== 'Actual' || txt(d, 'msgType') === 'Cancel',
+      infos: best.filter(i => /^(Extreme|Severe)$/.test(txt(i, 'severity')) && !/AllClear/.test(txt(i, 'responseType'))).map(i => ({event: txt(i, 'event'), severity: txt(i, 'severity'), from: txt(i, 'onset') || txt(i, 'effective'), end: txt(i, 'expires'),
+        polys: tag(i, 'polygon').map(x => x.textContent.trim().split(/\s+/).map(y => y.split(',').map(Number))), rounds: tag(i, 'circle').map(x => x.textContent.trim().split(/[\s,]+/).map(Number))}))}; caps.set(u, o); return o; }
+  async function worldWarnings(p) { if (!p.cc) return null; const cc = p.cc === 'gb' ? 'uk' : p.cc, d = await xml(`${HUB}country-${p.cc}-lang-en/rss.xml`).catch(e => { if (/^40[34]$/.test(e.message)) return null; throw e; }); if (!d) return null;
+    const rows = tag(d, 'item').map(i => ({src: txt(i, 'sourceFeed'), u: txt(i, 'preservationCopy'), t: Date.parse(txt(i, 'pubDate'))})).filter(x => x.src.startsWith(cc + '-') && x.u.startsWith('https://')); if (!rows.length) return null;   // nothing from this country's own services
+    const en = new Set(rows.filter(x => /-en$/.test(x.src)).map(x => x.src.slice(0, -3))), use = rows.filter(x => /-en$/.test(x.src) || !en.has(x.src.replace(/-\w\w$/, ''))).filter(x => !(Date.now() - x.t > 4 * 864e5)).slice(0, 60);
+    const got = await Promise.all(use.map(x => capRead(x.u).catch(() => null))); if (use.length && got.every(x => !x)) throw new Error('none'); const old = new Set(got.flatMap(x => x ? x.old : []));
+    return got.filter(x => x && !x.off && !old.has(x.id)).flatMap(x => x.infos).filter(i => Date.parse(i.end) > Date.now() && (i.polys.some(q => inside(+p.lat, +p.lon, q)) || i.rounds.some(([a, o, km]) => miles(+p.lat, +p.lon, a, o) * 1.609 <= km))); }
+  const warnings = p => p.us || (p.us === undefined && !p.cc) ? usWarnings(p) : worldWarnings(p);
+  async function quakes(p, here, told, ids) { const j = await getJ(`https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=${p.lat}&longitude=${p.lon}&maxradiuskm=480&minmagnitude=3.5&orderby=magnitude&limit=50&starttime=${new Date(Date.now() - 864e5).toISOString().slice(0, 19)}`);
+    return (j.features || []).map(f => ({id: 'quake:' + f.id, m: f.properties.mag, t: f.properties.time, far: miles(p.lat, p.lon, f.geometry.coordinates[1], f.geometry.coordinates[0])})).filter(q => (q.far <= 50 || (q.m >= 5 && q.far <= 150) || q.m >= 6.5) && !told.has(q.id)).slice(0, 2)
+      .map(q => { ids.push(q.id); const mi = p.us !== false || p.cc === 'gb'; return `magnitude ${q.m.toFixed(1)}, ${Math.max(1, Math.round(mi ? q.far : q.far * 1.609))} ${mi ? 'miles' : 'kilometers'} from ${here}, at ${hour(q.t)}${new Date(q.t).toDateString() === new Date().toDateString() ? '' : ' yesterday'}.`; }); }
+  // The person's own town first, then family and friends' towns.
+  async function nearby(c, fresh) { const out = {lines: [], ids: [], bad: false, none: []}, all = [...(c.place ? [{place: c.place}] : []), ...towns(c, 'warn')]; if (!all.length) return out; const told = fresh ? await heads() : new Set();
+    const got = await Promise.all(all.map(async t => { const p = t.place, own = p === c.place, here = p.name || 'your area', pre = own ? '' : who(t) + ': ', ids = [];
+      const [w, q] = await Promise.all([warnings(p), quakes(p, here, told, ids)].map(x => x.catch(() => { out.bad = true; return []; }))); if (w === null && !out.none.includes(p.country || here)) out.none.push(p.country || here);
+      return {ids, l: [...byWorst(w || []).slice(0, own ? 5 : 2).map(a => own ? `${a.event} for ${here}${until(a.end)}.` : `${pre}${a.event}${until(a.end)}.`), ...q.map(x => pre + (pre ? 'earthquake report, ' : 'Earthquake report: ') + x)]}; }));
+    const seen = new Set(); got.forEach(g => { out.ids.push(...g.ids); g.l.forEach(x => { if (!seen.has(x)) { seen.add(x); out.lines.push(x); } }); }); return out; }
+  const checks = near => (near.bad ? " Couldn't check for some warnings right now." : '') + (near.none.length ? ' Official warnings are not available here for ' + near.none.join(', ') + '.' : '');
+  const localCode = p => p && p.full ? 'geo:' + p.full.split(', ').slice(0, p.us ? 2 : 3).join(', ') : '';
+  const howMany = c => c.newsAll ? Infinity : Math.max(1, Math.floor(+c.newsN) || 5);
+  async function headlines(fresh) { const c = get(), want = topicsOn(c), n = howMany(c), codes = TOPICS.filter(t => want.includes(t[0])).map(t => t[2]);
+    String(c.newsOwn || '').split(',').map(x => x.trim()).filter(Boolean).forEach(x => codes.push('?' + x));
+    // Subjects looked up by English words stay with an English edition; the rest follow the town's country (or the U.S. when picked).
+    const ed = c.newsFrom === 'us' ? HOME : edition(c.place), edOf = cd => cd[0] === '?' && !/^en/.test(ed.lang) ? HOME : ed, mark = (h, l) => { langOf.set(h, l); return h; }, fam = towns(c, 'news');
+    const lists = await Promise.all(codes.map(async cd => { const e = edOf(cd); return (await feed(newsUrl(cd, e), n > 10 * codes.length)).map(x => mark(clean(x), e.lang)); }));
+    const near = await Promise.all([c.place, ...fam.map(t => t.place)].map(async p => { const e = edition(p); return localCode(p) ? (await feed(newsUrl(localCode(p), e))).map(x => [clean(x), e.lang]) : []; }));
+    const out = [], seen = new Set(), old = fresh ? await heads() : seen; let any = 0;
+    // The two top local stories, then one from each family or friend's town.
+    const local = []; near.forEach((l, k) => { let left = k ? 1 : 2; any += l.length; l.forEach(([h, lang]) => { const pre = k ? who(fam[k - 1]) + ': ' : '', id = h.toLowerCase(); if (h && left && !seen.has(id) && !(fresh && old.has((pre + h).toLowerCase()))) { left--; seen.add(id); local.push(mark(pre + h, lang)); } }); });
+    for (let i = 0; out.length < n && lists.some(l => i < l.length); i++) lists.forEach(l => { const h = l[i], id = h && h.toLowerCase(); if (!h) return; any++; if (out.length < n && !seen.has(id) && !(fresh && old.has(id))) { seen.add(id); out.push(h); } });
+    const all = [...local, ...out]; all.any = any; all.short = out.length < n; return all; }
+  // Reads one headline after the other, with a ⏹ Stop button on the screen the whole time. One at a time, so an alert (a medicine) is heard between two headlines and not after the last one.
+  let reading = null;
+  function stopButton(on) { let b = $s('spBar'); if (!b && on) { b = document.createElement('div'); b.id = 'spBar'; b.className = 'sp-bar'; b.innerHTML = '<button type="button" id="spStop" data-newsstop>⏹ Stop reading</button><button type="button" data-newsrepeat>🔁 Repeat that</button>'; document.body.appendChild(b); } if (b) { b.hidden = !on; $s('spStop').hidden = !on; } }
+  function stop() { if (reading) reading.heard(); reading = null; stopButton(false); try { speechSynthesis.cancel(); } catch (e) { /* none */ } }
+  function sayNews(hs, wait, last, first) { first = first || []; const lead = first.length + 1;
+    sayList([...first, 'Here is your news.', ...hs.map(h => { const t = short(h.replace(/[.!?]*$/, '.')); langOf.set(t, langOf.get(h)); return t; }), ...(last ? [last] : [])], wait, n => { const h = lower(hs.slice(0, Math.max(0, n - lead))); if (h.length) heads(h); }); }
+  function sayList(list, wait, heard) { if (!wait || reading) stop(); let i = 0; const me = reading = {heard: () => { if (heard) heard(i); }, again: () => { me.u.onend = me.u.onerror = null; speechSynthesis.cancel(); i = Math.max(0, i - 1); setTimeout(next, 60); }}; stopButton(true);
+    const next = () => { if (reading !== me) return; if (i >= list.length) { me.heard(); reading = null; stopButton(false); return; }
+      try { lastSaid = list[i]; const u = me.u = apply(new SpeechSynthesisUtterance(list[i]), langOf.get(list[i++])); u.onend = next; u.onerror = e => { if (reading !== me) return; if (e.error === 'not-allowed') { i--; onTouch(next); } else if (/cancel|interrupt/.test(e.error || '')) { reading = null; stopButton(false); } else next(); }; speechSynthesis.speak(u); } catch (e) { reading = null; stopButton(false); } };
+    next(); }
+  // 🔁 Repeat that: the headline being read again and then on with the rest; afterwards, the last thing that was said.
+  function repeat() { if (reading && reading.u) return reading.again(); if (lastSaid) say(lastSaid); else document.querySelectorAll('[data-newsmsg]').forEach(m => { m.textContent = 'Nothing has been read yet.'; }); }
+  const count = n => n + (n === 1 ? ' headline.' : ' headlines.');
+  const allThere = (hs, c) => hs.short && !c.newsAll ? 'That is all the news there is right now.' : '';   // fewer stories than asked for
+  const lower = hs => hs.map(h => h.toLowerCase()), noSubject = c => !(c.newsTopics || []).length && !ownSubjects(c).length;
+  // ▶ Read the news now: works with every switch off, from the card or from the Today page (Eric 2026-12-22).
+  const noTown = c => c.place ? '' : ' Local warnings and local news are off until you save your town in Speech and alerts.';
+  async function newsNow() { const say1 = t => document.querySelectorAll('[data-newsmsg]').forEach(m => { m.textContent = t; }); say1('Getting the news…'); const c = get(), [hs, near, w] = await Promise.all([headlines(), nearby(c), weatherAll(c)]);
+    if (!hs.length && !near.lines.length) { say1("Couldn't get the news right now. Check the internet and try again."); return; }
+    say1('✓ ' + count(hs.length) + ' ' + (noSubject(c) ? 'No subject is ticked, so these are the top stories. ' : '') + allThere(hs, c) + checks(near) + noTown(c)); if (near.ids.length) heads(near.ids);
+    if (c.pop) { heads(lower(hs)); pop("Today's news", [...near.lines.map(x => '⚠ ' + x), ...hs]); } sayNews(hs, false, allThere(hs, c), [...near.lines, ...w]); }
+  // At each time the person picked. It counts as given only when there are headlines, so a time without internet is tried again.
+  const doneHere = id => { const o = rd(C.said); return o.d === day() && (o.ids || []).includes(id); };
+  async function newsDaily(slot) { slot = slot || 'open'; let c = get(); if (!c.news || !(c.on || c.pop) || doneHere('news:' + slot)) return true;
+    const [hs, near] = await Promise.all([headlines(true), nearby(c, true)]); if (!hs.any && !near.lines.length) return false; c = get(); if (!c.news || !await claim('news:' + slot)) return true;
+    const w = await weatherOnce(c), first = [...near.lines, ...w], loud = c.on && !quietNow(c); if (near.ids.length) heads(near.ids);
+    if (c.pop) { heads(lower(hs)); pop("Today's news", [...near.lines.map(x => '⚠ ' + x), ...w, ...(checks(near) ? [checks(near).trim()] : []), ...(hs.length ? hs : ['No new headlines since the last time.'])]); }
+    if (loud) { if (hs.length) sayNews(hs, true, allThere(hs, c), first); else [...first, 'No new headlines since the last time.'].forEach(t => say(t, true)); } return true; }
+
+  /* ----- 🕗 when (Eric 2026-12-22): the daily update and the news each have a list of times, as many as the person wants.
+     'open' = when the app first opens that day. Closed through several times: only the latest one is given at the next opening. ----- */
+  const QUICK = Array.from({length: 24}, (_, h) => String(h).padStart(2, '0') + ':00'), WHEN = {daily: 'dailyMine', news: 'newsMineT', alarm: 'alarmMine'}, jobs = [];
+  const clock = t => { const [h, m] = t.split(':'); return new Date(2000, 0, 1, +h, +m).toLocaleTimeString([], m === '00' ? {hour: 'numeric'} : {hour: 'numeric', minute: '2-digit'}); };
+  const when = (c, k) => Array.isArray(c[k + 'When']) ? c[k + 'When'] : STD[k + 'When'];
+  const nowT = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  // k = 'daily' or 'news'; fn(slot) gives it, and answers false when it should be tried again in ten minutes; wait = a moment after opening.
+  function at(k, fn, wait) { jobs.push({k, fn, from: Date.now() + (wait || 0), opened: '', last: '', slot: '', again: 0}); if (jobs.length === 1) setInterval(tickTimes, 10000); setTimeout(tickTimes, (wait || 0) + 20); }
+  async function tickTimes() { for (const j of jobs) { if (j.busy || Date.now() < j.from) continue; j.busy = true;
+    try { if (C.server && j.last !== day() + ' ' + nowT()) await pull(); const d = day(), stamp = d + ' ' + nowT(), list = when(get(), j.k), first = !j.last; let slot = '';
+      const due = list.filter(t => t !== 'open' && d + ' ' + t <= stamp && (first || j.last < d + ' ' + t)).sort().pop();   // the latest time passed since the last look
+      if (due) slot = due; else if (j.opened !== d && (first || document.hasFocus()) && list.includes('open')) slot = 'open';
+      if (first || document.hasFocus()) j.opened = d; j.last = stamp;
+      if (!slot && j.slot && j.day === d && Date.now() > j.again) slot = j.slot;
+      if (slot) { const q = get(), ok = j.k !== 'alarm' && !q.pop && quietNow(q) ? false : await j.fn(slot); if (ok === false) { j.slot = slot; j.day = d; j.again = Date.now() + 600000; } else { j.slot = ''; const c = get(); if (first && slot !== 'open' && list.includes('open') && c[j.k] && (c.on || c.pop)) await claim(j.k + ':open'); } }
+    } catch (e) { /* the next look */ } j.busy = false; } }
+  const whenRow = (k, t, mine) => `<span class="sp-own"><label class="${C.row} sp-tick"><input type="checkbox" data-when="${k}" value="${t}"> ${t === 'open' ? 'When the app first opens each day' : clock(t)}</label>${mine ? `<button type="button" data-whenx="${k}" value="${t}" aria-label="Remove ${clock(t)}" title="Remove ${clock(t)}">✕</button>` : ''}</span>`;
+  const whenHtml = (k, title) => `<details class="sp-when"><summary>🕗 <b>${title}:</b> <span data-whensum="${k}"></span></summary>${k === 'alarm' || EXTRA.some(x => x.k === k) ? '' : `<div data-whenopen="${k}"></div>`}<div data-whenlist="${k}" class="sp-hours"></div>
+      <div class="sp-voice sp-add"><label for="spT_${k}"><b>➕ Add a time</b></label><input type="time" id="spT_${k}"><button type="button" data-whenadd="${k}">Add</button></div>
+      <p class="small muted">${k === 'alarm' ? 'Tick as many as you like.' : 'Tick as many as you like. The app has to be open at that time. If it is closed, you get the latest one when you next open it that day.'}</p></details>`;
+  function whenDraw(c) { Object.keys(WHEN).forEach(k => { const el = box.querySelector(`[data-whenlist="${k}"]`); if (!el) return; const on = when(c, k), mine = [...new Set([...(c[WHEN[k]] || []), ...on])].filter(t => /^\d\d:\d\d$/.test(t) && !QUICK.includes(t));
+    const o = box.querySelector(`[data-whenopen="${k}"]`); if (o && !o.innerHTML) o.innerHTML = whenRow(k, 'open'); if (o) o.querySelector('input').checked = on.includes('open');
+    const h = [...QUICK, ...mine].sort().map(t => whenRow(k, t, mine.includes(t))).join(''); if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; }
+    el.querySelectorAll('input').forEach(b => { b.checked = on.includes(b.value); });
+    box.querySelector(`[data-whensum="${k}"]`).textContent = (on.includes('open') ? ['when the app first opens'] : []).concat(on.filter(t => t !== 'open').sort().map(clock)).join(', ') || 'no time picked yet'; }); }
+  function whenSet(k, t, on, gone) { const c = get(), l = when(c, k).filter(x => x !== t), m = (c[WHEN[k]] || []).filter(x => x !== t); if (on) l.push(t); if (!gone && t !== 'open' && !QUICK.includes(t)) m.push(t); save({[k + 'When']: l, [WHEN[k]]: m}); draw(); }
+
+  /* ----- ⏰ alarm clock (Eric 2026-12-22): its own times and a sound, then if wanted the time, the person's own words and the news.
+     Stop and Snooze. It works with the other switches off, and never rings late: a time missed by more than five minutes is let go. ----- */
+  const SOUNDS = [['chime', 'Gentle chime'], ['bell', 'Bell'], ['beep', 'Beeps']]; let ringing = null, audio = null;
+  function tone(kind) { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); const t0 = audio.currentTime;
+      const n = (f, t, len, type, v) => { const o = audio.createOscillator(), g = audio.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(.0001, t0 + t); g.gain.linearRampToValueAtTime(v, t0 + t + .02); g.gain.exponentialRampToValueAtTime(.001, t0 + t + len); o.connect(g); g.connect(audio.destination); o.start(t0 + t); o.stop(t0 + t + len + .05); };
+      if (kind === 'beep') [0, .25, .5].forEach(t => n(1000, t, .16, 'square', .15)); else if (kind === 'bell') [[660, .4], [1320, .2], [1980, .1]].forEach(([f, v]) => n(f, 0, 1.8, 'sine', v)); else [[659, 0], [784, .3], [1047, .6]].forEach(([f, t]) => n(f, t, 1, 'sine', .35)); } catch (e) { /* no sound here */ } }
+  function alarmEnd() { if (!ringing) return; clearInterval(ringing.beat); clearTimeout(ringing.then); ringing.el.remove(); const back = ringing.back; ringing = null; if (back && back.isConnected) back.focus(); }
+  function ring(title) { alarmEnd(); stop(); const c = get(), el = document.createElement('div'), me = ringing = {el, back: document.activeElement}, after = c.alarmTime || c.alarmNews || String(c.alarmText || '').trim();
+    el.className = 'sp-alarm'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-label', 'Alarm clock'); el.innerHTML = `<p><b>⏰ ${esc2(title)}</b></p><div><button type="button" data-alarmstop>⏹ Stop</button><button type="button" data-alarmsnooze>💤 Snooze 10 minutes</button></div>`; document.body.appendChild(el);
+    el.querySelector('[data-alarmstop]').addEventListener('click', () => { alarmEnd(); stop(); }); el.querySelector('[data-alarmsnooze]').addEventListener('click', () => { alarmEnd(); stop(); setTimeout(() => ring(title), 600000); }); el.querySelector('button').focus();
+    if (popOk() && document.hidden) try { new Notification('⏰ ' + title); } catch (e) { /* blocked */ }
+    tone(c.alarmSound); me.beat = setInterval(() => tone(c.alarmSound), 2500);
+    me.then = setTimeout(async () => { if (ringing !== me) return; clearInterval(me.beat); if (!after) return alarmEnd();
+      if (c.alarmTime) say('It is ' + new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) + '.', true); if (String(c.alarmText || '').trim()) say(String(c.alarmText).trim(), true);
+      if (c.alarmNews) { const [hs, near] = await Promise.all([headlines(true), nearby(c)]); if (ringing === me) { alarmEnd(); if (hs.length || near.lines.length) sayNews(hs, true, allThere(hs, c), near.lines); } } }, after ? 12000 : 300000); }
+  async function alarmDue(slot) { const c = get(), n = new Date(), late = n.getHours() * 60 + n.getMinutes() - (+slot.slice(0, 2) * 60 + +slot.slice(3)); if (!c.alarm || late > 5 || !await claim('alarm:' + slot)) return true; ring('Alarm: ' + clock(slot)); return true; }
+  const alarmHtml = () => `<h3>⏰ Alarm clock</h3>
+      ${tick('alarm', '<b>Turn on the alarm clock</b>')}<p class="msg small" id="spAlarmMsg" role="status"></p>${whenHtml('alarm', 'Ring at')}
+      <div class="sp-voice"><label for="spAlarmSound">Sound</label><select id="spAlarmSound">${SOUNDS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select><button type="button" id="spAlarmTry">▶ Try the alarm</button></div>
+      <p class="small sp-group"><b>After the sound</b> (tick any, or none for just the alarm)</p>${tick('alarmTime', 'Say what time it is')}${tick('alarmNews', 'Read the news')}
+      <div class="sp-voice sp-add"><label for="spAlarmText">Say my own words</label><input type="text" id="spAlarmText" maxlength="200" placeholder="e.g. Time to get up"></div>
+      <p class="small muted">It rings only while this app is open and the device is awake. For anything you can't miss, use your phone's own alarm too.</p>`;
+
+  /* ----- 📻 radio and TV stations (Eric 2026-12-22): for the person's own town and each family town. A click opens the station's
+     own page in a separate window; nothing is played inside this app. Radio: Radio Browser, a free public list anyone may use.
+     TV: the iptv-org database (public domain): only its station names, towns and official websites are used.
+     iHeart's terms don't let other apps copy its station list or link past its front page, so there is just a link to that page. ----- */
+  const RADIO = ['all', 'de1', 'de2', 'fi1', 'at1'], NETS = 'ABC NBC CBS Fox PBS TheCW Univision Telemundo UniMas AztecaUS EstrellaTV'.split(' ');
+  const webUrl = u => { u = String(u || '').trim(); if (u && !/^[a-z][a-z\d+.-]*:/i.test(u)) u = 'https://' + u; try { const x = new URL(u); return /^https?:$/.test(x.protocol) && x.hostname.includes('.') ? x.href : ''; } catch (e) { return ''; } };
+  const lookUp = q => 'https://www.google.com/search?q=' + encodeURIComponent(q);
+  async function radio(q) { for (const h of RADIO) { try { const c = new AbortController(), t = setTimeout(() => c.abort(), 8000), res = await fetch(`https://${h}.api.radio-browser.info/json/stations/search?hidebroken=true&order=clickcount&reverse=true&limit=200&${q}`, {signal: c.signal}); clearTimeout(t); if (res.ok) return await res.json(); } catch (e) { /* the next copy of the list */ } } throw new Error('radio'); }
+  // News and talk stations first, then the most listened to. Each one once.
+  function radioRows(l, town) { const seen = new Set(), talk = x => /news|talk|public radio|npr|information/i.test(x.tags + ' ' + x.name);
+    return l.map(x => ({name: String(x.name || '').replace(/\s+/g, ' ').trim().slice(0, 70), url: webUrl(x.homepage), talk: talk(x)})).filter(x => { const k = x.name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''), u = x.url && 'u:' + x.url; if (!k || seen.has(k) || (u && seen.has(u))) return false; seen.add(k); if (u) seen.add(u); return true; })
+      .map(x => Object.assign(x, x.url ? {} : {url: lookUp(x.name + ' radio ' + town + ' listen live'), find: true})).sort((a, b) => b.talk - a.talk).slice(0, 40); }
+  async function radioNear(p) { let l = await radio(`geo_lat=${p.lat}&geo_long=${p.lon}&geo_distance=80000`), wide = ''; const area = (p.full || '').split(', ');
+    if (l.length < 3 && p.cc) { const more = await radio(`countrycode=${p.cc.toUpperCase()}&tag=news` + (area.length > 2 ? '&state=' + encodeURIComponent(area[1]) : '')); l = l.concat(more); wide = area.length > 2 ? area[1] : p.country; } return {rows: radioRows(l, p.name), wide}; }
+  function csv(t) { const out = []; let row = [], f = '', q = false; for (let i = 0; i < t.length; i++) { const ch = t[i]; if (q) { if (ch === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; } else if (ch === '"') q = true; else if (ch === ',') { row.push(f); f = ''; } else if (ch === '\n') { row.push(f.replace(/\r$/, '')); out.push(row); row = []; f = ''; } else f += ch; }
+    if (f || row.length) { row.push(f); out.push(row); } const h = out.shift() || []; return out.map(x => Object.fromEntries(h.map((k, i) => [k, x[i] || '']))); }
+  let tvBook = null;
+  const tvLoad = () => tvBook || (tvBook = Promise.all(['cities', 'feeds', 'channels'].map(async f => { const res = await fetch(`https://raw.githubusercontent.com/iptv-org/database/master/data/${f}.csv`); if (!res.ok) throw new Error(String(res.status)); return csv(await res.text()); }))
+    .then(([cities, feeds, ch]) => ({cities, feeds, ch: new Map(ch.filter(x => !x.closed && x.is_nsfw !== 'TRUE').map(x => [x.id, x]))})).catch(e => { tvBook = null; throw e; }));
+  // The town's own stations (known town by town in the U.S. and a few other countries), or else the country's news channels.
+  async function tvNear(p) { const b = await tvLoad(), cc = p.cc === 'gb' ? 'UK' : String(p.cc || '').toUpperCase(), state = p.us && Object.keys(STATE).find(k => STATE[k] === (p.full || '').split(', ')[1]), plain = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const town = b.cities.find(x => x.country === cc && plain(x.name) === plain(p.name) && (!state || x.subdivision === 'US-' + state)), at = town ? 'ct/' + town.code : '', rows = new Map();
+    if (at) b.feeds.forEach(f => { const c = b.ch.get(f.channel); if (!c || !f.broadcast_area.split(';').includes(at)) return; const net = NETS.indexOf(f.channel.split('.')[0]), own = f.is_main === 'TRUE' && c.website && /general|news/.test(c.categories); if (net < 0 && !own) return;
+      const sign = own ? c.name : f.name, had = rows.get(sign); if (had && had.n <= net) return; rows.set(sign, {name: own ? sign : `${sign} (${c.name})`, n: own ? 50 : net, url: own ? webUrl(c.website) : lookUp(`${sign} ${c.name} ${p.name} live news`), find: !own}); });
+    if (rows.size) return {rows: [...rows.values()].filter(x => x.url).sort((x, y) => x.n - y.n).slice(0, 30), wide: ''};
+    const seen = new Set(); return {wide: p.country || cc, rows: b.feeds.filter(f => f.is_main === 'TRUE' && f.broadcast_area.split(';').includes('c/' + cc)).map(f => b.ch.get(f.channel)).filter(c => c && c.country === cc && /news/.test(c.categories) && webUrl(c.website) && !seen.has(c.website) && seen.add(c.website)).map(c => ({name: c.name, url: webUrl(c.website)})).slice(0, 40)}; }
+  const stKey = x => (x.town || '') + '|' + x.url, stTowns = c => [c.place && c.place.name ? {t: c.place.name, p: c.place, label: 'My town, ' + c.place.name} : null, ...(c.towns || []).filter(t => t.place).map(t => ({t: t.place.name, p: t.place, label: who(t)}))].filter(Boolean);
+  // Opened from a click only, so the browser allows it. Reading out loud stops, so the two don't talk over each other.
+  function stOpen(url) { url = webUrl(url); if (!url) return; stop(); window.open(url, '_blank', 'noopener,popup,width=980,height=760'); }
+  function stKeep(x, on) { const l = (get().stations || []).filter(y => stKey(y) !== stKey(x)); if (on) l.push({name: x.name, url: x.url, town: x.town || ''}); save({stations: l}); draw(); }
+  const stBtn = x => `<button type="button" class="sp-st" data-stopen="${esc2(x.url)}" title="Opens in its own window">▶ ${esc2(x.name)}${x.find ? ' <span class="small">(finds its page)</span>' : ''}</button>`;
+  const stMine = (c, x) => (c.stations || []).map((s, i) => [s, i]).filter(([s]) => x === undefined || (s.town || '') === x);
+  // The kept ones, under their towns: on the card (with ✕) and in the menu on the Today page.
+  function stKept(c, bare) { const names = [...new Set((c.stations || []).map(s => s.town || ''))].sort(); return names.map(n => `<p class="small sp-group"><b>${esc2(n || 'Anywhere')}</b></p><div class="sp-topics">` + stMine(c, n).map(([s, i]) => `<span class="sp-own">${stBtn(s)}${bare ? '' : `<button type="button" data-stx="${i}" aria-label="Remove ${esc2(s.name)}" title="Remove ${esc2(s.name)}">✕</button>`}</span>`).join('') + '</div>').join(''); }
+  const stHtml = () => `<h3>📻 Radio and TV stations</h3>
+      <p class="small muted">Click a station and it opens in its own window. Press ➕ to keep one: it is then also under 📰 News topics on the Today page.</p>
+      <div id="spStKept"></div><div id="spStTowns"></div>
+      <div class="sp-voice sp-add"><label for="spStFind"><b>🔎 Find radio by name</b></label><input type="text" id="spStFind" maxlength="80" placeholder="e.g. its call letters"><button type="button" id="spStFindGo">Find</button></div><div id="spStFound" role="status"></div>
+      <div class="sp-voice sp-add"><label for="spStName"><b>➕ Add a station</b></label><input type="text" id="spStName" maxlength="80" placeholder="Its name"><input type="text" id="spStUrl" maxlength="500" inputmode="url" aria-label="Its web address" placeholder="Its web address, e.g. www.station.com"><select id="spStTown" aria-label="For which town"></select><button type="button" id="spStAdd">Add</button></div>
+      <p class="small" id="spStMsg" role="status"></p>
+      <p class="small muted">Some stations play only inside their own country. If one won't play, that is usually why. The lists are free public ones (<a href="https://www.radio-browser.info/" target="_blank" rel="noopener noreferrer">Radio Browser</a> for radio, <a href="https://github.com/iptv-org/database" target="_blank" rel="noopener noreferrer">iptv-org</a> for TV), so a station can be missing: add it yourself. For more radio, open <a href="https://www.iheart.com/" target="_blank" rel="noopener noreferrer">iHeart</a>.</p>`;
+  const stFound = new Map();
+  function stDraw(c) { const k = $s('spStKept'), w = $s('spStTowns'), sel = $s('spStTown'); if (!k) return; const h = stKept(c), l = stTowns(c); if (k.dataset.h !== h) { k.innerHTML = h; k.dataset.h = h; }
+    const t = l.length ? l.map((x, i) => `<details class="sp-when" data-sttown="${i}"><summary>📻 <b>${esc2(x.label)}</b></summary><div></div></details>`).join('') : '<p class="small">Save your town above, and family towns if you like: each one then gets its list of stations here.</p>';
+    if (w.dataset.h !== t) { w.innerHTML = t; w.dataset.h = t; } w.querySelectorAll('details[open]').forEach(d => stShow(d, l[+d.dataset.sttown]));
+    const o = l.map(x => `<option value="${esc2(x.t)}">${esc2(x.t)}</option>`).join('') + '<option value="">Any town</option>'; if (sel.dataset.h !== o) { sel.innerHTML = o; sel.dataset.h = o; } }
+  function stShow(d, x) { if (!x) return; const id = x.p.lat + ',' + x.p.lon, el = d.querySelector('div'); let f = stFound.get(id);
+    if (!f) { f = {}; stFound.set(id, f); [['radio', radioNear], ['tv', tvNear]].forEach(([k, fn]) => fn(x.p).then(v => { f[k] = v; }, () => { f[k] = {fail: true}; stFound.delete(id); }).then(() => { if (d.isConnected && d.open) stFill(el, f, x); })); } stFill(el, f, x); }
+  function stFill(el, f, x) { const have = new Set((get().stations || []).map(stKey)); const part = (k, title) => { const v = f[k]; return `<p class="small sp-group"><b>${title}</b></p>` + (!v ? '<p class="small">Looking for stations…</p>' : v.fail ? "<p class=\"small\">Couldn't get this list right now. Close this town and open it again to try once more.</p>" : !v.rows.length ? '<p class="small">None found. Add yours below.</p>'
+      : (v.wide ? `<p class="small muted">${k === 'tv' ? 'No list for this town, so these are news channels from ' : 'Few stations list this town, so these include news stations from '}${esc2(v.wide)}.</p>` : '') + '<div class="sp-topics">' + v.rows.map((s, i) => `<span class="sp-own">${stBtn(s)}${have.has(stKey({town: x.t, url: s.url})) ? '<span class="small">✓ kept</span>' : `<button type="button" data-stkeep="${k}:${i}" aria-label="Keep ${esc2(s.name)}" title="Keep ${esc2(s.name)}">➕</button>`}</span>`).join('') + '</div>'); };
+    const h = part('radio', '📻 Radio') + part('tv', '📺 TV'); el._st = {f, x}; if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; } }
+  // Some stations are listed without their place, so the town's list misses them: they are found by name.
+  async function stFind() { const i = $s('spStFind'), el = $s('spStFound'), t = i.value.trim(); if (!t) return i.focus(); el.innerHTML = '<p class="small">Looking for it…</p>';
+    let rows; try { rows = radioRows(await radio('name=' + encodeURIComponent(t)), '').slice(0, 20); } catch (e) { el.innerHTML = "<p class=\"small\">Couldn't look it up right now. Try again in a moment.</p>"; return; }
+    el._st = rows; el.innerHTML = !rows.length ? '<p class="small">No station by that name. You can add it below with its web address.</p>' : '<p class="small">Press ➕ to keep one under the town picked below.</p><div class="sp-topics">' + rows.map((x, k) => `<span class="sp-own">${stBtn(x)}<button type="button" data-stkeepf="${k}" aria-label="Keep ${esc2(x.name)}" title="Keep ${esc2(x.name)}">➕</button></span>`).join('') + '</div>'; }
+  function stAdd() { const n = $s('spStName'), u = $s('spStUrl'), m = $s('spStMsg'), url = webUrl(u.value), name = n.value.trim(); if (!name) { m.textContent = 'Type its name first.'; return n.focus(); } if (!url) { m.textContent = "Type its web address, like www.station.com."; return u.focus(); }
+    stKeep({name, url, town: $s('spStTown').value}, true); n.value = u.value = ''; m.textContent = '✓ Added ' + name + '.'; }
+  document.addEventListener('click', e => { const q = x => e.target.closest && e.target.closest(x), o = q('[data-stopen]'), k = q('[data-stkeep]'), x = q('[data-stx]'); if (o) return stOpen(o.dataset.stopen);
+    if (k) { const st = k.closest('details').querySelector('div')._st, [kind, i] = k.dataset.stkeep.split(':'), s = st.f[kind].rows[+i]; stKeep({name: s.name, url: s.url, town: st.x.t}, true); const m = $s('spStMsg'); if (m) m.textContent = '✓ Kept ' + s.name + '.'; }
+    const kf = q('[data-stkeepf]'); if (kf) { const s = $s('spStFound')._st[+kf.dataset.stkeepf]; stKeep({name: s.name, url: s.url, town: $s('spStTown').value}, true); $s('spStMsg').textContent = '✓ Kept ' + s.name + '.'; }
+    if (x) save({stations: (get().stations || []).filter((y, i) => i !== +x.dataset.stx)}), draw();
+    if (q('[data-stgo]')) { menuClose(); const b = $s('spOpen'); if (b) b.click(); setTimeout(() => { const h = $s('spStKept'); if (h) { const t = h.previousElementSibling.previousElementSibling; t.style.scrollMarginTop = (box.style.scrollMarginTop || '120px'); t.scrollIntoView({block: 'start'}); } }, 900); } });
+
+  /* ----- the Today page: one short line, and 📰 News topics, a drop-down over the page whose groups open to the side
+     (inside the menu on a phone). The same choices as in the card. Keyboard: Tab, Enter, arrows, Esc (Eric 2026-12-22). ----- */
+  const GROUPS = [['News', ['top', 'us', 'world', 'politics', 'weathernews']], ['Money', ['currency', 'business', 'money']], ['Science and tech', ['ai', 'tech', 'science']], ['Health', ['health', 'diabetes']], ['Life and fun', ['sports', 'ent', 'food', 'travel', 'education']]];
+  let menu = null, opener = null;
+  const topicRow = id => `<label class="${C.row} sp-tick"><input type="checkbox" data-news="${id}"> ${TOPICS.find(t => t[0] === id)[1]}</label>`;
+  function topicSet(id, on) { const l = (get().newsTopics || []).filter(x => x !== id); if (on) l.push(id); save({newsTopics: l}); draw(); }
+  function today(el) { if (!el || el.dataset.sp) return; el.dataset.sp = '1'; el.classList.add('sp-today');
+    el.innerHTML = '<button type="button" data-newsnow>▶ Read the news now</button><button type="button" data-newsstop>⏹ Stop</button><button type="button" data-newsrepeat>🔁 Repeat that</button><button type="button" data-newsmenu aria-expanded="false">📰 News topics ▾</button><span class="small" data-newsmsg role="status"></span>'; }
+  function menuClose(back) { if (!menu) return; menu.remove(); menu = null; opener.setAttribute('aria-expanded', 'false'); if (back) opener.focus(); }
+  function groupOpen(g, on) { menu.querySelectorAll('[data-grp]').forEach(b => { const me = b === g && on, f = b.nextElementSibling; b.setAttribute('aria-expanded', String(me)); f.hidden = !me; f.classList.remove('sp-left'); f.style.top = '';
+      if (me && getComputedStyle(f).position === 'absolute') { if (f.getBoundingClientRect().right > document.documentElement.clientWidth - 4) f.classList.add('sp-left'); const low = f.getBoundingClientRect().bottom - innerHeight + 8; if (low > 0) f.style.top = -low + 'px'; } }); }
+  function menuOpen(b) { menuClose(); opener = b; b.setAttribute('aria-expanded', 'true'); menu = document.createElement('div'); menu.className = 'sp-menu'; menu.id = 'spMenu'; menu.setAttribute('role', 'group'); menu.setAttribute('aria-label', 'News topics');
+    menu.innerHTML = [...GROUPS.map(([t, ids]) => [t, ids.map(topicRow).join('')]), ['My own subjects', '<div data-ownlist="news"></div><label class="small" for="spMenuOwn"><b>➕ Add my own subject</b></label><div class="sp-voice sp-add"><input type="text" id="spMenuOwn" maxlength="200" placeholder="e.g. Dodgers"><button type="button" data-ownadd="spMenuOwn">Add</button></div>'], ['📻 Radio and TV', '<div data-stmenu></div><button type="button" data-stgo>🔎 Find or add stations</button>']]
+      .map(([t, h], i) => `<div class="sp-grp"><button type="button" data-grp="${i}" aria-expanded="false" aria-controls="spFly${i}"><span>${t}</span> <span class="small" data-grpn></span> <span aria-hidden="true">▸</span></button><div class="sp-fly" id="spFly${i}" role="group" aria-label="${t}" hidden>${h}</div></div>`).join('') + '<button type="button" data-menudone>✓ Done</button>';
+    document.body.appendChild(menu); const r = b.getBoundingClientRect(), w = menu.offsetWidth; menu.style.left = Math.max(8, Math.min(r.left, document.documentElement.clientWidth - w - 8)) + scrollX + 'px'; menu.style.top = r.bottom + 4 + scrollY + 'px'; draw(); menu.querySelector('[data-grp]').focus(); }
+  document.addEventListener('click', e => { const t = e.target.closest ? e.target : null; if (!t) return; const q = x => t.closest(x);
+    if (q('[data-newsnow]')) return void newsNow(); if (q('[data-newsrepeat]')) return void repeat(); if (q('[data-newsstop]')) { stop(); return void document.querySelectorAll('[data-newsmsg]').forEach(m => { m.textContent = ''; }); }
+    const m = q('[data-newsmenu]'); if (m) return void (menu && opener === m ? menuClose(true) : menuOpen(m)); if (!menu) return;
+    const g = q('[data-grp]'); if (g) return groupOpen(g, g.getAttribute('aria-expanded') !== 'true'); if (q('[data-menudone]')) return menuClose(true); if (t.isConnected && !menu.contains(t)) menuClose(); });
+  document.addEventListener('focusin', e => { if (menu && !menu.contains(e.target) && e.target !== opener) menuClose(); });
+  document.addEventListener('keydown', e => { if (!menu || !(menu.contains(e.target) || e.target === opener)) return; const f = e.target.closest('.sp-fly'), g = e.target.closest('[data-grp]'), typing = e.target.type === 'text', go = l => { const i = l.indexOf(e.target), n = l[(i + (e.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length]; if (n) n.focus(); };
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (f) { const b = f.previousElementSibling; b.focus(); groupOpen(b, false); } else menuClose(true); }
+    else if (g && e.key === 'ArrowRight') { e.preventDefault(); groupOpen(g, true); const i = g.nextElementSibling.querySelector('input'); if (i) i.focus(); }
+    else if (f && !typing && e.key === 'ArrowLeft') { e.preventDefault(); const b = f.previousElementSibling; b.focus(); groupOpen(b, false); }
+    else if (!typing && /^Arrow(Up|Down)$/.test(e.key)) { e.preventDefault(); go([...(f ? f.querySelectorAll('input,button') : menu.querySelectorAll('[data-grp],[data-menudone]'))]); } }, true);
+  document.addEventListener('change', e => { const b = e.target; if (b.dataset && b.dataset.news) topicSet(b.dataset.news, b.checked); if (b.dataset && b.dataset.own) { ownSet(b.dataset.own, b.value, b.checked); chime(b.checked); } });
+  document.addEventListener('click', e => { const q = x => e.target.closest && e.target.closest(x), x = q('[data-ownx]'), a = q('[data-ownadd]'); if (x) ownSet(x.dataset.ownx, x.value, false, true); if (a) ownAdd('news', $s(a.dataset.ownadd)); });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'spMenuOwn') { e.preventDefault(); ownAdd('news', e.target); } });
+
+  // ----- the card -----
+  const tick = (k, t) => `<label class="${C.row} sp-tick"><input type="checkbox" data-sp="${k}" id="sp${k[0].toUpperCase() + k.slice(1)}"> ${t}</label>`;
+  const group = (title, list) => list.length ? `<p class="small sp-group"><b>${title}</b></p>` + list.map(x => tick(...x)).join('') : '';
+  function html() { const skip = C.skip || [], keep = l => l.filter(x => !skip.includes(x[0]));
+    return `<p class="small muted">${C.apps === 'both' ? 'Everything here starts off. Turn on only what you want. <b>Your Study Buddy and your Health Monitor share these choices</b> on this device: change one here and it changes there too, and nothing is read twice.' : 'Everything here starts off. Turn on only what you want. Saved on this device only.'}</p>
+      <h3>🗣 Pick a voice</h3>
+      <div class="sp-voice"><label for="spVoice"><b>Voice</b></label><select id="spVoice"></select><button type="button" id="spTest">▶ Try this voice</button></div>
+      <div class="sp-voice"><button type="button" id="spNewsNow" data-newsnow>▶ Read the news now</button><button type="button" id="spNewsStop" data-newsstop>⏹ Stop</button><button type="button" data-newsrepeat>🔁 Repeat that</button><span class="small" id="spNewsMsg" data-newsmsg role="status"></span></div>
+      <p class="small muted">Pick a voice from the list and you hear it right away. The ones at the top of the list sound the most like a person.</p>
+      <div class="sp-voice"><label for="spRate">Speed</label><input type="range" id="spRate" min="0.6" max="1.4" step="0.05"></div>
+      <div class="sp-voice"><label for="spPitch">Pitch</label><input type="range" id="spPitch" min="0.6" max="1.4" step="0.05"></div>
+      <h3>🔔 Turn on what you want</h3>
+      <p class="small muted">First pick how you want to get them. Tick one, or both.</p>
+      <div class="sp-main"><div>${tick('on', '<b>🔊 Read things out loud</b>')}<p class="small muted">The main on and off switch for the voice. Off means nothing is read to you by itself.</p></div>
+        <div>${tick('pop', '<b>💬 Show me a message</b>')}<p class="small muted">The main on and off switch for written messages on the screen. They stay until you close them.</p></div></div>
+      <p class="small muted">Then tick what you want to know about.</p>
+      ${group('Every day', keep(DAILY))}${whenHtml('daily', 'When to give me these')}${group('To-dos and study', keep(STUDY))}${group('Health', keep(HEALTH))}${C.healthNote ? `<p class="small muted">${C.healthNote}</p>` : ''}
+      ${[...new Set(EXTRA.map(x => x.group))].map(g => `<p class="small sp-group"><b>${g}</b></p>` + EXTRA.filter(x => x.group === g).map(x => tick(x.k, x.label) + (x.times ? whenHtml(x.k, x.title) : '')).join('')).join('')}
+      <p class="small sp-group"><b>Weather</b></p>${tick('weather', 'A short weather line, once a day, with the first daily update or news (for the town under Daily news)')}
+      <p class="small sp-group"><b>Quiet hours</b></p>${tick('quiet', 'Nothing speaks by itself during these hours')}
+      <div class="sp-voice sp-hush"><label for="spQuietFrom">From</label><input type="time" id="spQuietFrom"><label for="spQuietTo">to</label><input type="time" id="spQuietTo"></div>
+      <p class="small muted">Your own alarm clock still rings, a low or high blood sugar is still said, and written messages still show.</p>
+      <p class="small sp-group"><b>Extras</b></p>${tick('chime', 'Play a short sound when a switch here is turned on or off')}
+      <p class="msg small" id="spMsg" role="status"></p>
+      <h3>📰 Daily news</h3>
+      ${tick('news', 'Give me the news headlines by itself')}<p class="msg small" id="spNewsOnMsg" role="status"></p>
+      <p class="small sp-group"><b>📍 My town</b></p><p class="small muted">Any town in the world. Every news update then starts with severe weather warnings, earthquakes reported nearby in the last day, and the two top local stories.</p>
+      <div class="sp-voice sp-add"><label for="spTown">Town</label><input type="text" id="spTown" maxlength="80" placeholder="e.g. Fresno, CA or Leeds, UK"><button type="button" id="spTownSet">Save town</button><button type="button" id="spTownGps">📍 Use my location</button></div>
+      <p class="small" id="spTownMsg" role="status"></p>
+      <div class="sp-voice"><label for="spNewsFrom">Headlines from</label><select id="spNewsFrom"><option value="town">My town's country, in its language</option><option value="us">The U.S., in English</option></select></div>
+      <details class="sp-when" id="spFamily"><summary>👪 <b>Family and friends' towns:</b> <span id="spFamSum"></span></summary>
+        <p class="small muted">Add any town in the world, as many as you like. Your own warnings always come first, then theirs.</p><div id="spFamList"></div>
+        <div class="sp-voice sp-add"><label for="spFamName">Name (if you like)</label><input type="text" id="spFamName" maxlength="40" placeholder="e.g. Mom"></div>
+        <div class="sp-voice sp-add"><label for="spFamTown">Their town</label><input type="text" id="spFamTown" maxlength="80" placeholder="e.g. Tulsa, OK"><button type="button" id="spFamAdd">➕ Add</button></div><p class="small" id="spFamMsg" role="status"></p></details>
+      <p class="small muted">Only the towns are sent, to look things up, never the names you type: to <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a> for the weather, Google News for local stories, and the U.S. Geological Survey for earthquakes. Warnings come from the U.S. National Weather Service, and for other countries from <a href="https://www.alert-hub.org/" target="_blank" rel="noopener noreferrer">Alert-Hub.org</a>, a free hub of official warnings. Not every country sends its warnings there; the app says so when yours does not. Your device's location is used only if you press 📍, and your device asks you first.</p>
+      <p class="small muted">Earthquakes are reports after the shaking, not early warnings. This does not replace your phone's emergency alerts, because the app has to be open.</p>
+      ${whenHtml('news', 'When to give me the news')}
+      <p class="small muted">Each time brings new headlines, not the ones you already had that day.</p>
+      <p class="small sp-group"><b>Subjects</b></p>
+      <p class="small muted">Tick as many subjects as you like for a mix. Add your own too.</p>
+      <div id="spNewsTopics" class="sp-topics">${TOPICS.map(([id, label]) => `<label class="${C.row} sp-tick"><input type="checkbox" data-news="${id}"> ${label}</label>`).join('')}</div>
+      <div data-ownlist="news" class="sp-topics"></div>
+      <div class="sp-voice sp-add"><label for="spNewsOwn"><b>➕ Add my own subject</b></label><input type="text" id="spNewsOwn" maxlength="200" placeholder="e.g. Dodgers, Ceylon cinnamon"><button type="button" id="spNewsAdd">Add</button></div>
+      <div class="sp-voice sp-many"><label for="spNewsN">How many headlines</label><input type="number" id="spNewsN" min="1" step="1" inputmode="numeric"><label class="${C.row} sp-tick"><input type="checkbox" id="spNewsAll"> All of them</label></div>
+      <p class="small muted">Headlines come from Google News's free public feeds. Only your subjects are sent, to look them up.</p>
+      ${stHtml()}
+      ${alarmHtml()}
+      <h3>💬 Messages from other apps</h3>
+      <p class="small muted">Tick the ones you want read out. An app in the browser can't open other apps' messages itself, so ticking one shows the short steps to have this device read them.</p>
+      <div id="spApps" class="sp-topics">${OTHER.map(([id, label]) => `<label class="${C.row} sp-tick"><input type="checkbox" data-spapp="${id}"> ${label}</label>`).join('')}</div>
+      <div data-ownlist="apps" class="sp-topics"></div>
+      <div class="sp-voice sp-add"><label for="spAppsOwn"><b>➕ Add another app</b></label><input type="text" id="spAppsOwn" maxlength="200" placeholder="e.g. Discord"><button type="button" id="spAppsAdd">Add</button></div>
+      <div class="notice small hidden" id="spHow" hidden></div>`; }
+  function show() { if (box) setTimeout(() => { const top = [...document.querySelectorAll('header,nav')].filter(x => /sticky|fixed/.test(getComputedStyle(x).position)).reduce((m, x) => { const r = x.getBoundingClientRect(); return (parseFloat(getComputedStyle(x).top) || 0) <= 5 && r.width > innerWidth / 2 && r.height < innerHeight / 2 ? Math.max(m, r.height) : m; }, 0); box.style.scrollMarginTop = top + 8 + 'px'; box.scrollIntoView({block: 'start'}); }, 80); }   // after 🔊 at the top: straight to the card
+  function fillVoices() { const sel = $s('spVoice'); if (!sel) return; const c = get(), vs = voices(), me = (navigator.language || 'en').slice(0, 2).toLowerCase();
+    const mine = v => String(v.lang || '').toLowerCase().startsWith(me), human = v => /natural|online|neural|enhanced|premium|google/i.test(v.name);
+    const opt = v => `<option value="${esc2(v.voiceURI)}">${esc2(v.name)} (${esc2(v.lang)})</option>`, grp = (t, l) => l.length ? `<optgroup label="${t}">${l.map(opt).join('')}</optgroup>` : '';
+    const h = `<option value="">The device's normal voice</option>` + grp('Sound the most like a person', vs.filter(v => mine(v) && human(v))) + grp('More voices', vs.filter(v => mine(v) && !human(v))) + grp('Other languages', vs.filter(v => !mine(v)))
+      + (c.voice && !vs.some(v => v.voiceURI === c.voice) ? `<option value="${esc2(c.voice)}">${esc2(c.voice.split(':').pop())} (not in this browser)</option>` : '');
+    if (sel.dataset.h !== h) { sel.innerHTML = h; sel.dataset.h = h; } sel.value = c.voice || ''; }
+  function how() { const b = $s('spHow'), c = get(), a = c.apps || {}, on = OTHER.filter(([id]) => a[id]).map(x => x[1]).concat(mineApps(c).filter(x => a['own:' + x])), ua = navigator.userAgent; b.hidden = !on.length; b.classList.toggle('hidden', !on.length); if (!on.length) return;
+    b.innerHTML = '<b>To hear ' + esc2(on.join(', ')) + ':</b> ' + esc2(C.how || (/iPhone|iPad/.test(ua) ? 'On this iPhone or iPad: Settings › Notifications › Announce Notifications › turn it on, then pick each app (it reads them through AirPods or CarPlay).'
+      : /Android/.test(ua) ? "On this Android phone: Settings › Accessibility › TalkBack (reads everything), or install Google's Voice Access. Samsung: Settings › Accessibility › Hearing enhancements › Speak notifications if your phone has it."
       : /Mac/.test(ua) ? 'On this Mac: System Settings › Accessibility › Spoken Content › turn on "Speak announcements".'
-      : 'On this Windows computer: press Windows + Control + Enter to start Narrator; it reads notifications as they pop up. To start it with Windows: Settings › Accessibility › Narrator.';
-    box.innerHTML = '<b>To hear ' + esc(on.join(', ')) + ':</b> ' + esc(how); };
-  document.querySelectorAll('[data-spapp]').forEach(b => { b.checked = !!(spGet().apps || {})[b.dataset.spapp]; b.onchange = () => { const a = Object.assign({}, spGet().apps || {}); a[b.dataset.spapp] = b.checked; spSave({apps: a}); spChime(b.checked); spHow(); }; });
-  spHow();
-  if (window.speechSynthesis) speechSynthesis.onvoiceschanged = spVoices;
-  spDraw();
-  $('fixApp').onclick = async () => { $('fixMsg').textContent = 'Fixing… the app opens again in a moment. Your things stay.';
-    try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch(e) {}
-    setTimeout(() => location.reload(), 600); };
+      : 'On this Windows computer: press Windows + Control + Enter to start Narrator; it reads notifications as they pop up. To start it with Windows: Settings › Accessibility › Narrator.')); }
+  // Shows the saved choices; called again when the other app or window changes one. Never touches a box being typed in.
+  function famDraw(c) { const l = c.towns || []; $s('spFamSum').textContent = l.length ? l.map(t => (t.label ? t.label + ', ' : '') + t.place.name).join(' · ') : 'none yet';
+    const h = l.map((t, i) => `<div class="sp-fam"><span class="sp-own"><b>${esc2(t.label ? t.label + ': ' : '')}${esc2(t.place.full)}</b><button type="button" data-famx="${i}" aria-label="Remove ${esc2(t.place.name)}" title="Remove ${esc2(t.place.name)}">✕</button></span><span class="sp-fam-t">${[['warn', 'Warnings'], ['wx', 'Weather'], ['news', 'Local news']].map(([k, n]) => `<label class="${C.row} sp-tick"><input type="checkbox" data-fam="${i}" data-famk="${k}"> ${n}</label>`).join('')}</span></div>`).join('');
+    const el = $s('spFamList'); if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; } el.querySelectorAll('[data-fam]').forEach(b => { b.checked = !!(l[+b.dataset.fam] || {})[b.dataset.famk]; }); }
+  function draw() { const c = get(), on = c.newsTopics || []; document.querySelectorAll('[data-news]').forEach(b => { b.checked = on.includes(b.dataset.news); }); ownDraw(c);
+    if (menu) menu.querySelectorAll('[data-grp]').forEach(b => { const n = b.nextElementSibling.querySelectorAll('input:checked').length; b.querySelector('[data-grpn]').textContent = n ? n + ' on' : ''; }); const sm = menu && menu.querySelector('[data-stmenu]'); if (sm) sm.innerHTML = stKept(c, true);
+    if (!box || !box.isConnected) return; const put = (el, v) => { if (el && document.activeElement !== el) el.value = v; };
+    box.querySelectorAll('[data-sp]').forEach(b => { b.checked = !!c[b.dataset.sp]; });
+    box.querySelectorAll('[data-spapp]').forEach(b => { b.checked = !!(c.apps || {})[b.dataset.spapp]; });
+    put($s('spRate'), c.rate); put($s('spPitch'), c.pitch); whenDraw(c); put($s('spQuietFrom'), c.quietFrom); put($s('spQuietTo'), c.quietTo); put($s('spTown'), c.town); put($s('spNewsFrom'), c.newsFrom); famDraw(c); stDraw(c); $s('spTownMsg').textContent = c.place ? '✓ Weather for ' + (c.place.full || 'your location') + '.' : 'No town saved: local warnings, local news and the weather line are off.'; put($s('spAlarmSound'), c.alarmSound); put($s('spAlarmText'), c.alarmText); put($s('spNewsN'), String(c.newsN || 5)); $s('spNewsN').disabled = !!c.newsAll; $s('spNewsAll').checked = !!c.newsAll; fillVoices(); how(); }
+  const msg = t => { const m = $s('spMsg'); if (m) m.textContent = t; };
+  const TRY = 'Hello. This is how I will sound when I read things out loud.';
+  function mount(el) { if (!el || (box && box.isConnected)) return; el.insertAdjacentHTML('beforeend', html()); box = el;
+    box.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('change', async () => { const k = b.dataset.sp;
+let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk(); try { if (!ok && 'Notification' in window && Notification.permission !== 'denied') ok = await Notification.requestPermission() === 'granted'; } catch (e) { /* inside the app only */ }
+        if (!ok) more = ' Messages show inside this app. To see them with another window in front, allow notifications for this app in the browser settings.'; }
+      save({[k]: b.checked}); chime(b.checked); if (k === 'weather') draw(); const c = get(), quiet = b.checked && !['on', 'pop', 'chime', 'quiet'].includes(k) && !c.on && !c.pop, t = !b.checked ? 'Off.' : quiet ? '✓ On. Also tick “Read things out loud” or “Show me a message” above, or both, so it can reach you.' : '✓ On.' + more;
+      if (/^alarm/.test(k)) { $s('spAlarmMsg').textContent = !b.checked ? 'Off.' : k === 'alarm' && !when(c, 'alarm').length ? '✓ On. Now pick a time below.' : '✓ On.'; msg(''); } else if (k === 'news') { $s('spNewsOnMsg').textContent = t + (b.checked && !c.place ? ' Type your town below for local warnings and local news. Without it, they are off.' : ''); msg(''); } else msg(t); }));
+    box.querySelectorAll('[data-spapp]').forEach(b => b.addEventListener('change', () => { save({apps: Object.assign({}, get().apps, {[b.dataset.spapp]: b.checked})}); chime(b.checked); how(); }));
+    const sample = () => { if (!say(TRY)) msg('This browser cannot read out loud.'); };
+    $s('spVoice').addEventListener('change', () => { save({voice: $s('spVoice').value}); sample(); }); $s('spTest').addEventListener('click', sample);
+    $s('spRate').addEventListener('input', () => save({rate: +$s('spRate').value})); $s('spPitch').addEventListener('input', () => save({pitch: +$s('spPitch').value}));
+    box.addEventListener('change', e => { const b = e.target; if (b.dataset.when) { whenSet(b.dataset.when, b.value, b.checked); chime(b.checked); } });
+    box.addEventListener('click', e => { const x = e.target.closest('[data-whenx]'), a = e.target.closest('[data-whenadd]'); if (x) whenSet(x.dataset.whenx, x.value, false, true);
+      if (a) { const i = $s('spT_' + a.dataset.whenadd); if (/^\d\d:\d\d$/.test(i.value)) { whenSet(a.dataset.whenadd, i.value, true); i.value = ''; } else i.focus(); } });
+    [['news', 'spNewsOwn', 'spNewsAdd'], ['apps', 'spAppsOwn', 'spAppsAdd']].forEach(([k, i, b]) => { $s(b).addEventListener('click', () => ownAdd(k, $s(i))); $s(i).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ownAdd(k, $s(i)); } }); });
+    $s('spNewsN').addEventListener('change', () => { const n = Math.max(1, Math.floor(+$s('spNewsN').value) || 5); $s('spNewsN').value = n; save({newsN: n}); });
+    $s('spNewsAll').addEventListener('change', () => { save({newsAll: $s('spNewsAll').checked}); draw(); });
+    ['From', 'To'].forEach(k => $s('spQuiet' + k).addEventListener('change', e => { if (e.target.value) save({['quiet' + k]: e.target.value}); }));
+    const town = () => { const t = $s('spTown').value.trim(), m = $s('spTownMsg'); if (!t) { save({town: '', place: null}); return draw(); }
+      return pickTown(t, m, async p => { save({town: t, place: p}); draw(); const w = await weatherLine(get()), n = await warnings(p).catch(() => []); m.textContent = '✓ ' + p.full + '. ' + w + (n === null ? ' Official weather warnings are not available here for ' + (p.country || p.name) + '. Everything else works.' : ''); }); };
+    const famAdd = () => { const t = $s('spFamTown').value.trim(), m = $s('spFamMsg'); if (!t) { m.textContent = 'Type their town first.'; return; } return pickTown(t, m, p => { save({towns: [...(get().towns || []), {label: $s('spFamName').value.trim(), place: p, warn: true, wx: true, news: true}]}); $s('spFamName').value = $s('spFamTown').value = ''; draw(); m.textContent = '✓ Added ' + p.full + '.'; }); };
+    $s('spFamAdd').addEventListener('click', famAdd); $s('spFamTown').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); famAdd(); } }); $s('spNewsFrom').addEventListener('change', () => save({newsFrom: $s('spNewsFrom').value}));
+    $s('spStFindGo').addEventListener('click', stFind); $s('spStFind').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); stFind(); } });
+    $s('spStAdd').addEventListener('click', stAdd); $s('spStUrl').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); stAdd(); } });
+    $s('spStTowns').addEventListener('toggle', e => { if (e.target.open && e.target.dataset.sttown) stShow(e.target, stTowns(get())[+e.target.dataset.sttown]); }, true);
+    $s('spFamList').addEventListener('change', e => { const b = e.target, l = (get().towns || []).map(t => Object.assign({}, t)); if (l[+b.dataset.fam]) { l[+b.dataset.fam][b.dataset.famk] = b.checked; save({towns: l}); chime(b.checked); } });
+    $s('spFamList').addEventListener('click', e => { const b = e.target.closest('[data-famx]'); if (b) { save({towns: (get().towns || []).filter((t, i) => i !== +b.dataset.famx)}); draw(); } });
+    $s('spTownSet').addEventListener('click', town); $s('spTown').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); town(); } });
+    $s('spTownGps').addEventListener('click', () => { const m = $s('spTownMsg'), no = () => { m.textContent = 'Your location is not available. Type your town instead.'; }; if (!navigator.geolocation) return no(); m.textContent = 'Asking your device…';
+      navigator.geolocation.getCurrentPosition(async g => { save({town: '', place: {name: '', full: '', lat: +g.coords.latitude.toFixed(1), lon: +g.coords.longitude.toFixed(1)}}); $s('spTown').value = ''; draw(); const w = await weatherLine(get()); if (w) m.textContent = '✓ ' + w; }, no, {timeout: 15000}); });
+    $s('spAlarmSound').addEventListener('change', () => { save({alarmSound: $s('spAlarmSound').value}); tone($s('spAlarmSound').value); }); $s('spAlarmText').addEventListener('change', () => save({alarmText: $s('spAlarmText').value})); $s('spAlarmTry').addEventListener('click', () => ring('This is how the alarm sounds'));
+    try { speechSynthesis.addEventListener('voiceschanged', fillVoices); } catch (e) { /* no voices here */ }
+    draw(); }
+  // Choices made before the two apps shared them: keep everything that was turned on or changed in either one.
+  function adopt(old, now) { const add = {}; Object.keys(STD).forEach(k => { const same = v => v === undefined || JSON.stringify(v) === JSON.stringify(STD[k]); if (!same(old[k]) && same(now[k])) add[k] = old[k]; }); return add; }
+  async function start(cfg) { C = Object.assign(C, cfg);
+    if (C.from && C.from !== C.key && localStorage.getItem(C.from) && !localStorage.getItem(C.key + '_moved')) { const add = adopt(rd(C.from), rd(C.key)); if (Object.keys(add).length) wr(C.key, Object.assign(rd(C.key), add)); try { localStorage.setItem(C.key + '_moved', '1'); } catch (e) { /* full */ } }
+    at('alarm', alarmDue); mount(C.box); document.querySelectorAll('[data-sptoday]').forEach(today);
+    window.addEventListener('storage', e => { if (e.key === C.key) draw(); });
+    if (C.server) { try { const s = C.key + '_joined'; if (!localStorage.getItem(s)) { const mine = rd(C.key); await call('/join', 'POST', {prefs: mine}); localStorage.setItem(s, '1'); } } catch (e) { /* on its own for now */ }
+      await pull(); const look = () => { if (document.visibilityState === 'visible') pull(); }; window.addEventListener('focus', look); document.addEventListener('visibilitychange', look);
+      setInterval(() => { if (box && box.offsetParent !== null) look(); }, 4000); } }
+  return {start, extra, read, quietNow: () => quietNow(get()), at, today, mount, show, stop, get, save, apply, say, short, alert, claim, draw, newsDaily, day, adopt, STD};
 })();
-/* Once a day, when the app opens: the daily update and to-dos due today (only if switched on). */
-setTimeout(() => { const c = spGet(); if (!(c.on || c.pop) || !(c.todo || c.daily)) return; const d = today(); if (ls.get('hm_spDay') === d) return; ls.set('hm_spDay', d);
-  const due = openTodos().filter(x => x.i.due && x.i.due <= d), parts = [];
+// ===== end of 🔊 speech and alerts =====
+// How this copy uses it. Paulina's own Health Monitor shares one set of choices with her Study Buddy (the page above this one);
+// every other person's Health Monitor keeps its own.
+const SP_BOTH = HMP === 'paulina';
+SP.start({key: SP_BOTH ? 'sb_speech' : PFX + 'speech', said: SP_BOTH ? 'sb_spSaid' : PFX + 'spSaid', box: document.querySelector('#tab-setup .card[data-part="speech"]'), row: 'chk', apps: SP_BOTH ? 'both' : '', from: 'hm_speech'});
+function spGet(){ return SP.get(); }
+function spApply(u){ SP.apply(u); }
+function sayAlert(kind, text, id, secs){ return SP.alert(kind, text, id, secs); }
+$('spOpen').onclick = () => { go('setup', 'speech'); SP.show(); };
+$('fixApp').onclick = async () => { $('fixMsg').textContent = 'Fixing… the app opens again in a moment. Your things stay.';
+  try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch(e) {}
+  setTimeout(() => location.reload(), 600); };
+/* At the times picked in Speech and alerts (or when the app opens): the daily update and to-dos due today (only if switched on). */
+SP.at('daily', slot => { const c = spGet(); if (!(c.on || c.pop) || !(c.todo || c.daily)) return; const d = today();
+  const due = openTodos().filter(x => x.i.due && x.i.due <= d);
   const n = new Date(), hi = 'Good ' + (n.getHours() < 12 ? 'morning' : n.getHours() < 17 ? 'afternoon' : 'evening');
-  if (c.daily) sayAlert('daily', hi + ', ' + (due.length || 'no') + ' to-do' + (due.length === 1 ? '' : 's') + ' due today.');
-  if (c.todo && due.length) setTimeout(() => sayAlert('todo', 'Next to-do: ' + String(due[0].i.text).replace(/[.!?]+$/, '') + '.'), c.daily ? 4000 : 0);
+  if (c.daily) sayAlert('daily', hi + ', ' + (due.length || 'no') + ' to-do' + (due.length === 1 ? '' : 's') + ' due today.', 'daily:' + slot);
+  if (c.todo && due.length) setTimeout(() => sayAlert('todo', 'Next to-do: ' + String(due[0].i.text).replace(/[.!?]+$/, '') + '.', 'todo:' + slot), c.daily ? 4000 : 0);
 }, 2500);
 
 /* Every minute: things the app can announce, each switched on separately, each said once (Eric 2026-12-21). */
-const SP_SAID = 'hm_spSaid';
-function spOnce(id){ const d = today(); let o = {}; try { o = JSON.parse(ls.get(SP_SAID) || '{}'); } catch(e) {} if (o.d !== d) o = {d, ids: []}; if (o.ids.includes(id)) return false; o.ids.push(id); if (o.ids.length > 300) o.ids = o.ids.slice(-300); ls.set(SP_SAID, JSON.stringify(o)); return true; }
 function spTick(){ const c = spGet(); if (!(c.on || c.pop)) return; const now = new Date(), d = today(), hm = n => String(n).padStart(2, '0'), hhmm = hm(now.getHours()) + ':' + hm(now.getMinutes());
   try {
     if (c.meds && typeof medDue === 'function' && S.meds) { const taken = (S.medsTaken || []).filter(t => dstr(new Date(t.when)) === d);
       S.meds.filter(m => medDue(m, d)).forEach(m => (m.times || []).forEach(t => { if (!t || t > hhmm) return; const late = (now - new Date(d + 'T' + t)) / 60000; if (late > 30) return;
-        if (taken.some(x => x.med === m.id && (x.time || '') === t)) return; if (spOnce('med:' + m.id + ':' + t)) sayAlert('meds', 'Time for ' + m.name + '.'); })); }
+        if (taken.some(x => x.med === m.id && (x.time || '') === t)) return; sayAlert('meds', 'Time for ' + m.name + '.', 'med:' + m.id + ':' + t); })); }
     if (c.sugar && typeof gluLevel === 'function' && S.glucose && S.glucose.length) { const g = [...S.glucose].sort((a, b) => a.when < b.when ? 1 : -1)[0];
-      if (g && Date.now() - tOf(g.when) < 30 * 60000) { const [lv, word] = gluLevel(+g.mg); if (lv !== 'good' && spOnce('glu:' + g.id)) sayAlert('sugar', 'Blood sugar ' + word.toLowerCase() + ', ' + g.mg + '.'); } }
+      if (g && Date.now() - tOf(g.when) < 30 * 60000) { const [lv, word] = gluLevel(+g.mg); if (lv !== 'good') sayAlert('sugar', 'Blood sugar ' + word.toLowerCase() + ', ' + g.mg + '.', 'glu:' + g.id); } }
     if (c.log) { const meals = (S.meals || []).filter(x => dstr(new Date(x.when)) === d).map(x => String(x.slot || '').toLowerCase());
-      [['breakfast', '10:00'], ['lunch', '14:00'], ['dinner', '20:00']].forEach(([slot, by]) => { if (hhmm >= by && hhmm < by.replace(/^(\d\d)/, (h) => hm(+h + 2)) && !meals.includes(slot) && spOnce('log:' + slot)) sayAlert('log', 'No ' + slot + ' logged yet.'); });
-      if (hhmm >= '12:00' && hhmm < '14:00' && S.bp && !S.bp.some(x => dstr(new Date(x.when)) === d) && spOnce('log:bp')) sayAlert('log', 'No blood pressure logged yet today.'); }
-    if (c.appt && S.appts) S.appts.forEach(a => { const t = tOf(a.when), mins = (t - Date.now()) / 60000; if (mins > 0 && mins <= 60 && String(a.when).length > 10 && spOnce('appt:' + a.id))
-      sayAlert('appt', (a.doc ? a.doc + ' visit' : 'Appointment') + ' at ' + new Date(t).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) + '.'); });
-    if (c.due && S.dues) { const tm = dstr(new Date(Date.now() + 864e5)); S.dues.filter(x => !x.done && x.date === tm).slice(0, 3).forEach(x => { if (spOnce('due:' + x.id)) sayAlert('due', 'Due tomorrow: ' + String(x.what || x.title || '').replace(/[.!?]+$/, '') + '.'); }); }
+      [['breakfast', '10:00'], ['lunch', '14:00'], ['dinner', '20:00']].forEach(([slot, by]) => { if (hhmm >= by && hhmm < by.replace(/^(\d\d)/, (h) => hm(+h + 2)) && !meals.includes(slot)) sayAlert('log', 'No ' + slot + ' logged yet.', 'log:' + slot); });
+      if (hhmm >= '12:00' && hhmm < '14:00' && S.bp && !S.bp.some(x => dstr(new Date(x.when)) === d)) sayAlert('log', 'No blood pressure logged yet today.', 'log:bp'); }
+    if (c.appt && S.appts) S.appts.forEach(a => { const t = tOf(a.when), mins = (t - Date.now()) / 60000; if (mins > 0 && mins <= 60 && String(a.when).length > 10)
+      sayAlert('appt', (a.doc ? a.doc + ' visit' : 'Appointment') + ' at ' + new Date(t).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) + '.', 'appt:' + a.id); });
+    if (c.due && S.dues) { const tm = dstr(new Date(Date.now() + 864e5)); S.dues.filter(x => !x.done && x.date === tm).slice(0, 3).forEach(x => { sayAlert('due', 'Due tomorrow: ' + String(x.what || x.title || '').replace(/[.!?]+$/, '') + '.', 'due:' + x.id); }); }
   } catch(e) {}
 }
 setInterval(spTick, 60000); setTimeout(spTick, 5000);
 
-const NEWS_GET = spGet, NEWS_SAVE = spSave, NEWS_APPLY = spApply, NEWS_SHORT = t => spShort(t), NEWS_LOCAL = '';
-/* 📰 Daily news in Speech and alerts (Eric 2026-12-21): each person ticks a mix of subjects and adds their own.
-   Free Google News feeds, no AI, no cost. A few short headlines, one per message. Off until switched on.
-   Needs: NEWS_GET() prefs, NEWS_SAVE(patch), NEWS_APPLY(utterance), NEWS_SHORT(text), NEWS_LOCAL (a same-site /api/news, or '') */
-const NEWS_TOPICS = [['top', 'Top stories', ''], ['us', 'U.S.', 'NATION'], ['world', 'World', 'WORLD'], ['ai', 'AI (artificial intelligence)', '?artificial intelligence'],
-  ['tech', 'Technology', 'TECHNOLOGY'], ['science', 'Science', 'SCIENCE'], ['health', 'Health', 'HEALTH'], ['diabetes', 'Diabetes and heart health', '?diabetes OR "blood pressure" research'],
-  ['business', 'Business', 'BUSINESS'], ['money', 'Money and saving', '?personal finance'], ['sports', 'Sports', 'SPORTS'], ['ent', 'Entertainment', 'ENTERTAINMENT'],
-  ['politics', 'Politics', '?politics'], ['education', 'Education and college', '?education college students'], ['food', 'Food and cooking', '?food cooking chefs'], ['travel', 'Travel', '?travel']];
-const NEWS_Q = '&hl=en-US&gl=US&ceid=US:en';
-function newsUrl(code){ if (!code) return 'https://news.google.com/rss?' + NEWS_Q.slice(1);
-  if (code[0] === '?') return 'https://news.google.com/rss/search?q=' + encodeURIComponent(code.slice(1) + ' when:1d') + NEWS_Q;
-  return 'https://news.google.com/rss/headlines/section/topic/' + code + '?' + NEWS_Q.slice(1); }
-async function newsFeed(url){
-  const tries = NEWS_LOCAL ? [[NEWS_LOCAL + '?url=' + encodeURIComponent(url), 'xml']] : [['https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(url), 'json'], ['https://api.allorigins.win/raw?url=' + encodeURIComponent(url), 'xml']];
-  for (const [u, kind] of tries) { try { const r = await fetch(u); if (!r.ok) continue;
-    if (kind === 'json') { const j = await r.json(); if (j && j.items) return j.items.map(x => x.title); continue; }
-    const doc = new DOMParser().parseFromString(await r.text(), 'text/xml'); const t = [...doc.querySelectorAll('item > title')].map(x => x.textContent); if (t.length) return t; } catch(e) {} }
-  return []; }
-const newsClean = t => String(t || '').replace(/\s+-\s+[^-]{2,40}$/, '').replace(/\s+/g, ' ').trim();   // drop " - Source name"
-async function newsHeadlines(){ const c = NEWS_GET(), want = (c.newsTopics && c.newsTopics.length) ? c.newsTopics : ['top'], n = +c.newsN || 5;
-  const codes = NEWS_TOPICS.filter(t => want.includes(t[0])).map(t => t[2]);
-  String(c.newsOwn || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 5).forEach(x => codes.push('?' + x));
-  const lists = await Promise.all(codes.map(cd => newsFeed(newsUrl(cd)))), out = [], seen = new Set();
-  for (let i = 0; out.length < n && i < 30; i++) lists.forEach(l => { const h = l[i] && newsClean(l[i]); if (h && out.length < n && !seen.has(h.toLowerCase())) { seen.add(h.toLowerCase()); out.push(h); } });
-  return out; }
-async function newsRead(msgEl){ if (msgEl) msgEl.textContent = 'Getting the news…'; const hs = await newsHeadlines();
-  if (!hs.length) { if (msgEl) msgEl.textContent = "Couldn't get the news right now. Check the internet and try again."; return false; }
-  if (msgEl) msgEl.textContent = '✓ ' + hs.length + ' headlines.';
-  const c = NEWS_GET();
-  if (c.pop && 'Notification' in window && Notification.permission === 'granted') { try { new Notification('Today\'s news', {body: hs.slice(0, 3).join('\n')}); } catch(e) {} }
-  if (!c.on && msgEl == null) return true;
-  try { speechSynthesis.cancel(); ['Here is your news.'].concat(hs.map(h => NEWS_SHORT(h.replace(/[.!?]*$/, '.')))).forEach(t => { const u = new SpeechSynthesisUtterance(t); NEWS_APPLY(u); speechSynthesis.speak(u); }); } catch(e) {}
-  return true; }
-function newsMount(){ const box = document.getElementById('spNewsTopics'); if (!box || box.dataset.ready) return; box.dataset.ready = '1'; const c = NEWS_GET(), on = (c.newsTopics && c.newsTopics.length) ? c.newsTopics : ['top'];
-  box.innerHTML = NEWS_TOPICS.map(([id, label]) => `<label class="chk"><input type="checkbox" data-news="${id}"${on.includes(id) ? ' checked' : ''}> ${label}</label>`).join('');
-  box.querySelectorAll('[data-news]').forEach(b => b.addEventListener('change', () => NEWS_SAVE({newsTopics: [...box.querySelectorAll('[data-news]:checked')].map(x => x.dataset.news)})));
-  const own = document.getElementById('spNewsOwn'), num = document.getElementById('spNewsN'), sw = document.getElementById('spNews'), now = document.getElementById('spNewsNow'), msg = document.getElementById('spNewsMsg');
-  own.value = c.newsOwn || ''; own.addEventListener('change', () => NEWS_SAVE({newsOwn: own.value.trim()}));
-  num.value = String(c.newsN || 5); num.addEventListener('change', () => NEWS_SAVE({newsN: +num.value}));
-  sw.checked = !!c.news; sw.addEventListener('change', () => { NEWS_SAVE({news: sw.checked}); msg.textContent = sw.checked ? '✓ On. The news is read once a day, when the app first opens.' : 'Off.'; });
-  now.addEventListener('click', () => newsRead(msg)); }
-function newsDaily(dayKey){ const c = NEWS_GET(); if (!c.news || !(c.on || c.pop)) return; const d = new Date().toDateString(); try { if (localStorage.getItem(dayKey) === d) return; localStorage.setItem(dayKey, d); } catch(e) { return; } newsRead(null); }
-
-newsMount(); setTimeout(() => newsDaily('hm_newsDay'), 8000);
+SP.at('news', SP.newsDaily, 8000);
 /* Self-repair: this start worked, so reset the failed-start count. */
 setTimeout(() => ls.set('hm_boot', '0'), 4000);
 </script>
@@ -4381,7 +4772,7 @@ setTimeout(() => ls.set('hm_boot', '0'), 4000);
         items: l.items.map(i => ({id: uid(), text: i.text, store: i.store || '', done: !!i.done, added: t}))}); S.projects.unshift(p); save(); if (current === 'projects') renderProjects(); },
     speak: t => typeof speak === 'function' ? speak(t) : false,
     // Setup › 🔊 Speech and alerts › "Say when someone sends me a list" (starts off) is the one switch for this
-    sayAlert: typeof sayAlert === 'function' && typeof spGet === 'function' ? t => sayAlert('shared', t) : null,
+    sayAlert: typeof sayAlert === 'function' && typeof spGet === 'function' ? t => sayAlert('shared', t, 'shared:' + t, 300) : null,
     alertOn: typeof sayAlert === 'function' && typeof spGet === 'function' ? () => !!spGet().shared : null,
     onBadge: n => drawTb(n),
     onLinksChanged: () => { if (typeof syncRun === 'function') setTimeout(() => syncRun('edit'), 300); }});

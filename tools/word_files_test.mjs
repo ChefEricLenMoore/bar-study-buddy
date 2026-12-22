@@ -41,7 +41,7 @@ async function open(ctx) { const page = await ctx.newPage(); page.on('pageerror'
   await page.goto(base, { waitUntil: 'load' }); await page.waitForTimeout(900); await page.evaluate(() => document.querySelectorAll('.modal,#termsModal,#newsModal,#wtsModal,#instPage').forEach(e => e.classList.add('hidden'))); await page.evaluate(helpers); return page; }
 const shot = async (page, n) => { if (process.env.SHOTS) await page.screenshot({ path: join(process.env.SHOTS, n + '.png') }); };
 try {
-  const ctx = await browser.newContext({ viewport: { width: 1200, height: 860 }, acceptDownloads: true, deviceScaleFactor: process.env.SHOTS ? 2 : 1 }), page = await open(ctx), ev = (f, a) => page.evaluate(f, a);
+  const ctx = await browser.newContext({ viewport: { width: 1200, height: 860 }, acceptDownloads: true, deviceScaleFactor: process.env.SHOTS ? 2 : 1, userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36' }), page = await open(ctx), ev = (f, a) => page.evaluate(f, a);
   await ev(() => putFolder('Study Buddy'));
   await ev(() => { const c = { id: 'c1', name: 'English', term: 'Spring 2027', topics: [], open: false, at: now() }; L().classes.push(c); });
   const id = await ev(() => add({ cls: 'c1', title: 'Bread ovens' })), P1 = 'English (Spring 2027)/Writing/Bread ovens.docx';
@@ -55,12 +55,14 @@ try {
   await ev(i => esEditor(i), id); await ev(() => run()); check((await ev(() => tree())).length === 1, 'opening it again uses the same file, no second one');
   // Typed more here while nobody touched the file: the file is brought up to date
   await ev(i => esWrite(i), id); await ev(i => type(i, 'First words typed here.\n\nSecond paragraph, longer.'), id); await page.waitForTimeout(900); await ev(() => run());
-  check((await ev(p => words(p), P1)).includes('Second paragraph, longer.'), 'more words typed here go into the untouched file');
+  check(!(await ev(p => words(p), P1)).includes('Second paragraph, longer.'), 'a file opened from here may still be open in Word (OneDrive gives no sign of it): it is not touched by itself');
+  await ev(i => esEditor(i), id); check((await ev(p => words(p), P1)).includes('Second paragraph, longer.'), 'more words typed here go into the untouched file when it is opened again'); await ev(i => esWrite(i), id);
   // Saved in Word: read back
   await ev(p => word(p, t => t.replace('Second paragraph, longer.', 'Written in Word, with “quotes” & <signs>.\n\nA third paragraph.')), P1); const saved = await ev(p => bytes(p), P1); await ev(() => look());
   const d1 = await ev(i => ESS(i).draft, id); check(/^First words typed here\.\n\nWritten in Word, with “quotes” & <signs>\.\n\nA third paragraph\.$/.test(d1), 'what was saved in Word is read back, only the essay itself: ' + JSON.stringify(d1.slice(0, 60)));
   check(await page.inputValue('#esPad') === d1, 'the page on the screen shows it at once'); await shot(page, '4-read-back');
-  check(/saved in Word/.test(await ev(() => document.getElementById('wrList').textContent)) && /Bread ovens/.test(await ev(() => document.getElementById('wrList').textContent)), 'the list of essays shows it with when it was saved');
+  check(/✅ Saved in Word/.test(await ev(() => document.getElementById('wrList').textContent)) && /Bread ovens/.test(await ev(() => document.getElementById('wrList').textContent)), 'the list of essays shows it with when it was saved');
+  await ev(i => esOpen(i), id); await page.waitForSelector('#wfBar [data-wfsaved]'); check(await ev(() => document.querySelector('[data-wfbig]').getAnimations().length) === 1, '✓ SAVED flashes when the save just came in'); check(/✓ SAVEDin Word .*\d words?\. Study Buddy has read what you saved/.test(await ev(() => document.querySelector('#wfBar [data-wfsaved]').textContent)), 'the essay says clearly that it was saved in Word and read'); await shot(page, '13-saved'); await ev(i => esWrite(i), id); await page.waitForSelector('#esPad');
   // THE RULE: a file saved in Word is never written over
   await ev(i => type(i, 'Something new typed in the app only.'), id); await page.waitForTimeout(900); await ev(() => run()); await ev(i => { const e = ESS(i); e.outline = 'A whole new plan'; e.title = 'New title'; e.feedback = [{ at: now(), text: 'Good' }]; WF.save(e); }, id); await ev(() => run()); await ev(() => look());
   check(JSON.stringify(await ev(p => bytes(p), P1)) === JSON.stringify(saved), 'typing, a new plan, a new title and feedback never change a file saved in Word');
@@ -96,6 +98,37 @@ try {
   // Deleting an essay: its file goes only when nobody wrote in it
   await ev(([a, b]) => { (P ? mRemove : remove)('essays', a); const e = add({ cls: 'c1', title: 'Never opened' }); window.__n = e; }, [id2]); await ev(() => run()); await ev(() => { (P ? mRemove : remove)('essays', window.__n); }); await ev(() => run()); const t5 = await ev(() => tree());
   check(t5.includes(P3.replace('Second', 'Second renamed')) && !t5.some(f => /Never opened/.test(f)), 'deleting an essay keeps a file somebody wrote in, and removes an untouched one');
+  // Windows: the Study Buddy Helper opens the essay by itself (links are caught here; opener.cmd has its own test on Windows)
+  { const wc = await browser.newContext({ viewport: { width: 1200, height: 860 }, acceptDownloads: true, deviceScaleFactor: process.env.SHOTS ? 2 : 1, userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36' }), wp = await open(wc), wv = (f, a) => wp.evaluate(f, a);
+    await wv(() => { window.__links = []; const add = document.body.append.bind(document.body); document.body.append = (...n) => { for (const x of n) { if (x.tagName === 'IFRAME' && /^studybuddy-open:/.test(x.src)) window.__links.push(x.src); else add(x); } }; });
+    await wv(() => putFolder('Study Buddy')); await wv(async () => { await link(); ls.set(WF.key, 'word'); }); const wid = await wv(() => add({ title: "Tom's 50% & more", draft: 'Words.' }));
+    const one = () => wv(() => document.querySelectorAll('#esBody button.primary').length);
+    await wv(i => esEditor(i), wid); await wp.waitForSelector('#esBody [data-wfget]'); check((await wv(() => window.__links.length)) === 0 && await one() === 1, 'Windows, no helper yet: step 1 with one main button, and nothing starts'); await shot(wp, '9-step-1');
+    const [dl] = await Promise.all([wp.waitForEvent('download'), wp.click('#esBody [data-wfget]')]), cmd = await readFile(await dl.path(), 'latin1');
+    check(dl.suggestedFilename() === 'Study Buddy Helper.cmd' && cmd.startsWith('@echo off\r\n') && cmd.includes('\r\n#SETUP#\r\n') && !/[^\r]\n/.test(cmd) && !/[^\x00-\x7f]/.test(cmd), 'the helper downloads whole, in the form Windows needs'); if (process.env.HELPER_OUT) await writeFile(process.env.HELPER_OUT, cmd, 'latin1');
+    await wp.waitForSelector('#esBody [data-wftry]'); check(await one() === 1, 'step 2 comes by itself, with one main button'); await shot(wp, '10-step-2');
+    await wv(i => esOpen(i), wid); await wv(i => esEditor(i), wid); await wp.waitForSelector('#esBody [data-wftry]'); check((await wv(() => window.__links.length)) === 0, 'opened again, it goes on at step 2');
+    await wp.click('#esBody [data-wftry]'); await wp.waitForSelector('#esBody [data-wfyes]'); await shot(wp, '11-did-it-open'); const lk = await wv(() => window.__links.at(-1)), q = new URLSearchParams(lk.split('?')[1]);
+    check(q.get('id') === wid && q.get('p') === 'word' && q.get('d') === 'Study Buddy' && (await wv(() => tree())).includes(q.get('f')), 'the essay opens at once: ' + lk);
+    await wp.click('#esBody [data-wfno]'); await wp.click('#esBody details summary'); check(await wp.isVisible('#esBody [data-wfagain]'), 'it did not open: back to step 2, with help'); await wp.click('#esBody [data-wfskip]'); await wp.waitForSelector('#esBody [data-wfhelp]');
+    await wv(i => esEditor(i), wid); await wp.waitForSelector('#esBody [data-wfhelp]'); check(!await wp.$('#esBody [data-wfget]'), 'skipped: it does not ask again, and the setup can still be started'); await wp.click('#esBody [data-wfhelp]'); await wp.waitForSelector('#esBody [data-wfget]');
+    await wv(i => { wfHelp('got'); wfHelper(i); }, wid); await wp.click('#esBody [data-wftry]'); await wp.click('#esBody [data-wfyes]'); await wp.waitForSelector('#esBody [data-wfgo]');
+    if (process.env.HELPER_OUT) { await writeFile(process.env.HELPER_OUT + '.link.txt', lk); await writeFile(process.env.HELPER_OUT + '.docx', Buffer.from(await wv(p => bytes(p), q.get('f')))); }
+    await wv(i => esOpen(i), wid); await wv(async () => run()); const n = await wv(() => window.__links.length); check(await wv(() => WF_OPENER.length > 5000) && n === 2, 'nothing opens unless asked');
+    await wv(([i, f]) => word(f, t => t.replace('Words.', 'From Word.')), [wid, q.get('f')]); await wv(() => look()); await wv(i => { esWrite(i); type(i, 'Newer here.'); }, wid); await wp.waitForTimeout(900); await wv(i => esEditor(i), wid); await wp.waitForSelector('#esBody [data-wffresh]');
+    check((await wv(() => window.__links.length)) === n, 'words newer here: it tells first, and opens only when pressed'); await wp.click('#esBody [data-wfgo]'); await wp.waitForTimeout(400); check((await wv(() => window.__links.length)) === n + 1, 'the button opens the file as it is');
+    await wv(i => { ls.set(WF.key, 'google'); esEditor(i); }, wid); check((await wv(() => window.__links.length)) === n + 1, 'Google Docs never calls the helper'); await wc.close(); }
+  // Word still had the older file open when the page put newer words in it: Word's save must not replace them
+  { const o = await ev(() => { ls.set(WF.key, 'word'); return add({ cls: 'c1', title: 'Two sides', draft: 'Line one.' }); }), PO = 'English (Spring 2027)/Writing/Two sides.docx'; await ev(i => esEditor(i), o); const stale = await ev(p => bytes(p), PO);
+    await ev(i => { ESS(i).draft = 'Line one.\nTyped on the page.'; WF.save(ESS(i)); }, o); await ev(i => esEditor(i), o); check((await ev(p => words(p), PO)).includes('Typed on the page.'), 'opened again: the newer words are in the file');
+    await ev(([p, u]) => putBytes(p, u), [PO, stale]); await ev(p => word(p, t => t.replace('Line one.', 'Line one.\nTyped in Word.')), PO); await ev(() => look());
+    check(await ev(i => ESS(i).draft === 'Line one.\nTyped on the page.' && /Typed in Word/.test((ESS(i).fromWord || {}).text), o), 'a save from an older open Word window: both kept, the person picks');
+    const o2 = await ev(() => add({ cls: 'c1', title: 'Two again', draft: 'Alpha.' })), P5 = 'English (Spring 2027)/Writing/Two again.docx'; await ev(i => esEditor(i), o2); await ev(i => { ESS(i).draft = 'Alpha.\nBeta.'; WF.save(ESS(i)); }, o2); await ev(i => esEditor(i), o2);
+    await ev(p => word(p, t => t + '\nGamma.'), P5); await ev(() => look()); check(await ev(i => /Beta\.\n+Gamma\./.test(ESS(i).draft) && !ESS(i).fromWord, o2), 'a normal save after that is simply read in');
+    // The box itself: the words on its first screen, and an X that is always in view
+    await ev(i => { ESS(i).ask = 'Long. '.repeat(900); WF.save(ESS(i)); esOpen(i); document.querySelector('#esModal details:last-of-type').open = true; }, o2); await page.waitForTimeout(200); check(/Gamma\./.test(await page.innerText('#wfWords')) && /3 words/.test(await page.innerText('#wfWords')), "the essay's first screen shows its words"); await shot(page, '12-essay-words');
+    for (const y of [0, 1e5]) { await ev(y => { document.querySelector('#esModal .card').scrollTop = y; }, y); await page.waitForTimeout(80); check(await ev(() => { const x = document.getElementById('esX'), r = x.getBoundingClientRect(); const c = document.querySelector('#esModal .card').getBoundingClientRect(); return r.width >= 40 && c.right - r.right < 40 && x.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }), 'the X is in view, ' + (y ? 'also scrolled to the bottom' : 'at the top')); }
+    await page.click('#esX'); check(await page.isHidden('#esModal'), 'the X closes the box'); }
   // Permission asked again after the browser was closed
   await ev(i => { if (P) folderState = 'ask'; else MIR.perm = 'prompt'; window.__perm = 'prompt'; esWrite(i); }, id); await page.waitForSelector('#wfBar [data-wfask]', { timeout: 4000 }).catch(() => {}); check(await page.isVisible('#wfBar [data-wfask]'), 'after a restart the browser asks again: a Reconnect button shows on the essay');
   // Google Docs: words are copied over, the downloaded file comes back

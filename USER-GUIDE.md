@@ -103,7 +103,8 @@ Go to **Setup** (Settings) and find the name card. There are two names:
     [CHECK]. Leave out real names, case numbers and private details (use "Client A").
   - **📄 Open in my writing program**: pick yours (Word, Google Docs, Pages, LibreOffice or another). On a computer with Chrome
     or Edge, pick a folder one time; your essay gets its own file there. Open it, write, save, and Study Buddy reads it by itself.
-    (A web page can't start Word for you, so you double-click the file.) On a phone, a tablet or with Google Docs: write there,
+    On Windows it shows a small setup the first time, one step at a time: from then on your essay opens by itself.
+    (Without it, double-click the file.) On a phone, a tablet or with Google Docs: write there,
     then tap **📥 Bring my file back**. Your saved file is never written over.
 
 ## Progress

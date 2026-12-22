@@ -1,6 +1,28 @@
 # Changelog
 
-## Study Buddy 1.14.0 (2026-12-21, not live yet)
+## Study Buddy 1.16.0, Health Monitor 1.13.0 (2026-12-22)
+Speech and alerts (Eric 2026-12-22): easy to find, the same card in every app, and a news reader and alarm clock for every day. One source for all copies: tools/speech/ (speech.js, speech.css), put in with tools/patch_speech.py, test tools/speech_test.mjs.
+- **🔊 at the top** of the Study Buddy and the Health Monitor, in the ▾ menu and second in Setup. The voice comes first, and picking one plays it.
+- **Shared by a person's own two apps** (never between people): tick something in one and it is ticked in the other, and nothing is given twice.
+- **🔊 Read things out loud, 💬 Show me a message, or both.** Each box sits beside its words; the lists are closer together.
+- **📰 News**: ▶ Read the news now, ⏹ Stop, 🔁 Repeat that and a 📰 News topics menu on Today and in the card. Any number of headlines or all of them, any hours of the day, new headlines each time, own subjects, new subjects World money and exchange rates and Weather news.
+- **📍 My town, anywhere in the world**: every update starts with severe weather warnings, earthquakes reported nearby in the last day, then the two top local stories. **👪 Family and friends' towns** too.
+- **⏰ Alarm clock** (Stop, Snooze), **🌤 weather line**, **🌙 quiet hours** (the alarm clock and a low or high blood sugar still speak).
+- **📻 Radio and TV stations** for each of those towns: a click opens the station's own page in its own window; keep the ones you like, 🔎 Find radio by name, or ➕ Add a station. Lists: Radio Browser (radio) and iptv-org (TV), both public domain. iHeart's terms don't allow copying its list, so it is one link to its front page.
+- Free sources, no account: Google News, Open-Meteo, U.S. National Weather Service, Alert-Hub.org (other countries), U.S. Geological Survey. Only towns and subjects are sent. Everything starts off.
+
+## Study Buddy 1.15.0 (2026-12-21)
+Essays open by themselves on Windows, also from the installed standalone copy (Eric 2026-12-21; every web copy). tools/patch_opener.py, tools/word_files/opener.cmd (the Study Buddy Helper), tests tools/word_files_test.mjs, tools/opener_test.ps1 and tools/word_roundtrip_test.ps1 (on Windows).
+- **Setup made easy** (Eric: for a student, an old man or a mother): one step on the screen at a time, one main button, drawings of what to press, no separate Try it: the last press opens the essay. Anyone can skip it.
+- A big green **✓ SAVED** flashes when a save comes in and stays with the time; the essay's words show in their own box. No PowerShell window shows, and the helper's messages come up on the screen the person is using.
+- **▶ Make it open by itself**: Chrome doesn't let any web app start a program, installed or not, so a small helper on the computer does it. Set up once per computer, step by step, with ▶ Try it. No administrator needed; removed from Windows Settings › Apps.
+- Then 📄 Open in Word (LibreOffice, another program) opens the essay straight away. Without the helper everything works as before (double-click the file).
+- **Safe**: it only opens a Word file that carries the asked essay's own mark, in the folder picked in Study Buddy. It never changes, sends or runs anything from the link.
+- The file screen says what to do when Word shows Protected View.
+- From Eric's own test in Chrome on Windows (tools/patch_essay_box.py): the essay's first screen shows **its words**, and the box has an **✕** that stays in view. The folder and helper steps say exactly where to click, that Documents itself can't be picked, and that Word can take half a minute. The browser asks to open "Study Buddy Helper" instead of "Windows PowerShell".
+- **Word open in a OneDrive folder leaves no "~$" file**, so a file opened from Study Buddy in the last 12 hours counts as maybe open and isn't touched by itself. If Word saves from an older version than the page, both are kept and the person picks.
+
+## Study Buddy 1.14.0 (2026-12-21)
 Essays in the person's own writing program, read back after each save (Eric 2026-12-21, Offline Notes 23; every copy). tools/patch_word_files.py, tools/word_files/ (word.js, docx.js), test tools/word_files_test.mjs.
 - **Pick your program** (per device): Word, Google Docs, Pages, LibreOffice or another. A web page can't start a program by itself, so the person opens the file.
 - **One file per essay** in the folder picked on this computer (`<course>/Writing/<title>.docx`): title, assignment, plan and now also the words typed in ✍️ Write it here. Opened again = the same file.
