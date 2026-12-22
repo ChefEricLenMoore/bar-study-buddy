@@ -1,5 +1,15 @@
 # Changelog
 
+## Study Buddy 1.17.0, Health Monitor 1.14.0 (2026-12-22)
+Spoken quizzes, reminders and a weekly summary (Eric 2026-12-22). One engine for every copy: tools/helpers/helpers.js in gregs-study-buddy, put in with tools/patch_helpers.py. Every switch starts off, and it follows the voice, messages and quiet hours picked in Speech and alerts.
+- **❓ Quiz me out loud**: reads questions from the person's own flashcards and notes, waits for the answer (voice or buttons), then reads the answer. The questions are made with simple rules, no AI.
+- **☕ Study breaks** for the study timer: says when to rest and when it is over; own minutes can be added. The break is not counted as study time.
+- **📅 Deadline reminders**: 7, 3 or 1 days before, the same day, or the person's own number of days.
+- **💧 Reminders**: water, a medicine that is due and not ticked yet (twice at most), and the person's own.
+- **🌙 Evening check-in**: how you felt, hours slept, a note, and own yes or no questions. Saved like the other health entries; not on the doctor report.
+- **📖 My week, read out loud**: what was logged in the last 7 days, on a button or once a week. The person's own log, not medical advice.
+- The quiz also asks the bar flashcards. Test: tools/helpers_study_test.mjs.
+
 ## Study Buddy 1.16.0, Health Monitor 1.13.0 (2026-12-22)
 Speech and alerts (Eric 2026-12-22): easy to find, the same card in every app, and a news reader and alarm clock for every day. One source for all copies: tools/speech/ (speech.js, speech.css), put in with tools/patch_speech.py, test tools/speech_test.mjs.
 - **🔊 at the top** of the Study Buddy and the Health Monitor, in the ▾ menu and second in Setup. The voice comes first, and picking one plays it.
