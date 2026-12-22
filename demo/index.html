@@ -6075,22 +6075,27 @@ window.addEventListener('focus', () => setTimeout(() => wfLook(), 300)); documen
 setInterval(() => { if (ES && ES.id && !$('esModal').classList.contains('hidden')) wfLook(ES.id); }, 6000);
 
 // ----- what the person sees -----
+// "✓ SAVED" in big green letters: it flashes when a save just came in, then stays (Eric 2026-12-21). No flashing for people who turned movement off.
+const WF_FLASH = {};   // essay -> 0: not shown yet, or the time its flashing ends
+function wfFlash(id, el){ if (!el || !(id in WF_FLASH)) return; if (!WF_FLASH[id]) WF_FLASH[id] = Date.now() + 5000; const left = WF_FLASH[id] - Date.now(); if (left <= 0) { delete WF_FLASH[id]; return; }
+  if (el.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) el.animate([{opacity: 1}, {opacity: .15}, {opacity: 1}], {duration: 1000, iterations: Math.ceil(left / 1000)}); }
 function wfShowRead(e, state, long){ const on = ES && ES.id === e.id && !$('esModal').classList.contains('hidden'), pad = on && document.getElementById('esPad');
+  if (state === 'read' || state === 'both') WF_FLASH[e.id] = 0;
   if (state === 'read') { if (pad && pad.value !== e.draft) { pad.value = e.draft; pad.dispatchEvent(new Event('input')); }
     WF.toast('✔ Read what you saved in ' + esc(wfYour()) + ': <b>' + esc(e.title || 'Essay') + '</b>, ' + e.word.n + ' words.' + (long ? ' It is very long, so this page shows the first part. All of it is in your file.' : ''), 6000); }
   if (on) wfBar(e.id); WF.draw(); }
-const wfLine = e => { const n = wfCount(e.draft); return (n ? n + ' words' : 'nothing written yet') + (e.word && e.word.at ? ' · 📄 saved in ' + (e.word.by || 'Word') + ' ' + wfTime(e.word.at) : e.word ? ' · 📄 file ready' : ''); };
+const wfLine = e => { const n = wfCount(e.draft); return (n ? n + ' words' : 'nothing written yet') + (e.word && e.word.at ? ' · ✅ Saved in ' + (e.word.by || 'Word') + ' ' + wfTime(e.word.at) : e.word ? ' · 📄 file ready' : ''); };
 // The strip on the essay's screens: where the Word file is, when it was last read, a choice when both were changed, earlier words.
 async function wfBar(id){ const box = document.getElementById('wfBar'), e = wfEssay(id); if (!box || !e) return; const words = document.getElementById('wfWords');
   if (words) { const n = wfCount(e.draft); words.classList.toggle('hidden', !n); words.firstElementChild.textContent = (esWork(e) ? 'My document' : 'My essay') + ': ' + n + (n === 1 ? ' word' : ' words'); const box2 = words.lastElementChild; box2.textContent = e.draft || ''; Object.assign(box2.style, {border: '1px solid var(--brand)', borderRadius: '10px', padding: '.6rem .8rem', marginTop: '.3rem'}); }
   const link = await WF.linked(), root = link && await WF.root(); if (!box.isConnected) return;
   let h = ''; if (e.fromWord) h += `<div class="notice"><b>Your saved file and this page both have new words.</b> Nothing is lost: pick the one to show here, the other is kept under "Earlier words".<div class="row"><button class="primary" data-wfuse="word">Use the words from my file (${wfCount(e.fromWord.text)})</button><button data-wfuse="here">Keep the words here (${wfCount(e.draft)})</button></div></div>`;
   if (e.word) { const n = +e.word.n || 0, where = `📄 <b>${esc(e.word.file)}</b> in ${esc(e.word.folder)}`;   // big enough to find at once (Eric 2026-12-21)
-    h += e.word.at ? `<div class="notice" data-wfsaved><b>✓ Saved in ${esc(e.word.by || 'Word')} ${esc(wfTime(e.word.at))}</b>, ${n} word${n === 1 ? '' : 's'}. Study Buddy has read what you saved.<br><span class="small">${where}</span></div>` : `<div class="small muted">${where}</div>`; }
+    h += e.word.at ? `<div class="notice" data-wfsaved><b data-wfbig style="display:inline-block;background:#1a7f37;color:#fff;font-size:1.35rem;line-height:1.2;padding:.25rem .8rem;border-radius:8px;margin-bottom:.3rem">✓ SAVED</b><br><b>in ${esc(e.word.by || 'Word')} ${esc(wfTime(e.word.at))}</b>, ${n} word${n === 1 ? '' : 's'}. Study Buddy has read what you saved.<br><span class="small">${where}</span></div>` : `<div class="small muted">${where}</div>`; }
   if (e.word && link && !root) h += '<button data-wfask>🔗 Reconnect my folder, to read what I saved</button>';
   if ((e.old || []).length) h += `<details class="small"><summary><b>Earlier words (${e.old.length})</b></summary>${e.old.map((o, i) => `<div class="lec-text" data-wfold="${i}" style="margin:.3rem 0"></div>`).join('')}</details>`;
   h += `<div class="small muted">Writing program: <b>${esc(WF_PROGS[wfProg()] || 'not picked yet')}</b> <button class="link" data-wfchg style="min-height:0;padding:0 .3rem;margin-left:.4rem">${wfProg() ? 'Change' : 'Pick'}</button></div>`;
-  box.innerHTML = h; box.querySelector('[data-wfchg]').onclick = () => { wfFlush(); wfChoose(id); }; box.querySelectorAll('[data-wfold]').forEach(d => { const o = e.old[+d.dataset.wfold]; d.textContent = new Date(o.at).toLocaleString() + ' · ' + o.from + '\n' + o.text; });
+  box.innerHTML = h; wfFlash(id, box.querySelector('[data-wfbig]')); box.querySelector('[data-wfchg]').onclick = () => { wfFlush(); wfChoose(id); }; box.querySelectorAll('[data-wfold]').forEach(d => { const o = e.old[+d.dataset.wfold]; d.textContent = new Date(o.at).toLocaleString() + ' · ' + o.from + '\n' + o.text; });
   box.querySelectorAll('[data-wfuse]').forEach(b => b.onclick = () => { wfFlush(); const x = wfEssay(id); if (!x || !x.fromWord) return; const w = x.fromWord.text; delete x.fromWord;
     if (b.dataset.wfuse === 'word') { wfKeepOld(x, x.draft, 'typed in Study Buddy'); x.draft = w; } else wfKeepOld(x, w, 'from my file');
     WF.save(x); const pad = document.getElementById('esPad'); if (pad) { pad.value = x.draft; pad.dispatchEvent(new Event('input')); } wfBar(id); WF.draw(); });
