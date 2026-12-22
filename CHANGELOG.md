@@ -1,5 +1,15 @@
 # Changelog
 
+## Study Buddy 1.16.0, Health Monitor 1.13.0 (2026-12-22)
+Speech and alerts (Eric 2026-12-22): easy to find, the same card in every app, and a news reader and alarm clock for every day. One source for all copies: tools/speech/ (speech.js, speech.css), put in with tools/patch_speech.py, test tools/speech_test.mjs.
+- **🔊 at the top** of the Study Buddy and the Health Monitor, in the ▾ menu and second in Setup. The voice comes first, and picking one plays it.
+- **Shared by a person's own two apps** (never between people): tick something in one and it is ticked in the other, and nothing is given twice.
+- **🔊 Read things out loud, 💬 Show me a message, or both.** Each box sits beside its words; the lists are closer together.
+- **📰 News**: ▶ Read the news now, ⏹ Stop, 🔁 Repeat that and a 📰 News topics menu on Today and in the card. Any number of headlines or all of them, any hours of the day, new headlines each time, own subjects, new subjects World money and exchange rates and Weather news.
+- **📍 My town, anywhere in the world**: every update starts with severe weather warnings, earthquakes reported nearby in the last day, then the two top local stories. **👪 Family and friends' towns** too.
+- **⏰ Alarm clock** (Stop, Snooze), **🌤 weather line**, **🌙 quiet hours** (the alarm clock and a low or high blood sugar still speak).
+- Free sources, no account: Google News, Open-Meteo, U.S. National Weather Service, Alert-Hub.org (other countries), U.S. Geological Survey. Only towns and subjects are sent. Everything starts off.
+
 ## Study Buddy 1.15.0 (2026-12-21)
 Essays open by themselves on Windows, also from the installed standalone copy (Eric 2026-12-21; every web copy). tools/patch_opener.py, tools/word_files/opener.cmd (the Study Buddy Helper), tests tools/word_files_test.mjs, tools/opener_test.ps1 and tools/word_roundtrip_test.ps1 (on Windows).
 - **Setup made easy** (Eric: for a student, an old man or a mother): one step on the screen at a time, one main button, drawings of what to press, no separate Try it: the last press opens the essay. Anyone can skip it.
