@@ -20,7 +20,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const args = process.argv.slice(2), opt = n => { const i = args.indexOf('--' + n); return i >= 0 ? args.splice(i, 2)[1] : ''; };
 const PLAIN = args.includes('--plain') && !!args.splice(args.indexOf('--plain'), 1);
-const START = opt('start'), PFX = opt('prefix') || 'gsb_';
+const WHO = opt('who'), START = opt('start') + (WHO ? '?who=' + WHO : ''), PFX = opt('prefix') || 'gsb_';
 const root = resolve(args[0] || 'site');
 if (!existsSync(join(root, START.replace(/\?.*/, ''), 'index.html'))) { console.error('No ' + join(root, START.replace(/\?.*/, ''), 'index.html') + ': build it first.'); process.exit(2); }
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.wasm': 'application/wasm' };

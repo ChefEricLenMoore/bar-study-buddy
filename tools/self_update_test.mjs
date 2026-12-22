@@ -16,7 +16,8 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const args = process.argv.slice(2), START = args.includes('--start') ? args.splice(args.indexOf('--start'), 2)[1] : '';
+const args = process.argv.slice(2), START_ = args.includes('--start') ? args.splice(args.indexOf('--start'), 2)[1] : '';
+const WHO = args.includes('--who') ? args.splice(args.indexOf('--who'), 2)[1] : '', START = START_ + (WHO ? '?who=' + WHO : '');   // --who: Firebase on Windows drops a command with "=" in it
 const site = resolve(args[0] || join(ROOT, 'site'));
 const built = readFileSync(join(site, 'index.html'), 'utf8');
 const V0 = /APP_VERSION = '([\d.]+)'/.exec(built)[1];
