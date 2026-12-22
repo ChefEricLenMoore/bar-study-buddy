@@ -30,7 +30,7 @@ async function person(cp, name, quiet) { const base = await serve(cp.root), ctx 
   await page.goto(base + cp.start, { waitUntil: 'load' }); await page.waitForFunction(() => window.ShareLists && typeof S !== 'undefined');
   await page.evaluate(n => { document.querySelectorAll('#termsModal,#newsModal,#wtsModal,#instPage').forEach(e => e.classList.add('hidden')); if (S.profile) S.profile.name = n; }, name);
   // turn on Setup › Speech and alerts › "Say when someone sends me a list" (it starts off), the app's own way
-  if (!quiet) await page.evaluate(() => { if (typeof SP !== 'undefined') SP.save({on: true, shared: true}); else if (typeof spGet === 'function' && typeof SP_KEY !== 'undefined') ls.set(SP_KEY, JSON.stringify(Object.assign(spGet(), {on: true, shared: true})));
+  if (!quiet) await page.evaluate(() => { if (typeof SP === 'object' && SP.save) SP.save({on: true, shared: true}); else if (typeof spGet === 'function' && typeof SP_KEY !== 'undefined') ls.set(SP_KEY, JSON.stringify(Object.assign(spGet(), {on: true, shared: true})));
     else if (typeof window.sbSpeechSet === 'function') window.sbSpeechSet({on: true, shared: true}); });
   page.who = await page.evaluate(() => (typeof HMP_NAME === 'string' && HMP_NAME) || S.profile.name);
   return page; }
