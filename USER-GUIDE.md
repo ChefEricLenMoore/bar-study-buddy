@@ -69,6 +69,16 @@ Go to **Setup** (Settings) and find the name card. There are two names:
   nothing is missing.
 - Tap **❓ How this works** on the tab for these steps inside the app.
 
+## 🎧 Talking tutor
+1. On **My classes**, find **Talking tutor** (also in ▾ › Schoolwork task).
+2. Pick your lesson and press **🎧 Start talking**. Allow the microphone if the browser asks.
+3. Talk. It hears when you stop, so there is nothing to press. You can say: *say that again, slower, give me a hint, I don't know, skip it, go back, hold on, stop*.
+4. Next time it goes on from where you stopped.
+
+It is free and needs no account. On a phone, keep the screen on: it pauses when you put the phone away.
+
+**Want an open conversation?** Press **Change** beside "Answers come from". You can connect your own Claude account. The app tells you what it costs and takes you through it one step at a time. A normal paid Claude plan does not cover it, and you never need it to use Study Buddy.
+
 ## ❓ Quiz me out loud, breaks and deadline reminders
 1. **Quiz:** on **My classes**, find **Quiz me out loud**. Pick your flashcards or notes and press **▶ Quiz me**. Answer out loud (tick the 🎤 box and say "done"), or press **Show answer**.
 2. **Breaks:** on **My classes**, look under the timers. Tick **Tell me out loud when to take a break** and pick the minutes, or add your own.

@@ -1,5 +1,14 @@
 # Changelog
 
+## Study Buddy 1.18.0 (2026-12-22)
+Talking tutor (Eric 2026-12-22). One engine for every copy: tools/tutor/ in gregs-study-buddy, put in with tools/patch_tutor.py.
+- **🎧 Talking tutor**: hands-free, like a phone call. It teaches the person's own lesson out loud in small parts, asks a question about each, listens, gives a hint, tells the answer, brings missed ones back, and says how it went. It keeps the place in each lesson on every device.
+- **By voice**: say that again, slower, give me a hint, I don't know, skip it, go back, hold on, I was right, stop. Typing works too, and there is a choice to cut in while it talks (with headphones).
+- **No account needed.** It answers from the person's own flashcards and notes. Where Chrome's free built-in AI can run, that can be picked.
+- **Optional: the person's own Claude account** for an open conversation. The app explains what it is and what it costs, and sets it up one step on each screen. It stops at the person's monthly limit. The key stays on that device only.
+- **Stability**: a browser voice that never finishes, an AI that never answers, no microphone, no internet, two long silences, another voice in the app, a phone that is put away and leaving the page are each handled; the place is saved at every part. The app no longer updates itself in the middle of a hands-free talk.
+- It also teaches the bar flashcards. Test: gregs-study-buddy tools/tutor_test.mjs with this folder.
+
 ## Study Buddy 1.17.0, Health Monitor 1.14.0 (2026-12-22)
 Spoken quizzes, reminders and a weekly summary (Eric 2026-12-22). One engine for every copy: tools/helpers/helpers.js in gregs-study-buddy, put in with tools/patch_helpers.py. Every switch starts off, and it follows the voice, messages and quiet hours picked in Speech and alerts.
 - **❓ Quiz me out loud**: reads questions from the person's own flashcards and notes, waits for the answer (voice or buttons), then reads the answer. The questions are made with simple rules, no AI.

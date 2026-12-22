@@ -57,7 +57,7 @@ function suRestore(snap){ let added = 0;
 
 // ---- switching to the new version ----
 // a safe moment: nothing recording, and the page is hidden, or nobody typed for 90 s and nobody used it for 3 minutes
-function suBusy(){ try { if (SU.cfg.busy()) return true; } catch(e) {} if (document.hidden) return false;
+function suBusy(){ try { if (SU.cfg.busy() || (window.BuddyTutor && BuddyTutor.talking())) return true; } catch(e) {} if (document.hidden) return false;
   return Date.now() - SU.typed < 90e3 || Date.now() - SU.used < 180e3; }
 // typing that was not saved yet survives the switch: kept for this tab only and put back after it opens again
 function suStash(){ const o = {}; try { document.querySelectorAll('input[id], textarea[id]').forEach(el => {
