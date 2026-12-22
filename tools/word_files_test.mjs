@@ -41,7 +41,7 @@ async function open(ctx) { const page = await ctx.newPage(); page.on('pageerror'
   await page.goto(base, { waitUntil: 'load' }); await page.waitForTimeout(900); await page.evaluate(() => document.querySelectorAll('.modal,#termsModal,#newsModal,#wtsModal,#instPage').forEach(e => e.classList.add('hidden'))); await page.evaluate(helpers); return page; }
 const shot = async (page, n) => { if (process.env.SHOTS) await page.screenshot({ path: join(process.env.SHOTS, n + '.png') }); };
 try {
-  const ctx = await browser.newContext({ viewport: { width: 1200, height: 860 }, acceptDownloads: true, deviceScaleFactor: process.env.SHOTS ? 2 : 1 }), page = await open(ctx), ev = (f, a) => page.evaluate(f, a);
+  const ctx = await browser.newContext({ viewport: { width: 1200, height: 860 }, acceptDownloads: true, deviceScaleFactor: process.env.SHOTS ? 2 : 1, userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36' }), page = await open(ctx), ev = (f, a) => page.evaluate(f, a);
   await ev(() => putFolder('Study Buddy'));
   await ev(() => { const c = { id: 'c1', name: 'English', term: 'Spring 2027', topics: [], open: false, at: now() }; L().classes.push(c); });
   const id = await ev(() => add({ cls: 'c1', title: 'Bread ovens' })), P1 = 'English (Spring 2027)/Writing/Bread ovens.docx';
