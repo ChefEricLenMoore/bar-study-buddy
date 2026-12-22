@@ -6645,7 +6645,9 @@ const SP = (() => {
     if (secs) o.at[id] = Date.now(); else o.ids = o.ids.concat(id).slice(-300); wr(C.said, o); return true; }
   async function claim(id, secs) {
     if (C.server) { try { const j = await call('/claim', 'POST', {id, day: day(), secs: secs || 0}); return !!j.first; } catch (e) { /* on its own: this page decides */ } }
-    try { if (navigator.locks) return await navigator.locks.request('sp:' + C.said, () => claimHere(id, secs)); } catch (e) { /* older browser */ }
+    // The answer goes out at once, but the winner keeps the lock a moment: another window sees what was saved here a little later.
+    if (navigator.locks) try { return await new Promise((done, no) => navigator.locks.request('sp:' + C.said, async () => {
+      const first = claimHere(id, secs); done(first); if (first) await new Promise(r => setTimeout(r, 250)); }).catch(no)); } catch (e) { /* older browser */ }
     return claimHere(id, secs); }
 
   // ----- the voice -----
