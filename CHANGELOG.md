@@ -1,5 +1,15 @@
 # Changelog
 
+## Health Monitor 1.16.0 (2026-12-22)
+Your doctors, with phone, email, address and notes (Eric 2026-12-22). One patch for every copy: tools/patch_doctors.py.
+- **➕ Add a new doctor** and **✏️ Edit** in Physicians › Care team: name, kind, phone, email, address and notes. Only the name is needed.
+- The doctors typed as text in My health card move over by themselves, once. The health card shows the same list, so there is one place to change them.
+- **Doctor visits** offers these doctors to pick from.
+- **Stability**: moving the old text over never changes the profile's time stamp, so a device that was off for a while can't undo newer changes; two devices that both move it make the same entries, not doubles; a deleted doctor stays deleted; the form closes when another person is shown, so nobody's doctor lands on someone else's list.
+- Test: tools/doctors_test.mjs.
+- **Not having this meal today** (Eric 2026-12-22): a tick box where a meal is added, or "I'm not having lunch today" in Say a reading. That meal's reminders stop for the day; it is never saved as a meal. **Meal reminders** can be turned off on their own; pills, blood pressure and blood sugar reminders are not touched. Patch: tools/patch_meal_skip.py (after patch_doctors.py). Test: tools/meal_skip_test.mjs.
+- **Stability**: "no lunch today" was saved as a meal called "today" before; now it never is. One person's skipped meal never quiets another person's reminders.
+
 ## Study Buddy 1.20.0, Health Monitor 1.15.0 (2026-12-22)
 Say a word, hear the weather (Eric 2026-12-22). One page for every copy: tools/weather/, built with tools/weather/build.py; the way to it is put in with tools/patch_weather.py.
 - **🌤 Weather screen**: say one of your words ("weather", "AccuWeather", or your own), or touch one big button, and it tells you the weather out loud, always in the same order. Again and Stop. It has its own icon, so it can be opened without the rest of the app.
