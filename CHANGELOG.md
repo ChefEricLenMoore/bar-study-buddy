@@ -1,5 +1,13 @@
 # Changelog
 
+## Health Monitor 1.15.0 (2026-12-22)
+Your doctors, with phone, email, address and notes (Eric 2026-12-22). One patch for every copy: tools/patch_doctors.py.
+- **➕ Add a new doctor** and **✏️ Edit** in Physicians › Care team: name, kind, phone, email, address and notes. Only the name is needed.
+- The doctors typed as text in My health card move over by themselves, once. The health card shows the same list, so there is one place to change them.
+- **Doctor visits** offers these doctors to pick from.
+- **Stability**: moving the old text over never changes the profile's time stamp, so a device that was off for a while can't undo newer changes; two devices that both move it make the same entries, not doubles; a deleted doctor stays deleted; the form closes when another person is shown, so nobody's doctor lands on someone else's list.
+- Test: tools/doctors_test.mjs.
+
 ## Study Buddy 1.19.1, Health Monitor 1.14.1 (2026-12-22)
 Towns in Speech and alerts (Eric 2026-12-22). One card for every copy: tools/speech/.
 - **Town or zip code** (Eric 2026-12-22): the box takes either, a saved U.S. town reads "Fresno, CA. 93701", and a list offers that town's zip codes. A period at the end, a missing comma or small letters no longer give "No town found".
