@@ -1,6 +1,13 @@
 # Changelog
 
-## Study Buddy 1.14.0 (2026-12-21, not live yet)
+## Study Buddy 1.15.0 (2026-12-21)
+Essays open by themselves on Windows, also from the installed standalone copy (Eric 2026-12-21; every web copy). tools/patch_opener.py, tools/word_files/opener.cmd (the Study Buddy Helper), tests tools/word_files_test.mjs, tools/opener_test.ps1 and tools/word_roundtrip_test.ps1 (on Windows).
+- **▶ Make it open by itself**: Chrome doesn't let any web app start a program, installed or not, so a small helper on the computer does it. Set up once per computer, step by step, with ▶ Try it. No administrator needed; removed from Windows Settings › Apps.
+- Then 📄 Open in Word (LibreOffice, another program) opens the essay straight away. Without the helper everything works as before (double-click the file).
+- **Safe**: it only opens a Word file that carries the asked essay's own mark, in the folder picked in Study Buddy. It never changes, sends or runs anything from the link.
+- The file screen says what to do when Word shows Protected View.
+
+## Study Buddy 1.14.0 (2026-12-21)
 Essays in the person's own writing program, read back after each save (Eric 2026-12-21, Offline Notes 23; every copy). tools/patch_word_files.py, tools/word_files/ (word.js, docx.js), test tools/word_files_test.mjs.
 - **Pick your program** (per device): Word, Google Docs, Pages, LibreOffice or another. A web page can't start a program by itself, so the person opens the file.
 - **One file per essay** in the folder picked on this computer (`<course>/Writing/<title>.docx`): title, assignment, plan and now also the words typed in ✍️ Write it here. Opened again = the same file.
