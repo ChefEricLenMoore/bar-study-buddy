@@ -57,6 +57,10 @@ PARTS.push(async () => { // first time: set up, then one touch, then the word
   await p.evaluate(() => __hear('accurate weather')); await p.waitForTimeout(500); await p.evaluate(() => __hear('weather')); await p.click('#stop'); x.said.length = 0; await p.waitForTimeout(600); ok(!x.said.length && await p.isVisible('#home'), '■ Stop ends it at once');
   await p.reload(); await p.waitForTimeout(300); ok(await p.isVisible('#home') && /Touch the circle once/.test(await p.textContent('#state')) && await p.evaluate(() => __mics.length) === 0, 'opened again: ready, and the microphone waits for the first touch'); ok(!x.errs.length, 'no errors ' + x.errs.join()); await x.c.close(); });
 
+PARTS.push(async () => { // gentle words name the right danger, and every danger
+  for (const [alerts, words] of [[['Winter Storm Warning'], 'A lot of snow or ice may be coming.'], [['Extreme Cold Warning'], 'It is going to be very cold.'], [['Extreme Cold Warning', 'Winter Storm Warning', 'Ice Storm Warning'], 'It is going to be very cold. A lot of snow or ice may be coming.']]) {
+    const x = await open(READY, { alerts }), { p } = x; await p.waitForTimeout(300); await p.click('#tell'); await talked(x); ok(x.said.map(s => s[0]).join(' ').includes(words + ' Please go and tell somebody near you now'), alerts.join(' + ') + ': ' + words); await x.c.close(); } });
+
 PARTS.push(async () => { // the warning slider
   const x = await open(READY, { alerts: ['Severe Thunderstorm Warning'] }), { p } = x; await p.waitForTimeout(300); ok(/Warning: Severe Thunderstorm Warning until/.test(await p.textContent('#warnNote')), 'the warning is written on the screen');
   await p.click('#tell'); await talked(x); ok(/A big storm may be coming\. Please go and tell somebody near you now/.test(x.said[1][0]) && !x.said.some(s => /Severe/.test(s[0])), 'gentle words, right after the hello');
