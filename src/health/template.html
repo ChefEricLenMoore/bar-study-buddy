@@ -506,8 +506,15 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     <!-- Physicians -->
     <div class="card stack" data-part="team">
       <h2 id="hmTeamH">👩‍⚕️ Care team</h2>
-      <p class="small muted">Your doctors come from <b>My health card</b>. Add or change them there.</p>
       <div id="hmTeam"></div>
+      <button id="mdNew">➕ Add a new doctor</button> <span class="msg" id="mdMsg" role="status"></span>
+      <div id="mdForm" class="stack hidden" role="group" aria-label="Doctor's details" style="border:2px solid var(--accent);border-radius:10px;padding:.8rem">
+        <div class="row"><label style="flex:1;min-width:12rem">Doctor's name<br><input type="text" id="mdName" maxlength="80" placeholder="e.g. Dr. Smith" style="width:100%"></label><label style="flex:1;min-width:12rem">What kind of doctor?<br><input type="text" id="mdKind" maxlength="60" placeholder="e.g. Primary care" style="width:100%"></label></div>
+        <div class="row"><label style="flex:1;min-width:12rem">Phone<br><input type="text" inputmode="tel" data-mic="off" id="mdPhone" maxlength="60" style="width:100%"></label><label style="flex:1;min-width:12rem">Email<br><input type="text" inputmode="email" autocapitalize="off" data-mic="off" id="mdEmail" maxlength="120" placeholder="You can add this later" style="width:100%"></label></div>
+        <div><label>Address<br><input type="text" id="mdAddr" maxlength="240" style="width:100%"></label></div>
+        <div><label>Notes about this doctor<br><textarea id="mdNote" rows="3" maxlength="2000" style="width:100%"></textarea></label></div>
+        <div class="row"><button class="primary" id="mdSave">💾 Save</button><button id="mdCancel">Cancel</button></div>
+      </div>
       <h3 id="hmQH">❓ Questions for each doctor</h3>
       <p class="small muted">From your doctor visits. Add questions when you add a visit.</p>
       <div id="hmQ"></div>
@@ -542,6 +549,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
         <li><b>Blood pressure:</b> "blood pressure 128 over 82 pulse 70"</li>
         <li><b>Insulin:</b> "fast acting insulin 6 units" or "long acting 40 units"</li>
         <li><b>Meal:</b> "breakfast two eggs and toast", "lunch turkey sandwich", "dinner grilled cheese", "snack an apple"</li>
+        <li><b>Not having a meal:</b> "I'm not having lunch today" stops today's reminders for it. No meal is saved.</li>
         <li><b>Pills:</b> "medications" or "I took my meds" ticks the ones due now (never the only-when-needed ones)</li>
         <li><b>Blood sugar:</b> "blood sugar 145" &nbsp; <b>Weight:</b> "weight 262"</li>
         <li class="muted">Take your time: it keeps listening until you have been quiet for 15 seconds (a whole meal fits). Tap ⏹ Done when you are finished.</li>
@@ -614,6 +622,12 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
         <textarea id="mealAiText" rows="4" placeholder="Paste Claude's answer here"></textarea>
         <div id="mealAiShow" class="small"></div></details>
       </details>
+      <fieldset id="mealSkip" style="border:1px solid var(--line);border-radius:10px;padding:.4rem .8rem .6rem;margin:0">
+        <legend><b>Not having this meal today</b></legend>
+        <div class="row"><label><input type="checkbox" data-skip="breakfast"> Breakfast</label><label><input type="checkbox" data-skip="lunch"> Lunch</label><label><input type="checkbox" data-skip="dinner"> Dinner</label></div>
+        <p class="small muted" style="margin:.3rem 0">A ticked meal has no reminders today. It is not saved as a meal, and tomorrow starts fresh.</p>
+        <label class="small"><input type="checkbox" id="mealRemOn"> Meal reminders <span class="muted">(only meals; pills, blood pressure and blood sugar are not changed)</span></label>
+      </fieldset>
       <div class="row meal-when"><label>Meal <select id="mealSlot"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Late night</option><option>Snack</option><option>Drink</option></select></label>
         <label>Time eaten <span class="small muted" id="mealAtNow">(now)</span><span class="row" style="gap:.3rem"><input type="datetime-local" id="mealAt" style="max-width:100%"><button type="button" id="mealAtNowBtn">Now</button></span></label></div>
       <label class="meal-part">Main dish<span class="row"><input type="text" id="mealWhat" list="mealPastMain" placeholder="e.g. Turkey sandwich" style="flex:1;min-width:10rem"><input type="number" id="mealAmtMain" placeholder="Amt" min="0" max="1000" step="0.25" style="width:5.5rem" inputmode="decimal" aria-label="Main dish amount"><select id="mealUnitMain" aria-label="Main dish unit"><option value="">unit</option><option>serving</option><option>plate</option><option>bowl</option><option>cup</option><option>piece</option><option>slice</option><option>sandwich</option><option>oz</option><option>g</option><option>tbsp</option><option>can</option><option>bottle</option><option>glass</option></select></span></label>
@@ -667,7 +681,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     <!-- Appointments -->
     <div class="card stack" data-part="appts">
       <h2>👨‍⚕️ Doctor visits</h2>
-      <div class="row"><input type="text" id="apDoc" placeholder="Doctor or clinic" style="flex:1;min-width:10rem"><input type="datetime-local" id="apAt"></div>
+      <div class="row"><datalist id="mdNames"></datalist><input type="text" id="apDoc" list="mdNames" placeholder="Doctor or clinic" style="flex:1;min-width:10rem"><input type="datetime-local" id="apAt"></div>
       <textarea id="apAsk" rows="2" placeholder="Questions to ask (one per line)"></textarea>
       <div class="row"><label class="chk" style="padding:0"><input type="checkbox" id="apFast"> <span>Blood test: don't eat before</span></label><button class="primary" id="apAdd">Add visit</button></div>
       <div id="apList"></div>
@@ -679,7 +693,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
       <label>Health problems (conditions)<br><textarea id="hcCond" rows="2"></textarea></label>
       <label>Allergies<br><textarea id="hcAll" rows="2"></textarea></label>
       <label>Emergency contacts (name and phone)<br><textarea id="hcCont" rows="2"></textarea></label>
-      <label>My doctors (name and phone)<br><textarea id="hcDocs" rows="2"></textarea></label>
+      <div><b>My doctors</b><div id="hcDocs" class="small"></div><button class="link" id="hcDocsGo">✏️ Add or change my doctors</button></div>
       <label>Insurance and other notes<br><textarea id="hcNotes" rows="2"></textarea></label>
       <div class="row"><button class="primary" id="hcSave">💾 Save</button><button id="hcPrint">🖨 Print my card</button><span class="msg" id="hcMsg"></span></div>
       <div data-trk="dx" class="stack"><h3 id="hmDx">🩺 My diagnoses</h3>
@@ -1124,7 +1138,8 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 'use strict';
 // ===================== APP CHANGES (add new ones at the top) =====================
 const APP_NEWS = [
-  {v: '1.16.0', title: 'KFI AM 640 and your own news sources', items: ['📡 Speech and alerts › Daily news › News sources: tick KFI AM 640 to hear its own newest headlines with your news. ▶ Play live opens its live player.', '➕ Add a news source: type the web address of any station or paper you like.', '⏸ Pause the news while it is read, and ▶ Carry on with the same headline.', '💾 A Save settings line at the bottom of Speech and alerts, with ↶ Undo my changes. Every change also saves by itself.']},
+  {v: '1.17.0', title: 'KFI AM 640 and your own news sources', items: ['📡 Speech and alerts › Daily news › News sources: tick KFI AM 640 to hear its own newest headlines with your news. ▶ Play live opens its live player.', '➕ Add a news source: type the web address of any station or paper you like.', '⏸ Pause the news while it is read, and ▶ Carry on with the same headline.', '💾 A Save settings line at the bottom of Speech and alerts, with ↶ Undo my changes. Every change also saves by itself.']},
+  {v: '1.16.0', title: 'Your doctors, with phone, email, address and notes', items: ['👩\u200d⚕️ Physicians › Care team: tap ➕ Add a new doctor. Only the name is needed. Phone, email, address and your own notes can be added any time with ✏️ Edit.', 'The doctors you had typed in My health card are already there. The health card shows the same list.', 'Doctor visits: the Doctor or clinic box now offers your doctors to pick from.', '🍽 Not having this meal today: tick it where you add a meal, or say "I\'m not having lunch today". That meal\'s reminders stop for the day, and no meal is saved.', '🔔 Meal reminders can be turned off on their own, in the same place. Pills, blood pressure and blood sugar reminders stay as they are.']},
   {v: '1.15.0', title: 'Say a word, hear the weather', items: ['🌤 New Weather screen: say "weather", or touch one big button, and it tells you the weather out loud. Open it from the ▾ menu or from Speech and alerts.', 'You choose the words it listens for, the town, a woman\'s or a man\'s voice, and what it tells you.', '⚠ A slider sets how strongly it gives weather warnings, from not spoken up to an alarm that repeats until you touch "I heard it". Always keep your phone\'s own emergency alerts on.', '☑ Speech and alerts › What the weather tells me: tick what you want to hear, such as rain, wind and tomorrow. ▶ Hear my weather now reads it once.']},
   {v: '1.14.1', title: 'Towns are easier', items: ['📍 Speech and alerts › Mine and family and friends\' towns: type a town or a zip code, and pick the zip code from a list. A period or a missing comma no longer matters.', '👪 Every person is on their own line, with ✏️ Edit for when they move, and room for their phone, address and notes. ✕ asks before it takes anyone away.', 'Pick a town you already typed from a list, instead of typing it again.', '▶ Hear it now, beside each person, reads their town just this once. You pick what you want to hear when you add them.', '⚠ Warnings right away: with the app open, you hear about severe weather or an earthquake near a ticked town within about 5 minutes. For your own town, turn it on under Weather.', 'Start typing a town and a list comes up to pick from.', '📍 Use my location shows the town it found.']},
   {v: '1.14.0', title: 'Spoken quizzes, reminders and your week', items: ['💧 Reminders for water, medicines that are not ticked yet, and anything of your own.', '🌙 Evening check-in: how you felt, how you slept, and your own questions.', '📖 My week, read out loud: what you logged in the last 7 days.', 'Everything starts off. No AI is used.']},
@@ -1153,7 +1168,7 @@ const APP_NEWS = [
   {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];
-const APP_VERSION = '1.16.0', BUILD_DATE = '/*__BUILD_DATE__*/';
+const APP_VERSION = '1.17.0', BUILD_DATE = '/*__BUILD_DATE__*/';
 const HOME_URL = '/*__HOME_URL__*/';
 const UPDATE_URL = HOME_URL + 'version.json';
 const HOSTED = /^https?:/.test(location.protocol);
@@ -1195,7 +1210,7 @@ const fmtMin = m => { m = Math.round(m); return m < 60 ? m + ' min' : Math.floor
 const fmtWhen = iso => new Date(iso).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', hour12: HOUR12(), minute: '2-digit'});
 const KEY = PFX + 'state';
 // Lists are arrays of objects with an id and an "at" time, so two devices can be combined item by item.
-const LISTS = ['projects', 'classes', 'dues', 'cards', 'sessions', 'bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms', 'ideas', 'people', 'dx', 'allergies', 'hx', 'checkins', 'remotes', 'rmTimers', 'rmPicks'];
+const LISTS = ['projects', 'classes', 'dues', 'cards', 'sessions', 'bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms', 'ideas', 'people', 'dx', 'allergies', 'hx', 'doctors', 'mealSkips', 'checkins', 'remotes', 'rmTimers', 'rmPicks'];
 const DEFAULT = () => { const o = {v: 1, profile: {name: HMP_NAME, easy: false, welcomed: false, at: null}, gone: {}, updated: null}; LISTS.forEach(k => o[k] = []); return o; };
 function fill(n){ const d = DEFAULT(), o = Object.assign(d, n || {}); o.profile = Object.assign(DEFAULT().profile, (n || {}).profile || {}); LISTS.forEach(k => { if (!Array.isArray(o[k])) o[k] = []; }); o.gone = o.gone || {}; return o; }
 // Moved to a new address (1.8.6, 2026-12-17): the Study Buddy brought this person's Health Monitor over from the old
@@ -1255,7 +1270,7 @@ let LOOK = (() => { try { return Object.assign({}, LOOK_STD, JSON.parse(ls.get(L
 // How it works: every health item carries `who` (empty = the main user). While someone else is shown in the Health
 // Monitor, S holds only that person's items and S.profile is that person's record; the rest wait in WHO_HID and
 // save() puts them all back together, so sync and backups always see everything.
-const HM_LISTS = ['bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms', 'dx', 'allergies', 'hx', 'checkins'];
+const HM_LISTS = ['bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms', 'dx', 'allergies', 'hx', 'doctors', 'mealSkips', 'checkins'];
 let WHO = ls.get(PFX + 'who') || '', WHO_SPLIT = false, WHO_ACTIVE = '', WHO_ME = null, WHO_HID = {};
 // What to track, per person (Eric 2026-12-16: not everyone tracks blood sugar). Kept in that person's profile, so it syncs.
 // Every topic can be turned on or off for each person (Eric 2026-12-16). Off only hides it; saved data is kept.
@@ -1626,9 +1641,8 @@ function hmRender(){ if (!$('hmBar')) return; $('spHmToday').style.display = ['h
   // Home tiles and the care team
   $('hmTiles').innerHTML = gs.filter(t => t.id !== 'home' && t.items.some(trkOk)).map(t => `<button type="button" class="hm-tile" data-tile="${t.id}"><b>${t.icon} ${esc(t.heading)}</b>${t.items.filter(x => trkOk(x) && !hmNav.hidden.includes(x.k)).map(x => `<span class="small">${x.icon} ${esc(x.label)}</span>`).join('')}</button>`).join('');
   $('hmTiles').querySelectorAll('[data-tile]').forEach(b => b.onclick = () => { const t = byId(b.dataset.tile); hmTabId = t.id; hmGo(t.items[0].v, t.items[0].a, true); });
-  const docs = String((S.profile.card || {}).docs || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
   $('hmTeamH').textContent = '👩‍⚕️ ' + hmPossessive() + ' care team';
-  $('hmTeam').innerHTML = docs.length ? docs.map(d => `<div class="item"><span class="t">${esc(d)}</span></div>`).join('') : '<p class="muted">No doctors yet. Add them in Health Management › Emergency card.</p>';
+  renderDoctors();
   const visits = newest(S.appts).filter(a => (a.ask || '').trim());
   $('hmQ').innerHTML = visits.length ? visits.map(a => `<div class="item"><span class="t"><b>${esc(a.doc)}</b> <span class="small muted">${esc(fmtWhen(a.when))}</span><br>${esc(a.ask).replace(/\n/g, '<br>')}</span></div>`).join('') : '<p class="muted">No questions yet.</p>'; }
 document.addEventListener('click', e => { const m = $('hmAcctMenu'); if (m && !m.classList.contains('hidden') && !e.target.closest('.hm-acct')) m.classList.add('hidden'); });
@@ -2629,7 +2643,7 @@ function renderWeek(){ const w = weekNumbers(7, 0), l = weekNumbers(14, 7), row 
 // Pill times: "8:00 AM, 8 pm, 20:30" -> ['08:00', '20:00', '20:30']
 function parseTimes(t){ return String(t || '').split(/[,;]+/).map(s => s.trim().toLowerCase()).filter(Boolean).map(s => { const m = s.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm|a|p)?$/); if (!m) return null; let h = +m[1]; const mi = +(m[2] || 0); if (m[3] && m[3][0] === 'p' && h < 12) h += 12; if (m[3] && m[3][0] === 'a' && h === 12) h = 0; return h < 24 && mi < 60 ? String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0') : null; }).filter(Boolean); }
 const timeText = t => { const [h, m] = t.split(':').map(Number); return new Date(2000, 0, 1, h, m).toLocaleTimeString([], {hour: 'numeric', hour12: HOUR12(), minute: '2-digit'}); };
-function renderHealth(){ ['bpAt', 'gluAt', 'insAt', 'mealAt', 'apAt'].forEach(i => { if (!$(i).dataset.set) $(i).value = localDT(new Date()); }); ['wtAt', 'labAt'].forEach(i => { if (!$(i).value) $(i).value = today(); });
+function renderHealth(){ renderDoctors(); renderMealSkips(); ['bpAt', 'gluAt', 'insAt', 'mealAt', 'apAt'].forEach(i => { if (!$(i).dataset.set) $(i).value = localDT(new Date()); }); ['wtAt', 'labAt'].forEach(i => { if (!$(i).value) $(i).value = today(); });
   renderWeek();
   // Blood pressure
   const bpAll = newest(S.bp), nums = trk('sysdia'), pul = trk('pulse'), bp = bpAll.filter(x => (nums && x.sys) || (pul && x.pulse)), bpN = bp.filter(x => x.sys), b7 = sinceDays(bpN, 7), b30 = sinceDays(bpN, 30);
@@ -2726,7 +2740,7 @@ function renderHealth(){ ['bpAt', 'gluAt', 'insAt', 'mealAt', 'apAt'].forEach(i 
   $('apList').querySelectorAll('[data-apnote]').forEach(i => i.addEventListener('change', () => { const a = S.appts.find(x => x.id === i.dataset.apnote); a.notes = i.value.trim(); touch(a); save(); renderHealth(); }));
   $('apList').querySelectorAll('[data-apbp]').forEach(b => b.onclick = () => { const a = S.appts.find(x => x.id === b.dataset.apbp); subShow('health', 'bp'); $('bpWhere').value = 'At the doctor'; $('bpAt').value = localDT(new Date(Math.min(Date.now(), tOf(a.when)))); $('bpNote').value = a.doc; $('bpSys').focus(); });
   // Health card, labs, symptoms
-  const hc = S.profile.card || {}; [['hcCond', 'cond'], ['hcAll', 'all'], ['hcCont', 'cont'], ['hcDocs', 'docs'], ['hcNotes', 'notes']].forEach(([i, k]) => { if (document.activeElement !== $(i)) $(i).value = hc[k] || ''; });
+  const hc = S.profile.card || {}; [['hcCond', 'cond'], ['hcAll', 'all'], ['hcCont', 'cont'], ['hcNotes', 'notes']].forEach(([i, k]) => { if (document.activeElement !== $(i)) $(i).value = hc[k] || ''; });
   healthTable('labList', newest(S.labs), r => `<td>${esc(new Date(r.when + 'T12:00').toLocaleDateString())}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.val)}${r.flag ? ' <span class="chip small bad">⚠ ' + esc(r.flag) + '</span>' : ''}${r.range ? '<br><span class="small muted">normal: ' + esc(r.range) + '</span>' : ''}</td>`, 'labs', 12);
   $('dxList').innerHTML = S.dx.length ? S.dx.slice().sort((a, b) => (a.status === 'past') - (b.status === 'past') || a.name.localeCompare(b.name)).map(d => `<div class="item"><span class="t"><b>${esc(d.name)}</b>${d.code ? ' <span class="small muted">' + esc(d.code) + '</span>' : ''} <span class="small muted">${esc([d.since ? 'since ' + d.since : '', d.status === 'past' ? 'past, resolved' : '', d.note].filter(Boolean).join(' · '))}</span></span>${xBtn(d.id)}</div>`).join('') : '<p class="empty">None yet.</p>';
   const AK = {food: '🍽 Food', medicine: '💊 Medicine', other: '🌼 Other'};
@@ -3031,14 +3045,32 @@ $('mealAdd').onclick = () => { const m = mealFromForm(); if (!m) return; const i
   const mWhen = atOf('mealAt'); if (sameNear('meals', mWhen, x => x.slot === $('mealSlot').value && x.what === m.what, 30)) { if (m.photo) ls.del(PHOTO + id); $('mealWhat').value = $('mealCarbs').value = ''; mealFormClear(); renderHealth(); flashMsg('mealMsg', 'Already saved: this meal is in your list, so it was not added twice.'); return; }
   S.meals.push(touch(Object.assign({id, when: mWhen, slot: $('mealSlot').value}, m))); save(); $('mealWhat').value = $('mealCarbs').value = ''; mealFormClear(); renderHealth(); const ah = allergyHits(m.what + ' ' + (m.desc || ''), ['food']);
   flashMsg('mealMsg', '✔ Saved' + note + (ah.length ? '. ⚠ It mentions ' + ah.map(x => x.word).join(', ') + ', which is on your allergy list.' : ''), !!note || !!ah.length); };
+// ---- Not having this meal today (Eric 2026-12-22): for the reminders only, never a meal; the next day starts fresh ----
+const SKIP_SLOTS = ['breakfast', 'lunch', 'dinner'];
+const skipsToday = slot => S.mealSkips.filter(x => x.date === today() && x.slot === slot && (WHO_ACTIVE || !x.who));   // outside the Health Monitor everyone's items are together
+const mealSkipped = slot => skipsToday(slot).length > 0;
+function mealSkipSet(slot, on){ const mine = skipsToday(slot);
+  if (!on) { mine.forEach(x => remove('mealSkips', x.id)); return ''; } if (mine.length) return '';
+  const r = touch({id: uid(), date: today(), slot}); S.mealSkips.push(r); save(); return r.id; }
+function renderMealSkips(){ const box = $('mealSkip'); if (!box) return;
+  box.querySelectorAll('[data-skip]').forEach(c => { c.checked = mealSkipped(c.dataset.skip); }); $('mealRemOn').checked = !S.profile.mealRemOff; }
+$('mealSkip').querySelectorAll('[data-skip]').forEach(c => c.onchange = () => { mealSkipSet(c.dataset.skip, c.checked); renderMealSkips(); });
+$('mealRemOn').onchange = () => { S.profile.mealRemOff = !$('mealRemOn').checked; touch(S.profile); save(); };
+setInterval(renderMealSkips, 60000);   // a page left open past midnight
+const SKIP_MEAL = '(?:breakfast|lunch|dinner|supper)';
+const SKIP_RE = new RegExp("\\b(?:please\\s+)?(?:(?:i|we)(?:'m|'re|'ll| am| are| will)?\\s+)?(?:just\\s+)?(?:no|skip|skipped|skipping|(?:turn|switch) off|not (?:having|eating|going to have|going to eat|gonna have|gonna eat)|won't (?:have|eat|be having|be eating)|will not (?:have|eat|be having|be eating)|didn't (?:have|eat)|did not (?:have|eat))\\s+(?:my\\s+|the\\s+|any\\s+)?(" + SKIP_MEAL + "(?:\\s*(?:,|and|or)\\s*(?:my\\s+)?" + SKIP_MEAL + ")*)(?:\\s+reminders?)?(?:\\s+(?:for\\s+)?(?:today|tonight|this (?:morning|afternoon|evening)))?(?=\\s*(?:$|[.,;!]|(?:and|but)\\b))", 'i');
+const NOT_EATEN = /\b(?:no|skip(?:ped|ping)?|not (?:having|eating)|(?:didn|won)['\u2019]t (?:have|eat))\s*$/;
+function parseSkip(text){ const t = String(text || '').replace(/[\u2018\u2019]/g, "'"), m = t.match(SKIP_RE); if (!m) return null; const said = m[1].toLowerCase().replace(/supper/g, 'dinner');
+  return {slots: SKIP_SLOTS.filter(x => said.includes(x)), rest: (t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length)).replace(/\s+/g, ' ').replace(/^[\s.,;!]+|[\s.,;!]+$/g, '').replace(/^(?:and|but)\b\s*/i, '')}; }
 // ---- Say a reading (Eric 2026-12-21; same words as his own Health Monitor) ----
 const SAY_NUM = {zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50};
 const sayDigits = t => t.replace(/\b(twenty|thirty|forty|fifty)[ -](one|two|three|four|five|six|seven|eight|nine)\b/g, (_, a, b) => String(SAY_NUM[a] + SAY_NUM[b])).replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty)\b/g, w => String(SAY_NUM[w]));
 const SAY_MEALS = {'late night snack': 'Snack', 'late night': 'Snack', breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', supper: 'Dinner', snack: 'Snack'};
 const SAY_MEAL_RE = /\b(?:for |my |a )?(late night snack|late night|breakfast|lunch|dinner|supper|snack)\b[\s:,-]*(?:(?:i |we )?(?:had|ate|was|is|of|were)\b\s*)?/;
 const SAY_FAST = /\b(fast|quick|rapid|short|meal ?time|bolus|humalog|novolog|lispro|aspart|admelog|fiasp|lyumjev|apidra)\b/, SAY_LONG = /\b(long|slow|basal|tresiba|degludec|lantus|basaglar|toujeo|glargine|levemir|detemir)\b/;
-function sayParse(text){ const base = String(text || '').trim().replace(/\s+/g, ' '), low = base.toLowerCase().replace(/,/g, ' '), out = []; let t = low;
-  const m = low.match(SAY_MEAL_RE);
+function sayParse(text){ const skip = parseSkip(text), base = (skip ? skip.rest : String(text || '')).trim().replace(/\s+/g, ' '), low = base.toLowerCase().replace(/,/g, ' '), out = []; let t = low;
+  if (skip) out.push({kind: 'skip', slots: skip.slots, text: 'Not having ' + skip.slots.join(' or ') + ' today: no reminders for it'});
+  const mm = low.match(SAY_MEAL_RE), m = mm && !NOT_EATEN.test(low.slice(0, mm.index)) ? mm : null;   // "I skipped lunch yesterday" is not a meal
   if (m) { const slot = SAY_MEALS[m[1]], words = base.slice(m.index + m[0].length).replace(/^[\s:,-]+/, '').replace(/[.\s]+$/, ''); t = low.slice(0, m.index);
     const before = base.slice(0, m.index).replace(/^\s*(?:i |we )?(?:just )?(?:had|ate)\b\s*/i, '').replace(/[\s:,-]+$/, ''), said = words || (/\d|pressure|glucose|sugar|insulin|units|weigh|med|pill/i.test(before) ? '' : before);
     if (said) out.push({kind: 'meal', slot, what: said.charAt(0).toUpperCase() + said.slice(1), text: slot + ': ' + said}); if (!words && said) t = ''; }
@@ -3057,6 +3089,7 @@ function sayPreview(){ const v = $('sayText').value, it = sayParse(v); $('saySav
   $('sayPrev').textContent = !v.trim() ? '' : !it.length ? 'Nothing to save in that yet. Try "blood pressure 128 over 82".' : it.some(i => i.kind === 'insulin' && !i.ins) ? 'Say or type fast or long acting for the insulin.' : 'Will save: ' + it.map(i => i.text).join('; '); }
 function saySave(items){ items = items || sayParse($('sayText').value); if (!sayReady(items)) return; const when = now(), said = [], made = [];
   for (const it of items) {
+    if (it.kind === 'skip') it.slots.forEach(x => { const id = mealSkipSet(x, true); if (id) made.push(['mealSkips', id]); });
     if (it.kind === 'bp') { if (sameNear('bp', when, x => x.sys === it.sys && x.dia === it.dia)) { said.push(it.text + ' (already saved)'); continue; } const r = touch({id: uid(), when, sys: it.sys, dia: it.dia, pulse: it.pulse, where: 'At home', note: ''}); S.bp.push(r); made.push(['bp', r.id]); }
     if (it.kind === 'glucose') { if (sameNear('glucose', when, x => +x.mg === it.mg)) { said.push(it.text + ' (already saved)'); continue; } const r = touch({id: uid(), when, mg: it.mg, tag: '', note: ''}); S.glucose.push(r); made.push(['glucose', r.id]); }
     if (it.kind === 'insulin') { const k = it.ins === 'fast' ? 'Fast-acting' : 'Long-acting'; if (sameNear('insulin', when, x => +x.units === it.units && x.kind === k)) { said.push(it.text + ' (already saved)'); continue; } const r = touch({id: uid(), when, units: it.units, kind: k}); S.insulin.push(r); made.push(['insulin', r.id]); }
@@ -3096,7 +3129,7 @@ $('exAdd').onclick = () => { const w = $('exWhat').value.trim(), m = +$('exMin')
 $('wtAdd').onclick = () => { const v = +$('wtVal').value; if (!(v >= 50 && v <= 700)) return; S.weight.push(touch({id: uid(), when: $('wtAt').value || today(), lb: v})); save(); $('wtVal').value = ''; renderHealth(); };
 ['wtGoal', 'wtPace'].forEach(i => $(i).addEventListener('change', () => { S.profile.wtGoal = +$('wtGoal').value || null; S.profile.wtPace = +$('wtPace').value || 0; touch(S.profile); save(); renderHealth(); }));
 $('apAdd').onclick = () => { const d = $('apDoc').value.trim(); if (!d) return; S.appts.push(touch({id: uid(), doc: d, when: new Date($('apAt').value || Date.now()).toISOString(), ask: $('apAsk').value.trim(), fast: $('apFast').checked, notes: ''})); save(); $('apDoc').value = $('apAsk').value = ''; $('apFast').checked = false; $('apAt').value = ''; renderHealth(); };
-$('hcSave').onclick = () => { S.profile.card = {cond: $('hcCond').value.trim(), all: $('hcAll').value.trim(), cont: $('hcCont').value.trim(), docs: $('hcDocs').value.trim(), notes: $('hcNotes').value.trim()}; touch(S.profile); save(); flashMsg('hcMsg', '✔ Saved'); };
+$('hcSave').onclick = () => { S.profile.card = {cond: $('hcCond').value.trim(), all: $('hcAll').value.trim(), cont: $('hcCont').value.trim(), docs: docsText(), notes: $('hcNotes').value.trim()}; touch(S.profile); save(); flashMsg('hcMsg', '✔ Saved'); };
 $('dxAdd').onclick = () => { const n = $('dxName').value.trim(); if (!n) return; if (S.dx.some(d => d.name.toLowerCase() === n.toLowerCase())) { toast('That one is already on your list.', 8000); return; } S.dx.push(touch({id: uid(), name: n, since: $('dxSince').value.trim(), note: $('dxNote').value.trim(), status: 'active', added: now()})); save(); $('dxName').value = $('dxSince').value = $('dxNote').value = ''; renderHealth(); };
 $('labAdd').onclick = () => { const n = $('labName').value.trim(), v = $('labVal').value.trim(); if (!n || !v) return; S.labs.push(touch(labTidy({id: uid(), when: $('labAt').value || today(), name: n, val: v, range: $('labRange').value.trim()}))); save(); $('labName').value = $('labVal').value = $('labRange').value = ''; renderHealth(); };
 $('symAdd').onclick = () => { const t = $('symText').value.trim(), k = $('symKind').value; if (!t && !k) return;
@@ -3107,6 +3140,42 @@ $('alAdd').onclick = () => { const n = $('alName').value.trim(); if (!n) return;
 $('alName').addEventListener('keydown', e => { if (e.key === 'Enter') $('alAdd').click(); });
 $('symText').addEventListener('keydown', e => { if (e.key === 'Enter') $('symAdd').click(); });
 // ===================== MEDICAL HISTORY AND KIDNEY HEALTH (Eric 2026-12-21, Offline Notes item 25) =====================
+// ---- 👩‍⚕️ My doctors (Eric 2026-12-22): S.doctors, per person, synced; name, kind, phone, email, address, notes ----
+let mdEditId = '', mdWho = '';
+const docsSorted = () => [...S.doctors].sort((a, b) => String(a.added || '').localeCompare(String(b.added || '')) || a.name.localeCompare(b.name));
+// One line each, for the printed health card and for a device that still has the older version.
+const docsText = () => docsSorted().map(d => [d.name, d.phone].filter(Boolean).join(' ')).join('\n');
+// Once: the doctors typed as text on the health card become entries. The id comes from the text, so two devices that
+// both do this make the same entries, and the old time stamp lets any later change win. The profile's own time stamp is
+// left alone: a device that was off for a week must not beat what was changed on another one since.
+function docsMove(){ const p = S.profile, c = p.card || {}; let ch = false;
+  if (!p.docsMoved) { const seen = new Set(S.doctors.map(d => d.id));
+    String(c.docs || '').split(/\n+/).map(x => x.trim()).filter(Boolean).forEach((line, i) => { const id = 'doc' + [...((p.id || '') + '|' + line)].reduce((h, ch2) => (h * 31 + ch2.codePointAt(0)) >>> 0, 7).toString(36);
+      if (seen.has(id) || S.gone[id]) return; seen.add(id); const ph = (line.match(/\+?\(?\d[\d\s().-]{5,}\d(?:\s*(?:x|ext\.?)\s*\d+)?/i) || [''])[0];
+      const name = line.replace(ph, '').replace(/[\s,;:|·–-]+$/, '').replace(/^[\s,;:|·–-]+/, '').trim() || line;
+      if (S.doctors.some(d => d.name.toLowerCase() === name.toLowerCase())) return;
+      S.doctors.push({id, at: '2000-01-01T00:00:00.000Z', added: '2000-01-01T00:00:' + String(i % 60).padStart(2, '0') + '.000Z', name, kind: '', phone: ph.trim(), email: '', addr: '', note: ''}); });
+    p.docsMoved = true; ch = true; }
+  const t = docsText(); if ((c.docs || '') !== t) { p.card = Object.assign({}, c, {docs: t}); ch = true; }
+  if (ch) save(); }
+function renderDoctors(){ if (!$('mdName')) return; docsMove(); if (mdWho !== WHO_ACTIVE) mdShut(); /* someone else is shown now */ const L = docsSorted(), tel = x => 'tel:' + x.replace(/(?:ext\.?|x)/i, ',').replace(/[^\d+,;#*]/g, '');
+  $('hmTeam').innerHTML = L.length ? L.map(d => `<div class="item" style="align-items:flex-start"><button data-mdedit="${esc(d.id)}" aria-label="Edit ${esc(d.name)}">✏️ Edit</button><span class="t"><b>${esc(d.name)}</b>${d.kind ? ` <span class="small muted">· ${esc(d.kind)}</span>` : ''}${d.phone ? `<br>📞 <a href="${esc(tel(d.phone))}">${esc(d.phone)}</a>` : ''}${d.email ? `<br>✉ <a href="mailto:${esc(encodeURIComponent(d.email).replace('%40', '@'))}">${esc(d.email)}</a>` : ''}${d.addr ? `<br>📍 ${esc(d.addr)}` : ''}${d.note ? `<br>📝 ${esc(d.note).replace(/\n/g, '<br>')}` : ''}</span>${xBtn(d.id)}</div>`).join('') : '<p class="muted">No doctors yet.</p>';
+  wireDeletes($('hmTeam'), 'doctors');
+  $('hmTeam').querySelectorAll('[data-mdedit]').forEach(b => b.onclick = () => mdOpen(b.dataset.mdedit));
+  $('mdNames').innerHTML = L.map(d => `<option value="${esc(d.name)}"></option>`).join('');
+  $('hcDocs').innerHTML = L.length ? L.map(d => esc([d.name, d.phone].filter(Boolean).join(' · '))).join('<br>') : '<span class="muted">No doctors yet.</span>'; }
+function mdOpen(id){ const d = S.doctors.find(x => x.id === id) || {}; mdEditId = d.id || ''; mdWho = WHO_ACTIVE; [['mdName', 'name'], ['mdKind', 'kind'], ['mdPhone', 'phone'], ['mdEmail', 'email'], ['mdAddr', 'addr'], ['mdNote', 'note']].forEach(([i, k]) => { $(i).value = d[k] || ''; });
+  $('mdForm').classList.remove('hidden'); $('mdNew').classList.add('hidden'); $('mdName').focus(); }
+function mdShut(){ mdEditId = ''; mdWho = WHO_ACTIVE; $('mdForm').classList.add('hidden'); $('mdNew').classList.remove('hidden'); }
+$('mdNew').onclick = () => mdOpen(''); $('mdCancel').onclick = mdShut;
+$('mdSave').onclick = () => { const v = {name: $('mdName').value.trim(), kind: $('mdKind').value.trim(), phone: $('mdPhone').value.trim(), email: $('mdEmail').value.trim(), addr: $('mdAddr').value.trim(), note: $('mdNote').value.trim()};
+  if (!v.name) { flashMsg('mdMsg', "Type the doctor's name first.", true); $('mdName').focus(); return; }
+  if (v.email && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(v.email)) { flashMsg('mdMsg', "That email address doesn't look right.", true); $('mdEmail').focus(); return; }
+  if (S.doctors.some(d => d.id !== mdEditId && d.name.toLowerCase() === v.name.toLowerCase())) { flashMsg('mdMsg', 'That doctor is already on your list. Tap ✏️ Edit next to the name.', true); return; }
+  const old = mdEditId && S.doctors.find(d => d.id === mdEditId);
+  if (old) Object.assign(touch(old), v); else S.doctors.push(touch(Object.assign({id: uid(), added: now()}, v)));
+  mdShut(); save(); renderHealth(); flashMsg('mdMsg', '✔ Saved'); };
+$('hcDocsGo').onclick = () => hmGo('doctors', 'team');
 // Surgeries and the like are a list (S.hx, per person, synced). Health questions and kidney facts live in that person's
 // profile (S.profile.hxq, S.profile.kidney), so they follow the person and sync too. Nothing here gives advice.
 function HX_KINDS(){ return {surgery: 'Surgery or procedure', hospital: 'Hospital stay', injury: 'Injury or broken bone', other: 'Other'}; }
@@ -4764,7 +4833,7 @@ function spTick(){ const c = spGet(); if (!(c.on || c.pop)) return; const now = 
     if (c.sugar && typeof gluLevel === 'function' && S.glucose && S.glucose.length) { const g = [...S.glucose].sort((a, b) => a.when < b.when ? 1 : -1)[0];
       if (g && Date.now() - tOf(g.when) < 30 * 60000) { const [lv, word] = gluLevel(+g.mg); if (lv !== 'good') sayAlert('sugar', 'Blood sugar ' + word.toLowerCase() + ', ' + g.mg + '.', 'glu:' + g.id); } }
     if (c.log) { const meals = (S.meals || []).filter(x => dstr(new Date(x.when)) === d).map(x => String(x.slot || '').toLowerCase());
-      [['breakfast', '10:00'], ['lunch', '14:00'], ['dinner', '20:00']].forEach(([slot, by]) => { if (hhmm >= by && hhmm < by.replace(/^(\d\d)/, (h) => hm(+h + 2)) && !meals.includes(slot)) sayAlert('log', 'No ' + slot + ' logged yet.', 'log:' + slot); });
+      [['breakfast', '10:00'], ['lunch', '14:00'], ['dinner', '20:00']].forEach(([slot, by]) => { if (hhmm >= by && hhmm < by.replace(/^(\d\d)/, (h) => hm(+h + 2)) && !meals.includes(slot) && !S.profile.mealRemOff && !mealSkipped(slot)) sayAlert('log', 'No ' + slot + ' logged yet.', 'log:' + slot); });
       if (hhmm >= '12:00' && hhmm < '14:00' && S.bp && !S.bp.some(x => dstr(new Date(x.when)) === d)) sayAlert('log', 'No blood pressure logged yet today.', 'log:bp'); }
     if (c.appt && S.appts) S.appts.forEach(a => { const t = tOf(a.when), mins = (t - Date.now()) / 60000; if (mins > 0 && mins <= 60 && String(a.when).length > 10)
       sayAlert('appt', (a.doc ? a.doc + ' visit' : 'Appointment') + ' at ' + new Date(t).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) + '.', 'appt:' + a.id); });
