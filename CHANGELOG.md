@@ -1,5 +1,13 @@
 # Changelog
 
+## Health Monitor 1.14.1 (2026-12-22)
+Timers on the remotes people make, with the overlap list (Eric 2026-12-21; every copy, like ELM Computer View's RULES 51 and 57). tools/made_timers/, tools/patch_made_timers.py, test tools/made_timers_test.mjs.
+- **⏰ My schedule on every made remote**: which button, what time, which days, how long, one step on the screen at a time. The times travel to every linked device; the device the remote is for presses the button itself, so the phone can be off.
+- **It works only while the Health Monitor is open on that device and the device is awake.** A web page can't wake a closed app. A time that passed is never pressed late by surprise: the device says what was missed, with Do it now.
+- **The overlap list**: a red button, "N overlapping timers · choose", covers every made remote on the same device. Tap the one to keep; the other is quiet on those days only. Every overlap stays in the list with the kept one marked, and can be switched any time. Keep both is there too.
+- **Safe**: a 10-second countdown with Not this time; it waits while someone is typing, recording or has a box open; it only taps a thing with the same words (3 tries, then says so); it presses once, also with two windows open or a full device; a timer deleted elsewhere is fetched first. A warning before timing a medicine button. Needs "Let my other devices control this one".
+- A deleted button or remote takes its timers along. A device on an older version keeps the timers untouched and starts them once it has updated.
+
 ## Study Buddy 1.17.0, Health Monitor 1.14.0 (2026-12-22)
 Spoken quizzes, reminders and a weekly summary (Eric 2026-12-22). One engine for every copy: tools/helpers/helpers.js in gregs-study-buddy, put in with tools/patch_helpers.py. Every switch starts off, and it follows the voice, messages and quiet hours picked in Speech and alerts.
 - **❓ Quiz me out loud**: reads questions from the person's own flashcards and notes, waits for the answer (voice or buttons), then reads the answer. The questions are made with simple rules, no AI.
@@ -10,14 +18,6 @@ Spoken quizzes, reminders and a weekly summary (Eric 2026-12-22). One engine for
 - **📖 My week, read out loud**: what was logged in the last 7 days, on a button or once a week. The person's own log, not medical advice.
 - The quiz also asks the bar flashcards. Test: tools/helpers_study_test.mjs.
 - Speech and alerts: with two windows open, an alert asked for in both at the very same moment could be said twice. It is said once now (tools/speech/speech.js).
-
-## Health Monitor 1.13.1 (2026-12-22)
-Timers on the remotes people make, with the overlap list (Eric 2026-12-21; every copy, like ELM Computer View's RULES 51 and 57). tools/made_timers/, tools/patch_made_timers.py, test tools/made_timers_test.mjs.
-- **⏰ My schedule on every made remote**: which button, what time, which days, how long, one step on the screen at a time. The times travel to every linked device; the device the remote is for presses the button itself, so the phone can be off.
-- **It works only while the Health Monitor is open on that device and the device is awake.** A web page can't wake a closed app. A time that passed is never pressed late by surprise: the device says what was missed, with Do it now.
-- **The overlap list**: a red button, "N overlapping timers · choose", covers every made remote on the same device. Tap the one to keep; the other is quiet on those days only. Every overlap stays in the list with the kept one marked, and can be switched any time. Keep both is there too.
-- **Safe**: a 10-second countdown with Not this time; it waits while someone is typing, recording or has a box open; it only taps a thing with the same words (3 tries, then says so); it presses once, also with two windows open or a full device; a timer deleted elsewhere is fetched first. A warning before timing a medicine button. Needs "Let my other devices control this one".
-- A deleted button or remote takes its timers along. A device on an older version keeps the timers untouched and starts them once it has updated.
 
 ## Study Buddy 1.16.0, Health Monitor 1.13.0 (2026-12-22)
 Speech and alerts (Eric 2026-12-22): easy to find, the same card in every app, and a news reader and alarm clock for every day. One source for all copies: tools/speech/ (speech.js, speech.css), put in with tools/patch_speech.py, test tools/speech_test.mjs.
