@@ -24,11 +24,20 @@ $ErrorActionPreference = 'Stop'
 $Here = Split-Path $MyInvocation.MyCommand.Path -Parent
 $Kept = Join-Path $Here 'folder.txt'
 Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.IO.Compression
+
+# An unseen owner in front, on the screen the person is using (where the mouse is), so its question isn't missed on another screen
+function New-Top {
+  $area = [System.Windows.Forms.Screen]::FromPoint([System.Windows.Forms.Cursor]::Position).WorkingArea
+  $f = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true; ShowInTaskbar = $false; FormBorderStyle = 'None'; Opacity = 0; StartPosition = 'Manual' }
+  $f.Location = New-Object System.Drawing.Point ([int]($area.X + $area.Width / 2)), ([int]($area.Y + $area.Height / 2))
+  $f.Show(); $f.Activate(); return $f
+}
 
 function Say([string]$Text) {
   if ($env:SBH_TEST) { Set-Content -LiteralPath (Join-Path $Here 'said.txt') -Value $Text -Encoding UTF8; return }
-  $top = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true; ShowInTaskbar = $false }
+  $top = New-Top
   [void][System.Windows.Forms.MessageBox]::Show($top, $Text, 'Study Buddy Helper')
   $top.Dispose()
 }
@@ -124,7 +133,7 @@ try {
   $found = Find-Essay $name $parts $id
   if (-not $found -and $script:Busy) { Say "Your essay is still being saved. Wait a few seconds, then go back to Study Buddy and press Open again."; exit 3 }
   if (-not $found -and -not $env:SBH_TEST) {
-    $top = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true; ShowInTaskbar = $false }
+    $top = New-Top
     $ask = New-Object System.Windows.Forms.FolderBrowserDialog
     $ask.Description = "Show me the folder you picked in Study Buddy. Its name is: $name"; $ask.ShowNewFolderButton = $false
     if ($ask.ShowDialog($top) -ne [System.Windows.Forms.DialogResult]::OK) { exit 3 }
@@ -159,7 +168,19 @@ try {
   Set-ItemProperty -LiteralPath $key -Name '(default)' -Value 'URL:Study Buddy Helper'
   Set-ItemProperty -LiteralPath $key -Name 'URL Protocol' -Value ''
   Set-ItemProperty -LiteralPath "$key\shell\open" -Name 'FriendlyAppName' -Value 'Study Buddy Helper'   # the name the browser shows
-  Set-ItemProperty -LiteralPath "$key\shell\open\command" -Name '(default)' -Value ('"{0}" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "{1}" "%1"' -f $ps, (Join-Path $Dir 'open.ps1'))
+  # Without conhost a PowerShell window shows for 3 seconds each time. Windows that can't do this (tried here first) use the plain way.
+  $run = '"{0}" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "{1}" "%1"' -f $ps, (Join-Path $Dir 'open.ps1')
+  $con = Join-Path $env:SystemRoot 'System32\conhost.exe'; $try = Join-Path $Dir 'quiet.txt'
+  if ([IO.File]::Exists($con)) {
+    try {
+      $env:SBH_QUIET = $try
+      $p = Start-Process -FilePath $con -ArgumentList ('--headless "{0}" -NoProfile -Command "Set-Content -LiteralPath $env:SBH_QUIET -Value ok"' -f $ps) -PassThru -WindowStyle Hidden
+      for ($i = 0; $i -lt 60 -and -not (Test-Path -LiteralPath $try); $i++) { Start-Sleep -Milliseconds 250 }
+      if (Test-Path -LiteralPath $try) { $run = '"{0}" --headless {1}' -f $con, $run } elseif (-not $p.HasExited) { $p.Kill() }
+    } catch { }
+    $env:SBH_QUIET = $null; Start-Sleep -Milliseconds 300; Remove-Item -LiteralPath $try -Force -ErrorAction SilentlyContinue
+  }
+  Set-ItemProperty -LiteralPath "$key\shell\open\command" -Name '(default)' -Value $run
   if (-not $Quiet) {
     [IO.File]::WriteAllText((Join-Path $Dir 'remove.ps1'), $Gone, $bom)
     $un = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Study Buddy Helper'

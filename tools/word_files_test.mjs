@@ -62,6 +62,7 @@ try {
   const d1 = await ev(i => ESS(i).draft, id); check(/^First words typed here\.\n\nWritten in Word, with “quotes” & <signs>\.\n\nA third paragraph\.$/.test(d1), 'what was saved in Word is read back, only the essay itself: ' + JSON.stringify(d1.slice(0, 60)));
   check(await page.inputValue('#esPad') === d1, 'the page on the screen shows it at once'); await shot(page, '4-read-back');
   check(/saved in Word/.test(await ev(() => document.getElementById('wrList').textContent)) && /Bread ovens/.test(await ev(() => document.getElementById('wrList').textContent)), 'the list of essays shows it with when it was saved');
+  await ev(i => esOpen(i), id); await page.waitForSelector('#wfBar [data-wfsaved]'); check(/✓ Saved in Word .*\d words?\. Study Buddy has read what you saved/.test(await ev(() => document.querySelector('#wfBar [data-wfsaved]').textContent)), 'the essay says clearly that it was saved in Word and read'); await shot(page, '13-saved'); await ev(i => esWrite(i), id); await page.waitForSelector('#esPad');
   // THE RULE: a file saved in Word is never written over
   await ev(i => type(i, 'Something new typed in the app only.'), id); await page.waitForTimeout(900); await ev(() => run()); await ev(i => { const e = ESS(i); e.outline = 'A whole new plan'; e.title = 'New title'; e.feedback = [{ at: now(), text: 'Good' }]; WF.save(e); }, id); await ev(() => run()); await ev(() => look());
   check(JSON.stringify(await ev(p => bytes(p), P1)) === JSON.stringify(saved), 'typing, a new plan, a new title and feedback never change a file saved in Word');

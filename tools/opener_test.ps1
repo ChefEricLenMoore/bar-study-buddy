@@ -28,9 +28,18 @@ try {
   [IO.File]::WriteAllText($cmd, $src, [Text.Encoding]::ASCII)
   $p = Start-Process -FilePath $cmd -Wait -PassThru -WindowStyle Hidden
   Check ($p.ExitCode -eq 0 -and (Test-Path -LiteralPath $key) -and (Test-Path -LiteralPath (Join-Path $dir 'open.ps1'))) 'the setup file runs and registers the link for this person only'
+  $run = (Get-ItemProperty -LiteralPath "$key\shell\open\command").'(default)'; Check ($run -match 'open\.ps1" "%1"$' -and -not (Test-Path -LiteralPath (Join-Path $dir 'quiet.txt'))) "the link starts it: $run"
   Check ((Send 'studybuddy-open-test:v1/test')[0] -eq 'said.txt') 'Try it: it says it works'
   $r = Send (Link 'essay_1' 'Study Buddy' $rel); Check ($r[0] -eq 'opened.txt' -and $r[1].EndsWith("Tom's 50% & more.docx")) "finds the essay in the folder: $($r[1])"; Write-Host "      program: $($r[2])"
   $r = Send (Link 'essay_1' 'Study Buddy' $rel 'libre'); Check ($r[0] -eq 'opened.txt') "LibreOffice picked: $($r[2])"
+  # the essay is held by another program (Word or OneDrive saving it)
+  $full = Join-Path $home1 $rel.Replace('/', '\')
+  $hold = [IO.File]::Open($full, 'Open', 'Read', 'None'); $at = Get-Date
+  try { $r = Send (Link 'essay_1' 'Study Buddy' $rel) 20 } finally { $hold.Dispose() }
+  $sec = ((Get-Date) - $at).TotalSeconds; Check ($r[0] -eq 'said.txt' -and $r[1] -match 'still being saved' -and $sec -lt 12) ('held all the time: says it is still being saved, after {0:n1} s' -f $sec)
+  $job = Start-Job { param($f, $m) $h = [IO.File]::Open($f, 'Open', 'Read', 'None'); Set-Content -LiteralPath $m 'held'; Start-Sleep -Seconds 3; $h.Dispose() } -ArgumentList $full, (Join-Path $box 'held.txt')
+  for ($i = 0; $i -lt 60 -and -not (Test-Path -LiteralPath (Join-Path $box 'held.txt')); $i++) { Start-Sleep -Milliseconds 250 }
+  $r = Send (Link 'essay_1' 'Study Buddy' $rel); Check ($r[0] -eq 'opened.txt') 'held for 3 seconds: opens by itself after that'; Remove-Job $job -Force
   Rename-Item -LiteralPath (Join-Path $home1 $rel.Replace('/', '\')) 'My final essay.docx'
   $r = Send (Link 'essay_1' 'Study Buddy' $rel); Check ($r[0] -eq 'opened.txt' -and $r[1].EndsWith('My final essay.docx')) 'a renamed essay is still found'
   $far = Join-Path $box 'Other place\Study Buddy'; [void][IO.Directory]::CreateDirectory((Split-Path $far)); Move-Item -LiteralPath $home1 $far
