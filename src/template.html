@@ -3810,8 +3810,9 @@ function wfHelper(id){ const e = wfEssay(id); if (!e) return;
     <div class="row hidden" data-wfdid><button class="primary" data-wfyes>✓ Yes, it works</button><button data-wfno>Nothing happened</button></div><div class="msg small" id="esMsg"></div>
     <p class="small muted">It only opens your own essays. To remove it: Windows Settings › Apps › Study Buddy Helper.</p><div class="row"><button data-esback>← Back</button></div>`, e.cls);
   ES = {id, cls: e.cls}; const B = s => $('esBody').querySelector(s); B('[data-esback]').onclick = () => wfReady(id, false, true);
-  B('[data-wfget]').onclick = () => { const b = B('[data-wfget]'); download(new Blob([WF_OPENER.replace(/\r?\n/g, '\r\n')], {type: 'application/octet-stream'}), 'Study Buddy Helper.cmd');
-    b.classList.remove('primary'); b.textContent = '✓ Downloaded (press to get it again)'; B('[data-wfstep2]').classList.add('notice'); B('[data-wftry]').classList.add('primary'); };   // the next step stands out, not the one already done
+  const got = () => { const b = B('[data-wfget]'); b.classList.remove('primary'); b.textContent = '✓ Downloaded (press to get it again)'; B('[data-wfstep2]').classList.add('notice'); B('[data-wftry]').classList.add('primary'); };   // the next step stands out, not the one already done
+  B('[data-wfget]').onclick = () => { download(new Blob([WF_OPENER.replace(/\r?\n/g, '\r\n')], {type: 'application/octet-stream'}), 'Study Buddy Helper.cmd'); if (ls.get(WF.key + '_helper') !== 'on') ls.set(WF.key + '_helper', 'got'); got(); };
+  if (ls.get(WF.key + '_helper') === 'got') { got(); WF.msg('esMsg', 'You already have the helper. If you ran it too, go straight to 3 and press ▶ Try it.'); }
   B('[data-wftry]').onclick = () => { wfLaunch('test'); B('[data-wfdid]').classList.remove('hidden'); };
   B('[data-wfno]').onclick = () => WF.msg('esMsg', 'Do steps 1 and 2 again, then press ▶ Try it. Until it works, open the file from your folder.', true);
   B('[data-wfyes]').onclick = () => { ls.set(WF.key + '_helper', 'on'); esEditor(id); }; }
