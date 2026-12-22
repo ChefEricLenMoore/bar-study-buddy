@@ -4,6 +4,7 @@
       "target": "paulina",
       "public": ".",
       "predeploy": [
+        "node tools/hidden_files_check.mjs",
         "node tools/self_update/keep_live.mjs . paulinas-study-buddy.web.app",
         "node tools/self_update/keep_live.mjs health paulinas-study-buddy.web.app/health/",
         "node tools/load_test.mjs . --plain",
@@ -14,6 +15,8 @@
       ],
       "ignore": [
         "**/.*",
+        "**/.*/**",
+        ".git/**",
         "**/node_modules/**",
         "src/**",
         "tools/**",
