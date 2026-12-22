@@ -23,11 +23,13 @@ location.replace(location.pathname.replace(/[^/]*$/,'')+'v/'+p.v+'.html'+locatio
 <!-- SU-HEAD:END -->
 <script>/* Self-repair: two failed starts in a row = clear saved update files, reload once. Your things stay. */
 (function(){try{var k='sb_'+'boot',n=+(localStorage.getItem(k)||0);localStorage.setItem(k,String(n+1));
-if(n>=2&&!sessionStorage.getItem('sb_repaired')){sessionStorage.setItem('sb_repaired','1');localStorage.setItem(k,'0');
+if(n>=2&&!sessionStorage.getItem('sb_repaired'))
+/* only when the app's own address answers: with no internet the saved copy is all there is, so it is kept */
+fetch(location.pathname.replace(/(v[/])?[^/]*$/,'')+'version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(){sessionStorage.setItem('sb_repaired','1');localStorage.setItem(k,'0');
 var go=function(){location.reload()},w=[];
 if(navigator.serviceWorker)w.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
 if(window.caches)w.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(x){return caches.delete(x)}))}));
-Promise.all(w).then(go,go);}}catch(e){}})();
+return Promise.all(w).then(go,go);}).catch(function(){});}catch(e){}})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#5b3a8c">
@@ -289,7 +291,8 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
   <div class="brand">
     <div class="logo" aria-hidden="true">⚖</div>
     <div class="grow">
-      <div class="title-row"><span class="navarrows"><button type="button" data-nav="back" aria-label="Back">◀</button><button type="button" data-nav="fwd" aria-label="Forward">▶</button></span><h1 class="app-h1"><span id="appTitle">Paulina's Study Buddy</span></h1><label for="hdrBuddy" class="sr-only">Your Study Buddy's name</label><select id="hdrBuddy" class="hdr-buddy" title="Your Study Buddy's name: pick a fun one (saved right away). Add your own in Setup › About you."></select><span class="app-menu-wrap"><button type="button" id="appMenuBtn" class="app-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="appMenu" aria-label="Menu" title="Menu: every part of the app">▾</button><span class="app-menu hidden" id="appMenu" role="menu"><button type="button" role="menuitem" data-am="todo">✅ My to-dos</button><button type="button" role="menuitem" data-am="classes">🎓 My classes</button><button type="button" role="menuitem" data-am="cards">🗂️ Flashcards</button><button type="button" role="menuitem" data-am="essays">✍️ Essays and Writing helper</button><div class="sw-wrap"><button type="button" role="menuitem" class="sw-btn" id="swBtn" aria-haspopup="true" aria-expanded="false" aria-controls="swFly">📝 Schoolwork task ▸</button><div class="sw-fly hidden" id="swFly" role="menu" aria-label="Schoolwork task"><button type="button" role="menuitem" data-swsub="writing" id="swDocBtn" aria-haspopup="true" aria-expanded="false" aria-controls="swDocs">✍️ Essay writing ▸</button><div class="sw-fly sw-docs hidden" id="swDocs" role="menu" aria-label="My writing"></div><button type="button" role="menuitem" data-sw="tutor">🎧 Talking tutor</button><button type="button" role="menuitem" data-sw="quiz">❓ Quiz me</button><button type="button" role="menuitem" data-sw="cards">🃏 Flashcards</button><button type="button" role="menuitem" data-sw="notes">🗒 Notes</button><p class="sw-note">Study Buddy coaches you. It never writes the work for you.</p></div></div><button type="button" role="menuitem" data-am="health">❤️ Health Monitor</button><button type="button" role="menuitem" data-inst class="inst-menu hidden">📲 Install this app</button><button type="button" role="menuitem" data-am="speech">🔊 Speech and alerts</button><button type="button" role="menuitem" data-am="setup">⚙ Settings</button><button type="button" role="menuitem" data-am="backup">💾 Back up</button></span></span></div>
+      <div class="title-row"><span class="navarrows"><button type="button" data-nav="back" aria-label="Back">◀</button><button type="button" data-nav="fwd" aria-label="Forward">▶</button></span><h1 class="app-h1"><span id="appTitle">Paulina's Study Buddy</span></h1><label for="hdrBuddy" class="sr-only">Your Study Buddy's name</label><select id="hdrBuddy" class="hdr-buddy" title="Your Study Buddy's name: pick a fun one (saved right away). Add your own in Setup › About you."></select><span class="app-menu-wrap"><button type="button" id="appMenuBtn" class="app-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="appMenu" aria-label="Menu" title="Menu: every part of the app">▾</button><span class="app-menu hidden" id="appMenu" role="menu"><button type="button" role="menuitem" data-am="todo">✅ My to-dos</button><button type="button" role="menuitem" data-am="classes">🎓 My classes</button><button type="button" role="menuitem" data-am="cards">🗂️ Flashcards</button><button type="button" role="menuitem" data-am="essays">✍️ Essays and Writing helper</button><div class="sw-wrap"><button type="button" role="menuitem" class="sw-btn" id="swBtn" aria-haspopup="true" aria-expanded="false" aria-controls="swFly">📝 Schoolwork task ▸</button><div class="sw-fly hidden" id="swFly" role="menu" aria-label="Schoolwork task"><button type="button" role="menuitem" data-swsub="writing" id="swDocBtn" aria-haspopup="true" aria-expanded="false" aria-controls="swDocs">✍️ Essay writing ▸</button><div class="sw-fly sw-docs hidden" id="swDocs" role="menu" aria-label="My writing"></div><button type="button" role="menuitem" data-sw="tutor">🎧 Talking tutor</button><button type="button" role="menuitem" data-sw="quiz">❓ Quiz me</button><button type="button" role="menuitem" data-sw="cards">🃏 Flashcards</button><button type="button" role="menuitem" data-sw="notes">🗒 Notes</button><p class="sw-note">Study Buddy coaches you. It never writes the work for you.</p></div></div><button type="button" role="menuitem" data-am="health">❤️ Health Monitor</button><button type="button" role="menuitem" data-inst class="inst-menu hidden">📲 Install this app</button><button type="button" role="menuitem" data-am="speech">🔊 Speech and alerts</button>
+        <button type="button" role="menuitem" data-wx="">🌤 Weather screen</button><button type="button" role="menuitem" data-am="setup">⚙ Settings</button><button type="button" role="menuitem" data-am="backup">💾 Back up</button></span></span></div>
       <p class="muted" id="appSub">California Bar Exam · flashcards, MBE practice and essay writing</p>
     </div>
     <div class="hdr-right">
@@ -631,6 +634,7 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
 <section class="tab" id="tab-setup" role="tabpanel" hidden>
   <div class="card stack" id="sbSpeechCard" style="margin-bottom:1rem">
       <h2>🔊 Speech and alerts</h2>
+      <div class="wx-link"><button type="button" id="wxOpen" data-wx="">🌤 Weather screen</button></div>
   </div>
   <div class="card stack" id="crsCfgCard" style="margin-bottom:1rem">
     <h2>🎓 Program and courses</h2>
@@ -3311,6 +3315,7 @@ const LAW_UPDATES = [
 // ===================== APP CHANGES (add new ones at the top) =====================
 // Shown once in the same "What's new" box after an update (not law changes: those go in LAW_UPDATES).
 const APP_NEWS = [
+  {v: '1.20.0', title: 'Say a word, hear the weather', items: ['🌤 New Weather screen: say "weather", or touch one big button, and it tells you the weather out loud. Open it from the ▾ menu or from Speech and alerts.', 'You choose the words it listens for, the town, a woman\'s or a man\'s voice, and what it tells you.', '⚠ A slider sets how strongly it gives weather warnings, from not spoken up to an alarm that repeats until you touch "I heard it". Always keep your phone\'s own emergency alerts on.', '☑ Speech and alerts › What the weather tells me: tick what you want to hear, such as rain, wind and tomorrow. ▶ Hear my weather now reads it once.']},
   {v: '1.19.1', title: 'Towns are easier', items: ['📍 Speech and alerts › Mine and family and friends\' towns: type a town or a zip code, and pick the zip code from a list. A period or a missing comma no longer matters.', '👪 Every person is on their own line, with ✏️ Edit for when they move, and room for their phone, address and notes. ✕ asks before it takes anyone away.', 'Pick a town you already typed from a list, instead of typing it again.', '▶ Hear it now, beside each person, reads their town just this once. You pick what you want to hear when you add them.', '⚠ Warnings right away: with the app open, you hear about severe weather or an earthquake near a ticked town within about 5 minutes. For your own town, turn it on under Weather.', 'Start typing a town and a list comes up to pick from.', '📍 Use my location shows the town it found.']},
   {v: '1.19.0', title: 'What every option does', items: ['💬 A short, plain explanation now sits under the buttons, boxes and choices, so you can see what each one does before you press it.']},
   {v: '1.18.0', title: 'Talking tutor', items: ['🎧 Talking tutor: talk with it hands-free. It teaches your own lesson out loud, asks questions, listens to you, gives hints and keeps your place.', 'It is free and needs no account. It answers from your own flashcards and notes.', 'Optional: connect your own Claude account for an open conversation. The app shows what it costs and walks you through it, one step on each screen.']},
@@ -3361,7 +3366,7 @@ const JURIS = {
     glance: 'Day 1: five 1-hour essays + one 90-minute Performance Test. Day 2: 200 MBE questions. Written and MBE count 50% each. Passing: 1390 of 2000. Graders score each essay 40–100 in 5-point steps.',
     essaySubjects: ['Business Associations','Civil Procedure','Community Property','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Professional Responsibility','Real Property','Remedies','Torts','Trusts','Wills & Succession']}
 };
-const APP_VERSION = '1.19.1', CONTENT_DATE = '2026-12-14';
+const APP_VERSION = '1.20.0', CONTENT_DATE = '2026-12-14';
 const HOME_URL = 'https://paulinas-study-buddy.web.app/';
 const UPDATE_URL = HOME_URL + 'version.json';   // {version, date, notes}
 const HOSTED = /^https?:/.test(location.protocol);
@@ -5753,6 +5758,56 @@ window.addEventListener('storage', e => { if (e.key === TB_KEY) tbApply(); });
 tbApply();
 
 
+/* 🌤 The weather as short, plain sentences (Eric 2026-12-22). One file for every copy; it never speaks and saves nothing.
+     Forecast.lines(place, items)  -> Promise of [{k, text}], always in the same order
+     Forecast.words(data, air, items, us, mph) -> the same from data already here
+   place = {lat, lon, us, cc}; items = the names in Forecast.ITEMS to include (nothing = all of them).
+   From Open-Meteo.com: free, no account. Only the town's position is sent. */
+const Forecast = (() => {
+  const ITEMS = [['temp', 'Temperature'], ['sky', 'Sky'], ['rain', 'Rain or snow'], ['wind', 'Wind'], ['humid', 'Humidity'], ['tonight', "Tonight's low"], ['air', 'Air quality'], ['tomorrow', 'Tomorrow'], ['days', 'The days after']];
+  const num = x => typeof x === 'number' && isFinite(x), deg = x => { const n = Math.round(x) || 0; return n < 0 ? 'minus ' + -n : String(n); };
+  const LOOKS = c => c === 0 ? 'sunny' : c <= 2 ? 'partly sunny' : c === 3 ? 'cloudy' : c <= 48 ? 'foggy' : c <= 57 ? 'a little drizzly' : c <= 67 ? 'rainy' : c <= 77 ? 'snowy' : c <= 82 ? 'rainy at times' : c <= 86 ? 'snowy at times' : 'stormy';
+  const NIGHT = c => c === 0 ? 'clear' : c <= 2 ? 'partly cloudy' : LOOKS(c), wet = c => c >= 51, snow = c => (c >= 71 && c <= 77) || c === 85 || c === 86;
+  const PIC = (c, dark) => c === 0 ? (dark ? '🌙' : '☀️') : c <= 2 ? (dark ? '☁️' : '🌤️') : c <= 3 ? '☁️' : c <= 48 ? '🌫️' : snow(c) ? '🌨️' : c >= 95 ? '⛈️' : '🌧️';
+  // Times are the town's own ("2026-12-22T16:00"), so they are read as text and never turned into this device's time zone.
+  const hr = t => +t.slice(11, 13), clock = h => h === 0 ? 'midnight' : h === 12 ? 'noon' : (h % 12) + (h < 12 ? ' AM' : ' PM');
+  const weekday = d => { const [y, m, n] = d.split('-').map(Number); return new Date(y, m - 1, n).toLocaleDateString('en-US', {weekday: 'long'}); };
+
+  function rain(j) { const c = j.current, h = j.hourly, now = c.time.slice(0, 13), today = c.time.slice(0, 10), late = hr(c.time) >= 18, when = late ? 'tonight' : 'today';
+    const l = h.time.map((t, i) => ({t, p: h.precipitation_probability[i], c: h.weather_code[i]})).filter(x => x.t.slice(0, 13) >= now && x.t.slice(0, 10) === today && num(x.p));
+    if (wet(c.weather_code)) { const w = snow(c.weather_code) ? 'snowing' : 'raining', end = l.slice(1).find(x => x.p < 30 && !wet(x.c)); return `It is ${w} now.` + (end ? ` It may stop around ${clock(hr(end.t))}.` : ''); }
+    if (!l.length) return ''; const top = Math.max(...l.map(x => x.p)), at = l.find(x => x.p >= (top >= 50 ? 50 : top)), w = snow(at.c) ? 'snow' : 'rain', soon = at === l[0] ? 'soon' : 'around ' + clock(hr(at.t));
+    return top >= 50 ? `${w === 'snow' ? 'Snow' : 'Rain'} is likely ${soon}.` : top >= 20 ? `There is a small chance of ${w} ${soon}.` : `No rain is expected ${when}.`; }
+  function wind(v, mph) { const m = mph ? v : v / 1.609, n = Math.round(v), u = mph ? 'miles an hour' : 'kilometers an hour'; if (n < 2) return 'There is no wind.';
+    return `${m < 8 ? 'The wind is light' : m < 16 ? 'There is a gentle breeze' : m < 25 ? 'It is breezy' : m < 39 ? 'It is windy' : 'It is very windy'}, ${n} ${u}.`; }
+  // Tonight = from 6 in the evening (or now, if later) until 6 in the morning. After midnight it is what is left of this night.
+  function low(j) { const now = j.current.time.slice(0, 13), days = j.daily.time, early = hr(j.current.time) < 6, from = early ? now : days[0] + 'T18', to = (early ? days[0] : days[1]) + 'T06';
+    const l = j.hourly.time.map((t, i) => [t.slice(0, 13), j.hourly.temperature_2m[i]]).filter(x => x[0] >= from && x[0] >= now && x[0] <= to && num(x[1])); return l.length ? Math.min(...l.map(x => x[1])) : NaN; }
+  const airWord = a => a <= 50 ? 'The air is clean.' : a <= 100 ? 'The air is okay.' : a <= 150 ? 'The air is a little smoky or dusty. It is better not to run around outside for long.' : 'The air is not good today. It is better to stay inside.';
+
+  function words(j, air, items, us, mph) { const on = k => !items || items.includes(k), out = [], add = (k, t) => { if (t) out.push({k, text: t}); }, c = j.current, d = j.daily, dark = c.is_day === 0;
+    // one missing number leaves out its own sentence, never the rest
+    const part = (k, f) => { if (on(k)) try { add(k, f()); } catch (e) { /* not in today's data */ } };
+    part('temp', () => num(c.temperature_2m) ? `It is ${deg(c.temperature_2m)} degrees now.` + (num(d.temperature_2m_max[0]) && hr(c.time) < 17 ? ` It will go up to ${deg(Math.max(c.temperature_2m, d.temperature_2m_max[0]))} today.` : '') : '');
+    part('sky', () => num(c.weather_code) ? `It is ${(dark ? NIGHT : LOOKS)(c.weather_code)} outside.` : '');
+    part('rain', () => rain(j));
+    part('wind', () => num(c.wind_speed_10m) ? wind(c.wind_speed_10m, mph) : '');
+    part('humid', () => { const h = c.relative_humidity_2m; return num(h) ? `The air feels ${h < 30 ? 'dry' : h < 65 ? 'comfortable' : 'damp'}. Humidity is ${Math.round(h)} percent.` : ''; });
+    part('tonight', () => { const n = low(j); return num(n) ? `Tonight it goes down to ${deg(n)}.` : ''; });
+    part('air', () => num(air) ? airWord(air) : '');
+    const ahead = i => num(d.weather_code[i]) && num(d.temperature_2m_max[i]) ? ` will be ${LOOKS(d.weather_code[i])}, ${deg(d.temperature_2m_max[i])} degrees.` : '';
+    part('tomorrow', () => ahead(1) && 'Tomorrow' + ahead(1));
+    if (on('days')) [2, 3, 4].forEach(i => part('days', () => ahead(i) && weekday(d.time[i]) + ahead(i)));
+    return out; }
+
+  async function getJ(u) { const c = new AbortController(), t = setTimeout(() => c.abort(), 12000); try { const r = await fetch(u, {signal: c.signal}); if (!r.ok) throw new Error(String(r.status)); return await r.json(); } finally { clearTimeout(t); } }
+  async function load(p, items) { const us = p.us === undefined ? /-US$/.test(navigator.language) : p.us, mph = us || p.cc === 'gb', at = `latitude=${p.lat}&longitude=${p.lon}&timezone=auto`;
+    const [j, a] = await Promise.all([getJ(`https://api.open-meteo.com/v1/forecast?${at}&forecast_days=5&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,is_day&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max` + (us ? '&temperature_unit=fahrenheit' : '') + (mph ? '&wind_speed_unit=mph' : '')),
+      !items || items.includes('air') ? getJ(`https://air-quality-api.open-meteo.com/v1/air-quality?${at}&current=us_aqi`).then(x => x.current.us_aqi).catch(() => null) : null]);
+    if (!j || !j.current || !j.current.time || !j.hourly || !j.daily) throw new Error('no weather'); return {lines: words(j, a, items, us, mph), pic: PIC(j.current.weather_code, j.current.is_day === 0)}; }
+  return {ITEMS, load, words, lines: async (p, items) => (await load(p, items)).lines};
+})();
+// ===== end of 🌤 forecast =====
 /* ===== 🔊 SPEECH AND ALERTS (Eric's notes 2026-12-21, one shared part since 2026-12-22; every switch starts OFF) =====
    One file for every copy: Greg's, Jacen's, the standard copy, Paulina's (Study Buddy and Health Monitor) and Eric's own
    Study Buddy (web/static/speech_core.js). Source of truth: gregs-study-buddy tools/speech/speech.js; tools/patch_speech.py
@@ -5767,7 +5822,7 @@ tbApply();
      from    an older localStorage name whose choices are taken over once                how   text for "Messages from other apps" */
 const SP = (() => {
   const STD = {on: false, voice: '', rate: .95, pitch: 1, daily: false, todo: false, timer: false, due: false, shared: false, meds: false, sugar: false, log: false, appt: false,
-    news: false, newsTopics: ['top'], newsOwn: '', newsMine: [], newsN: 5, newsAll: false, dailyWhen: ['open'], dailyMine: [], newsWhen: ['open'], newsMineT: [], alarm: false, alarmWhen: [], alarmMine: [], alarmSound: 'chime', alarmTime: false, alarmNews: false, alarmText: '', weather: false, warnNow: false, town: '', place: null, towns: [], newsFrom: 'town', quiet: false, quietFrom: '22:00', quietTo: '07:00', chime: false, pop: false, apps: {}, appsMine: [], stations: []};
+    news: false, newsTopics: ['top'], newsOwn: '', newsMine: [], newsN: 5, newsAll: false, dailyWhen: ['open'], dailyMine: [], newsWhen: ['open'], newsMineT: [], alarm: false, alarmWhen: [], alarmMine: [], alarmSound: 'chime', alarmTime: false, alarmNews: false, alarmText: '', weather: false, wxItems: ['temp', 'sky'], mild: false, warnNow: false, town: '', place: null, towns: [], newsFrom: 'town', quiet: false, quietFrom: '22:00', quietTo: '07:00', chime: false, pop: false, apps: {}, appsMine: [], stations: []};
   const DAILY = [['daily', 'Daily update: a short hello and what is on today'], ['todo', 'My to-dos due today']];
   const STUDY = [['due', 'Tell me when something is due tomorrow'], ['timer', 'Tell me when a study timer starts and stops'], ['shared', 'Tell me when someone sends me a list']];
   const HEALTH = [['meds', 'Tell me when a medicine is due'], ['appt', 'Tell me when an appointment is coming up'], ['sugar', 'Tell me when a blood sugar reading is low or high'],
@@ -5843,7 +5898,6 @@ const SP = (() => {
 
   /* ----- 🌤 weather (Eric 2026-12-22): one short line, once a day, with the first daily update or news. Open-Meteo: free, no account.
      Only the town (or, when the person presses 📍, a rounded location) is sent. ----- */
-  const SKY = c => c === 0 ? 'clear' : c <= 2 ? 'partly cloudy' : c === 3 ? 'cloudy' : c <= 48 ? 'foggy' : c <= 57 ? 'drizzle' : c <= 67 ? 'rain' : c <= 77 ? 'snow' : c <= 82 ? 'showers' : c <= 86 ? 'snow showers' : 'thunderstorms';
   const getJ = async u => { const r = await fetch(u); if (!r.ok) throw new Error(String(r.status)); return r.json(); };
   const STATE = {AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming'};
   const ALSO = {uk: 'united kingdom', 'great britain': 'united kingdom', britain: 'united kingdom', usa: 'united states', 'u.s.': 'united states', 'u.k.': 'united kingdom', uae: 'united arab emirates', holland: 'netherlands'};
@@ -5898,9 +5952,10 @@ const SP = (() => {
   async function pickTown(text, m, done) { if (picked.has(text)) return done(picked.get(text)); m.textContent = 'Looking for it…'; let l; try { l = await findTowns(text); } catch (e) { m.textContent = "Couldn't look it up right now. Check the internet and try again."; return; }
     if (!l.length) { m.textContent = 'Nothing found for that. Try the town with its state or country, like Fresno, CA or Leeds, UK, or its zip code.'; return; } if (l.length === 1) return done(l[0]);
     m.innerHTML = '<b>Which one?</b> ' + l.map((x, i) => `<button type="button" data-pick="${i}">${esc2(x.full)}</button>`).join(' '); m.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => done(l[+b.dataset.pick]))); m.querySelector('button').focus(); }
-  async function weatherLine(c, t) { const p = t ? t.place : c.place; if (!p) return ''; const us = p.us === undefined ? /-US$/.test(navigator.language) : p.us;
-    try { const j = await getJ(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m&daily=weather_code,temperature_2m_max&forecast_days=1&timezone=auto` + (us ? '&temperature_unit=fahrenheit' : ''));
-      return `${t ? who(t) + ' weather' : 'Weather' + (p.name ? ' for ' + p.name : '')}: ${Math.round(j.current.temperature_2m)} degrees now, high of ${Math.round(j.daily.temperature_2m_max[0])}, ${SKY(j.daily.weather_code[0])}.`; } catch (e) { return ''; } }
+  /* What the weather tells is ticked too (Eric 2026-12-22: "all of them", and only the ones he ticks are on). The sentences are tools/weather/forecast.js. */
+  const wxOn = c => Forecast.ITEMS.map(i => i[0]).filter(k => (Array.isArray(c.wxItems) ? c.wxItems : STD.wxItems).includes(k));
+  async function weatherLine(c, t) { const p = t ? t.place : c.place, on = wxOn(c); if (!p || !on.length) return '';
+    try { const l = (await Forecast.lines(p, on)).map(x => x.text); return l.length ? `${t ? who(t) + ' weather' : 'Weather' + (p.name ? ' for ' + p.name : '')}: ${l.join(' ')}` : ''; } catch (e) { return ''; } }
 const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name;   // family and friends: whose town it is comes first
   const towns = (c, k) => (c.towns || []).filter(t => t.place && t[k]);
   const weatherAll = async c => (await Promise.all([c.weather ? weatherLine(c) : '', ...towns(c, 'wx').map(t => weatherLine(c, t))])).filter(Boolean);
@@ -5942,9 +5997,10 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   const miles = (a, b, c2, d) => { const R = Math.PI / 180, h = Math.sin((c2 - a) * R / 2) ** 2 + Math.cos(a * R) * Math.cos(c2 * R) * Math.sin((d - b) * R / 2) ** 2; return 7918 * Math.asin(Math.sqrt(h)); };
   const hour = t => new Date(t).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
   const until = x => { const e = new Date(x || NaN); return isNaN(e) ? '' : ' until ' + hour(e) + (e.toDateString() === new Date().toDateString() ? '' : ' ' + e.toLocaleDateString([], {weekday: 'long'})); };
-  const byWorst = l => { const seen = new Set(); return l.filter(a => a.event && !seen.has(a.event.toLowerCase()) && seen.add(a.event.toLowerCase())).sort((a, b) => (a.severity === 'Extreme' ? 0 : 1) - (b.severity === 'Extreme' ? 0 : 1)); };
-  async function usWarnings(p) { const j = await getJ(`https://api.weather.gov/alerts/active?point=${(+p.lat).toFixed(4)},${(+p.lon).toFixed(4)}`);
-    return (j.features || []).map(f => f.properties).filter(a => a && a.status === 'Actual' && a.messageType !== 'Cancel' && /^(Extreme|Severe)$/.test(a.severity)).map(a => ({event: a.event, severity: a.severity, end: a.ends || a.expires})); }
+  const RANK = ['Extreme', 'Severe', 'Moderate', 'Minor'], sevOk = (v, mild) => { const i = RANK.indexOf(v); return i >= 0 && i < (mild ? 4 : 2); };
+  const byWorst = l => { const seen = new Set(); return l.filter(a => a.event && !seen.has(a.event.toLowerCase()) && seen.add(a.event.toLowerCase())).sort((a, b) => RANK.indexOf(a.severity) - RANK.indexOf(b.severity)); };
+  async function usWarnings(p, mild) { const j = await getJ(`https://api.weather.gov/alerts/active?point=${(+p.lat).toFixed(4)},${(+p.lon).toFixed(4)}`);
+    return (j.features || []).map(f => f.properties).filter(a => a && a.status === 'Actual' && a.messageType !== 'Cancel' && sevOk(a.severity, mild)).map(a => ({event: a.event, severity: a.severity, end: a.ends || a.expires})); }
   /* Every other country: Alert-Hub.org, the free public hub that collects the official warnings of about 150 countries (the CAP format of the World
      Meteorological Organization's members). It lists a country's newest warnings; each one's own map area decides whether the town is inside. */
   const caps = new Map(), HUB = 'https://cap-alerts.s3.amazonaws.com/';
@@ -5953,21 +6009,21 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   const inside = (lat, lon, poly) => { let hit = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [a, o] = poly[i], [b, q] = poly[j]; if ((o > lon) !== (q > lon) && lat < (b - a) * (lon - o) / (q - o) + a) hit = !hit; } return hit; };
   async function capRead(u) { if (caps.has(u)) return caps.get(u); const d = await xml(u), infos = tag(d, 'info'), me = (navigator.language || 'en').slice(0, 2).toLowerCase(), by = l => infos.filter(i => txt(i, 'language').toLowerCase().startsWith(l)), best = [by(me), by('en'), infos].find(l => l.length) || [];
     const o = {id: txt(d, 'identifier'), old: txt(d, 'references').split(/\s+/).map(x => x.split(',')[1]).filter(Boolean), off: txt(d, 'status') !== 'Actual' || txt(d, 'msgType') === 'Cancel',
-      infos: best.filter(i => /^(Extreme|Severe)$/.test(txt(i, 'severity')) && !/AllClear/.test(txt(i, 'responseType'))).map(i => ({event: txt(i, 'event'), severity: txt(i, 'severity'), from: txt(i, 'onset') || txt(i, 'effective'), end: txt(i, 'expires'),
+      infos: best.filter(i => sevOk(txt(i, 'severity'), true) && !/AllClear/.test(txt(i, 'responseType'))).map(i => ({event: txt(i, 'event'), severity: txt(i, 'severity'), from: txt(i, 'onset') || txt(i, 'effective'), end: txt(i, 'expires'),
         polys: tag(i, 'polygon').map(x => x.textContent.trim().split(/\s+/).map(y => y.split(',').map(Number))), rounds: tag(i, 'circle').map(x => x.textContent.trim().split(/[\s,]+/).map(Number))}))}; caps.set(u, o); return o; }
-  async function worldWarnings(p) { if (!p.cc) return null; const cc = p.cc === 'gb' ? 'uk' : p.cc, d = await xml(`${HUB}country-${p.cc}-lang-en/rss.xml`).catch(e => { if (/^40[34]$/.test(e.message)) return null; throw e; }); if (!d) return null;
+  async function worldWarnings(p, mild) { if (!p.cc) return null; const cc = p.cc === 'gb' ? 'uk' : p.cc, d = await xml(`${HUB}country-${p.cc}-lang-en/rss.xml`).catch(e => { if (/^40[34]$/.test(e.message)) return null; throw e; }); if (!d) return null;
     const rows = tag(d, 'item').map(i => ({src: txt(i, 'sourceFeed'), u: txt(i, 'preservationCopy'), t: Date.parse(txt(i, 'pubDate'))})).filter(x => x.src.startsWith(cc + '-') && x.u.startsWith('https://')); if (!rows.length) return null;   // nothing from this country's own services
     const en = new Set(rows.filter(x => /-en$/.test(x.src)).map(x => x.src.slice(0, -3))), use = rows.filter(x => /-en$/.test(x.src) || !en.has(x.src.replace(/-\w\w$/, ''))).filter(x => !(Date.now() - x.t > 4 * 864e5)).slice(0, 60);
     const got = await Promise.all(use.map(x => capRead(x.u).catch(() => null))); if (use.length && got.every(x => !x)) throw new Error('none'); const old = new Set(got.flatMap(x => x ? x.old : []));
-    return got.filter(x => x && !x.off && !old.has(x.id)).flatMap(x => x.infos).filter(i => Date.parse(i.end) > Date.now() && (i.polys.some(q => inside(+p.lat, +p.lon, q)) || i.rounds.some(([a, o, km]) => miles(+p.lat, +p.lon, a, o) * 1.609 <= km))); }
-  const warnings = p => p.us || (p.us === undefined && !p.cc) ? usWarnings(p) : worldWarnings(p);
+    return got.filter(x => x && !x.off && !old.has(x.id)).flatMap(x => x.infos).filter(i => sevOk(i.severity, mild) && Date.parse(i.end) > Date.now() && (i.polys.some(q => inside(+p.lat, +p.lon, q)) || i.rounds.some(([a, o, km]) => miles(+p.lat, +p.lon, a, o) * 1.609 <= km))); }
+  const warnings = (p, mild) => p.us || (p.us === undefined && !p.cc) ? usWarnings(p, mild) : worldWarnings(p, mild);   // mild: milder notices too, like a wind advisory
   async function quakes(p, here, told, ids) { const j = await getJ(`https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=${p.lat}&longitude=${p.lon}&maxradiuskm=480&minmagnitude=3.5&orderby=magnitude&limit=50&starttime=${new Date(Date.now() - 864e5).toISOString().slice(0, 19)}`);
     return (j.features || []).map(f => ({id: 'quake:' + f.id, m: f.properties.mag, t: f.properties.time, far: miles(p.lat, p.lon, f.geometry.coordinates[1], f.geometry.coordinates[0])})).filter(q => (q.far <= 50 || (q.m >= 5 && q.far <= 150) || q.m >= 6.5) && !told.has(q.id)).slice(0, 2)
       .map(q => { ids.push(q.id); const mi = p.us !== false || p.cc === 'gb'; return `magnitude ${q.m.toFixed(1)}, ${Math.max(1, Math.round(mi ? q.far : q.far * 1.609))} ${mi ? 'miles' : 'kilometers'} from ${here}, at ${hour(q.t)}${new Date(q.t).toDateString() === new Date().toDateString() ? '' : ' yesterday'}.`; }); }
   // The person's own town first, then family and friends' towns.
   async function nearby(c, fresh) { const out = {lines: [], ids: [], keys: [], bad: false, none: []}, all = [...(c.place ? [{place: c.place}] : []), ...towns(c, 'warn')]; if (!all.length) return out; const told = fresh ? await heads() : new Set();
     const got = await Promise.all(all.map(async t => { const p = t.place, own = p === c.place, here = p.name || 'your area', pre = own ? '' : who(t) + ': ', ids = [];
-      const [w, q] = await Promise.all([warnings(p), quakes(p, here, told, ids)].map(x => x.catch(() => { out.bad = true; return []; }))); if (w === null && !out.none.includes(p.country || here)) out.none.push(p.country || here);
+      const [w, q] = await Promise.all([warnings(p, c.mild), quakes(p, here, told, ids)].map(x => x.catch(() => { out.bad = true; return []; }))); if (w === null && !out.none.includes(p.country || here)) out.none.push(p.country || here);
       const top = byWorst(w || []).slice(0, own ? 5 : 2); return {ids, k: [...top.map(a => 'warn:' + (p.full || here) + ':' + a.event + until(a.end)), ...q.map((x, i) => ids[i] + ':' + (p.full || here))], l: [...top.map(a => own ? `${a.event} for ${here}${until(a.end)}.` : `${pre}${a.event}${until(a.end)}.`), ...q.map(x => pre + (pre ? 'earthquake report, ' : 'Earthquake report: ') + x)]}; }));
     const seen = new Set(); got.forEach(g => { out.ids.push(...g.ids); g.l.forEach((x, i) => { if (!seen.has(x)) { seen.add(x); out.lines.push(x); out.keys.push(g.k[i]); } }); }); return out; }
   /* ⚠ Warnings as they happen (Eric 2026-12-22: "if something severe was happening, like a tornado, I would hear about those warnings"):
@@ -6015,7 +6071,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
     if (c.pop) { heads(lower(hs)); pop("Today's news", [...near.lines.map(x => '⚠ ' + x), ...hs]); } sayNews(hs, false, allThere(hs, c), [...near.lines, ...w]); }
   // ▶ Hear it now, beside each person: their town just this once, whatever is ticked (Eric 2026-12-22: they are not in his morning updates unless he asks).
   async function townNow(t, say1) { say1('Getting the news for ' + t.place.name + '…'); const c = get(), p = t.place, e = edition(p);
-    const [near, w, l] = await Promise.all([nearby({towns: [Object.assign({}, t, {warn: true})]}), weatherLine(c, t), localCode(p) ? feed(newsUrl(localCode(p), e)) : []]);
+    const [near, w, l] = await Promise.all([nearby({mild: c.mild, towns: [Object.assign({}, t, {warn: true})]}), weatherLine(c, t), localCode(p) ? feed(newsUrl(localCode(p), e)) : []]);
     const hs = l.map(clean).filter(Boolean).slice(0, 3).map(h => { const x = short(h.replace(/[.!?]*$/, '.')); langOf.set(x, e.lang); return x; }), all = [...near.lines, ...(w ? [w] : []), ...(hs.length ? ['Local news for ' + p.name + '.', ...hs] : [])];
     if (!all.length) { say1("Couldn't get anything for " + p.name + ' right now. Check the internet and try again.'); return; }
     say1('✓ ' + p.name + ': ' + [w ? 'the weather' : '', hs.length ? count(hs.length).replace('.', '') : ''].filter(Boolean).join(' and ') + (near.lines.length ? ', and warnings' : near.bad || near.none.length ? '' : ', no warnings') + '.' + checks(near)); if (c.pop) pop('News for ' + p.name, all); sayList(all); }
@@ -6187,7 +6243,10 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       <p class="small muted">Then tick what you want to know about.</p>
       ${group('Every day', keep(DAILY))}${whenHtml('daily', 'When to give me these')}${group('To-dos and study', keep(STUDY))}${group('Health', keep(HEALTH))}${C.healthNote ? `<p class="small muted">${C.healthNote}</p>` : ''}
       ${[...new Set(EXTRA.map(x => x.group))].map(g => `<p class="small sp-group"><b>${g}</b></p>` + EXTRA.filter(x => x.group === g).map(x => tick(x.k, x.label) + (x.times ? whenHtml(x.k, x.title) : '')).join('')).join('')}
-      <p class="small sp-group"><b>Weather</b></p>${tick('weather', 'A short weather line, once a day, with the first daily update or news (for the town under Daily news)')}${tick('warnNow', 'Tell me right away about a severe weather warning or an earthquake near my town')}
+      <p class="small sp-group"><b>Weather</b></p>${tick('weather', 'The weather in my town, once a day, with the first daily update or news')}
+      <p class="small">What the weather tells me, for my town and for family and friends:</p><div class="sp-main" id="spWx">${Forecast.ITEMS.map(([k, n]) => `<label class="${C.row} sp-tick"><input type="checkbox" data-wxi="${k}"> ${n}</label>`).join('')}</div>
+      <p><button type="button" id="spWxHear">▶ Hear my weather now</button></p><p class="msg small" id="spWxMsg" role="status"></p>
+      ${tick('mild', 'Milder weather notices too, like a wind advisory, in my news updates')}${tick('warnNow', 'Tell me right away about a severe weather warning or an earthquake near my town')}<div class="small" id="spWarnOff" role="alert"></div>
       <p class="small sp-group"><b>Quiet hours</b></p>${tick('quiet', 'Nothing speaks by itself during these hours')}
       <div class="sp-voice sp-hush"><label for="spQuietFrom">From</label><input type="time" id="spQuietFrom"><label for="spQuietTo">to</label><input type="time" id="spQuietTo"></div>
       <p class="small muted">Your own alarm clock still rings, a low or high blood sugar is still said, and written messages still show.</p>
@@ -6257,7 +6316,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
     const o = known(c).map((p, i) => `<option value="${i}">${esc2(townText(p))}</option>`).join(''), pick = $s('spFamPick'), all = '<option value="">Pick a town you already have…</option>' + o; if (pick.dataset.h !== all && document.activeElement !== pick) { pick.innerHTML = all; pick.dataset.h = all; } $s('spFamPickRow').hidden = !o; $s('spFamTownOf').textContent = o ? 'Or type a new town or zip code' : 'Their town or zip code';
     const el = $s('spFamList'); if (el.dataset.h !== h) { const same = el.dataset.k === famEdit, f = document.activeElement, was = same && famEdit ? [...el.querySelectorAll('.sp-fam-f input,.sp-fam-f textarea')].map(x => [x.id, x.value, x === f && x.selectionStart]) : []; el.innerHTML = h; el.dataset.h = h; el.dataset.k = famEdit;
       was.forEach(([id, v, at]) => { const x = $s(id); if (!x) return; x.value = v; if (at !== false) { x.focus(); try { x.setSelectionRange(at, at); } catch (e) { /* no cursor */ } } }); } el.querySelectorAll('[data-fam]').forEach(b => { b.checked = !!(l[+b.dataset.fam] || {})[b.dataset.famk]; }); }
-  function draw() { const c = get(), on = c.newsTopics || []; document.querySelectorAll('[data-news]').forEach(b => { b.checked = on.includes(b.dataset.news); }); ownDraw(c);
+  function draw() { const c = get(), on = c.newsTopics || [], wx = wxOn(c); document.querySelectorAll('[data-wxi]').forEach(b => { b.checked = wx.includes(b.dataset.wxi); }); document.querySelectorAll('[data-news]').forEach(b => { b.checked = on.includes(b.dataset.news); }); ownDraw(c);
     if (menu) menu.querySelectorAll('[data-grp]').forEach(b => { const n = b.nextElementSibling.querySelectorAll('input:checked').length; b.querySelector('[data-grpn]').textContent = n ? n + ' on' : ''; }); const sm = menu && menu.querySelector('[data-stmenu]'); if (sm) sm.innerHTML = stKept(c, true);
     if (!box || !box.isConnected) return; const put = (el, v) => { if (el && document.activeElement !== el) el.value = v; };
     box.querySelectorAll('[data-sp]').forEach(b => { b.checked = !!c[b.dataset.sp]; });
@@ -6267,8 +6326,11 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   const townNote = t => { const m = $s('spTownMsg'); if (m.dataset.t !== t) { m.dataset.t = t; m.textContent = t; } };
   const msg = t => { const m = $s('spMsg'); if (m) m.textContent = t; };
   const TRY = 'Hello. This is how I will sound when I read things out loud.';
+  /* Turning warnings off (Eric 2026-12-22): first say what is given up, then let the person choose. Nothing changes until they do. */
+  function askOff(el, b, where, off) { b.checked = true; el.innerHTML = `<b>Are you sure you want warnings off for ${esc2(where)}?</b> This app will not tell you right away about a tornado, a flood or a bad storm there. It never touches your phone's own emergency alerts. Please never turn those off. <button type="button" data-keep>Keep warnings on</button> <button type="button" data-off>Turn them off anyway</button>`;
+    const end = t => { el.textContent = t; b = b.isConnected ? b : null; if (b) b.focus(); }; el.querySelector('[data-keep]').onclick = () => end('✓ Warnings stay on.'); el.querySelector('[data-off]').onclick = () => { off(); draw(); end('Warnings are off for ' + where + '.'); }; el.querySelector('[data-keep]').focus(); }
   function mount(el) { if (!el || (box && box.isConnected)) return; el.insertAdjacentHTML('beforeend', html()); box = el; suggWire(el);
-    box.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('change', async () => { const k = b.dataset.sp;
+    box.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('change', async () => { const k = b.dataset.sp; if (k === 'warnNow') { if (!b.checked) return askOff($s('spWarnOff'), b, (get().place || {}).name || 'my town', () => { save({warnNow: false}); chime(false); }); $s('spWarnOff').textContent = ''; }
 let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk(); try { if (!ok && 'Notification' in window && Notification.permission !== 'denied') ok = await Notification.requestPermission() === 'granted'; } catch (e) { /* inside the app only */ }
         if (!ok) more = ' Messages show inside this app. To see them with another window in front, allow notifications for this app in the browser settings.'; }
       save({[k]: b.checked}); chime(b.checked); if (k === 'weather') draw(); const c = get(), quiet = b.checked && !['on', 'pop', 'chime', 'quiet'].includes(k) && !c.on && !c.pop, t = !b.checked ? 'Off.' : quiet ? '✓ On. Also tick “Read things out loud” or “Show me a message” above, or both, so it can reach you.' : '✓ On.' + more;
@@ -6292,7 +6354,10 @@ let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk
     $s('spStFindGo').addEventListener('click', stFind); $s('spStFind').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); stFind(); } });
     $s('spStAdd').addEventListener('click', stAdd); $s('spStUrl').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); stAdd(); } });
     $s('spStTowns').addEventListener('toggle', e => { if (e.target.open && e.target.dataset.sttown) stShow(e.target, stTowns(get())[+e.target.dataset.sttown]); }, true);
-    $s('spFamList').addEventListener('change', e => { const b = e.target, l = (get().towns || []).map(t => Object.assign({}, t)); if (l[+b.dataset.fam]) { l[+b.dataset.fam][b.dataset.famk] = b.checked; save({towns: l}); chime(b.checked); } });
+    $s('spFamList').addEventListener('change', e => { const b = e.target, l = (get().towns || []).map(t => Object.assign({}, t)); const i = +b.dataset.fam, k = b.dataset.famk, put = on => { const n = (get().towns || []).map(t => Object.assign({}, t)), j = n.findIndex(t => famKey(t) === key); if (j < 0) return; n[j][k] = on; save({towns: n}); chime(on); }; if (!l[i]) return; const key = famKey(l[i]);
+      if (k === 'warn' && !b.checked) askOff($s('spFamMsg'), b, l[i].label ? `${l[i].label}'s town, ${l[i].place.name}` : l[i].place.name, () => put(false)); else { if (k === 'warn') $s('spFamMsg').textContent = ''; put(b.checked); } });
+    $s('spWx').addEventListener('change', e => { const b = e.target, on = wxOn(get()).filter(k => k !== b.dataset.wxi); if (b.checked) on.push(b.dataset.wxi); save({wxItems: on}); chime(b.checked); $s('spWxMsg').textContent = on.length ? '' : 'Nothing is ticked, so the weather is left out.'; });
+    $s('spWxHear').addEventListener('click', async () => { const m = $s('spWxMsg'), c = get(); if (!c.place) { m.textContent = 'Save your town first, under Daily news.'; return; } if (!wxOn(c).length) { m.textContent = 'Tick what you want to hear first.'; return; } m.textContent = 'Getting the weather…'; const w = await weatherLine(c); m.textContent = w || "Couldn't get the weather right now. Check the internet and try again."; if (w) say(w); });
     $s('spFamList').addEventListener('click', e => { const b = e.target.closest('[data-famx]'); if (e.target.closest('[data-famx],[data-fame]') && famTyped()) { $s('spEdMsg').textContent = 'Press Save or Cancel here first, so nothing you typed is lost.'; $s('spEdMsg').scrollIntoView({block: 'center'}); return; } if (b) { const t = (get().towns || [])[+b.dataset.famx]; famEdit = ''; famDrop = t ? famKey(t) : ''; draw(); return; }   // asks first: ✕ sits beside Edit
       if (e.target.closest('[data-famy]')) { const l = get().towns || [], i = l.findIndex(t => famKey(t) === famDrop); famDrop = ''; if (i >= 0) save({towns: l.filter((t, k) => k !== i)}); return draw(); }
       const hn = e.target.closest('[data-famn]'); if (hn) { const t = (get().towns || [])[+hn.dataset.famn]; if (t) townNow(t, x => { $s('spFamMsg').textContent = x; }); return; }
@@ -6315,7 +6380,7 @@ let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk
     if (C.server) { try { const s = C.key + '_joined'; if (!localStorage.getItem(s)) { const mine = rd(C.key); await call('/join', 'POST', {prefs: mine}); localStorage.setItem(s, '1'); } } catch (e) { /* on its own for now */ }
       await pull(); const look = () => { if (document.visibilityState === 'visible') pull(); }; window.addEventListener('focus', look); document.addEventListener('visibilitychange', look);
       setInterval(() => { if (box && box.offsetParent !== null) look(); }, 4000); } }
-  return {start, extra, read, quietNow: () => quietNow(get()), at, today, mount, show, stop, get, save, apply, say, short, alert, claim, draw, newsDaily, watch, day, adopt, STD};
+  return {findTowns, suggest, townText, warnings, start, extra, read, quietNow: () => quietNow(get()), at, today, mount, show, stop, get, save, apply, say, short, alert, claim, draw, newsDaily, watch, day, adopt, STD};
 })();
 // ===== end of 🔊 speech and alerts =====
 // How this copy uses it: Paulina's Health Monitor (health/?who=paulina) has the same address, so both use sb_speech.
@@ -8066,6 +8131,25 @@ ${part ? around(part, 0, small ? 3500 : 40000) : ''}${cards ? '\nFLASHCARDS\n' +
 })();
 </script>
 <!-- TALKING-TUTOR:END -->
+<!-- WEATHER-LINK:BEGIN (tools/patch_weather.py) -->
+<script>
+/* 🌤 Opens the weather screen (tools/weather/) from any button or link with data-wx. It opens beside the app, so the app's own
+   timers, alarm clock and glucose or medicine alerts keep running. data-wx="" finds the page itself; or give its address. */
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-wx]'); if (!b) return;
+  e.preventDefault();
+  let url = b.dataset.wx;
+  if (!url) {
+    const here = new URL(/^https?:$/.test(location.protocol) ? location.href : HOME_URL);   // a copy kept as a file uses the page online
+    url = here.origin + here.pathname.replace(/(demo\/)?(health\/)?(v\/)?[^/]*$/, '') + 'weather/' + (/\/demo\//.test(here.pathname) ? '?demo=1' : '');
+  }
+  const menu = document.getElementById('appMenu'), mb = document.getElementById('appMenuBtn');
+  if (menu && menu.contains(b)) { menu.classList.add('hidden'); if (mb) mb.setAttribute('aria-expanded', 'false'); }
+  const w = window.open(url, 'weatherScreen');
+  if (w) { try { w.focus(); } catch (err) { /* it is open */ } } else location.href = url;
+});
+</script>
+<!-- WEATHER-LINK:END -->
 <!-- EXPLAIN:BEGIN (tools/patch_explain.py) -->
 <script>
 /* 💬 The words under the options (Eric 2026-12-22). One list for every copy: an app only uses the ones it has.
@@ -8133,8 +8217,9 @@ window.EXPLAIN_WORDS = {
     backupBtn: 'Saves a file with all your things. Keep it somewhere safe.', restoreBtn: 'Pick a backup file to bring your things back.', restoreFile: '', mergeRestore: 'Ticked: the backup is added to what is here. Not ticked: the backup takes the place of what is here.', resetBtn: 'Takes everything of yours off this device. It asks you to press again first. Make a backup before you do this.', moveSetupBtn: 'Brings over what you saved when the app was at its old web address.',
     fixApp: '', updBtn: 'Looks for a newer version and puts it in. Your things stay.', newsBtn: 'Shows what changed in the last versions.', lawBtn: 'Shows what changed in the app and in the law.',
     // ----- speech and alerts -----
+    wxOpen: 'A screen of its own: say a word, or touch one big button, and hear the weather. This app stays open beside it.',
     spVoice: '', spTest: 'Says a few words in the voice you picked.', spNewsNow: 'Reads the headlines for the subjects you ticked below.', spNewsStop: 'Stops the voice.', spRate: 'Left is slower, right is faster.', spPitch: 'Left is a lower voice, right is a higher one.', spOn: '', spPop: '',
-    spDaily: "One time a day: a hello, and what you have today.", spTodo: 'Tells you which to-dos have to be done today.', spDue: 'So you hear about it one day before.', spTimer: 'So you know the clock is really on or off.', spShared: 'Tells you when a shared list comes in.', spMeds: 'Uses the times you set in your Health Monitor.', spAppt: 'Uses the visits in your Health Monitor.', spSugar: 'Uses the low and high numbers set in your Health Monitor.', spLog: 'Only if you did not write that meal down yet.', spWeather: '', spWarnNow: 'Uses your town under Daily news. The app has to be open.', spFamWarn: '', spFamWx: '', spFamNews: '', spQuiet: 'Pick the hours below, for example while you sleep.', spQuietFrom: '~When the quiet starts and when it ends.', spQuietTo: '', spChime: 'So you can hear that your tap worked.', spNews: 'Ticked: the news comes at the times you pick. Not ticked: only when you press Read the news now.',
+    spDaily: "One time a day: a hello, and what you have today.", spTodo: 'Tells you which to-dos have to be done today.', spDue: 'So you hear about it one day before.', spTimer: 'So you know the clock is really on or off.', spShared: 'Tells you when a shared list comes in.', spMeds: 'Uses the times you set in your Health Monitor.', spAppt: 'Uses the visits in your Health Monitor.', spSugar: 'Uses the low and high numbers set in your Health Monitor.', spLog: 'Only if you did not write that meal down yet.', spWeather: '', spWxHear: 'Reads the things you ticked above, just this once.', spMild: 'Not ticked: only severe warnings, like a tornado.', spWarnNow: 'Uses your town under Daily news. The app has to be open.', spFamWarn: '', spFamWx: '', spFamNews: '', spQuiet: 'Pick the hours below, for example while you sleep.', spQuietFrom: '~When the quiet starts and when it ends.', spQuietTo: '', spChime: 'So you can hear that your tap worked.', spNews: 'Ticked: the news comes at the times you pick. Not ticked: only when you press Read the news now.',
     spTown: '', spTownSet: 'Saves the town you typed.', spTownGps: 'Finds your town for you. Your device asks if that is okay first.', spNewsFrom: 'Which country the headlines come from, and in which language.', spFamName: '', spFamTown: '', spFamAdd: 'Adds that person to the list above, with what you ticked.', spFamPick: '', spZip: 'Pick your own. It is shown beside your town.', spNewsOwn: 'Anything you like to hear about, like a team or a hobby.', spNewsAdd: '', spNewsN: 'How many headlines you hear each time.', spNewsAll: 'Ticked: every new headline, however many there are.',
     spStFind: 'Type part of the name of a radio station.', spStFindGo: 'Looks for stations with that name.', spStName: 'Your own station: its name, its web address and its town.', spStUrl: '', spStTown: '', spStAdd: '',
     spAlarm: 'Ticked: it rings at the times below while the app is open.', spAlarmSound: 'The sound you wake up to.', spAlarmTry: 'Plays that sound now.', spAlarmTime: 'After the ring, the voice tells you the time.', spAlarmNews: 'After the ring, the voice reads the headlines.', spAlarmText: 'After the ring, the voice says these words.', spAppsOwn: 'An app that is not on the list above.', spAppsAdd: '', spT_daily: 'A time of your own, for example 7:15.', spT_news: 'A time of your own, for example 7:15.', spT_alarm: 'A time of your own, for example 7:15.',
