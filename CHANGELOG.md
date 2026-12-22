@@ -1,5 +1,18 @@
 # Changelog
 
+## Study Buddy 1.19.1, Health Monitor 1.14.1 (2026-12-22)
+Towns in Speech and alerts (Eric 2026-12-22). One card for every copy: tools/speech/.
+- **Town or zip code** (Eric 2026-12-22): the box takes either, a saved U.S. town reads "Fresno, CA. 93701", and a list offers that town's zip codes. A period at the end, a missing comma or small letters no longer give "No town found".
+- **📍 Use my location** shows the town it found. Before, the box went back to its grey example, which looked like the wrong town.
+- **Mine and family and friends' towns**: one heading, two parts. The family list stays open, one person on each line as a sentence, with **✏️ Edit** for when they move.
+- **A list of towns while typing**: "Homel" brings up every town that starts that way, with its state. Mouse, finger or arrow keys.
+- **📇 Phone, address and notes** for each person, under ✏️ Edit. They stay on the device with the other choices and are never sent anywhere.
+- **▶ Hear it now** beside each person reads their town just this once. Warnings, Weather and Local news are picked when a person is added.
+- **⚠ Warnings right away**: with the app open, severe weather and earthquakes for a ticked family town are told within about 5 minutes (15 outside the U.S.), each once. For the person's own town there is a new switch, off at the start. Before, they were only read with the next news update.
+- **Their town** has a list of the towns already typed.
+- **Stability**: ✕ asks before it takes a person off the list; a redraw no longer wipes the question "Which one?" or what is being typed; an edit is saved to the right person when the other app changed the list meanwhile.
+- Test: tools/speech_test.mjs.
+
 ## Study Buddy 1.19.0 (2026-12-22)
 What every option does (Eric 2026-12-22). One engine for every copy: tools/explain/ in gregs-study-buddy, put in with tools/patch_explain.py.
 - **💬 A plain line under the options** on every page: what a button, box or choice does, before it is pressed. A button that repeats on every row is explained once, above the list.
