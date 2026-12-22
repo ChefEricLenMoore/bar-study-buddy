@@ -3319,6 +3319,7 @@ const LAW_UPDATES = [
 // ===================== APP CHANGES (add new ones at the top) =====================
 // Shown once in the same "What's new" box after an update (not law changes: those go in LAW_UPDATES).
 const APP_NEWS = [
+  {v: '1.14.0', title: 'Write in your own program, and it comes back by itself', items: ['✍️ Essays: pick the program you write in (Word, Google Docs, Pages, LibreOffice or another). You can change it any time.', 'On a computer with Chrome or Edge, each essay has its own file in your course folder, with your title, assignment, plan and everything you typed. Open it, write, save. Study Buddy reads what you saved by itself.', 'The list of essays shows how many words each one has and when you last saved it. Opening an essay again uses the same file.', 'A file you saved is never written over. If you wrote in both places, both are kept and you pick.', 'On a phone or tablet, or with Google Docs: write there, then tap 📥 Bring my file back.']},
   {v: '1.13.0', title: 'Updates come by themselves, and you can go back', items: ["Your Study Buddy now updates by itself, also while it is open: nobody has to tap Update. It waits until you stop typing and never interrupts a lecture recording. It saves everything first, then a short note says \"Updated to …, your things stay.\"", "Before every update it keeps a safety copy of your things on this device. About This App › 🛟 Bring back my things from before the update adds back anything missing (it never removes anything).", "About This App › ↩ Go back to version …: if a new version has a problem, this device goes back to the one before. Your things stay. It moves forward again by itself when a fixed version comes out."]},
   {v: '1.12.1', title: 'Pick the course and module in one place', items: ['🎯 Continue a course: a Module list right under the course. Pick a module and Next shows only its topics, with a box to tick each one. Add modules and topics right there with + Module and + Topic.', 'Next module ▶ moves you on to the following module in one tap. Each course remembers the module you were on.', 'The course you pick there is the course for the study timer, the class time log, quiz results and course documents.']},
   {v: '1.12.0', title: 'Speech and alerts, help, and a Fix my app button', items: ['🔊 Setup › Speech and alerts: a daily hello out loud, pick a voice that sounds more like a person, speed and pitch, a short on/off sound, pop-up notifications, and steps to hear Facebook, WhatsApp, Signal, Telegram, Zangi, TikTok and Windows messages. Everything starts off.', '❓ Setup › Help and fixes: how to talk to Word, Windows, iPhone, Mac and Android instead of typing, and a 🛠 Fix my app button. The app also fixes itself if it fails to start twice.', 'The Install button stays hidden once the app is installed on that device.', '📰 Daily news in Speech and alerts: tick a mix of subjects and add your own, then hear a few short headlines once a day. Free Google News feeds; off until you turn it on.', 'Health Monitor 1.10.0: Say a reading, no double entries, meals laid out like the full Health Monitor, a side menu you can drag wider or narrower.', '🎓 My classes › 🎯 Continue a course at the top: pick the class or subject you are working on. The class time log, quiz results and cheat sheets follow that one course.', 'Each course is entered once, with a start and an end date, and meters for topics done and the course dates.', 'Two start and stop buttons with your own names (Start online study, Start offline study) and a class time log. Starting one stops the other, and the time counts in Progress.', 'Course setup: lecture recording, assignments, instructions and documents, quiz prep, flashcards, the course link, the course\'s own to-do list (it shows in ✅ My to-dos), syllabus, exam dates, office hours, grades and group project notes.', 'The top bar starts with your program (California Bar Exam; change it in Setup › 🎓 Program and courses) with your courses and tools.', '📨 Shared lists: link once with someone you trust (one shows a 6-number code, the other types it). Then send them a list, like today\'s shopping list. It arrives on their Study Buddy, and says "Incoming to-do list" out loud if they turn on Setup › Speech and alerts › Say when someone sends me a list.', '👪 Create your own group in Setup › My group and trusted people: add family or friends with ➕ Add someone, and one list goes to everyone in the group. Each person picks the name others see.', 'You both can change a shared list: tick things off (they get a line through), add, change or delete. Each list has its own chat for talking about it.', '✅ To-dos on the top bar: your main list, your shared lists and every list, one tap away.', 'In your Health Monitor: any list can be a shopping list sorted by store, every list has a Started and a Due date, and + Add from Claude can upload a text file.']},
@@ -3362,7 +3363,7 @@ const JURIS = {
     glance: 'Day 1: five 1-hour essays + one 90-minute Performance Test. Day 2: 200 MBE questions. Written and MBE count 50% each. Passing: 1390 of 2000. Graders score each essay 40–100 in 5-point steps.',
     essaySubjects: ['Business Associations','Civil Procedure','Community Property','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Professional Responsibility','Real Property','Remedies','Torts','Trusts','Wills & Succession']}
 };
-const APP_VERSION = '1.13.0', CONTENT_DATE = '2026-12-14';
+const APP_VERSION = '1.14.0', CONTENT_DATE = '2026-12-14';
 const HOME_URL = 'https://paulinas-study-buddy.web.app/';
 const UPDATE_URL = HOME_URL + 'version.json';   // {version, date, notes}
 const HOSTED = /^https?:/.test(location.protocol);
@@ -4908,7 +4909,7 @@ function esOf(cls){ return M.essays.filter(e => cls == null || e.cls === cls).so
 const esWork = e => e.kind === 'work';
 function esWhat(e){ const c = M.classes.find(x => x.id === e.cls); return esWork(e) ? '💼 Work' : '🎓 ' + (c ? c.name : 'School or bar study'); }
 function renderWriting(){ const box = $('wrList'); if (!box) return; const list = esOf(null);
-  box.innerHTML = list.length ? list.map(e => `<button style="text-align:left" data-wrone="${esc(e.id)}"><b>${esc(e.title || 'Writing')}</b><br><span class="small muted">${esc(esWhat(e))} · ${e.outline ? 'plan saved' : 'no plan yet'} · ${(e.feedback || []).length} feedback</span></button>`).join('') : '';
+  box.innerHTML = list.length ? list.map(e => `<button style="text-align:left" data-wrone="${esc(e.id)}"><b>${esc(e.title || 'Writing')}</b><br><span class="small muted">${esc(esWhat(e))} · ${esc(wfLine(e))} · ${e.outline ? 'plan saved' : 'no plan yet'} · ${(e.feedback || []).length} feedback</span></button>`).join('') : '';
   box.querySelectorAll('[data-wrone]').forEach(b => b.onclick = () => esOpen(b.dataset.wrone)); }
 $('wrNew').onclick = () => esKind();
 function esKind(){ ES = {cls: null};
@@ -4922,7 +4923,7 @@ function esKind(){ ES = {cls: null};
     $('esBody').querySelectorAll('[data-escls]').forEach(b => b.onclick = () => esNew(b.dataset.escls, 'essay')); $('esBody').querySelector('[data-esback]').onclick = esKind; }; }
 function esShow(h, html, cls){ $('esModal').classList.remove('es-wide'); const c = M.classes.find(x => x.id === cls); $('esCls').textContent = c ? mClsName(c) : ''; $('esH').textContent = h; $('esBody').innerHTML = html; $('esModal').classList.remove('hidden'); }
 function esList(cls){ ES = {cls}; const list = esOf(cls);
-  esShow('Writing for this class', '<button class="primary big" data-esnew>+ Start writing</button>' + (list.length ? list.map(e => `<button style="text-align:left" data-esone="${esc(e.id)}"><b>${esc(e.title || 'Essay')}</b><br><span class="small muted">${e.outline ? 'Plan saved' : 'No plan yet'} · ${(e.feedback || []).length} feedback</span></button>`).join('') : '<p class="empty">Nothing yet.</p>'), cls);
+  esShow('Writing for this class', '<button class="primary big" data-esnew>+ Start writing</button>' + (list.length ? list.map(e => `<button style="text-align:left" data-esone="${esc(e.id)}"><b>${esc(e.title || 'Essay')}</b><br><span class="small muted">${esc(wfLine(e))} · ${e.outline ? 'plan saved' : 'no plan yet'} · ${(e.feedback || []).length} feedback</span></button>`).join('') : '<p class="empty">Nothing yet.</p>'), cls);
   $('esBody').querySelector('[data-esnew]').onclick = () => esNew(cls, 'essay');
   $('esBody').querySelectorAll('[data-esone]').forEach(b => b.onclick = () => esOpen(b.dataset.esone)); }
 function esNew(cls, kind){ const work = kind === 'work';
@@ -4934,7 +4935,7 @@ function esNew(cls, kind){ const work = kind === 'work';
   $('esBody').querySelector('[data-essave]').onclick = () => { const title = $('esTitle').value.trim(), ask = $('esAsk').value.trim(); if (!title && !ask) { mMsg('esMsg', work ? 'Type a title or what it is for first.' : 'Type a title or paste the question first.', true); return; }
     const e = mTouch({id: mUid(), cls: cls || '', kind: work ? 'work' : 'essay', title: (title || ask.split('\n')[0]).slice(0, 120), ask: ask.slice(0, ES_MAX), outline: '', feedback: [], made: now()}); M.essays.push(e); mSave(); renderWriting(); folderSoon(); esWrite(e.id); }; }
 function esOpen(id){ const e = M.essays.find(x => x.id === id); if (!e) return; ES = {id, cls: e.cls}; const fb = e.feedback || [];
-  esShow(e.title || 'Writing', `<p class="small muted" style="margin:0">${esc(esWhat(e))}</p><button class="primary big" data-esplan>1 · ${esWork(e) ? 'Plan and first draft with my AI' : 'Plan it with my AI'}</button><button class="primary big" data-eswrite>2 · ✍️ Write it here</button><button data-esedit>📄 Or open it in Word or Pages</button><button class="primary big" data-esfb>3 · 📋 Get feedback on my draft</button>
+  esShow(e.title || 'Writing', `<div id="wfBar" style="display:flex;flex-direction:column;gap:.4rem"></div><p class="small muted" style="margin:0">${esc(esWhat(e))}</p><button class="primary big" data-esplan>1 · ${esWork(e) ? 'Plan and first draft with my AI' : 'Plan it with my AI'}</button><button class="primary big" data-eswrite>2 · ✍️ Write it here</button><button class="primary big" data-esedit>${wfBtn()}</button><button data-esbring>📥 Bring my file back</button><button class="primary big" data-esfb>3 · 📋 Get feedback on my draft</button>
     <p class="small muted">${esWork(e) ? 'Your AI drafts and reviews as your assistant. You check every line and finish it in your own word editor.' : 'The essay is yours: you write it in your own word editor. Your AI tutors you: it helps you plan, can show a model on a different topic, and gives feedback.'}</p>
     ${esWork(e) ? '<p class="small notice">🔒 Leave out real names, case numbers and private details when you paste into your AI. Check every rule and citation yourself.</p>' : ''}
     ${e.ask ? `<details><summary class="small"><b>${esWork(e) ? 'What it is for' : 'The question'}</b></summary><div class="lec-text"></div></details>` : ''}
@@ -4944,7 +4945,7 @@ function esOpen(id){ const e = M.essays.find(x => x.id === id); if (!e) return; 
   const boxes = [...$('esBody').querySelectorAll('.lec-text')]; let i = 0;   // text goes in as text, never as page code
   if (e.ask) boxes[i++].textContent = e.ask; if (e.outline) boxes[i++].textContent = e.outline; fb.forEach(f => { boxes[i++].textContent = new Date(f.at).toLocaleDateString() + '\n' + f.text; });
   const B = s => $('esBody').querySelector(s);
-  B('[data-eswrite]').onclick = () => esWrite(e.id); B('[data-esplan]').onclick = () => esPlan(e.id); B('[data-esedit]').onclick = () => esEditor(e.id); B('[data-esfb]').onclick = () => esFeedback(e.id);
+  B('[data-eswrite]').onclick = () => esWrite(e.id); B('[data-esplan]').onclick = () => esPlan(e.id); B('[data-esedit]').onclick = () => esEditor(e.id); B('[data-esbring]').onclick = () => wfBring(e.id); wfBar(e.id); B('[data-esfb]').onclick = () => esFeedback(e.id);
   B('[data-esback]').onclick = () => e.cls && M.classes.some(c => c.id === e.cls) ? esList(e.cls) : $('esModal').classList.add('hidden');
   B('[data-esren]').onclick = () => { const h = $('esH'), inp = document.createElement('input'); inp.type = 'text'; inp.value = e.title || ''; inp.maxLength = 120; inp.style.width = '100%'; inp.setAttribute('aria-label', 'Title');
     const ok = document.createElement('button'); ok.className = 'primary'; ok.textContent = 'Save name'; h.textContent = ''; h.append(inp, ok); inp.focus();
@@ -4991,14 +4992,8 @@ function esDocParas(e, when){ const c = M.classes.find(x => x.id === e.cls);
   const paras = [['title', e.title || 'Essay'], ['', c ? mClsName(c) : esWork(e) ? 'Work document' : ''], ['', (when || new Date()).toLocaleDateString([], {year: 'numeric', month: 'long', day: 'numeric'})]];
   if (e.ask) { paras.push(['h', esWork(e) ? 'What it is for' : 'The question']); e.ask.split('\n').forEach(l => paras.push(['', l])); }
   if (e.outline) { paras.push(['h', esWork(e) ? 'Plan and draft from my AI (check and edit)' : 'My plan']); e.outline.split('\n').forEach(l => paras.push(['', l])); }
-  paras.push(['h', esWork(e) ? 'My document' : 'My essay'], ['', '']); return paras; }
+  paras.push(['h', esWork(e) ? 'My document' : 'My essay'], ...String(e.draft || '').split('\n').map(l => ['', l])); return paras; }
 const esFileName = e => ((e.title || 'Essay').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').trim().slice(0, 60) || 'Essay') + '.docx';
-// "Open in my editor": a real Word file. On iPhone, iPad and Android it goes to the Share sheet (pick Pages or Word); elsewhere it downloads.
-async function esEditor(id){ const e = M.essays.find(x => x.id === id); if (!e) return;
-  const name = esFileName(e), blob = docxMake(esDocParas(e)), file = typeof File === 'function' ? new File([blob], name, {type: blob.type}) : null, w = mWhere();
-  if (file && w !== 'computer' && navigator.canShare && navigator.canShare({files: [file]})) {
-    try { await navigator.share({files: [file], title: e.title || 'Essay'}); mToast('✔ Pick Pages or Word to open it. Save your work there.', 8000); return; } catch(x) { if (x && x.name === 'AbortError') return; } }
-  download(blob, name); mToast('✔ ' + esc(name) + ' is in your Downloads. Open it to write in your editor.', 8000); }
 $('esClose').onclick = () => { esFlush(); $('esModal').classList.add('hidden'); ES = null; };
 // ----- tiny Word (.docx) writer and reader: a zip holding three small XML files, no outside code -----
 const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -5012,26 +5007,34 @@ function zipStore(files){ const enc = new TextEncoder(), parts = [], cen = []; l
     parts.push(h.buffer, name, data); cen.push(c.buffer, name); off += 30 + name.length + data.length; }
   const size = cen.reduce((a, b) => a + (b.byteLength || b.length), 0), end = new DataView(new ArrayBuffer(22)); end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, size, true); end.setUint32(16, off, true);
   return new Blob([...parts, ...cen, end.buffer], {type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}); }
-function docxMake(paras){ const x = s => String(s).replace(/[^\u0009\u000a\u000d\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function docxMake(paras, essay){ const x = s => String(s).replace(/[^\u0009\u000a\u000d\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const p = ([k, s]) => `<w:p>${k === 'title' ? '<w:pPr><w:spacing w:after="120"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="36"/></w:rPr>' : k === 'h' ? '<w:pPr><w:spacing w:before="240"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="28"/></w:rPr>' : '<w:r>'}<w:t xml:space="preserve">${x(s)}</w:t></w:r></w:p>`;
   return zipStore([
-    {name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'},
-    {name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+    {name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' + (essay ? '<Override PartName="/docProps/custom.xml" ContentType="application/vnd.openxmlformats-officedocument.custom-properties+xml"/>' : '') + '</Types>'},
+    {name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' + (essay ? '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/custom-properties" Target="docProps/custom.xml"/>' : '') + '</Relationships>'},
+    ...(essay ? [{name: 'docProps/custom.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/custom-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes"><property fmtid="{D5CDD505-2E9C-101B-9397-08002B2CF9AE}" pid="2" name="StudyBuddyEssay"><vt:lpwstr>' + x(essay) + '</vt:lpwstr></property></Properties>'}] : []),
     {name: 'word/document.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + paras.map(p).join('') + '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>'}]); }
-async function docxText(buf){ const u = new Uint8Array(buf), dv = new DataView(buf); let eocd = -1;
+async function docxPart(buf, part){ const u = new Uint8Array(buf), dv = new DataView(buf); let eocd = -1;
   for (let i = u.length - 22; i >= Math.max(0, u.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
   if (eocd < 0) throw new Error('not a docx'); let p = dv.getUint32(eocd + 16, true); const n = dv.getUint16(eocd + 10, true), dec = new TextDecoder();
   for (let k = 0; k < n; k++) { if (p + 46 > u.length || dv.getUint32(p, true) !== 0x02014b50) break; const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true), name = dec.decode(u.subarray(p + 46, p + 46 + nl));
-    if (name === 'word/document.xml') { const start = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), raw = u.subarray(start, start + csize); let xml;
+    if (name === part) { const start = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), raw = u.subarray(start, start + csize); let xml;
       if (method === 0) xml = dec.decode(raw); else if (method === 8 && typeof DecompressionStream === 'function') xml = await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(); else throw new Error('cannot unpack');
-      const un = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
-      return xml.replace(/<w:tab\/>/g, '\t').replace(/<w:br[^>]*\/>/g, '\n').replace(/<\/w:p>/g, '\n').replace(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g, (m, s) => '\u0001' + s + '\u0002').replace(/<[^>]+>/g, '').replace(/[^\u0001\u0002\n\t]*?\u0001([^\u0002]*)\u0002/g, '$1').split('\n').map(un).join('\n').replace(/\n{3,}/g, '\n\n'); }
+      return xml; }
     p += 46 + nl + xl + cl; }
-  throw new Error('no text'); }
+  return null; }
+// Which essay a Word file belongs to: the mark Study Buddy puts in it (a custom property, which Word and LibreOffice keep)
+async function docxEssay(buf){ const x = await docxPart(buf, 'docProps/custom.xml'); const m = x && /name="StudyBuddyEssay"[^>]*>\s*<vt:lpwstr>([^<]*)<\/vt:lpwstr>/.exec(x); return m ? m[1].replace(/&amp;/g, '&') : ''; }
+async function docxText(buf){ let xml = await docxPart(buf, 'word/document.xml'); if (xml == null) throw new Error('no text');
+  const un = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(x?)([0-9a-f]+);/gi, (m, h, n) => { try { return String.fromCodePoint(parseInt(n, h ? 16 : 10)); } catch(e) { return ''; } }).replace(/&amp;/g, '&');
+  xml = xml.replace(/<mc:Fallback[\s\S]*?<\/mc:Fallback>/g, '').replace(/<w:p(?:\s[^>]*)?\/>/g, '\n').replace(/<\/w:p>/g, '\n').replace(/<w:tab\/>/g, '\t').replace(/<w:br[^>]*\/>|<w:cr\/>/g, '\n').replace(/<w:noBreakHyphen\/>/g, '-');
+  let out = ''; const re = /<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>|<[^>]+>|([\n\t])/g; let m;   // only the words themselves: deleted (tracked) words and field codes are left out
+  while ((m = re.exec(xml))) { if (m[1] !== undefined) out += un(m[1]); else if (m[2]) out += m[2]; }
+  return out.replace(/\n{3,}/g, '\n\n'); }
 // ===================== SAVE MY CLASSES AS FOLDERS ON THIS COMPUTER (Eric 2026-12-17: for anyone on a desktop or laptop) =====================
 // Same layout as Greg's/Jacen's copy. On a computer with Chrome or Edge she picks a folder once; each class then has its
 // own folder there: <class (term)>/Lectures/<date> <title>.txt, Flashcards.txt ("front | back" per line), Notes.txt and
-// Writing/<title>.docx. It is a one-way copy of what the app holds (never read back), rewritten about 3 seconds after a
+// Writing/<title>.docx. It is a one-way copy of what the app holds (never read back, except the essays: see tools/word_files), rewritten about 3 seconds after a
 // change, and only files whose words changed are written again. A file for a deleted item is removed only if the app
 // wrote it and nobody changed it since. A renamed class gets a new folder; the old one stays. Problems show a quiet
 // note and never stop the app from saving. Browsers without folder access (phones, Safari, Firefox) don't show the button.
@@ -5057,7 +5060,8 @@ function folderDraw(){ const box = $('mcFolder'); if (!box) return; if (!FOLDER_
     if (B('[data-fask]')) B('[data-fask]').onclick = async () => { try { const h2 = await folderHandle(); if (h2 && await h2.requestPermission({mode: 'readwrite'}) === 'granted') { folderState = 'on'; folderDraw(); folderRun(); } else folderPick(); } catch(e) { folderPick(); } };
     if (B('[data-fstop]')) B('[data-fstop]').onclick = async () => { await lecIdb('misc', 'readwrite', s => s.delete('folder')).catch(() => {}); folderState = 'off'; folderDraw(); mToast('Stopped. The folders already saved stay on this computer.'); }; }); }
 async function folderPick(){ let h; try { h = await window.showDirectoryPicker({id: 'studybuddy', mode: 'readwrite', startIn: 'documents'}); } catch(e) { return; }   // cancelled
-  try { await folderMiscPut({id: 'folder', h}); await folderMiscPut({id: 'fidx', files: {}}); } catch(e) { mToast("Couldn't remember that folder in this browser. Try again.", 8000); return; }
+  try { const was = await folderMisc('folder'); let same = false; try { same = !!(was && was.h && await was.h.isSameEntry(h)); } catch(e) {}
+    await folderMiscPut({id: 'folder', h, stamp: same ? was.stamp || '' : mUid()}); await folderMiscPut({id: 'fidx', files: {}}); } catch(e) { mToast("Couldn't remember that folder in this browser. Try again.", 8000); return; }
   folderState = 'on'; folderDraw(); await folderRun(); if (folderState === 'on') mToast('✔ Your classes are saved in the folder ' + esc(h.name) + '. It stays up to date by itself while the app is open.', 8000); }
 async function folderDir(root, parts){ let d = root; for (const p of parts) d = await d.getDirectoryHandle(p, {create: true}); return d; }
 // is the file still exactly what the app wrote there? (sound files by size, others by their check number)
@@ -5066,6 +5070,7 @@ async function folderSame(fh, sig){ const f = await fh.getFile(); if (/^snd:/.te
 async function folderRun(){ if (!FOLDER_OK || folderState !== 'on') return; if (folderBusy) { folderAgain = true; return; } folderBusy = true;
   try { const root = await folderHandle(); if (!root) { folderState = 'off'; return; }
     if (await root.queryPermission({mode: 'readwrite'}) !== 'granted') { folderState = 'ask'; return; }
+    const badWord = await wfAll();   // the essays: made once, read back after each save (tools/word_files)
     const idx = (await folderMisc('fidx')) || {id: 'fidx', files: {}}, old = idx.files || {}, want = [], W = (k, v) => want.push([k, v]);   // path -> crc of what the app wrote there
     const dirName = c => fName(c.name + (c.term ? ' (' + c.term + ')' : ''));
     for (const c of M.classes) { const d = dirName(c);
@@ -5078,20 +5083,20 @@ async function folderRun(){ if (!FOLDER_OK || folderState !== 'on') return; if (
           pcs.forEach((b, i) => W(base + (pcs.length > 1 ? ' sound part ' + (i + 1) : ' sound') + '.' + audExt(am.mime), b)); } }
       const cards = fcOf(c); if (cards.length) W(d + '/Flashcards.txt', cards.map(x => x.front.replace(/\s*\n\s*/g, ' ') + ' | ' + x.back.replace(/\s*\n\s*/g, ' ')).join('\n') + '\n');
       if ((c.notes || '').trim() || (c.about || '').trim()) W(d + '/Notes.txt', (c.about ? 'About: ' + c.about + '\n\n' : '') + (c.notes || '') + '\n');
-      for (const e of M.essays.filter(x => x.cls === c.id)) W(d + '/Writing/' + fName(e.title || 'Essay') + '.docx', e); }
-    for (const e of M.essays.filter(x => !M.classes.some(c => c.id === x.cls))) W((esWork(e) ? 'Work writing' : 'Other writing') + '/' + fName(e.title || 'Writing') + '.docx', e);
+    }
     const enc = new TextEncoder(), files = {};
     const put = (path, v) => { let p = path, n = 2; while (low.has(p.toLowerCase())) p = path.replace(/(\.[a-z]+)$/, ' (' + n++ + ')$1'); low.add(p.toLowerCase()); want2[p] = v; }, want2 = {}, low = new Set();   // Windows doesn't tell upper and lower case apart
     want.forEach(([k, v]) => put(k, v));
     for (const [path, v] of Object.entries(want2)) { const snd = v instanceof Blob;   // sound: known by its size (it never changes once recorded), not read through
       if (snd) { const sig = 'snd:' + v.size; files[path] = sig; if (old[path] === sig) continue; }
-      const bytes = snd ? v : typeof v === 'string' ? enc.encode(v) : new Uint8Array(await docxMake(esDocParas(v, new Date(v.made || 0))).arrayBuffer());
+      const bytes = snd ? v : enc.encode(v);
       const crc = snd ? files[path] : crc32(bytes) + ':' + bytes.length; files[path] = crc; if (old[path] === crc) continue;
       const parts = path.split('/'), dir = await folderDir(root, parts.slice(0, -1)), fh = await dir.getFileHandle(parts[parts.length - 1], {create: true});
       if (old[path]) { try { if (!await folderSame(fh, old[path])) { files[path] = old[path]; continue; } } catch(e) {} }   // changed by her since: keep her version
       const w = await fh.createWritable(); await w.write(bytes); await w.close(); }
     // Files for things deleted in the app: removed only if the app wrote them and nobody changed them since.
-    for (const [path, crc] of Object.entries(old)) { if (files[path]) continue; const parts = path.split('/');
+    for (const [path, crc] of Object.entries(old)) { if (files[path]) continue; if (/\.docx$/i.test(path)) { if (badWord) files[path] = crc; continue; }   // essays: never removed from here
+      const parts = path.split('/');
       try { let dir = root; for (const p of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(p); const fh = await dir.getFileHandle(parts[parts.length - 1]);
         if (await folderSame(fh, crc)) await dir.removeEntry(parts[parts.length - 1]); } catch(e) {} }
     await folderMiscPut({id: 'fidx', files}); }
@@ -5896,7 +5901,7 @@ function esStats(t){ const words = (t.match(/[A-Za-z0-9'’-]+/g) || []), n = wo
   const longS = t.split(/(?<=[.!?])\s+/).filter(s => (s.match(/\S+/g) || []).length > 35).length;
   return {n, sents, paras, grade, longS, mins: Math.max(1, Math.round(n / 200))}; }
 let ES_T = null;
-function esFlush(){ if (!ES_T) return; clearTimeout(ES_T.t); const x = M.essays.find(y => y.id === ES_T.id); if (x && x.draft !== ES_T.v) { x.draft = ES_T.v; mTouch(x); mSave(); } ES_T = null; }
+function esFlush(){ if (!ES_T) return; clearTimeout(ES_T.t); const x = M.essays.find(y => y.id === ES_T.id); if (x && x.draft !== ES_T.v) { x.draft = ES_T.v; mTouch(x); mSave(); folderSoon(); } ES_T = null; }
 function esWrite(id){ const e = M.essays.find(x => x.id === id); if (!e) return; ES = {id, cls: e.cls}; const fb = e.feedback || [], last = fb[fb.length - 1];
   const school = !esWork(e);
   esShow(e.title || 'Writing', `<details class="small"><summary><b>How to use this page</b></summary><ol style="margin:.3rem 0;padding-left:1.2rem">
@@ -5905,12 +5910,12 @@ function esWrite(id){ const e = M.essays.find(x => x.id === id); if (!e) return;
       <li>Under <b>Checks</b> you see the word count and the reading level, plus a note if a sentence is very long.</li>
       <li>When you want feedback, tap <b>📋 Copy it for my AI's feedback</b>. Paste the words into your AI app, then paste its answer back.</li>
       <li>The latest feedback shows ${matchMedia('(min-width:900px)').matches ? 'on the right' : 'under the box'}. ${school ? 'You make the changes yourself: your AI coaches you, it never writes it for you.' : 'Check anything your AI suggests before you use it.'}</li>
-      <li>Want it in Word or Pages? Tap <b>📄 Open in Word or Pages</b>.</li></ol></details>
-    <div class="es-pad"><div><textarea id="esPad" spellcheck="true" lang="en" maxlength="${ES_DRAFT_MAX}" data-nomic aria-label="${school ? 'My essay' : 'My document'}" placeholder="Start writing here…"></textarea><div class="small muted" id="esSaved">Saved</div></div>
+      <li>Want to write in your own program? Tap <b>${wfBtn()}</b>. Write and save there; Study Buddy reads what you saved.</li></ol></details>
+    <div id="wfBar" style="display:flex;flex-direction:column;gap:.4rem"></div><div class="es-pad"><div><textarea id="esPad" spellcheck="true" lang="en" maxlength="${ES_DRAFT_MAX}" data-nomic aria-label="${school ? 'My essay' : 'My document'}" placeholder="Start writing here…"></textarea><div class="small muted" id="esSaved">Saved</div></div>
       <div class="es-side"><b>Checks</b><div class="es-stats" id="esStats"></div><div class="small muted" id="esTip"></div>
         <b>Latest feedback from my AI</b><div class="es-fb" id="esFbBox"></div></div></div>
-    <div class="row"><button class="primary" data-escopyfb>📋 Copy it for my AI's feedback</button><button data-esword>📄 Open in Word or Pages</button><button data-esback>← Steps (plan, feedback)</button></div>`, e.cls);
-  $('esModal').classList.add('es-wide');
+    <div class="row"><button class="primary" data-escopyfb>📋 Copy it for my AI's feedback</button><button data-esword>${wfBtn()}</button><button data-esback>← Steps (plan, feedback)</button></div>`, e.cls);
+  $('esModal').classList.add('es-wide'); wfBar(id);
   const pad = $('esPad'), st = $('esStats'); pad.value = e.draft || '';
   $('esFbBox').textContent = last ? new Date(last.at).toLocaleDateString() + '\n' + (last.text || '') : (school ? 'No feedback yet. When your draft is ready, tap 📋 Copy it for my AI\'s feedback.' : 'No feedback yet.');
   const draw = () => { const s = esStats(pad.value); st.innerHTML = `<span class="pill">${s.n} words</span><span class="pill">${s.paras} paragraph${s.paras === 1 ? '' : 's'}</span><span class="pill">Reading level: grade ${s.grade || '–'}</span><span class="pill">About ${s.mins} min to read</span>`;
@@ -5921,6 +5926,198 @@ function esWrite(id){ const e = M.essays.find(x => x.id === id); if (!e) return;
   B('[data-esword]').onclick = () => { esFlush(); esEditor(id); };
   B('[data-esback]').onclick = () => { esFlush(); $('esModal').classList.remove('es-wide'); esOpen(id); }; }
 document.addEventListener('visibilitychange', () => { if (document.hidden) esFlush(); }); window.addEventListener('pagehide', esFlush);
+// How this copy names its things for the shared "write in your own program" part below (tools/word_files/word.js)
+const WF = {key: 'sb_writer', ok: () => FOLDER_OK, phone: () => mWhere() !== 'computer', linked: async () => !!await folderHandle(), root: async () => { if (folderState !== 'on') return null; return folderHandle(); }, rootName: async () => ((await folderHandle()) || {}).name || '', stamp: async () => ((await folderMisc('folder')) || {}).stamp || '',
+  ask: async () => { try { const h = await folderHandle(); if (h && await h.requestPermission({mode: 'readwrite'}) === 'granted') { folderState = 'on'; folderDraw(); folderSoon(); return true; } } catch(e) {} return false; }, pick: folderPick,
+  list: () => M.essays, save: e => { mTouch(e); mSave(); folderSoon(); }, draw: () => { renderWriting(); }, paras: e => esDocParas(e, new Date(e.made || 0)), toast: mToast, msg: mMsg, file: t => fName(t),
+  dir: e => { const c = M.classes.find(x => x.id === e.cls); return c ? fName(c.name + (c.term ? ' (' + c.term + ')' : '')) + '/Writing' : esWork(e) ? 'Work writing' : 'Other writing'; },
+  recGet: folderMisc, recPut: folderMiscPut, recDel: id => lecIdb('misc', 'readwrite', s => s.delete(id)), recs: async () => (await lecIdb('misc', 'readonly', s => s.getAll()) || []).filter(r => /^w:/.test(r.id)),
+  // a file made before 1.14.0 (no mark inside): known by the old list of files the app wrote
+  legacy: async (e, root) => { const p = wfPlace(e); if (M.essays.some(x => x !== e && wfPlace(x).toLowerCase() === p.toLowerCase())) return null; const path = p + '.docx', sig = (((await folderMisc('fidx')) || {}).files || {})[path], h = sig && await wfHandle(root, path); return h ? {path, h, untouched: await folderSame(h, sig)} : null; }};
+// ===================== WRITE IN WORD, AND STUDY BUDDY READS IT BACK (Eric 2026-12-21, every copy; Offline Notes 23) =====================
+// Each essay has ONE Word file, in the folder picked for this computer (<course>/Writing/<title>.docx). It is made once, with
+// the title, assignment, plan and the words typed in the app. The person opens it, writes in Word and saves; Study Buddy
+// notices the save (when its window is looked at again, and every few seconds while the essay is open) and reads the words in.
+// THE RULE: a file somebody saved in Word is never written over by the app. The app only updates a file that is still exactly
+// what the app put there and isn't open in Word. When the page and the file were both changed, both are kept and the person picks.
+// How a file is known: a record on this device per essay (path, size, time, check number of the bytes) and a mark inside the
+// file (custom property StudyBuddyEssay), which Word keeps, so a renamed or "Saved As" copy in the same folder is still found.
+// Each person picks their own writing program, per device (Eric 2026-12-21): Word, Google Docs, Pages, LibreOffice or another.
+// Google Docs lives on Google's site, which a web page can't read: words go there by copy, and come back as a downloaded file.
+// A web page is not allowed to start a program: the person opens the file. Browsers without folder access (phones, tablets,
+// Safari, Firefox) get the file through Share or Downloads, and "Bring my file back" reads it in.
+// WF (above) says how this copy names its things. Shared by every web copy: change it in gregs-study-buddy/tools/word_files.
+const wfNorm = s => String(s || '').replace(/\r/g, '').replace(/[ \t\u00a0]+$/gm, '').replace(/\n{2,}/g, '\n').trim();
+const wfSig = s => { const u = new TextEncoder().encode(wfNorm(s)); return crc32(u) + ':' + u.length; };
+const wfCrc = u => crc32(u) + ':' + u.length;
+const wfCount = t => (String(t || '').match(/\S+/g) || []).length;
+const wfTime = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) : d.toLocaleDateString([], {month: 'short', day: 'numeric'}); };
+function wfFlush(){ esFlush(); const m = document.getElementById('esSaved'); if (m) m.textContent = 'Saved'; }
+const wfEssay = id => WF.list().find(x => x.id === id);
+const wfHead = e => { const p = WF.paras(e); let i = p.length - 1; while (i > 0 && p[i][0] !== 'h') i--; return p.slice(0, i + 1).map(x => String(x[1]).trim()).filter(Boolean); };   // everything the app puts above the essay itself; the last one is the "My essay" heading
+const wfBlob = e => docxMake(WF.paras(e), e.id);
+// The essay itself, out of the whole file: what comes after the "My essay" heading, plus anything the person typed above it.
+// When that heading is gone (they cleaned the file up to hand it in), the whole file is the essay.
+function wfBody(text, head, feedback){ const L = String(text || '').replace(/\r/g, '').split('\n'), H = (head || []).map(s => s.trim()).filter(Boolean), h = H[H.length - 1]; if (!h) return L.join('\n').trim();
+  const nth = H.filter(x => x === h).length; let at = -1, seen = 0; for (let i = 0; i < L.length && seen < nth; i++) if (L[i].trim() === h) { at = i; seen++; }
+  if (at < 0) return L.join('\n').trim();
+  const mine = new Set(H), first = L.slice(0, at).map((x, i) => x.trim() ? i : -1).filter(i => i >= 0).slice(0, 4), above = L.slice(0, at).filter((x, i) => x.trim() && !mine.has(x.trim()) && !(first.includes(i) && /^\D{0,20}\d{1,2}\D{1,20}\d{4}$/.test(x.trim())));   // the date line is from the day the file was made
+  let below = L.slice(at + 1);
+  const fb = below.map(x => x.trim()).lastIndexOf('Latest feedback from my AI');   // files made before 2026-12-21 had the feedback at the end
+  if (fb >= 0 && feedback && feedback.length) { const said = new Set(feedback.flatMap(f => String(f.text || f || '').split('\n').map(x => x.trim()))); if (below.slice(fb + 1).every(x => !x.trim() || said.has(x.trim()))) below = below.slice(0, fb); }
+  return (above.length ? above.join('\n') + '\n\n' : '').concat(below.join('\n')).trim(); }
+
+// ----- which program this person writes in (kept per device: an iPad can use Pages and the computer Word) -----
+const WF_PROGS = {word: 'Microsoft Word', google: 'Google Docs', pages: 'Pages', libre: 'LibreOffice Writer', other: 'another program'};
+const wfProg = () => { const p = ls.get(WF.key); return WF_PROGS[p] ? p : ''; };
+const wfPn = () => { const p = wfProg(); return p === 'word' ? 'Word' : p === 'libre' ? 'LibreOffice' : p && p !== 'other' ? WF_PROGS[p] : 'my writing program'; };
+const wfYour = () => wfPn().replace(/^my /, 'your ');
+const wfBtn = () => '📄 Open in ' + wfPn();
+function wfChoose(id, go){ const e = wfEssay(id), cur = wfProg();
+  esShow('Which program do you write in?', `<p class="small">Your essays open for that program. This is for this device; you can change it any time.</p>` + [['word', '📘 Microsoft Word', ''], ['google', '📄 Google Docs', 'Works by copy and paste, and bringing the finished file back'], ['pages', '🖊 Pages (Mac, iPhone, iPad)', 'Save it as a Word file so Study Buddy can read it'], ['libre', '📗 LibreOffice Writer', ''], ['other', '✏️ Another program', 'Any program that opens Word files (.docx)']]
+      .map(([k, n, s]) => `<button class="sem-opt" data-wfprog="${k}" aria-pressed="${k === cur}"><b>${n}</b>${k === cur ? ' ✓' : ''}${s ? `<br><span class="small muted">${s}</span>` : ''}</button>`).join('') + '<div class="row"><button data-esback>← Back</button></div>', e ? e.cls : null);
+  ES = {id, cls: e ? e.cls : null}; $('esBody').querySelector('[data-esback]').onclick = () => esOpen(id);
+  $('esBody').querySelectorAll('[data-wfprog]').forEach(b => b.onclick = () => { ls.set(WF.key, b.dataset.wfprog); go ? esEditor(id) : esOpen(id); }); }
+
+// ----- one at a time, also when Study Buddy is open in two tabs -----
+let WF_Q = Promise.resolve();
+const WF_DIRS = new Map();   // folder → its files, for one pass
+function wfLock(fn){ const go = () => { WF_DIRS.clear(); return fn(); }, run = () => navigator.locks ? navigator.locks.request('study-buddy-word', go) : go(), p = WF_Q.then(run, run); WF_Q = p.catch(() => {}); return p; }
+// ----- the folder -----
+async function wfDir(root, path, make){ let d = root; for (const x of path.split('/').slice(0, -1)) d = await d.getDirectoryHandle(x, {create: !!make}); return d; }
+const wfName = p => p.split('/').pop();
+async function wfHandle(root, path){ try { return await (await wfDir(root, path)).getFileHandle(wfName(path)); } catch(e) { if (e && (e.name === 'NotFoundError' || e.name === 'TypeMismatchError')) return null; throw e; } }
+// Word keeps a hidden "~$" file beside a document while it is open; LibreOffice a ".~lock." one
+async function wfOpenInWord(dir, name){ for (const n of ['~$' + name, '~$' + name.slice(1), '~$' + name.slice(2), '.~lock.' + name + '#']) { try { await dir.getFileHandle(n); return true; } catch(e) {} } return false; }
+const WF_IDS = new Map();   // path|size|time → the essay mark in that file (so each file is read once)
+async function wfFiles(root, folder){ if (WF_DIRS.has(folder)) return WF_DIRS.get(folder); const out = []; let dir; try { dir = await wfDir(root, folder + '/x'); } catch(e) { return out; }
+  for await (const h of dir.values()) { if (h.kind !== 'file' || !/\.docx$/i.test(h.name) || h.name.startsWith('~$')) continue; const path = folder + '/' + h.name;
+    try { const f = await h.getFile(); if (!f.size || f.size > 50e6) continue; const k = path + '|' + f.size + '|' + f.lastModified; if (!WF_IDS.has(k)) WF_IDS.set(k, await docxEssay(await f.arrayBuffer()).catch(() => ''));
+      out.push({path, h, mt: f.lastModified, id: WF_IDS.get(k)}); } catch(e) {} }
+  WF_DIRS.set(folder, out); return out; }
+async function wfFind(root, folder, id, not){ return (await wfFiles(root, folder)).filter(x => x.id === id && x.path !== not).sort((a, b) => b.mt - a.mt)[0] || null; }
+async function wfWrite(fh, u){ const w = await fh.createWritable(); try { await w.write(u); await w.close(); } catch(e) { try { await w.abort(); } catch(x) {} throw e; } return fh.getFile(); }
+async function wfRemember(r, f, u){ r.size = f.size; r.mt = f.lastModified; if (u) r.crc = wfCrc(u); await WF.recPut(r); }
+const wfPlace = e => { const p = WF.dir(e); return p + '/' + (WF.file(e.title || 'Essay')); };   // without .docx
+async function wfNew(root, e, stamp){ const base = wfPlace(e), u = new Uint8Array(await wfBlob(e).arrayBuffer()), dir = await wfDir(root, base, true);
+  for (let n = 1; n < 500; n++) { const path = base + (n > 1 ? ' (' + n + ')' : '') + '.docx', name = wfName(path);
+    try { await dir.getFileHandle(name); continue; } catch(x) { if (x.name === 'TypeMismatchError') continue; if (x.name !== 'NotFoundError') throw x; }   // a name already used is never written over
+    const fh = await dir.getFileHandle(name, {create: true}); let f; try { f = await wfWrite(fh, u); } catch(x) { try { if (!(await fh.getFile()).size) await dir.removeEntry(name); } catch(y) {} throw x; }
+    WF_DIRS.clear(); const r = {id: 'w:' + e.id, path, root: stamp, sig: wfWant(e), base: wfSig(e.draft), head: wfHead(e), edited: false}; await wfRemember(r, f, u); return r; }
+  throw new Error('too many files with that name'); }
+const wfWant = e => mSigOf(JSON.stringify([WF.paras(e).filter((p, i) => i !== 2), wfPlace(e)]));   // the date line (3rd) doesn't count as a change
+function mSigOf(s){ const u = new TextEncoder().encode(s); return crc32(u) + ':' + u.length; }
+function wfKeepOld(e, text, from){ if (!wfCount(text)) return; e.old = [...(e.old || []).filter(o => wfNorm(o.text) !== wfNorm(text)), {at: now(), from, text}].slice(-3); }
+
+// Look at one essay's file: read in what was saved in Word, or bring an untouched file up to date.
+// Gives {r, state}: 'same' | 'read' | 'both' (page and file both changed) | 'gone' | 'busy' (being saved right now, or open in Word)
+async function wfOne(root, stamp, id, open){ let e = wfEssay(id); if (!e) return {state: 'gone'};
+  let r = await WF.recGet('w:' + id); if (r && r.root !== stamp) r = null; let fh = r ? await wfHandle(root, r.path) : null, state = 'same';
+  if (r) { const folder = r.path.split('/').slice(0, -1).join('/'), other = await wfFind(root, folder, id, r.path);
+    // the file was renamed, or the person used Save As and went on in the new one: follow it
+    if (other && (!fh || (other.mt > (await fh.getFile()).lastModified && other.mt > (r.madeAt || 0)))) { e = wfEssay(id); if (!e) return {state: 'gone'}; if (fh) wfKeepOld(e, e.draft, 'the earlier file'); r.path = other.path; r.size = -1; r.crc = ''; r.edited = true; fh = other.h; }
+    if (!fh) { if (!open) return {r, state: 'gone'}; r = null; } }   // not made again by itself: Word may be in the middle of a save, or they threw it away
+  if (!r) { const folder = wfPlace(e).split('/').slice(0, -1).join('/'), mine = await wfFind(root, folder, id), was = mine ? null : await WF.legacy(e, root);
+    if (mine || was) { r = {id: 'w:' + id, path: (mine || was).path, root: stamp, sig: '', base: wfSig(''), head: wfHead(e), edited: true, size: -1, mt: 0, crc: ''}; fh = (mine || was).h;
+      if (was && was.untouched) { r.edited = false; const f = await fh.getFile(); await wfRemember(r, f, new Uint8Array(await f.arrayBuffer())); } }
+    else { r = await wfNew(root, e, stamp); wfNote(e, r, false); return {r, state: 'same'}; } }
+  let f = await fh.getFile();
+  if (f.size !== r.size || f.lastModified !== r.mt) { const buf = await f.arrayBuffer(), u = new Uint8Array(buf);
+    if (wfCrc(u) === r.crc) await wfRemember(r, f, u);
+    else { let T; try { T = wfBody(await docxText(buf), r.head, e.feedback); } catch(x) { return {r, state: 'busy'}; }   // half saved: looked at again in a few seconds
+      wfFlush(); e = wfEssay(id); if (!e) return {state: 'gone'};
+      const sT = wfSig(T), sD = wfSig(e.draft), whole = T; r.edited = true; T = T.slice(0, ES_DRAFT_MAX);
+      if (sT === r.base || sT === sD || !wfCount(T)) { if (wfCount(T)) r.base = sT; }   // same words (only the looks changed), or an empty file: nothing to bring in
+      else if (sD === r.base || !wfCount(e.draft)) { if (wfCount(T) < wfCount(e.draft) / 2) wfKeepOld(e, e.draft, 'before the last save in Word'); e.draft = T; delete e.fromWord; r.base = wfSig(T); state = 'read'; }
+      else { e.fromWord = {at: now(), text: T}; r.base = sT; state = 'both'; }
+      wfNote(e, r, true, f.lastModified, wfCount(whole)); await wfRemember(r, f, u); wfShowRead(e, state, whole.length > T.length); return {r, state}; } }
+  // nothing new in the file. Is it still the app's own, and is there something newer here?
+  if (!r.edited && r.sig !== wfWant(e)) { const dir = await wfDir(root, r.path), name = wfName(r.path); if (await wfOpenInWord(dir, name)) return {r, state: 'busy'};
+    if (![r.path.replace(/\.docx$/i, ''), r.path.replace(/( \(\d+\))?\.docx$/i, '')].includes(wfPlace(e))) {   // new title or course: a new file, and the old one goes (nobody wrote in it)
+      const nr = await wfNew(root, e, stamp); await dir.removeEntry(name).catch(() => {}); wfNote(e, nr, false); return {r: nr, state}; }
+    f = await fh.getFile(); let u = new Uint8Array(await f.arrayBuffer()); if (wfCrc(u) !== r.crc) return {r, state: 'busy'};   // saved this very second
+    u = new Uint8Array(await wfBlob(e).arrayBuffer()); const nf = await wfWrite(fh, u); r.sig = wfWant(e); r.base = wfSig(e.draft); r.head = wfHead(e); await wfRemember(r, nf, u); wfNote(e, r, false); }
+  if (!e.word) wfNote(e, r, false);
+  return {r, state}; }
+// What the lists show (also on the other devices): the file's name and folder, and when it was last saved in Word
+function wfNote(e, r, saved, mt, n){ e = wfEssay(e.id) || e; const w = {file: wfName(r.path), folder: r.path.split('/').slice(0, -1).join('/')}; if (saved) { w.at = new Date(mt || Date.now()).toISOString(); w.n = n; w.by = wfYour(); } else if (e.word && e.word.at && r.edited) { w.at = e.word.at; w.n = e.word.n; w.by = e.word.by; }
+  if (saved || JSON.stringify(w) !== JSON.stringify(e.word || null)) { e.word = w; WF.save(e); } }
+// All essays. One that fails (open in Word, no room) never stops the others.
+async function wfAll(){ const root = await WF.root(); if (!root) return; const stamp = await WF.stamp(); let bad = null;
+  await wfLock(async () => { for (const id of WF.list().map(e => e.id)) { try { await wfOne(root, stamp, id, false); } catch(x) { if (x && (x.name === 'NotAllowedError' || x.name === 'SecurityError')) throw x; bad = x; console.warn('word file', x); } }
+    for (const r of await WF.recs()) { if (r.root !== stamp || wfEssay(r.id.slice(2))) continue;   // deleted in the app: its file goes only if nobody ever wrote in it
+      try { const fh = await wfHandle(root, r.path); if (fh && !r.edited) { const dir = await wfDir(root, r.path); if (!await wfOpenInWord(dir, wfName(r.path)) && wfCrc(new Uint8Array(await (await fh.getFile()).arrayBuffer())) === r.crc) await dir.removeEntry(wfName(r.path)); } await WF.recDel(r.id); } catch(x) { console.warn('word file', x); } } });
+  return bad; }
+// Coming back from Word, and every 6 seconds while an essay is on the screen
+let WF_T = 0;
+async function wfLook(only){ if (document.hidden || Date.now() - WF_T < 2000) return; WF_T = Date.now(); try { if (!await WF.root()) return; const recs = await WF.recs(); if (!recs.length) return; const root = await WF.root(), stamp = await WF.stamp();
+    await wfLock(async () => { for (const r of recs) if (wfEssay(r.id.slice(2)) && (!only || r.id === 'w:' + only)) await wfOne(root, stamp, r.id.slice(2), false).catch(x => console.warn('word file', x)); }); } catch(x) { console.warn('word file', x); } }
+window.addEventListener('focus', () => setTimeout(() => wfLook(), 300)); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => wfLook(), 300); });
+setInterval(() => { if (ES && ES.id && !$('esModal').classList.contains('hidden')) wfLook(ES.id); }, 6000);
+
+// ----- what the person sees -----
+function wfShowRead(e, state, long){ const on = ES && ES.id === e.id && !$('esModal').classList.contains('hidden'), pad = on && document.getElementById('esPad');
+  if (state === 'read') { if (pad && pad.value !== e.draft) { pad.value = e.draft; pad.dispatchEvent(new Event('input')); }
+    WF.toast('✔ Read what you saved in ' + esc(wfYour()) + ': <b>' + esc(e.title || 'Essay') + '</b>, ' + e.word.n + ' words.' + (long ? ' It is very long, so this page shows the first part. All of it is in your file.' : ''), 6000); }
+  if (on) wfBar(e.id); WF.draw(); }
+const wfLine = e => { const n = wfCount(e.draft); return (n ? n + ' words' : 'nothing written yet') + (e.word && e.word.at ? ' · 📄 saved in ' + (e.word.by || 'Word') + ' ' + wfTime(e.word.at) : e.word ? ' · 📄 file ready' : ''); };
+// The strip on the essay's screens: where the Word file is, when it was last read, a choice when both were changed, earlier words.
+async function wfBar(id){ const box = document.getElementById('wfBar'), e = wfEssay(id); if (!box || !e) return; const link = await WF.linked(), root = link && await WF.root(); if (!box.isConnected) return;
+  let h = ''; if (e.fromWord) h += `<div class="notice"><b>Your saved file and this page both have new words.</b> Nothing is lost: pick the one to show here, the other is kept under "Earlier words".<div class="row"><button class="primary" data-wfuse="word">Use the words from my file (${wfCount(e.fromWord.text)})</button><button data-wfuse="here">Keep the words here (${wfCount(e.draft)})</button></div></div>`;
+  if (e.word) h += `<div class="small muted">📄 <b>${esc(e.word.file)}</b> in ${esc(e.word.folder)}${e.word.at ? ' · last saved in ' + esc(e.word.by || 'Word') + ' ' + esc(wfTime(e.word.at)) + ', ' + (+e.word.n || 0) + ' words' : ''}</div>`;
+  if (e.word && link && !root) h += '<button data-wfask>🔗 Reconnect my folder, to read what I saved</button>';
+  if ((e.old || []).length) h += `<details class="small"><summary><b>Earlier words (${e.old.length})</b></summary>${e.old.map((o, i) => `<div class="lec-text" data-wfold="${i}" style="margin:.3rem 0"></div>`).join('')}</details>`;
+  h += `<div class="small muted">Writing program: <b>${esc(WF_PROGS[wfProg()] || 'not picked yet')}</b> <button class="link" data-wfchg style="min-height:0;padding:0 .3rem;margin-left:.4rem">${wfProg() ? 'Change' : 'Pick'}</button></div>`;
+  box.innerHTML = h; box.querySelector('[data-wfchg]').onclick = () => { wfFlush(); wfChoose(id); }; box.querySelectorAll('[data-wfold]').forEach(d => { const o = e.old[+d.dataset.wfold]; d.textContent = new Date(o.at).toLocaleString() + ' · ' + o.from + '\n' + o.text; });
+  box.querySelectorAll('[data-wfuse]').forEach(b => b.onclick = () => { wfFlush(); const x = wfEssay(id); if (!x || !x.fromWord) return; const w = x.fromWord.text; delete x.fromWord;
+    if (b.dataset.wfuse === 'word') { wfKeepOld(x, x.draft, 'typed in Study Buddy'); x.draft = w; } else wfKeepOld(x, w, 'from my file');
+    WF.save(x); const pad = document.getElementById('esPad'); if (pad) { pad.value = x.draft; pad.dispatchEvent(new Event('input')); } wfBar(id); WF.draw(); });
+  const a = box.querySelector('[data-wfask]'); if (a) a.onclick = async () => { if (await WF.ask()) { WF_T = 0; await wfLook(); } wfBar(id); }; }
+// 📄 Open in my writing program
+async function esEditor(id){ wfFlush(); const e = wfEssay(id); if (!e) return; if (!wfProg()) return wfChoose(id, true); if (wfProg() === 'google') return wfGoogle(id); if (!WF.ok()) return wfCopy(id);
+  if (!await WF.linked()) { esShow('Where should your essays go?', `<p>Pick a folder on this computer <b>one time</b>. Each essay gets its own file there, inside its course.</p><p>Write in ${esc(wfYour())} and save. Study Buddy then reads what you saved by itself.</p>
+      <button class="primary big" data-wfpick>📁 Pick my folder</button><p class="small muted">Tip: in Documents, make a new folder called Study Buddy and pick that one.</p>
+      <div class="row"><button data-esback>← Back</button><button data-wfcopy>This computer won't let me pick a folder</button></div>`, e.cls); ES = {id, cls: e.cls};
+    const B = s => $('esBody').querySelector(s); B('[data-esback]').onclick = () => esOpen(id); B('[data-wfcopy]').onclick = () => wfCopy(id); B('[data-wfpick]').onclick = async () => { await WF.pick(); if (await WF.root()) wfReady(id); }; return; }
+  if (!await WF.root() && !await WF.ask()) { WF.toast('Study Buddy needs your OK to use your folder. Tap ' + esc(wfBtn()) + ' again, then Allow.', 8000); return; }
+  return wfReady(id); }
+async function wfReady(id, fresh){ let o; try { const root = await WF.root(), stamp = await WF.stamp();
+    o = await wfLock(async () => { if (fresh) { const x = wfEssay(id), old = await WF.recGet('w:' + id), r = await wfNew(root, x, stamp); r.madeAt = Math.max(r.mt, old ? old.mt : 0); await WF.recPut(r); wfNote(x, r, false); return {r, state: 'same'}; } return wfOne(root, stamp, id, true); }); }
+  catch(x) { console.warn('word file', x); WF.toast("Couldn't make the file (" + esc(x && x.message || 'error') + '). Your words are safe here in Study Buddy.', 9000); return; }
+  const e = wfEssay(id); if (!e || !o.r) return; const newer = o.r.edited && wfCount(e.draft) && wfSig(e.draft) !== o.r.base && !e.fromWord;
+  const pr = wfProg(), pages = pr === 'pages';
+  esShow('📄 Your file is ready', `<div class="notice"><b>${esc(wfName(o.r.path))}</b><br>in your folder <b>${esc(await WF.rootName())}</b> › ${o.r.path.split('/').slice(0, -1).map(esc).join(' › ')}</div>
+    <ol style="margin:0;padding-left:1.2rem"><li>Open that folder on this computer and double-click the file. ${pr === 'word' ? 'It opens in Word.' : pr === 'other' ? 'It opens in the program this computer uses for Word files.' : `It should open in ${esc(wfPn())}. If another program opens, right-click the file, pick <b>Open with</b>, then ${esc(wfPn())}.`}</li><li>Write your ${esWork(e) ? 'document' : 'essay'}${pages ? '. To save it: <b>File › Export To › Word</b>, in the same folder with the same name, and tap Replace (Pages keeps its own kind of file, which Study Buddy can\'t read)' : pr === 'libre' ? ' and save it (Ctrl + S). If it asks, pick <b>Use Word format</b>' : ' and save it (Ctrl + S)'}.</li><li>Come back here. Study Buddy reads what you saved by itself.</li></ol>
+    <p class="small muted">A web page is not allowed to start a program by itself, so you open the file. Next time, your program also shows it under its recent files.</p>
+    ${newer ? `<div class="notice">You typed new words in Study Buddy after your last save. Your file was <b>not</b> changed.<div class="row"><button data-wffresh>Make a new file with the words from Study Buddy</button></div></div>` : ''}
+    <div id="wfBar"></div><div class="row"><button class="primary" data-wfnow>🔄 Read my file now</button><button data-esback>← Steps (plan, feedback)</button></div><div class="msg small" id="esMsg"></div>`, e.cls);
+  ES = {id, cls: e.cls}; wfBar(id); const B = s => $('esBody').querySelector(s); B('[data-esback]').onclick = () => esOpen(id); if (B('[data-wffresh]')) B('[data-wffresh]').onclick = () => wfReady(id, true);
+  B('[data-wfnow]').onclick = async () => { WF_T = 0; const was = (wfEssay(id).word || {}).at; await wfLook(); const x = wfEssay(id); if (x) WF.msg('esMsg', (x.word || {}).at !== was ? '✔ Read your file.' : 'Nothing new yet. Save your file first, then try again.'); }; }
+// Phones, tablets and browsers that can't use a folder: a copy goes out, and "Bring my file back" reads it in.
+async function wfCopy(id){ wfFlush(); const e = wfEssay(id); if (!e) return; const name = WF.file(e.title || 'Essay') + '.docx', blob = wfBlob(e), file = typeof File === 'function' ? new File([blob], name, {type: blob.type}) : null;
+  const sent = () => { const x = wfEssay(id); if (x) { x.sent = wfSig(x.draft); WF.save(x); } };
+  if (file && WF.phone() && navigator.canShare && navigator.canShare({files: [file]})) {
+    try { await navigator.share({files: [file], title: e.title || 'Essay'}); sent(); WF.toast('✔ Pick ' + esc(wfYour()) + '. Write and save there, then come back and tap 📥 Bring my file back.' + (wfProg() === 'pages' ? ' In Pages, use Export › Word first.' : ''), 9000); return; } catch(x) { if (x && x.name === 'AbortError') return; } }
+  download(blob, name); sent(); WF.toast('✔ ' + esc(name) + ' is in your Downloads. Open it, write and save. Then tap 📥 Bring my file back.', 9000); }
+// Google Docs: Google's site can't be read or filled in by another web page, so the words are copied over and come back as a file.
+function wfGoogle(id){ const e = wfEssay(id); if (!e) return; const has = wfCount(e.draft) > 0;
+  esShow('📄 Write it in Google Docs', `<ol style="margin:0;padding-left:1.2rem"><li>Tap the button below. ${has ? 'It copies your words and opens a new page in Google Docs. Paste them there (Ctrl + V).' : 'A new page opens in Google Docs. Write there.'}</li><li>Google Docs saves by itself in your Google account.</li><li>To bring it back here: in Google Docs pick <b>File › Download › Microsoft Word (.docx)</b>, then tap <b>📥 Bring my file back</b>.</li></ol>
+    <p class="small muted">Study Buddy can't read Google Docs by itself: Google doesn't let another web page look inside. With Word or LibreOffice on a computer, Study Buddy reads each save by itself.</p>
+    <button class="primary big" data-wfgo>${has ? '📋 Copy my words and open Google Docs' : '📄 Open Google Docs'}</button><button class="big" data-wfback>📥 Bring my file back</button><div id="wfBar"></div><div class="msg small" id="esMsg"></div><div class="row"><button data-esback>← Steps (plan, feedback)</button></div>`, e.cls);
+  ES = {id, cls: e.cls}; wfBar(id); const B = s => $('esBody').querySelector(s); B('[data-esback]').onclick = () => esOpen(id); B('[data-wfback]').onclick = () => wfBring(id);
+  B('[data-wfgo]').onclick = async () => { const x = wfEssay(id); if (!x) return; if (has) { let ok = true; try { ok = (await copyText(x.draft)) !== false; } catch(y) { ok = false; } if (!ok) { WF.msg('esMsg', "Couldn't copy. Open ✍️ Write it here, select all and copy, then open Google Docs.", true); return; } }
+    x.sent = wfSig(x.draft); WF.save(x); window.open('https://docs.google.com/document/create', '_blank', 'noopener'); }; }
+function wfBring(id){ const i = document.createElement('input'); i.type = 'file'; i.id = 'wfFile'; i.accept = '.docx,.txt,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document'; i.className = 'hidden'; const old = document.getElementById('wfFile'); if (old) old.remove(); document.body.append(i);
+  i.onchange = async () => { const f = i.files[0]; i.remove(); if (f) await wfTake(id, f); }; i.click(); }
+async function wfTake(id, f){ let T; try { if (f.size > 50e6) throw new Error('too big'); const docx = /\.docx$/i.test(f.name), buf = docx ? await f.arrayBuffer() : null, mark = docx ? await docxEssay(buf).catch(() => '') : '', whose = mark && mark !== id && wfEssay(mark);
+    if (whose) { WF.toast('That file belongs to <b>' + esc(whose.title || 'another essay') + '</b>. Open that one, then bring the file back there.', 9000); return; }
+    const x = wfEssay(id); T = wfBody(docx ? await docxText(buf) : await f.text(), wfHead(x), x.feedback); }
+  catch(x) { WF.toast("Couldn't read that file. Save it as a Word document (.docx) and try again.", 8000); return; }
+  wfFlush(); const e = wfEssay(id); if (!e) return; if (!wfCount(T)) { WF.toast('That file has no words of yours in it yet.', 6000); return; }
+  const n = wfCount(T), long = T.length > ES_DRAFT_MAX, sD = wfSig(e.draft); T = T.slice(0, ES_DRAFT_MAX); let state = 'read';
+  if (wfSig(T) !== sD) { if (!wfCount(e.draft) || sD === e.sent) { wfKeepOld(e, e.draft, 'before your file came back'); e.draft = T; } else { e.fromWord = {at: now(), text: T}; state = 'both'; } }
+  if (state === 'read') { delete e.fromWord; e.sent = wfSig(T); }
+  e.word = Object.assign({folder: 'your own files'}, e.word, {file: f.name, by: wfYour(), at: new Date(f.lastModified || Date.now()).toISOString(), n}); WF.save(e); wfShowRead(e, state, long); }
 
 // ===== Roll up / roll down (Eric 2026-12-17, every copy): every box, the parts inside it, and the Health side menu groups.
 // The way a person leaves each one is how it opens next time (kept per Health Monitor person). =====

@@ -30,7 +30,7 @@ From left to right:
 3. Beside it you see the word count, the reading level and a note if a sentence is very long. Words with a red line may be spelled wrong: right-click (or press and hold) them for fixes.
 4. When you want feedback, press **📋 Copy it for my AI's feedback**, paste it into your AI app, then paste its answer back into the box. The latest feedback shows beside your essay.
 5. For school, your AI coaches you. It never writes the essay for you. For work, it may draft for you to check.
-6. Want it in Word or Pages? Press **📄 Open in Word or Pages**.
+6. Want to write in Word, Google Docs or another program? Press **📄 Open in my writing program**.
 
 ## 🧭 Make the top bar yours
 1. Go to **Setup** and press **🧭 Change my top bar**.
@@ -101,8 +101,10 @@ Go to **Setup** (Settings) and find the name card. There are two names:
     paragraph on a different, made-up fact pattern, and gives feedback. It never writes your answer for you.
   - **Work**: your AI is an assistant. It writes a first draft for you to check, and marks anything to verify with
     [CHECK]. Leave out real names, case numbers and private details (use "Client A").
-  - **📄 Open in my editor (Word)** makes a Word file for your own editor (Word, Pages or Google Docs). You can read a finished
-    Word file back in to get feedback.
+  - **📄 Open in my writing program**: pick yours (Word, Google Docs, Pages, LibreOffice or another). On a computer with Chrome
+    or Edge, pick a folder one time; your essay gets its own file there. Open it, write, save, and Study Buddy reads it by itself.
+    (A web page can't start Word for you, so you double-click the file.) On a phone, a tablet or with Google Docs: write there,
+    then tap **📥 Bring my file back**. Your saved file is never written over.
 
 ## Progress
 - Scores and strong/weak subjects, with buttons to study a weak one.
