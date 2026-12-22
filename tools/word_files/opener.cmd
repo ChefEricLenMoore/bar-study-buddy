@@ -37,13 +37,15 @@ function Say([string]$Text) {
 function Stop-Here { if ($env:SBH_TEST) { Set-Content -LiteralPath (Join-Path $Here 'refused.txt') -Value 'refused' }; exit 2 }
 
 # The essay's mark inside a Word file ('' when there is none, or the file can't be read)
+$Patience = (Get-Date).AddSeconds(6)   # one limit for all waiting on held files, so the person never waits long with nothing on the screen
+$script:Held = $false; $script:Busy = $false
 function Get-Mark([string]$Path) {
-  $file = $null; $zip = $null; $in = $null
+  $file = $null; $zip = $null; $in = $null; $script:Held = $false
   try {
-    # Word or OneDrive can hold the file for a moment while it is being saved: try again for up to 5 seconds
-    for ($try = 0; -not $file; $try++) {
+    # Word or OneDrive can hold the file for a moment while it is being saved: try again until the limit
+    while (-not $file) {
       try { $file = New-Object IO.FileStream($Path, [IO.FileMode]::Open, [IO.FileAccess]::Read, ([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete)) }
-      catch { if ($try -ge 20 -or (($_.Exception.GetBaseException().HResult -band 0xFFFF) -notin 32, 33)) { throw }; Start-Sleep -Milliseconds 250 }
+      catch { $script:Held = ($_.Exception.GetBaseException().HResult -band 0xFFFF) -in 32, 33; if (-not $script:Held -or (Get-Date) -gt $Patience) { throw }; $script:Held = $false; Start-Sleep -Milliseconds 250 }
     }
     $zip = New-Object IO.Compression.ZipArchive($file, [IO.Compression.ZipArchiveMode]::Read)
     $part = $zip.GetEntry('docProps/custom.xml')
@@ -62,7 +64,7 @@ function Get-Mark([string]$Path) {
 # The essay in this folder: at its usual place, else a renamed copy beside it (the one saved last)
 function Find-In([string]$Root, [string[]]$Parts, [string]$Id) {
   $path = $Root; foreach ($p in $Parts) { $path = [IO.Path]::Combine($path, $p) }
-  if ([IO.File]::Exists($path) -and (Get-Mark $path) -ceq $Id) { return $path }
+  if ([IO.File]::Exists($path)) { if ((Get-Mark $path) -ceq $Id) { return $path }; if ($script:Held) { $script:Busy = $true; return $null } }
   $folder = [IO.Path]::GetDirectoryName($path)
   if (-not [IO.Directory]::Exists($folder)) { return $null }
   $near = @(Get-ChildItem -LiteralPath $folder -Filter '*.docx' -File -ErrorAction SilentlyContinue | Where-Object { -not $_.Name.StartsWith('~$') } | Sort-Object LastWriteTime -Descending | Select-Object -First 200)
@@ -74,7 +76,7 @@ function Find-In([string]$Root, [string[]]$Parts, [string]$Id) {
 function Find-Essay([string]$Name, [string[]]$Parts, [string]$Id) {
   if ([IO.File]::Exists($Kept)) {
     $was = ([IO.File]::ReadAllText($Kept)).Trim()
-    if ($was -and [IO.Directory]::Exists($was)) { $hit = Find-In $was $Parts $Id; if ($hit) { return $hit } }
+    if ($was -and [IO.Directory]::Exists($was)) { $hit = Find-In $was $Parts $Id; if ($hit -or $script:Busy) { return $hit } }
   }
   $me = [Environment]::GetFolderPath('UserProfile'); $starts = New-Object Collections.ArrayList
   if ($env:SBH_TEST) { [void]$starts.Add(@($env:SBH_TEST, 3)) }
@@ -120,6 +122,7 @@ try {
   foreach ($p in $parts) { if (-not $p.Trim() -or $p -match $bad -or $p -match '^\s*\.+\s*$') { Stop-Here } }
 
   $found = Find-Essay $name $parts $id
+  if (-not $found -and $script:Busy) { Say "Your essay is still being saved. Wait a few seconds, then go back to Study Buddy and press Open again."; exit 3 }
   if (-not $found -and -not $env:SBH_TEST) {
     $top = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true; ShowInTaskbar = $false }
     $ask = New-Object System.Windows.Forms.FolderBrowserDialog
