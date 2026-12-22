@@ -25,7 +25,8 @@ const wfBlob = e => docxMake(WF.paras(e), e.id);
 function wfBody(text, head, feedback){ const L = String(text || '').replace(/\r/g, '').split('\n'), H = (head || []).map(s => s.trim()).filter(Boolean), h = H[H.length - 1]; if (!h) return L.join('\n').trim();
   const nth = H.filter(x => x === h).length; let at = -1, seen = 0; for (let i = 0; i < L.length && seen < nth; i++) if (L[i].trim() === h) { at = i; seen++; }
   if (at < 0) return L.join('\n').trim();
-  const mine = new Set(H), above = L.slice(0, at).filter(x => x.trim() && !mine.has(x.trim())); let below = L.slice(at + 1);
+  const mine = new Set(H), first = L.slice(0, at).map((x, i) => x.trim() ? i : -1).filter(i => i >= 0).slice(0, 4), above = L.slice(0, at).filter((x, i) => x.trim() && !mine.has(x.trim()) && !(first.includes(i) && /^\D{0,20}\d{1,2}\D{1,20}\d{4}$/.test(x.trim())));   // the date line is from the day the file was made
+  let below = L.slice(at + 1);
   const fb = below.map(x => x.trim()).lastIndexOf('Latest feedback from my AI');   // files made before 2026-12-21 had the feedback at the end
   if (fb >= 0 && feedback && feedback.length) { const said = new Set(feedback.flatMap(f => String(f.text || f || '').split('\n').map(x => x.trim()))); if (below.slice(fb + 1).every(x => !x.trim() || said.has(x.trim()))) below = below.slice(0, fb); }
   return (above.length ? above.join('\n') + '\n\n' : '').concat(below.join('\n')).trim(); }
