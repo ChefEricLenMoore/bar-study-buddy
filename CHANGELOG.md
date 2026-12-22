@@ -1,5 +1,14 @@
 # Changelog
 
+## Study Buddy 1.14.0 (2026-12-21, not live yet)
+Essays in the person's own writing program, read back after each save (Eric 2026-12-21, Offline Notes 23; every copy). tools/patch_word_files.py, tools/word_files/ (word.js, docx.js), test tools/word_files_test.mjs.
+- **Pick your program** (per device): Word, Google Docs, Pages, LibreOffice or another. A web page can't start a program by itself, so the person opens the file.
+- **One file per essay** in the folder picked on this computer (`<course>/Writing/<title>.docx`): title, assignment, plan and now also the words typed in ✍️ Write it here. Opened again = the same file.
+- **Read back by itself** after each save (when the window is looked at again, and every 6 s while the essay is open). Renamed and Saved As files in the same folder are still found (a mark inside the file).
+- **Never written over**: a file somebody saved stays exactly as it is. Both changed = both kept, the person picks; the other goes under Earlier words. Half-saved, emptied, open and thrown-away files are left alone.
+- **📥 Bring my file back** for phones, tablets, Safari, Firefox and Google Docs.
+- Fixed: a new plan, or picking the folder again, could write over an essay written in Word in the course folder. Fixed: reading a Word file dropped empty lines and could include deleted (tracked) words.
+
 ## Health Monitor 1.11.1 (2026-12-21)
 Speaking takes its time (Eric 2026-12-21; every Health Monitor copy, same as Greg's and Jacen's RULES 39). Greg's tools/patch_listen_long.py run on src/health/template.html.
 - **🎤 Say a reading, 🎤 Say what you ate, 🎤 beside every box** keep listening until 15 seconds of quiet (was: the first short pause, about 1 second). 15 s for the first word, 2 minutes at most, ⏹ Done stops at once, the words show as they come.

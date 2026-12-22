@@ -324,7 +324,7 @@ try {
   const ep = await page.inputValue('#esPrompt');
   check(ep.includes('Do NOT write my essay') && ep.includes('DIFFERENT, made-up fact pattern') && ep.includes('IRAC') && ep.includes('Firm offers max 3 months'), 'school: tutor only, a model on a different made-up fact pattern, IRAC, her class notes');
   await page.fill('#esAnswer', 'Issues: firm offer, modification'); await page.click('#esBody [data-essave]');
-  const docx = await page.evaluate(async () => { const e = M.essays[0]; let got = null; window.download = async (b, n) => { got = { n, u: Array.from(new Uint8Array(await b.arrayBuffer())) }; }; await esEditor(e.id); await new Promise(r => setTimeout(r, 50)); return got; });
+  const docx = await page.evaluate(async () => { const e = M.essays[0]; let got = null; window.download = async (b, n) => { got = { n, u: Array.from(new Uint8Array(await b.arrayBuffer())) }; }; await wfCopy(e.id); await new Promise(r => setTimeout(r, 50)); return got; });
   check(docx && docx.n === 'Bakery ovens.docx' && docx.u[0] === 0x50, 'Open in my editor makes a Word file');
   const back = await page.evaluate(async u => docxText(new Uint8Array(u).buffer), docx.u);
   check(back.includes('Bakery ovens') && back.includes('Discuss the rights') && back.includes('firm offer, modification'), 'the Word file holds the title, question and plan (and can be read back)');
