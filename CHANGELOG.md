@@ -7,6 +7,8 @@ Your doctors, with phone, email, address and notes (Eric 2026-12-22). One patch 
 - **Doctor visits** offers these doctors to pick from.
 - **Stability**: moving the old text over never changes the profile's time stamp, so a device that was off for a while can't undo newer changes; two devices that both move it make the same entries, not doubles; a deleted doctor stays deleted; the form closes when another person is shown, so nobody's doctor lands on someone else's list.
 - Test: tools/doctors_test.mjs.
+- **Not having this meal today** (Eric 2026-12-22): a tick box where a meal is added, or "I'm not having lunch today" in Say a reading. That meal's reminders stop for the day; it is never saved as a meal. **Meal reminders** can be turned off on their own; pills, blood pressure and blood sugar reminders are not touched. Patch: tools/patch_meal_skip.py (after patch_doctors.py). Test: tools/meal_skip_test.mjs.
+- **Stability**: "no lunch today" was saved as a meal called "today" before; now it never is. One person's skipped meal never quiets another person's reminders.
 
 ## Study Buddy 1.19.1, Health Monitor 1.14.1 (2026-12-22)
 Towns in Speech and alerts (Eric 2026-12-22). One card for every copy: tools/speech/.
