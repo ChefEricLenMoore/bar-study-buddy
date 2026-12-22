@@ -1,5 +1,13 @@
 # Changelog
 
+## Health Monitor 1.12.0 (2026-12-21, not live yet)
+Timers on the remotes people make, with the overlap list (Eric 2026-12-21; every copy, like ELM Computer View's RULES 51 and 57). tools/made_timers/, tools/patch_made_timers.py, test tools/made_timers_test.mjs.
+- **⏰ My schedule on every made remote**: which button, what time, which days, how long, one step on the screen at a time. The times travel to every linked device; the device the remote is for presses the button itself, so the phone can be off.
+- **It works only while the Health Monitor is open on that device and the device is awake.** A web page can't wake a closed app. A time that passed is never pressed late by surprise: the device says what was missed, with Do it now.
+- **The overlap list**: a red button, "N overlapping timers · choose", covers every made remote on the same device. Tap the one to keep; the other is quiet on those days only. Every overlap stays in the list with the kept one marked, and can be switched any time. Keep both is there too.
+- **Safe**: a 10-second countdown with Not this time; it waits while someone is typing, recording or has a box open; it only taps a thing with the same words (3 tries, then says so); it presses once, also with two windows open or a full device; a timer deleted elsewhere is fetched first. A warning before timing a medicine button. Needs "Let my other devices control this one".
+- A deleted button or remote takes its timers along. A device on an older version keeps the timers untouched and starts them once it has updated.
+
 ## Study Buddy 1.15.0 (2026-12-21)
 Essays open by themselves on Windows, also from the installed standalone copy (Eric 2026-12-21; every web copy). tools/patch_opener.py, tools/word_files/opener.cmd (the Study Buddy Helper), tests tools/word_files_test.mjs, tools/opener_test.ps1 and tools/word_roundtrip_test.ps1 (on Windows).
 - **▶ Make it open by itself**: Chrome doesn't let any web app start a program, installed or not, so a small helper on the computer does it. Set up once per computer, step by step, with ▶ Try it. No administrator needed; removed from Windows Settings › Apps.

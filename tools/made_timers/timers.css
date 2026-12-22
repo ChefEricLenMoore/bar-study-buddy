@@ -1,0 +1,16 @@
+/* ⏰ My schedule on a made remote (tools/made_timers) */
+.mt-bar1{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}.mt-bar1 button{min-height:46px;font-weight:700}
+.mt-warn{background:#991b1b;border-color:#7f1d1d;color:#fff}.mt-done{background:#166534;border-color:#14532d;color:#fff}
+.mt-panel{border:1px solid var(--line);border-radius:14px;padding:.8rem;display:grid;gap:.7rem;grid-template-columns:minmax(0,1fr)}
+.mt-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem}.mt-head b{font-size:1.1rem}
+.mt-row{display:grid;gap:.6rem;grid-template-columns:minmax(0,1fr);border:1px solid var(--line);border-radius:12px;padding:.6rem}
+.mt-row.off .mt-when{opacity:.6}.mt-acts{display:flex;gap:.4rem;flex-wrap:wrap}.mt-acts button{min-height:44px;min-width:44px}
+.mt-pill{display:inline-block;border-radius:8px;color:#fff;font-weight:700;padding:.1rem .55rem;overflow-wrap:anywhere}
+.mt-tag{display:inline-block;border-radius:999px;background:#991b1b;color:#fff;font-size:.78rem;font-weight:700;padding:.1rem .55rem}
+.mt-chips{display:flex;flex-wrap:wrap;gap:.4rem}.mt-chips button{min-height:44px;min-width:44px;overflow-wrap:anywhere}
+.mt-chips button[aria-pressed=true]{background:var(--brand);color:var(--on-brand);border-color:var(--brand);font-weight:700}
+.mt-card{border:2px solid #b91c1c;border-radius:12px;padding:.6rem;display:grid;gap:.5rem;grid-template-columns:minmax(0,1fr)}.mt-card.done{border-color:#15803d}
+.mt-pick{text-align:left;display:block;width:100%;min-height:52px;overflow-wrap:anywhere}.mt-pick.kept{border:2px solid #15803d;font-weight:700}.mt-pick.lost{border-style:dashed}
+.mt-pick span.mt-sub{display:block;margin-top:.2rem}#mtStep,.mt-bar1{scroll-margin:40vh 0 20vh}
+.mt-now{position:fixed;left:50%;transform:translateX(-50%);bottom:max(1rem,env(safe-area-inset-bottom));z-index:101;width:min(94vw,520px);max-height:80vh;overflow:auto;background:#fef3c7;color:#1f2937;border:3px solid #f59e0b;border-radius:14px;padding:.8rem 1rem;display:grid;gap:.6rem;font-weight:600}
+.mt-now .row button{min-height:46px}
