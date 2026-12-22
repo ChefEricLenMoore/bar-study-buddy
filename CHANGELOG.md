@@ -1,5 +1,16 @@
 # Changelog
 
+## Study Buddy 1.17.0, Health Monitor 1.14.0 (2026-12-22)
+Spoken quizzes, reminders and a weekly summary (Eric 2026-12-22). One engine for every copy: tools/helpers/helpers.js in gregs-study-buddy, put in with tools/patch_helpers.py. Every switch starts off, and it follows the voice, messages and quiet hours picked in Speech and alerts.
+- **❓ Quiz me out loud**: reads questions from the person's own flashcards and notes, waits for the answer (voice or buttons), then reads the answer. The questions are made with simple rules, no AI.
+- **☕ Study breaks** for the study timer: says when to rest and when it is over; own minutes can be added. The break is not counted as study time.
+- **📅 Deadline reminders**: 7, 3 or 1 days before, the same day, or the person's own number of days.
+- **💧 Reminders**: water, a medicine that is due and not ticked yet (twice at most), and the person's own.
+- **🌙 Evening check-in**: how you felt, hours slept, a note, and own yes or no questions. Saved like the other health entries; not on the doctor report.
+- **📖 My week, read out loud**: what was logged in the last 7 days, on a button or once a week. The person's own log, not medical advice.
+- The quiz also asks the bar flashcards. Test: tools/helpers_study_test.mjs.
+- Speech and alerts: with two windows open, an alert asked for in both at the very same moment could be said twice. It is said once now (tools/speech/speech.js).
+
 ## Health Monitor 1.13.1 (2026-12-22)
 Timers on the remotes people make, with the overlap list (Eric 2026-12-21; every copy, like ELM Computer View's RULES 51 and 57). tools/made_timers/, tools/patch_made_timers.py, test tools/made_timers_test.mjs.
 - **⏰ My schedule on every made remote**: which button, what time, which days, how long, one step on the screen at a time. The times travel to every linked device; the device the remote is for presses the button itself, so the phone can be off.

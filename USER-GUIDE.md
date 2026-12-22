@@ -69,6 +69,13 @@ Go to **Setup** (Settings) and find the name card. There are two names:
   nothing is missing.
 - Tap **❓ How this works** on the tab for these steps inside the app.
 
+## ❓ Quiz me out loud, breaks and deadline reminders
+1. **Quiz:** on **My classes**, find **Quiz me out loud**. Pick your flashcards or notes and press **▶ Quiz me**. Answer out loud (tick the 🎤 box and say "done"), or press **Show answer**.
+2. **Breaks:** on **My classes**, look under the timers. Tick **Tell me out loud when to take a break** and pick the minutes, or add your own.
+3. **Deadlines:** on **My classes**, find **Deadline reminders**. Tick **Give me a gentle reminder** and pick how many days before.
+
+Everything starts off. To hear reminders, turn on **Read things out loud** in 🔊 Speech and alerts.
+
 ## Plan
 - **Your study plan to exam day** rebuilds itself every day: the weakest subjects come up first and more often.
   Pick a day off and a Performance Test day.
@@ -135,6 +142,8 @@ Go to **Setup** (Settings) and find the name card. There are two names:
   weight, exercise, doctor visits and a doctor report. **⚙ Settings** in the top bar changes colours and alert levels for that person.
 - To link a phone, open that person's Health Monitor on both devices and use **📱 My devices**. Each person links separately.
 - It is a log to share with the doctor, not medical advice.
+
+**🌙 Check-in, reminders and my week** (Health Monitor, Today menu): answer how you felt each evening, get reminders for water, medicines and your own things, and press **🔊 Read my week** to hear what you logged. It is your own log, not medical advice. The app has to be open for reminders, so use your phone's alarm too for anything you must not miss.
 
 ## Health Monitor: timers on a remote you made
 1. Open the remote you made and tap **⏰ My schedule**, then **+ Add a time**.
