@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Weather</title>
+<meta name="theme-color" content="#1f5f7a">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Weather">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<!-- Built by gregs-study-buddy tools/weather/build.py. Change the files there, not this page. -->
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<main class="view" id="home" hidden>
+  <p class="state" id="state" role="status"></p>
+  <button type="button" id="tell"><span aria-hidden="true">🌤️</span>Tell me<br>the weather</button>
+  <div class="foot"><div class="warn" id="warnNote" hidden></div>
+    <p><button type="button" class="plain" id="openSetup">⚙ Set up</button></p>
+    <p>Weather from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a></p></div>
+</main>
+<main class="view" id="talk" hidden>
+  <div id="pic" aria-hidden="true">🌤️</div>
+  <ol id="lines"></ol>
+  <div class="two"><button type="button" id="again">🔁 Again</button><button type="button" id="heard" hidden>✓ I heard it</button><button type="button" class="stop" id="stop">■ Stop</button></div>
+</main>
+<main class="view" id="setup" hidden>
+  <h1>⚙ Set up the weather screen</h1>
+  <p>Say a word, or touch the big circle, and this screen says the weather out loud. These choices stay on this device.</p>
+  <fieldset><legend>Town</legend><p id="townNow"></p>
+    <div class="row"><input type="text" id="town" aria-label="Town or zip code" placeholder="Town or zip code" autocomplete="off"><button type="button" class="plain" id="townFind">Find</button></div>
+    <div class="found" id="townList"></div><p id="townMsg" role="status"></p></fieldset>
+  <fieldset><legend>Words it listens for</legend>
+    <label class="tick"><input type="checkbox" id="listen"> Listen while this screen is open</label>
+    <div class="row" id="words"></div>
+    <div class="row" style="margin-top:8px"><input type="text" id="word" maxlength="40" aria-label="A new word to listen for" placeholder="Type a word" autocomplete="off"><button type="button" class="plain" id="wordAdd">➕ Add a word</button></div>
+    <p id="wordMsg" role="status"></p><p id="listenHelp"></p></fieldset>
+  <fieldset><legend>What it says</legend><div class="ticks" id="items"></div></fieldset>
+  <fieldset><legend>Voice</legend><select id="voice" aria-label="Voice"></select>
+    <div class="row"><label for="rate">Slower</label><input type="range" id="rate" min="0.5" max="1.2" step="0.05"><span>Faster</span><button type="button" class="plain" id="hear">▶ Hear it</button></div>
+    <p id="voiceMsg" role="status"></p></fieldset>
+  <fieldset><legend>Severe weather warnings</legend><div class="row"><label for="warn">Softer</label><input type="range" id="warn" min="0" max="4" step="1"><span>Stronger</span></div>
+    <p id="warnSays" role="status"></p><p><button type="button" class="plain" id="warnHear">▶ Hear an example</button></p>
+    <div class="warn" id="offAsk" role="alertdialog" aria-labelledby="offHead" hidden><p id="offHead"><b>Are you sure you want warnings off here?</b></p>
+      <p>Nobody will hear about a tornado, a flood or a bad storm from this screen, even when one is close. The warning is only written on the first screen, where it is easy to miss.</p>
+      <p>This doesn't change your phone's own emergency alerts. Keep those on.</p>
+      <div class="row"><button type="button" class="go" id="offKeep">Keep warnings on</button><button type="button" class="plain" id="offYes">Turn them off here anyway</button></div></div>
+    <p>Whichever you pick, the warning is also written on the first screen.</p></fieldset>
+  <fieldset><legend>🚨 Your phone's emergency alerts</legend><p><b>Please never turn these off.</b> They can save your life, and this screen can't take their place:</p>
+    <ul><li>They reach you with every app closed and the phone locked. This screen only works while it is open.</li><li>They come right away. This screen needs the internet, looks every few minutes, and only knows about weather.</li><li>With them off, you could sleep through a tornado, flood or fire warning.</li></ul>
+    <p>This app never touches them, and it can't see if they are on. To check, open your phone's Settings and search for <b>emergency alerts</b>. <a href="https://www.fcc.gov/consumers/guides/wireless-emergency-alerts" target="_blank" rel="noopener noreferrer">How they work (FCC)</a></p></fieldset>
+  <button type="button" class="go" id="done">✓ Done</button>
+  <p id="iconHelp">To give it its own icon: open the browser's menu and choose <b>Add to Home screen</b> (on a computer: Install, or Create shortcut).</p>
+  <p id="backRow"><a href="/*__BACK__*/">← Back to the /*__APP__*/</a></p>
+</main>
+<script>
+/*__SPEECH__*/
+/*__FORECAST__*/
+const WX = {key: '/*__KEY__*/', from: [/*__FROM__*/]};
+if (/[?&]demo=1/.test(location.search)) { WX.key = 'demo:' + WX.key; WX.from = []; }   // the preview copy never touches anyone's own choices
+/*__JS__*/
+</script>
+</body>
+</html>
