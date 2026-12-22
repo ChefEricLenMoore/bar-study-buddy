@@ -4,15 +4,19 @@
       "target": "paulina",
       "public": ".",
       "predeploy": [
+        "node tools/hidden_files_check.mjs",
         "node tools/self_update/keep_live.mjs . paulinas-study-buddy.web.app",
         "node tools/self_update/keep_live.mjs health paulinas-study-buddy.web.app/health/",
         "node tools/load_test.mjs . --plain",
         "node tools/load_test.mjs . --start health/ --who paulina --prefix hm_paulina_",
+        "node tools/made_timers_test.mjs . --start health/ --who paulina --prefix hm_paulina_",
         "node tools/self_update_test.mjs .",
         "node tools/self_update_test.mjs health --who paulina"
       ],
       "ignore": [
         "**/.*",
+        "**/.*/**",
+        ".git/**",
         "**/node_modules/**",
         "src/**",
         "tools/**",

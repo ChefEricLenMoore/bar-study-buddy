@@ -154,3 +154,9 @@ Everything starts off. To hear reminders, turn on **Read things out loud** in �
 - It is a log to share with the doctor, not medical advice.
 
 **🌙 Check-in, reminders and my week** (Health Monitor, Today menu): answer how you felt each evening, get reminders for water, medicines and your own things, and press **🔊 Read my week** to hear what you logged. It is your own log, not medical advice. The app has to be open for reminders, so use your phone's alarm too for anything you must not miss.
+
+## Health Monitor: timers on a remote you made
+1. Open the remote you made and tap **⏰ My schedule**, then **+ Add a time**.
+2. Pick the button and tap **Next**. Pick the time, **Next**. Pick the days, **Next**. Pick how long, **Save**.
+3. Leave the Health Monitor **open on that device, with its screen on**. If it was closed at that time, it tells you what it missed, and you can tap **Do it now**.
+4. If two times overlap, a red button shows. Tap it, then tap the one you want to keep. You can change your mind there any time.

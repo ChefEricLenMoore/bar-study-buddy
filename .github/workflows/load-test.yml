@@ -18,6 +18,8 @@ jobs:
       - run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
       - name: Health Monitor (remote control between two devices, fake storage)
         run: node tools/load_test.mjs . --start 'health/?who=paulina' --prefix hm_paulina_
+      - name: Health Monitor timers on made remotes (two devices, fake storage)
+        run: node tools/made_timers_test.mjs . --start health/ --who paulina --prefix hm_paulina_
       - name: Study page
         run: node tools/load_test.mjs . --plain
       - name: Study page's My classes, lectures, flashcards, writing helper, folders and big-data sync (fake storage)
