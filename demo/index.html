@@ -262,7 +262,8 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
 .sp-main{border:2px solid var(--brand,var(--accent,#1f5f7a));border-radius:10px;padding:.4rem .6rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.4rem 1rem}.sp-main p{margin:0 0 0 1.8rem}.sp-group{margin:.35rem 0 0!important}.sp-topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:0 .8rem}
 .sp-tick{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;text-align:left!important;width:auto!important;gap:.5rem;align-items:center;margin:0!important;padding:0!important;min-height:26px;line-height:1.25;cursor:pointer}.sp-tick input{margin:0!important;flex:none;width:20px;height:20px}
 .sp-open{white-space:nowrap;flex:none}
-.sp-add input[type=text]{flex:1 1 11rem;min-width:0;width:auto}.sp-own{display:flex;align-items:center;gap:.4rem}.sp-own label{flex:1;min-width:0;overflow-wrap:anywhere}.sp-own button{min-width:28px;min-height:24px;padding:0 .4rem;line-height:1.2}
+.sp-sugg{max-height:15rem;overflow-y:auto;overscroll-behavior:contain;border:1px solid #5b7a89;border-radius:8px;margin:2px 0 8px;background:#fff;color:#111}.sp-sugg div{padding:.5rem .7rem;min-height:44px;display:flex;align-items:center;cursor:pointer;border-bottom:1px solid #dde6ea}.sp-sugg div:hover,.sp-sugg div[aria-selected=true]{background:#1d5c78;color:#fff}
+#spZipRow[hidden],#spFamPickRow[hidden]{display:none}.sp-add input[type=text]{flex:1 1 11rem;min-width:0;width:auto}.sp-own{display:flex;align-items:center;gap:.4rem}.sp-own label{flex:1;min-width:0;overflow-wrap:anywhere}.sp-own button{min-width:28px;min-height:24px;padding:0 .4rem;line-height:1.2}
 .sp-when{border:1px solid #9bb3c0;border-radius:10px;margin:.4rem 0;padding:.35rem .7rem;min-width:0}.sp-when summary{cursor:pointer;min-height:26px}.sp-when input[type=time]{width:9rem;flex:none}.sp-when p{margin:.1rem 0 0}
 .sp-hours{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.2rem,1fr));gap:0 .5rem}
 .sp-alarm{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10000;width:min(26rem,calc(100vw - 24px));box-sizing:border-box;background:#fff;color:#1b2733;border:4px solid #1f5f7a;border-radius:16px;padding:1.2rem;text-align:center;box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}.sp-alarm p{font-size:1.4rem;margin:0 0 1rem}.sp-alarm div{display:grid;gap:.7rem}.sp-alarm button{min-height:60px;font-size:1.2rem;font-weight:700;border-radius:12px;border:2px solid #1f5f7a;background:#fff;color:#1b2733}.sp-alarm [data-alarmstop]{background:#8a1c1c;color:#fff;border-color:#8a1c1c}.sp-alarm button:focus-visible{outline:4px solid #f0b429;outline-offset:2px}
@@ -271,7 +272,7 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
 .sp-menu button{color:#1b2733;background:#fff}.sp-menu label,.sp-menu span{color:#1b2733}.sp-grp>button{display:flex;gap:.4rem;align-items:center;width:100%;min-height:36px;padding:.25rem .6rem;border:0;border-radius:8px;text-align:left;font-weight:600}.sp-grp>button span:first-child{flex:1}.sp-grp>button[aria-expanded=true],.sp-grp>button:hover{background:#dcecf3}
 .sp-menu :focus-visible{outline:3px solid #1f5f7a;outline-offset:1px}.sp-fly{position:absolute;left:calc(100% + 4px);top:0;width:17rem;box-sizing:border-box;background:#fff;border:2px solid #1f5f7a;border-radius:12px;padding:.5rem .7rem;box-shadow:0 6px 20px rgba(0,0,0,.35)}.sp-fly[hidden]{display:none}.sp-fly.sp-left{left:auto;right:calc(100% + 4px)}.sp-fly button,.sp-menu [data-menudone]{border:1px solid #1f5f7a;border-radius:8px;min-height:32px}
 @media (max-width:760px){.sp-fly{position:static;width:auto;border-width:0 0 0 3px;border-radius:0;box-shadow:none;margin-left:.5rem}.sp-grp>button[aria-expanded=true] span:last-child{transform:rotate(90deg)}}
-.sp-fam{border-top:1px solid #c9d6dd;padding:.3rem 0}.sp-fam .sp-own b{flex:1;min-width:0;overflow-wrap:anywhere}.sp-fam-t{display:flex;flex-wrap:wrap;gap:0 1.2rem}.sp-hush label{min-width:0}.sp-hush input{width:9rem;flex:none}.sp-many input[type=number]{width:6.5rem;flex:none}.sp-bar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;display:flex;gap:8px;width:max-content;max-width:calc(100vw - 16px)}.sp-bar[hidden]{display:none}.sp-bar button{min-height:48px;padding:.5rem 1rem;font-weight:700;background:#fff;color:#1b2733;border:2px solid #1f5f7a;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.4)}.sp-bar #spStop{background:#8a1c1c;color:#fff;border-color:#fff}
+.sp-fam{border-top:1px solid #c9d6dd;padding:.3rem 0}.sp-fam .sp-own b{flex:1;min-width:0;overflow-wrap:anywhere}.sp-fam-t{display:flex;flex-wrap:wrap;align-items:center;gap:0 1.2rem}.sp-fam-m{margin:.2rem 0;overflow-wrap:anywhere;white-space:pre-wrap}.sp-fam-n summary{min-height:32px;cursor:pointer}.sp-fam-f textarea{width:100%;box-sizing:border-box;min-height:8rem;resize:vertical;font:inherit}.sp-hush label{min-width:0}.sp-hush input{width:9rem;flex:none}.sp-many input[type=number]{width:6.5rem;flex:none}.sp-bar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;display:flex;gap:8px;width:max-content;max-width:calc(100vw - 16px)}.sp-bar[hidden]{display:none}.sp-bar button{min-height:48px;padding:.5rem 1rem;font-weight:700;background:#fff;color:#1b2733;border:2px solid #1f5f7a;border-radius:999px;box-shadow:0 4px 16px rgba(0,0,0,.4)}.sp-bar #spStop{background:#8a1c1c;color:#fff;border-color:#fff}
 .sp-own .sp-st{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere;white-space:normal;min-height:32px;padding:.2rem .6rem}.sp-fly .sp-topics{grid-template-columns:1fr}.sp-fly .sp-own{margin:2px 0}
 .sp-notes{position:fixed;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:9998;width:min(26rem,calc(100vw - 24px));max-height:70vh;overflow:auto;display:grid;gap:8px}.sp-notes:empty{display:none}
 .sp-note{background:#fff;color:#1b2733;border:2px solid #1f5f7a;border-radius:12px;padding:.6rem .8rem;box-shadow:0 4px 16px rgba(0,0,0,.35);overflow-wrap:anywhere}.sp-note p{margin:.3rem 0 0}.sp-note ol{margin:.4rem 0 0;padding-left:2rem;max-height:45vh;overflow:auto}.sp-note li{margin:0 0 .25rem}
@@ -3310,6 +3311,8 @@ const LAW_UPDATES = [
 // ===================== APP CHANGES (add new ones at the top) =====================
 // Shown once in the same "What's new" box after an update (not law changes: those go in LAW_UPDATES).
 const APP_NEWS = [
+  {v: '1.19.1', title: 'Towns are easier', items: ['📍 Speech and alerts › Mine and family and friends\' towns: type a town or a zip code, and pick the zip code from a list. A period or a missing comma no longer matters.', '👪 Every person is on their own line, with ✏️ Edit for when they move, and room for their phone, address and notes. ✕ asks before it takes anyone away.', 'Pick a town you already typed from a list, instead of typing it again.', '▶ Hear it now, beside each person, reads their town just this once. You pick what you want to hear when you add them.', '⚠ Warnings right away: with the app open, you hear about severe weather or an earthquake near a ticked town within about 5 minutes. For your own town, turn it on under Weather.', 'Start typing a town and a list comes up to pick from.', '📍 Use my location shows the town it found.']},
+  {v: '1.19.0', title: 'What every option does', items: ['💬 A short, plain explanation now sits under the buttons, boxes and choices, so you can see what each one does before you press it.']},
   {v: '1.18.0', title: 'Talking tutor', items: ['🎧 Talking tutor: talk with it hands-free. It teaches your own lesson out loud, asks questions, listens to you, gives hints and keeps your place.', 'It is free and needs no account. It answers from your own flashcards and notes.', 'Optional: connect your own Claude account for an open conversation. The app shows what it costs and walks you through it, one step on each screen.']},
   {v: '1.17.0', title: 'Spoken quizzes, reminders and your week', items: ['❓ Quiz me out loud: the app reads questions from your own flashcards and notes, waits for your answer, then reads the answer.', '☕ Study breaks: it tells you when to take a break and when it is over.', '📅 Deadline reminders: a gentle reminder before something is due, on the days you pick.', 'Everything starts off. No AI is used.']},
   {v: '1.16.0', title: 'Speech and alerts, easy to find', items: ['🔊 Speech and alerts is now a button at the top of the app.', 'Pick a voice from the list and you hear it right away. The ones that sound the most like a person come first.', 'Your Study Buddy and your Health Monitor share the same choices on this device. Tick something in one and it is ticked in the other, and nothing is read twice.', '📰 Daily news: new subject, World money and exchange rates. Pick any number of headlines, or all of them; ⏹ Stop ends the reading. ➕ Add your own subjects, and your own apps under Messages from other apps.', '▶ Read the news now is on the Today page, with 📰 News topics beside it to pick what you hear.', '🕗 Pick the times for the daily update and the news: any hour of the day, or any time you add. Each time brings new headlines.', '⏰ Alarm clock: your own times and a sound, then the time, your own words or the news if you like, with Stop and Snooze.', '📍 Save your town, and every news update starts with severe weather warnings, earthquakes reported nearby, and the top local stories. It works for any town in the world. New subject: Weather news.', '👪 Family and friends\' towns: add as many as you like to hear their warnings, weather and local news too.', '🌤 A short weather line for your town, 🌙 quiet hours when nothing speaks by itself, and 🔁 Repeat that.', '💬 Show me a message: get your alerts and the news in writing on the screen, instead of or as well as out loud.', 'Everything still starts off until you turn it on.', '📻 Radio and TV stations for your town and your family towns: a click opens the station in its own window, and you can add your own.']},
@@ -3358,7 +3361,7 @@ const JURIS = {
     glance: 'Day 1: five 1-hour essays + one 90-minute Performance Test. Day 2: 200 MBE questions. Written and MBE count 50% each. Passing: 1390 of 2000. Graders score each essay 40–100 in 5-point steps.',
     essaySubjects: ['Business Associations','Civil Procedure','Community Property','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Professional Responsibility','Real Property','Remedies','Torts','Trusts','Wills & Succession']}
 };
-const APP_VERSION = '1.18.0', CONTENT_DATE = '2026-12-14';
+const APP_VERSION = '1.19.1', CONTENT_DATE = '2026-12-14';
 const HOME_URL = 'https://paulinas-study-buddy.web.app/';
 const UPDATE_URL = HOME_URL + 'version.json';   // {version, date, notes}
 const HOSTED = /^https?:/.test(location.protocol);
@@ -5764,7 +5767,7 @@ tbApply();
      from    an older localStorage name whose choices are taken over once                how   text for "Messages from other apps" */
 const SP = (() => {
   const STD = {on: false, voice: '', rate: .95, pitch: 1, daily: false, todo: false, timer: false, due: false, shared: false, meds: false, sugar: false, log: false, appt: false,
-    news: false, newsTopics: ['top'], newsOwn: '', newsMine: [], newsN: 5, newsAll: false, dailyWhen: ['open'], dailyMine: [], newsWhen: ['open'], newsMineT: [], alarm: false, alarmWhen: [], alarmMine: [], alarmSound: 'chime', alarmTime: false, alarmNews: false, alarmText: '', weather: false, town: '', place: null, towns: [], newsFrom: 'town', quiet: false, quietFrom: '22:00', quietTo: '07:00', chime: false, pop: false, apps: {}, appsMine: [], stations: []};
+    news: false, newsTopics: ['top'], newsOwn: '', newsMine: [], newsN: 5, newsAll: false, dailyWhen: ['open'], dailyMine: [], newsWhen: ['open'], newsMineT: [], alarm: false, alarmWhen: [], alarmMine: [], alarmSound: 'chime', alarmTime: false, alarmNews: false, alarmText: '', weather: false, warnNow: false, town: '', place: null, towns: [], newsFrom: 'town', quiet: false, quietFrom: '22:00', quietTo: '07:00', chime: false, pop: false, apps: {}, appsMine: [], stations: []};
   const DAILY = [['daily', 'Daily update: a short hello and what is on today'], ['todo', 'My to-dos due today']];
   const STUDY = [['due', 'Tell me when something is due tomorrow'], ['timer', 'Tell me when a study timer starts and stops'], ['shared', 'Tell me when someone sends me a list']];
   const HEALTH = [['meds', 'Tell me when a medicine is due'], ['appt', 'Tell me when an appointment is coming up'], ['sugar', 'Tell me when a blood sugar reading is low or high'],
@@ -5845,12 +5848,55 @@ const SP = (() => {
   const STATE = {AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming'};
   const ALSO = {uk: 'united kingdom', 'great britain': 'united kingdom', britain: 'united kingdom', usa: 'united states', 'u.s.': 'united states', 'u.k.': 'united kingdom', uae: 'united arab emirates', holland: 'netherlands'};
   // Any town in the world. More than one by that name: all of them come back, and the person picks.
-  async function findTowns(t) { const [name, ...more] = t.split(',').map(x => x.trim()), j = await getJ('https://geocoding-api.open-meteo.com/v1/search?count=30&language=en&format=json&name=' + encodeURIComponent(name)), want = more.filter(Boolean).map(x => ALSO[x.toLowerCase()] || (STATE[x.toUpperCase()] || x).toLowerCase());
-    let l = (j.results || []).filter(x => want.every(w => [x.admin1, x.admin2, x.country, x.country_code].some(y => String(y || '').toLowerCase() === w))); const same = l.filter(x => x.name.toLowerCase() === name.toLowerCase()); if (same.length) l = same; const seen = new Set();
-    return l.map(x => ({name: x.name, full: [x.name, x.admin1, x.country].filter(Boolean).join(', '), lat: x.latitude, lon: x.longitude, cc: String(x.country_code || '').toLowerCase(), country: x.country || '', us: x.country_code === 'US'})).filter(x => !seen.has(x.full) && seen.add(x.full)).slice(0, 10); }
+  // A zip or postal code works too (Eric 2026-12-22). The same number can be a code in several countries: this device's country wins, and "75001, France" asks for another one.
+  const HERE = () => (/-([A-Z]{2})$/.exec(navigator.language || '') || [])[1] || '', isZip = t => /^(?=.*\d)[a-z\d][a-z\d -]{1,9}$/i.test(t);
+  // How a saved town is written (Eric 2026-12-22): "Visalia, CA. 93293"; without a zip code "Visalia, CA"; other countries in full.
+  const townText = p => { if (!p || !p.full) return ''; const st = p.us && Object.keys(STATE).find(k => STATE[k] === p.full.split(', ')[1]); return st ? `${p.name}, ${st}${p.zip ? '. ' + p.zip : ''}` : p.full + (p.zip ? ' ' + p.zip : ''); };
+  const geoFind = async q => (await getJ('https://geocoding-api.open-meteo.com/v1/search?count=100&language=en&format=json&name=' + encodeURIComponent(q))).results || [];
+  // People type "San Antonio, Texas." and "San Antonio Texas" (Eric 2026-12-22): a period or a missing comma must not matter.
+  const tidyTown = t => { t = t.trim().replace(/\s+/g, ' ').replace(/[.,;\s]+$/, '').split(',').map((x, i) => i ? x.replace(/\./g, '').trim() : x.trim()).join(', '); if (t.includes(',')) return t;
+    const w = t.split(' '); for (const n of [2, 1]) { const end = w.slice(-n).join(' ').replace(/\./g, ''); if (w.length > n && (STATE[end] || Object.values(STATE).some(x => x.toLowerCase() === end.toLowerCase()))) return w.slice(0, -n).join(' ') + ', ' + end; } return t; };
+  const asPlace = (x, zip) => ({name: x.name, full: [x.name, x.admin1, x.country].filter(Boolean).join(', '), lat: x.latitude, lon: x.longitude, cc: String(x.country_code || '').toLowerCase(), country: x.country || '', us: x.country_code === 'US', zip});
+  async function findTowns(t) { t = tidyTown(t); const plain = x => x.replace(/\./g, '').toLowerCase(), both = /^\D+?[\s,.]+(\d{5}(?:-\d{4})?)$/.exec(t); if (both) t = both[1] + ', US';   // "Visalia, CA. 93293": the zip code says it all
+    const [typed, ...more] = t.split(',').map(x => x.trim()), zip = isZip(typed), us5 = zip && /^(\d{5})[ -]\d{4}$/.exec(typed), name = us5 ? us5[1] : typed; let found = await geoFind(name);
+    if (!found.length && zip && name.includes(' ')) found = await geoFind(name.split(' ')[0]);   // "LS1 4DY": the first half is the area
+    if (zip && !more.some(Boolean) && found.some(x => x.country_code === HERE())) found = found.filter(x => x.country_code === HERE());
+    const want = more.filter(Boolean).map(x => ALSO[x.toLowerCase()] || (STATE[x.toUpperCase()] || x).toLowerCase());
+    let l = found.filter(x => want.every(w => [x.admin1, x.admin2, x.country, x.country_code].some(y => String(y || '').toLowerCase() === w))); const same = zip ? [] : l.filter(x => plain(x.name) === plain(name)); if (same.length) l = same; const seen = new Set();
+    return l.map(x => asPlace(x, zip ? name.toUpperCase() : '')).filter(x => !seen.has(x.full) && seen.add(x.full)).slice(0, 30); }
+  /* A list of towns while the person types (Eric 2026-12-22: "if I started typing in Homeland, shouldn't there be a scroll list for any town named Homeland?").
+     Picking one fills the box with that exact town. Without internet there is no list, and typing still works. */
+  const TOWNBOX = {spTown: 'Save town', spFamTown: '➕ Add', spEdTown: 'Save'}, picked = new Map(); let typing = 0, sugg = null;
+  async function suggest(t) { const plain = x => String(x || '').replace(/\./g, '').toLowerCase(), [n, ...more] = tidyTown(t).split(',').map(x => x.trim()), w = plain(more.join(' ')), found = (await geoFind(n)).filter(x => !x.feature_code || /^PPL/.test(x.feature_code));
+    const seen = new Set(), l = found.filter(x => (isZip(n) || plain(x.name).startsWith(plain(n))) && (!w || [x.admin1, x.country, x.country_code].some(y => plain(y).startsWith(w)) || plain(STATE[w.toUpperCase()]) === plain(x.admin1) || ALSO[w] === plain(x.country))).map(x => asPlace(x, isZip(n) ? n.toUpperCase() : ''));
+    return l.filter(p => !seen.has(p.full) && seen.add(p.full)).map((p, i) => [p, (plain(p.name) === plain(n) ? 0 : 2) + (p.cc === HERE().toLowerCase() ? 0 : 1), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(x => x[0]).slice(0, 40); }
+  function suggEnd() { typing++; if (!sugg) return; sugg.el.remove(); sugg.i.removeAttribute('aria-activedescendant'); sugg.i.setAttribute('aria-expanded', 'false'); sugg = null; }
+  function suggPick(n) { const {i, l} = sugg, p = l[n], t = townText(p) || p.full; suggEnd(); picked.set(t, p); i.value = t; i.focus(); const m = $s({spTown: 'spTownMsg', spFamTown: 'spFamMsg', spEdTown: 'spEdMsg'}[i.id]); if (m) m.textContent = p.full + '. Now press ' + TOWNBOX[i.id] + '.'; }
+  function suggMark(n) { const o = [...sugg.el.children]; sugg.at = (n + o.length) % o.length; o.forEach((x, k) => x.setAttribute('aria-selected', String(k === sugg.at))); o[sugg.at].scrollIntoView({block: 'nearest'}); sugg.i.setAttribute('aria-activedescendant', o[sugg.at].id); }
+  async function suggType(i) { const t = i.value.trim(), me = ++typing; if (t.length < 3) { suggEnd(); return; } await new Promise(r => setTimeout(r, 300)); if (me !== typing) return; let l = []; try { l = await suggest(t); } catch (e) { /* no list */ }
+    if (me !== typing || !i.isConnected || i.value.trim() !== t) return; suggEnd(); if (!l.length || document.activeElement !== i) return;
+    const el = document.createElement('div'); el.className = 'sp-sugg'; el.id = 'spSugg'; el.setAttribute('role', 'listbox'); el.setAttribute('aria-label', 'Towns'); el.innerHTML = l.map((p, k) => `<div role="option" id="spSugg${k}" aria-selected="false" data-sugg="${k}">${esc2(p.full)}${p.zip ? ' ' + esc2(p.zip) : ''}</div>`).join('');
+    // pressed, not clicked: the box keeps the cursor, and a finger can still scroll the list
+    el.addEventListener('mousedown', e => e.preventDefault()); el.addEventListener('click', e => { const o = e.target.closest('[data-sugg]'); if (o) suggPick(+o.dataset.sugg); });
+    i.closest('.sp-add').after(el); i.setAttribute('aria-expanded', 'true'); i.setAttribute('aria-controls', 'spSugg'); sugg = {i, l, el, at: -1}; }
+  function suggWire(el) { el.addEventListener('input', e => { if (TOWNBOX[e.target.id]) suggType(e.target); });
+    el.addEventListener('focusin', e => { if (TOWNBOX[e.target.id]) { e.target.setAttribute('role', 'combobox'); e.target.setAttribute('aria-autocomplete', 'list'); e.target.setAttribute('autocomplete', 'off'); if (!sugg) e.target.setAttribute('aria-expanded', 'false'); } });
+    el.addEventListener('focusout', e => { if (TOWNBOX[e.target.id]) setTimeout(() => { if (sugg && document.activeElement !== sugg.i) suggEnd(); }, 200); });
+    el.addEventListener('keydown', e => { if (!TOWNBOX[e.target.id]) return; if (e.key === 'Enter' && !(sugg && sugg.at >= 0)) return suggEnd(); if (!sugg) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') suggMark(sugg.at < 0 ? (e.key === 'ArrowDown' ? 0 : -1) : sugg.at + (e.key === 'ArrowDown' ? 1 : -1)); else if (e.key === 'Escape') suggEnd(); else if (e.key === 'Enter') suggPick(sugg.at); else return; e.preventDefault(); e.stopPropagation(); }, true); }
+  // 📍 Use my location: the name of the nearest town, so the person sees which place was found (U.S. National Weather Service; other countries have no name here).
+  async function nameHere(p) { try { const r = (await getJ(`https://api.weather.gov/points/${p.lat.toFixed(4)},${p.lon.toFixed(4)}`)).properties.relativeLocation.properties, st = STATE[r.state]; return r.city && st ? {town: r.city + ', ' + r.state, place: Object.assign({}, p, {name: r.city, full: r.city + ', ' + st + ', United States', cc: 'us', country: 'United States', us: true})} : null; } catch (e) { return null; } }
+  /* The town's zip codes in a drop-down beside it (Eric 2026-12-22): "Visalia, CA" may be right and still not say which part of town. Never guessed; no list (no internet, a country
+     without one): the drop-down stays away and the zip code can still be typed. */
+  const zipList = new Map(); let zipNow = '';
+  async function zipsOf(p) { if (!zipList.has(p.full)) { const l = (await geoFind(p.name)).find(x => x.name === p.name && [x.name, x.admin1, x.country].filter(Boolean).join(', ') === p.full); zipList.set(p.full, l && l.postcodes ? [...l.postcodes].sort() : []); } return zipList.get(p.full); }
+  async function zipDraw(c) { const row = $s('spZipRow'), sel = $s('spZip'), p = c.place, full = zipNow = p && p.us && p.full || ''; let l = zipList.get(full) || [];
+    if (full && !zipList.has(full) && box.offsetParent) { row.hidden = true; try { l = await zipsOf(p); } catch (e) { l = []; } if (zipNow !== full || !sel.isConnected) return; }
+    const zip = (get().place || {}).zip || '', all = zip && !l.includes(zip) ? [zip, ...l] : l, h = '<option value="">Pick your zip code</option>' + all.map(z => `<option value="${esc2(z)}">${esc2(z)}</option>`).join('');
+    row.hidden = !l.length; $s('spZipOf').textContent = 'Zip code in ' + (p ? p.name : ''); if (sel.dataset.h !== h) { sel.innerHTML = h; sel.dataset.h = h; } if (document.activeElement !== sel) sel.value = zip; }
   // Looks a town up and hands it to done(); with several by the same name it asks which one.
-  async function pickTown(text, m, done) { m.textContent = 'Looking for it…'; let l; try { l = await findTowns(text); } catch (e) { m.textContent = "Couldn't look it up right now. Check the internet and try again."; return; }
-    if (!l.length) { m.textContent = 'No town found by that name. Try the town and the state or country, like Fresno, CA or Leeds, UK.'; return; } if (l.length === 1) return done(l[0]);
+  async function pickTown(text, m, done) { if (picked.has(text)) return done(picked.get(text)); m.textContent = 'Looking for it…'; let l; try { l = await findTowns(text); } catch (e) { m.textContent = "Couldn't look it up right now. Check the internet and try again."; return; }
+    if (!l.length) { m.textContent = 'Nothing found for that. Try the town with its state or country, like Fresno, CA or Leeds, UK, or its zip code.'; return; } if (l.length === 1) return done(l[0]);
     m.innerHTML = '<b>Which one?</b> ' + l.map((x, i) => `<button type="button" data-pick="${i}">${esc2(x.full)}</button>`).join(' '); m.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => done(l[+b.dataset.pick]))); m.querySelector('button').focus(); }
   async function weatherLine(c, t) { const p = t ? t.place : c.place; if (!p) return ''; const us = p.us === undefined ? /-US$/.test(navigator.language) : p.us;
     try { const j = await getJ(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m&daily=weather_code,temperature_2m_max&forecast_days=1&timezone=auto` + (us ? '&temperature_unit=fahrenheit' : ''));
@@ -5919,11 +5965,19 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
     return (j.features || []).map(f => ({id: 'quake:' + f.id, m: f.properties.mag, t: f.properties.time, far: miles(p.lat, p.lon, f.geometry.coordinates[1], f.geometry.coordinates[0])})).filter(q => (q.far <= 50 || (q.m >= 5 && q.far <= 150) || q.m >= 6.5) && !told.has(q.id)).slice(0, 2)
       .map(q => { ids.push(q.id); const mi = p.us !== false || p.cc === 'gb'; return `magnitude ${q.m.toFixed(1)}, ${Math.max(1, Math.round(mi ? q.far : q.far * 1.609))} ${mi ? 'miles' : 'kilometers'} from ${here}, at ${hour(q.t)}${new Date(q.t).toDateString() === new Date().toDateString() ? '' : ' yesterday'}.`; }); }
   // The person's own town first, then family and friends' towns.
-  async function nearby(c, fresh) { const out = {lines: [], ids: [], bad: false, none: []}, all = [...(c.place ? [{place: c.place}] : []), ...towns(c, 'warn')]; if (!all.length) return out; const told = fresh ? await heads() : new Set();
+  async function nearby(c, fresh) { const out = {lines: [], ids: [], keys: [], bad: false, none: []}, all = [...(c.place ? [{place: c.place}] : []), ...towns(c, 'warn')]; if (!all.length) return out; const told = fresh ? await heads() : new Set();
     const got = await Promise.all(all.map(async t => { const p = t.place, own = p === c.place, here = p.name || 'your area', pre = own ? '' : who(t) + ': ', ids = [];
       const [w, q] = await Promise.all([warnings(p), quakes(p, here, told, ids)].map(x => x.catch(() => { out.bad = true; return []; }))); if (w === null && !out.none.includes(p.country || here)) out.none.push(p.country || here);
-      return {ids, l: [...byWorst(w || []).slice(0, own ? 5 : 2).map(a => own ? `${a.event} for ${here}${until(a.end)}.` : `${pre}${a.event}${until(a.end)}.`), ...q.map(x => pre + (pre ? 'earthquake report, ' : 'Earthquake report: ') + x)]}; }));
-    const seen = new Set(); got.forEach(g => { out.ids.push(...g.ids); g.l.forEach(x => { if (!seen.has(x)) { seen.add(x); out.lines.push(x); } }); }); return out; }
+      const top = byWorst(w || []).slice(0, own ? 5 : 2); return {ids, k: [...top.map(a => 'warn:' + (p.full || here) + ':' + a.event + until(a.end)), ...q.map((x, i) => ids[i] + ':' + (p.full || here))], l: [...top.map(a => own ? `${a.event} for ${here}${until(a.end)}.` : `${pre}${a.event}${until(a.end)}.`), ...q.map(x => pre + (pre ? 'earthquake report, ' : 'Earthquake report: ') + x)]}; }));
+    const seen = new Set(); got.forEach(g => { out.ids.push(...g.ids); g.l.forEach((x, i) => { if (!seen.has(x)) { seen.add(x); out.lines.push(x); out.keys.push(g.k[i]); } }); }); return out; }
+  /* ⚠ Warnings as they happen (Eric 2026-12-22: "if something severe was happening, like a tornado, I would hear about those warnings"):
+     while the app is open it looks every 5 minutes (15 for a town outside the U.S., whose list is a big file) for each family town with Warnings
+     ticked, and for the person's own town when warnNow is on. Each warning is told once. In quiet hours it is only written; it is said when they end, if it still lasts. */
+  let looks = 0, looking = false;
+  async function watch() { if (looking) return; looking = true; try { if (C.server) await pull(); const c = get(), far = looks++ % 3 !== 0, now = p => p && !(far && p.us === false), loud = c.on && !quietNow(c); if (!loud && !c.pop) return;
+      const near = await nearby({place: c.warnNow && now(c.place) ? c.place : null, towns: (c.towns || []).filter(t => now(t.place))}, true), l = [];
+      for (let i = 0; i < near.lines.length; i++) if (await claim(near.keys[i] + (loud ? '' : ':written'))) l.push(near.lines[i]); if (!l.length) return;
+      if (near.ids.length) heads(near.ids); if (c.pop) pop('⚠ Warning', l); if (loud) l.forEach(x => say(x, true)); } catch (e) { /* the next look */ } finally { looking = false; } }
   const checks = near => (near.bad ? " Couldn't check for some warnings right now." : '') + (near.none.length ? ' Official warnings are not available here for ' + near.none.join(', ') + '.' : '');
   const localCode = p => p && p.full ? 'geo:' + p.full.split(', ').slice(0, p.us ? 2 : 3).join(', ') : '';
   const howMany = c => c.newsAll ? Infinity : Math.max(1, Math.floor(+c.newsN) || 5);
@@ -5959,6 +6013,12 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
     if (!hs.length && !near.lines.length) { say1("Couldn't get the news right now. Check the internet and try again."); return; }
     say1('✓ ' + count(hs.length) + ' ' + (noSubject(c) ? 'No subject is ticked, so these are the top stories. ' : '') + allThere(hs, c) + checks(near) + noTown(c)); if (near.ids.length) heads(near.ids);
     if (c.pop) { heads(lower(hs)); pop("Today's news", [...near.lines.map(x => '⚠ ' + x), ...hs]); } sayNews(hs, false, allThere(hs, c), [...near.lines, ...w]); }
+  // ▶ Hear it now, beside each person: their town just this once, whatever is ticked (Eric 2026-12-22: they are not in his morning updates unless he asks).
+  async function townNow(t, say1) { say1('Getting the news for ' + t.place.name + '…'); const c = get(), p = t.place, e = edition(p);
+    const [near, w, l] = await Promise.all([nearby({towns: [Object.assign({}, t, {warn: true})]}), weatherLine(c, t), localCode(p) ? feed(newsUrl(localCode(p), e)) : []]);
+    const hs = l.map(clean).filter(Boolean).slice(0, 3).map(h => { const x = short(h.replace(/[.!?]*$/, '.')); langOf.set(x, e.lang); return x; }), all = [...near.lines, ...(w ? [w] : []), ...(hs.length ? ['Local news for ' + p.name + '.', ...hs] : [])];
+    if (!all.length) { say1("Couldn't get anything for " + p.name + ' right now. Check the internet and try again.'); return; }
+    say1('✓ ' + p.name + ': ' + [w ? 'the weather' : '', hs.length ? count(hs.length).replace('.', '') : ''].filter(Boolean).join(' and ') + (near.lines.length ? ', and warnings' : near.bad || near.none.length ? '' : ', no warnings') + '.' + checks(near)); if (c.pop) pop('News for ' + p.name, all); sayList(all); }
   // At each time the person picked. It counts as given only when there are headlines, so a time without internet is tried again.
   const doneHere = id => { const o = rd(C.said); return o.d === day() && (o.ids || []).includes(id); };
   async function newsDaily(slot) { slot = slot || 'open'; let c = get(); if (!c.news || !(c.on || c.pop) || doneHere('news:' + slot)) return true;
@@ -6043,7 +6103,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       const sign = own ? c.name : f.name, had = rows.get(sign); if (had && had.n <= net) return; rows.set(sign, {name: own ? sign : `${sign} (${c.name})`, n: own ? 50 : net, url: own ? webUrl(c.website) : lookUp(`${sign} ${c.name} ${p.name} live news`), find: !own}); });
     if (rows.size) return {rows: [...rows.values()].filter(x => x.url).sort((x, y) => x.n - y.n).slice(0, 30), wide: ''};
     const seen = new Set(); return {wide: p.country || cc, rows: b.feeds.filter(f => f.is_main === 'TRUE' && f.broadcast_area.split(';').includes('c/' + cc)).map(f => b.ch.get(f.channel)).filter(c => c && c.country === cc && /news/.test(c.categories) && webUrl(c.website) && !seen.has(c.website) && seen.add(c.website)).map(c => ({name: c.name, url: webUrl(c.website)})).slice(0, 40)}; }
-  const stKey = x => (x.town || '') + '|' + x.url, stTowns = c => [c.place && c.place.name ? {t: c.place.name, p: c.place, label: 'My town, ' + c.place.name} : null, ...(c.towns || []).filter(t => t.place).map(t => ({t: t.place.name, p: t.place, label: who(t)}))].filter(Boolean);
+  const stKey = x => (x.town || '') + '|' + x.url, stTowns = c => [c.place && c.place.name ? {t: c.place.name, p: c.place, label: 'Mine, ' + c.place.name} : null, ...(c.towns || []).filter(t => t.place).map(t => ({t: t.place.name, p: t.place, label: who(t)}))].filter(Boolean);
   // Opened from a click only, so the browser allows it. Reading out loud stops, so the two don't talk over each other.
   function stOpen(url) { url = webUrl(url); if (!url) return; stop(); window.open(url, '_blank', 'noopener,popup,width=980,height=760'); }
   function stKeep(x, on) { const l = (get().stations || []).filter(y => stKey(y) !== stKey(x)); if (on) l.push({name: x.name, url: x.url, town: x.town || ''}); save({stations: l}); draw(); }
@@ -6127,7 +6187,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       <p class="small muted">Then tick what you want to know about.</p>
       ${group('Every day', keep(DAILY))}${whenHtml('daily', 'When to give me these')}${group('To-dos and study', keep(STUDY))}${group('Health', keep(HEALTH))}${C.healthNote ? `<p class="small muted">${C.healthNote}</p>` : ''}
       ${[...new Set(EXTRA.map(x => x.group))].map(g => `<p class="small sp-group"><b>${g}</b></p>` + EXTRA.filter(x => x.group === g).map(x => tick(x.k, x.label) + (x.times ? whenHtml(x.k, x.title) : '')).join('')).join('')}
-      <p class="small sp-group"><b>Weather</b></p>${tick('weather', 'A short weather line, once a day, with the first daily update or news (for the town under Daily news)')}
+      <p class="small sp-group"><b>Weather</b></p>${tick('weather', 'A short weather line, once a day, with the first daily update or news (for the town under Daily news)')}${tick('warnNow', 'Tell me right away about a severe weather warning or an earthquake near my town')}
       <p class="small sp-group"><b>Quiet hours</b></p>${tick('quiet', 'Nothing speaks by itself during these hours')}
       <div class="sp-voice sp-hush"><label for="spQuietFrom">From</label><input type="time" id="spQuietFrom"><label for="spQuietTo">to</label><input type="time" id="spQuietTo"></div>
       <p class="small muted">Your own alarm clock still rings, a low or high blood sugar is still said, and written messages still show.</p>
@@ -6135,15 +6195,17 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       <p class="msg small" id="spMsg" role="status"></p>
       <h3>📰 Daily news</h3>
       ${tick('news', 'Give me the news headlines by itself')}<p class="msg small" id="spNewsOnMsg" role="status"></p>
-      <p class="small sp-group"><b>📍 My town</b></p><p class="small muted">Any town in the world. Every news update then starts with severe weather warnings, earthquakes reported nearby in the last day, and the two top local stories.</p>
-      <div class="sp-voice sp-add"><label for="spTown">Town</label><input type="text" id="spTown" maxlength="80" placeholder="e.g. Fresno, CA or Leeds, UK"><button type="button" id="spTownSet">Save town</button><button type="button" id="spTownGps">📍 Use my location</button></div>
+      <p class="small sp-group"><b>📍 Mine and family and friends' towns</b></p><p class="small sp-group"><b>Mine</b> (where I live)</p><p class="small muted">Start typing and pick your town from the list that comes up. You can also type it yourself, like Fresno, CA, with or without a period, or your zip code. Every news update then starts with severe weather warnings, earthquakes reported nearby in the last day, and the two top local stories.</p>
+      <div class="sp-voice sp-add"><label for="spTown">Town or zip code</label><input type="text" id="spTown" maxlength="80" placeholder="Type a town and state, or a zip code"><button type="button" id="spTownSet">Save town</button><button type="button" id="spTownGps">📍 Use my location</button></div>
+      <div class="sp-voice sp-add" id="spZipRow" hidden><label for="spZip" id="spZipOf">Zip code</label><select id="spZip"></select></div>
       <p class="small" id="spTownMsg" role="status"></p>
-      <div class="sp-voice"><label for="spNewsFrom">Headlines from</label><select id="spNewsFrom"><option value="town">My town's country, in its language</option><option value="us">The U.S., in English</option></select></div>
-      <details class="sp-when" id="spFamily"><summary>👪 <b>Family and friends' towns:</b> <span id="spFamSum"></span></summary>
-        <p class="small muted">Add any town in the world, as many as you like. Your own warnings always come first, then theirs.</p><div id="spFamList"></div>
-        <div class="sp-voice sp-add"><label for="spFamName">Name (if you like)</label><input type="text" id="spFamName" maxlength="40" placeholder="e.g. Mom"></div>
-        <div class="sp-voice sp-add"><label for="spFamTown">Their town</label><input type="text" id="spFamTown" maxlength="80" placeholder="e.g. Tulsa, OK"><button type="button" id="spFamAdd">➕ Add</button></div><p class="small" id="spFamMsg" role="status"></p></details>
-      <p class="small muted">Only the towns are sent, to look things up, never the names you type: to <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a> for the weather, Google News for local stories, and the U.S. Geological Survey for earthquakes. Warnings come from the U.S. National Weather Service, and for other countries from <a href="https://www.alert-hub.org/" target="_blank" rel="noopener noreferrer">Alert-Hub.org</a>, a free hub of official warnings. Not every country sends its warnings there; the app says so when yours does not. Your device's location is used only if you press 📍, and your device asks you first.</p>
+      <div class="sp-voice"><label for="spNewsFrom">Headlines from</label><select id="spNewsFrom"><option value="town">The country I live in, in its language</option><option value="us">The U.S., in English</option></select></div>
+      <details class="sp-when" id="spFamily" open><summary>👪 <b>Family and friends</b> (where they live). Now: <span id="spFamSum"></span></summary>
+        <p class="small muted">Add a town for each person, as many as you like, anywhere in the world. ▶ Hear it now reads a town just this once. You hear only what you tick here, and your own town always comes first. Warnings are severe weather and earthquakes: with this app open, it looks every 5 minutes (15 outside the U.S.).</p><div id="spFamList" data-noexplain></div>
+        <p class="small sp-group"><b>➕ Add a person</b></p><div class="sp-voice sp-add"><label for="spFamName">Name (if you like)</label><input type="text" id="spFamName" maxlength="40" placeholder="e.g. My sister Ana"></div>
+        <div class="sp-voice sp-add" id="spFamPickRow" hidden><label for="spFamPick">Their town</label><select id="spFamPick"></select></div>
+        <div class="sp-voice sp-add"><label for="spFamTown" id="spFamTownOf">Their town or zip code</label><input type="text" id="spFamTown" maxlength="80" placeholder="Type a town and state, or a zip code"></div><div class="sp-fam-t"><span>What I want to hear about it:</span>${[['spFamWarn', 'Warnings, right away'], ['spFamWx', 'Weather, in my updates'], ['spFamNews', 'Local news, in my updates']].map(([i, n]) => `<label class="${C.row} sp-tick"><input type="checkbox" id="${i}" checked> ${n}</label>`).join('')}</div><button type="button" id="spFamAdd">➕ Add</button><p class="small" id="spFamMsg" role="status"></p></details>
+      <p class="small muted">Only the towns are sent, to look things up, never the names you type: to <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a> for the weather, Google News for local stories, and the U.S. Geological Survey for earthquakes. Warnings come from the U.S. National Weather Service, and for other countries from <a href="https://www.alert-hub.org/" target="_blank" rel="noopener noreferrer">Alert-Hub.org</a>, a free hub of official warnings. Not every country sends its warnings there; the app says so when yours does not. Your device's location is used only if you press 📍, and your device asks you first; it is rounded to a few miles before it is sent to look up the nearest town.</p>
       <p class="small muted">Earthquakes are reports after the shaking, not early warnings. This does not replace your phone's emergency alerts, because the app has to be open.</p>
       ${whenHtml('news', 'When to give me the news')}
       <p class="small muted">Each time brings new headlines, not the ones you already had that day.</p>
@@ -6175,18 +6237,37 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       : /Mac/.test(ua) ? 'On this Mac: System Settings › Accessibility › Spoken Content › turn on "Speak announcements".'
       : 'On this Windows computer: press Windows + Control + Enter to start Narrator; it reads notifications as they pop up. To start it with Windows: Settings › Accessibility › Narrator.')); }
   // Shows the saved choices; called again when the other app or window changes one. Never touches a box being typed in.
+  const known = c => [c.place, ...(c.towns || []).map(t => t.place)].filter((p, i, l) => p && p.name && l.findIndex(q => q && townText(q) === townText(p)) === i);
+  // Each person as a plain sentence, and ✏️ Edit for when they move (Eric 2026-12-22).
+  const livesIn = t => { const p = t.place, at = (p.us && p.full ? p.full.replace(/, United States$/, '') : p.full || p.name) + (p.zip ? ' ' + p.zip : ''); return t.label ? `${t.label} ${/\s(and|&)\s/i.test(t.label) ? 'live' : 'lives'} in ${at}` : at; };
+  // Their phone, address and notes (Eric 2026-12-22): kept with the choices on this device, never looked up and never sent.
+  const famMore = t => { const tel = String(t.phone || '').replace(/[^\d+*#,;]/g, ''); return (t.phone ? `<p class="small sp-fam-m">📞 ${tel ? `<a href="tel:${esc2(tel)}">${esc2(t.phone)}</a>` : esc2(t.phone)}</p>` : '') + (t.addr ? `<p class="small sp-fam-m">🏠 ${esc2(t.addr)}</p>` : '') + (t.notes ? `<details class="sp-fam-n"><summary>📝 Notes about ${esc2(t.label || t.place.name)}</summary><p class="small sp-fam-m">${esc2(t.notes)}</p></details>` : ''); };
+  const famTyped = () => { const f = document.querySelector('#spFamList .sp-fam-f'); return !!f && [...f.querySelectorAll('input,textarea')].some(x => x.value !== x.defaultValue); };
+  const famKey = t => JSON.stringify([t.label, t.place.full, t.place.zip, t.place.lat, t.place.lon]); let famEdit = '', famDrop = '';
+  const famForm = (t, i) => `<div class="sp-fam-f"><div class="sp-voice sp-add"><label for="spEdName">Name</label><input type="text" id="spEdName" maxlength="40" value="${esc2(t.label || '')}"></div><div class="sp-voice sp-add"><label for="spEdTown">Town or zip code</label><input type="text" id="spEdTown" maxlength="80" value="${esc2(townText(t.place))}"></div><div class="sp-voice sp-add"><label for="spEdPhone">Phone</label><input type="text" inputmode="tel" id="spEdPhone" maxlength="60" autocomplete="off" value="${esc2(t.phone || '')}"></div><div class="sp-voice sp-add"><label for="spEdAddr">Address</label><input type="text" id="spEdAddr" maxlength="200" autocomplete="off" value="${esc2(t.addr || '')}"></div>
+    <label for="spEdNotes">📝 Notes about this person</label><textarea id="spEdNotes" rows="6" maxlength="5000">\n${esc2(t.notes || '')}</textarea><p class="small muted">The phone, address and notes stay on this device. They are never sent anywhere.</p><div class="sp-voice"><button type="button" data-fams="${i}">Save</button><button type="button" data-famc>Cancel</button></div><p class="small" id="spEdMsg" role="status"></p></div>`;
+  function famSave() { const key = famEdit, at = l => l.findIndex(t => famKey(t) === key), old = (get().towns || [])[at(get().towns || [])], label = $s('spEdName').value.trim(), t = $s('spEdTown').value.trim(), m = $s('spEdMsg'), more = {phone: $s('spEdPhone').value.trim(), addr: $s('spEdAddr').value.trim(), notes: $s('spEdNotes').value.trim()}; if (!old) { famEdit = ''; return draw(); }
+    if (!t) { m.textContent = 'Type their town or zip code first.'; return; }
+    // Looked up again in the list when the answer is back: the other app may have changed it meanwhile.
+    const done = p => { const l = (get().towns || []).slice(), i = at(l); if (i < 0) { $s('spFamMsg').textContent = 'That person is no longer in the list, so nothing was changed.'; } else { l[i] = Object.assign({}, l[i], more, {label, place: p}); save({towns: l}); $s('spFamMsg').textContent = '✓ Saved: ' + livesIn(l[i]) + '.'; } if (famEdit === key) famEdit = ''; draw(); const b = i >= 0 && document.querySelector(`[data-fame="${i}"]`); if (b) b.focus(); };
+    if (t === townText(old.place)) return done(old.place); const have = known(get()).find(p => townText(p).toLowerCase() === t.toLowerCase()); return have ? done(have) : pickTown(t, m, done); }
   function famDraw(c) { const l = c.towns || []; $s('spFamSum').textContent = l.length ? l.map(t => (t.label ? t.label + ', ' : '') + t.place.name).join(' · ') : 'none yet';
-    const h = l.map((t, i) => `<div class="sp-fam"><span class="sp-own"><b>${esc2(t.label ? t.label + ': ' : '')}${esc2(t.place.full)}</b><button type="button" data-famx="${i}" aria-label="Remove ${esc2(t.place.name)}" title="Remove ${esc2(t.place.name)}">✕</button></span><span class="sp-fam-t">${[['warn', 'Warnings'], ['wx', 'Weather'], ['news', 'Local news']].map(([k, n]) => `<label class="${C.row} sp-tick"><input type="checkbox" data-fam="${i}" data-famk="${k}"> ${n}</label>`).join('')}</span></div>`).join('');
-    const el = $s('spFamList'); if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; } el.querySelectorAll('[data-fam]').forEach(b => { b.checked = !!(l[+b.dataset.fam] || {})[b.dataset.famk]; }); }
+    const h = l.map((t, i) => `<div class="sp-fam"><span class="sp-own"><button type="button" data-fame="${i}" aria-label="Edit ${esc2(t.label || t.place.name)}">✏️ Edit</button><b>${esc2(livesIn(t))}</b><button type="button" data-famx="${i}" aria-label="Remove ${esc2(t.place.name)}" title="Remove ${esc2(t.place.name)}">✕</button></span>${famMore(t)}<span class="sp-fam-t"><button type="button" data-famn="${i}" aria-label="Hear the news for ${esc2(t.label || t.place.name)} now">▶ Hear it now</button>${[['warn', 'Warnings, right away'], ['wx', 'Weather, in my updates'], ['news', 'Local news, in my updates']].map(([k, n]) => `<label class="${C.row} sp-tick"><input type="checkbox" data-fam="${i}" data-famk="${k}"> ${n}</label>`).join('')}</span>${famKey(t) === famEdit ? famForm(t, i) : famKey(t) === famDrop ? `<div class="sp-voice"><span>Take ${esc2(t.label || t.place.name)} off this list?</span><button type="button" data-famy="${i}">Yes, remove</button><button type="button" data-famc>No, keep</button></div>` : ''}</div>`).join('');
+    // The towns already typed, mine first, so a relative's town that is in the list is picked and not typed again.
+    const o = known(c).map((p, i) => `<option value="${i}">${esc2(townText(p))}</option>`).join(''), pick = $s('spFamPick'), all = '<option value="">Pick a town you already have…</option>' + o; if (pick.dataset.h !== all && document.activeElement !== pick) { pick.innerHTML = all; pick.dataset.h = all; } $s('spFamPickRow').hidden = !o; $s('spFamTownOf').textContent = o ? 'Or type a new town or zip code' : 'Their town or zip code';
+    const el = $s('spFamList'); if (el.dataset.h !== h) { const same = el.dataset.k === famEdit, f = document.activeElement, was = same && famEdit ? [...el.querySelectorAll('.sp-fam-f input,.sp-fam-f textarea')].map(x => [x.id, x.value, x === f && x.selectionStart]) : []; el.innerHTML = h; el.dataset.h = h; el.dataset.k = famEdit;
+      was.forEach(([id, v, at]) => { const x = $s(id); if (!x) return; x.value = v; if (at !== false) { x.focus(); try { x.setSelectionRange(at, at); } catch (e) { /* no cursor */ } } }); } el.querySelectorAll('[data-fam]').forEach(b => { b.checked = !!(l[+b.dataset.fam] || {})[b.dataset.famk]; }); }
   function draw() { const c = get(), on = c.newsTopics || []; document.querySelectorAll('[data-news]').forEach(b => { b.checked = on.includes(b.dataset.news); }); ownDraw(c);
     if (menu) menu.querySelectorAll('[data-grp]').forEach(b => { const n = b.nextElementSibling.querySelectorAll('input:checked').length; b.querySelector('[data-grpn]').textContent = n ? n + ' on' : ''; }); const sm = menu && menu.querySelector('[data-stmenu]'); if (sm) sm.innerHTML = stKept(c, true);
     if (!box || !box.isConnected) return; const put = (el, v) => { if (el && document.activeElement !== el) el.value = v; };
     box.querySelectorAll('[data-sp]').forEach(b => { b.checked = !!c[b.dataset.sp]; });
     box.querySelectorAll('[data-spapp]').forEach(b => { b.checked = !!(c.apps || {})[b.dataset.spapp]; });
-    put($s('spRate'), c.rate); put($s('spPitch'), c.pitch); whenDraw(c); put($s('spQuietFrom'), c.quietFrom); put($s('spQuietTo'), c.quietTo); put($s('spTown'), c.town); put($s('spNewsFrom'), c.newsFrom); famDraw(c); stDraw(c); $s('spTownMsg').textContent = c.place ? '✓ Weather for ' + (c.place.full || 'your location') + '.' : 'No town saved: local warnings, local news and the weather line are off.'; put($s('spAlarmSound'), c.alarmSound); put($s('spAlarmText'), c.alarmText); put($s('spNewsN'), String(c.newsN || 5)); $s('spNewsN').disabled = !!c.newsAll; $s('spNewsAll').checked = !!c.newsAll; fillVoices(); how(); }
+    put($s('spRate'), c.rate); put($s('spPitch'), c.pitch); whenDraw(c); put($s('spQuietFrom'), c.quietFrom); put($s('spQuietTo'), c.quietTo); put($s('spTown'), townText(c.place) || c.town); put($s('spNewsFrom'), c.newsFrom); famDraw(c); stDraw(c); zipDraw(c); townNote(c.place ? '✓ Weather for ' + (townText(c.place) || 'your location') + '.' : 'No town saved: local warnings, local news and the weather line are off.'); put($s('spAlarmSound'), c.alarmSound); put($s('spAlarmText'), c.alarmText); put($s('spNewsN'), String(c.newsN || 5)); $s('spNewsN').disabled = !!c.newsAll; $s('spNewsAll').checked = !!c.newsAll; fillVoices(); how(); }
+  // Only when the town itself changed: a redraw (the other app ticked something) must not take away the question or the zip codes on the screen.
+  const townNote = t => { const m = $s('spTownMsg'); if (m.dataset.t !== t) { m.dataset.t = t; m.textContent = t; } };
   const msg = t => { const m = $s('spMsg'); if (m) m.textContent = t; };
   const TRY = 'Hello. This is how I will sound when I read things out loud.';
-  function mount(el) { if (!el || (box && box.isConnected)) return; el.insertAdjacentHTML('beforeend', html()); box = el;
+  function mount(el) { if (!el || (box && box.isConnected)) return; el.insertAdjacentHTML('beforeend', html()); box = el; suggWire(el);
     box.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('change', async () => { const k = b.dataset.sp;
 let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk(); try { if (!ok && 'Notification' in window && Notification.permission !== 'denied') ok = await Notification.requestPermission() === 'granted'; } catch (e) { /* inside the app only */ }
         if (!ok) more = ' Messages show inside this app. To see them with another window in front, allow notifications for this app in the browser settings.'; }
@@ -6204,17 +6285,24 @@ let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk
     $s('spNewsAll').addEventListener('change', () => { save({newsAll: $s('spNewsAll').checked}); draw(); });
     ['From', 'To'].forEach(k => $s('spQuiet' + k).addEventListener('change', e => { if (e.target.value) save({['quiet' + k]: e.target.value}); }));
     const town = () => { const t = $s('spTown').value.trim(), m = $s('spTownMsg'); if (!t) { save({town: '', place: null}); return draw(); }
-      return pickTown(t, m, async p => { save({town: t, place: p}); draw(); const w = await weatherLine(get()), n = await warnings(p).catch(() => []); m.textContent = '✓ ' + p.full + '. ' + w + (n === null ? ' Official weather warnings are not available here for ' + (p.country || p.name) + '. Everything else works.' : ''); }); };
-    const famAdd = () => { const t = $s('spFamTown').value.trim(), m = $s('spFamMsg'); if (!t) { m.textContent = 'Type their town first.'; return; } return pickTown(t, m, p => { save({towns: [...(get().towns || []), {label: $s('spFamName').value.trim(), place: p, warn: true, wx: true, news: true}]}); $s('spFamName').value = $s('spFamTown').value = ''; draw(); m.textContent = '✓ Added ' + p.full + '.'; }); };
+      return pickTown(t, m, async p => { save({town: townText(p), place: p}); draw(); $s('spTown').value = townText(p); const w = await weatherLine(get()), n = await warnings(p).catch(() => []); m.textContent = '✓ ' + townText(p) + ' is saved. ' + w + (n === null ? ' Official weather warnings are not available here for ' + (p.country || p.name) + '. Everything else works.' : ''); }); };
+    const famAdd = () => { const t = $s('spFamTown').value.trim(), m = $s('spFamMsg'); if (!t) { m.textContent = 'Type their town or zip code first.'; return; } const have = known(get()).find(p => townText(p).toLowerCase() === t.toLowerCase()), add = p => { save({towns: [...(get().towns || []), {label: $s('spFamName').value.trim(), place: p, warn: $s('spFamWarn').checked, wx: $s('spFamWx').checked, news: $s('spFamNews').checked}]}); $s('spFamName').value = $s('spFamTown').value = $s('spFamPick').value = ''; draw(); m.textContent = '✓ Added ' + townText(p) + '. For a phone number, address or notes, press ✏️ Edit beside the name.'; }; return have ? add(have) : pickTown(t, m, add); };
+    $s('spFamPick').addEventListener('change', () => { const p = known(get())[+$s('spFamPick').value]; if ($s('spFamPick').value === '' || !p) return; $s('spFamTown').value = townText(p); $s('spFamMsg').textContent = 'Now press ➕ Add.'; });
     $s('spFamAdd').addEventListener('click', famAdd); $s('spFamTown').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); famAdd(); } }); $s('spNewsFrom').addEventListener('change', () => save({newsFrom: $s('spNewsFrom').value}));
     $s('spStFindGo').addEventListener('click', stFind); $s('spStFind').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); stFind(); } });
     $s('spStAdd').addEventListener('click', stAdd); $s('spStUrl').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); stAdd(); } });
     $s('spStTowns').addEventListener('toggle', e => { if (e.target.open && e.target.dataset.sttown) stShow(e.target, stTowns(get())[+e.target.dataset.sttown]); }, true);
     $s('spFamList').addEventListener('change', e => { const b = e.target, l = (get().towns || []).map(t => Object.assign({}, t)); if (l[+b.dataset.fam]) { l[+b.dataset.fam][b.dataset.famk] = b.checked; save({towns: l}); chime(b.checked); } });
-    $s('spFamList').addEventListener('click', e => { const b = e.target.closest('[data-famx]'); if (b) { save({towns: (get().towns || []).filter((t, i) => i !== +b.dataset.famx)}); draw(); } });
+    $s('spFamList').addEventListener('click', e => { const b = e.target.closest('[data-famx]'); if (e.target.closest('[data-famx],[data-fame]') && famTyped()) { $s('spEdMsg').textContent = 'Press Save or Cancel here first, so nothing you typed is lost.'; $s('spEdMsg').scrollIntoView({block: 'center'}); return; } if (b) { const t = (get().towns || [])[+b.dataset.famx]; famEdit = ''; famDrop = t ? famKey(t) : ''; draw(); return; }   // asks first: ✕ sits beside Edit
+      if (e.target.closest('[data-famy]')) { const l = get().towns || [], i = l.findIndex(t => famKey(t) === famDrop); famDrop = ''; if (i >= 0) save({towns: l.filter((t, k) => k !== i)}); return draw(); }
+      const hn = e.target.closest('[data-famn]'); if (hn) { const t = (get().towns || [])[+hn.dataset.famn]; if (t) townNow(t, x => { $s('spFamMsg').textContent = x; }); return; }
+      const ed = e.target.closest('[data-fame]'); if (ed) { const t = (get().towns || [])[+ed.dataset.fame]; famDrop = ''; famEdit = t ? famKey(t) : ''; draw(); if ($s('spEdTown')) $s('spEdTown').focus(); } else if (e.target.closest('[data-fams]')) famSave(); else if (e.target.closest('[data-famc]')) { famEdit = famDrop = ''; draw(); } });
+    $s('spFamList').addEventListener('keydown', e => { if (e.key === 'Enter' && /^spEd/.test(e.target.id) && e.target.tagName === 'INPUT') { e.preventDefault(); famSave(); } });
     $s('spTownSet').addEventListener('click', town); $s('spTown').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); town(); } });
-    $s('spTownGps').addEventListener('click', () => { const m = $s('spTownMsg'), no = () => { m.textContent = 'Your location is not available. Type your town instead.'; }; if (!navigator.geolocation) return no(); m.textContent = 'Asking your device…';
-      navigator.geolocation.getCurrentPosition(async g => { save({town: '', place: {name: '', full: '', lat: +g.coords.latitude.toFixed(1), lon: +g.coords.longitude.toFixed(1)}}); $s('spTown').value = ''; draw(); const w = await weatherLine(get()); if (w) m.textContent = '✓ ' + w; }, no, {timeout: 15000}); });
+    $s('spZip').addEventListener('change', () => { const c = get(); if (!c.place) return; const p = Object.assign({}, c.place, {zip: $s('spZip').value}); save({place: p, town: townText(p)}); draw(); $s('spTownMsg').textContent = '✓ ' + townText(p) + ' is saved.'; });
+    $s('spTownGps').addEventListener('click', () => { const m = $s('spTownMsg'), no = () => { m.textContent = 'Your location is not available. Type your town or zip code instead.'; }; if (!navigator.geolocation) return no(); m.textContent = 'Asking your device…';
+      navigator.geolocation.getCurrentPosition(async g => { const p = {name: '', full: '', lat: +g.coords.latitude.toFixed(1), lon: +g.coords.longitude.toFixed(1)}, near = await nameHere(p); save(near || {town: '', place: p}); $s('spTown').value = near ? near.town : ''; draw();
+        const w = await weatherLine(get()); m.textContent = (near ? '✓ Found you near ' + near.town + '. Not right? Type your town or zip code. ' : '✓ Your location is saved. ') + w; }, no, {timeout: 15000}); });
     $s('spAlarmSound').addEventListener('change', () => { save({alarmSound: $s('spAlarmSound').value}); tone($s('spAlarmSound').value); }); $s('spAlarmText').addEventListener('change', () => save({alarmText: $s('spAlarmText').value})); $s('spAlarmTry').addEventListener('click', () => ring('This is how the alarm sounds'));
     try { speechSynthesis.addEventListener('voiceschanged', fillVoices); } catch (e) { /* no voices here */ }
     draw(); }
@@ -6222,12 +6310,12 @@ let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk
   function adopt(old, now) { const add = {}; Object.keys(STD).forEach(k => { const same = v => v === undefined || JSON.stringify(v) === JSON.stringify(STD[k]); if (!same(old[k]) && same(now[k])) add[k] = old[k]; }); return add; }
   async function start(cfg) { C = Object.assign(C, cfg);
     if (C.from && C.from !== C.key && localStorage.getItem(C.from) && !localStorage.getItem(C.key + '_moved')) { const add = adopt(rd(C.from), rd(C.key)); if (Object.keys(add).length) wr(C.key, Object.assign(rd(C.key), add)); try { localStorage.setItem(C.key + '_moved', '1'); } catch (e) { /* full */ } }
-    at('alarm', alarmDue); mount(C.box); document.querySelectorAll('[data-sptoday]').forEach(today);
+    at('alarm', alarmDue); setTimeout(watch, C.watchAfter || 90000); setInterval(watch, 300000); mount(C.box); document.querySelectorAll('[data-sptoday]').forEach(today);
     window.addEventListener('storage', e => { if (e.key === C.key) draw(); });
     if (C.server) { try { const s = C.key + '_joined'; if (!localStorage.getItem(s)) { const mine = rd(C.key); await call('/join', 'POST', {prefs: mine}); localStorage.setItem(s, '1'); } } catch (e) { /* on its own for now */ }
       await pull(); const look = () => { if (document.visibilityState === 'visible') pull(); }; window.addEventListener('focus', look); document.addEventListener('visibilitychange', look);
       setInterval(() => { if (box && box.offsetParent !== null) look(); }, 4000); } }
-  return {start, extra, read, quietNow: () => quietNow(get()), at, today, mount, show, stop, get, save, apply, say, short, alert, claim, draw, newsDaily, day, adopt, STD};
+  return {start, extra, read, quietNow: () => quietNow(get()), at, today, mount, show, stop, get, save, apply, say, short, alert, claim, draw, newsDaily, watch, day, adopt, STD};
 })();
 // ===== end of 🔊 speech and alerts =====
 // How this copy uses it: Paulina's Health Monitor (health/?who=paulina) has the same address, so both use sb_speech.
@@ -7978,5 +8066,252 @@ ${part ? around(part, 0, small ? 3500 : 40000) : ''}${cards ? '\nFLASHCARDS\n' +
 })();
 </script>
 <!-- TALKING-TUTOR:END -->
+<!-- EXPLAIN:BEGIN (tools/patch_explain.py) -->
+<script>
+/* 💬 The words under the options (Eric 2026-12-22). One list for every copy: an app only uses the ones it has.
+   ids = by the option's own id. labels = by the words on it (small letters, no symbols). '' = clear without more words.
+   A ~ in front leaves the option's name out of the line, for words about a whole row.
+   Write one or two short, plain sentences: what happens when you use it. A new option needs its words here
+   (tools/explain_test.mjs lists the ones that have none). */
+window.EXPLAIN_WORDS = {
+  // never explained: menus and tabs, pages of the Health Monitor, remote keys, colour dots, times and subjects to tick
+  skip: '[data-ch],#cheat-chips,.tabs,.subnav,#tab-health,.opt-help,[data-noexplain],#remotePad,#remoteJoy,#remoteMade,#mtBox,#teachView,.swatches,.swatch,.sp-topics,.sp-when .sp-tick,#schedDays,#mbeSubj,.fold-h,#bh-quiz-card .bh-live',
+  // rows made from the person's own things, where the hover text only repeats the row
+  noTitles: '#remoteWrap,#mbeMain,.sp-today,[data-sptoday]',
+  match: { 'button[data-crst]': 'Starts the clock for this course. Press it again to stop and save the time.' },   // by selector: people name these buttons themselves
+  ids: {
+    "slHomeBtn": "Lists you share with other people, where everybody can add and tick things off.",
+    "crsCPName": "Shown at the top of the app and on the My courses menu.",
+    "crsCT1": "The name of your first study clock.",
+    "crsCT2": "The name of your second study clock.",
+    "crsCReset": "Undoes the names, tools and ticks in this box. It asks for a second tap first.",
+    // ----- Today -----
+    ttPrint: 'Prints this report on paper.', ttCopy: 'Copies the report, so you can paste it in a text or an email.', ttSay: 'Reads the report to you.',
+    ttPick: '', todayNewList: 'Starts a new to-do list. You give it a name first.', todayNewName: '', todayNewGo: 'Makes the list with that name.',
+    'school-group': 'Opens all the school pages you ticked in Setup, in one click.',
+    tdNew: '', tdAdd: 'Puts what you typed on My to-dos.', tdMake: 'Starts a new list. You give it a name first.', tdPhoto: 'Reads a list from a picture of it and turns each line into a to-do.', tdAll: 'Opens every list you have.', slTdBtn: 'Lists you share with someone you trust. You both see the changes.', tdMakeName: '', tdMakeGo: 'Makes the list with that name.',
+    'study-module': 'The module you are on now. The first one that is not finished is picked for you.',
+    'study-what': 'The topic you are studying. The next one that is not saved yet is picked for you.',
+    'guide-ai-copy': 'Copies a message for Claude that asks for steps made for your school. Paste it in your Claude chat.', 'guide-ai-answer': "Paste Claude's whole answer in this box.", 'guide-ai-import': 'Puts the steps Claude wrote in place of these. Reset guide brings the built-in ones back.',
+    'quiz-section': 'The part of the course the quiz is about. You can leave it empty.', 'quiz-save-open': 'Puts the result pages you downloaded into one file and keeps a copy in the folder for this month.',
+    'sl-section': 'The module the video belongs to.', 'sl-topic': 'The topic whose video you want pictures from.', 'slides-start': 'Goes through the video and saves a picture of each slide.',
+    'sl-course': 'Follows the course picked in 3 · Continue a course.', 'cp-course': 'Follows the course picked in 3 · Continue a course.', 'cp-section': 'The module you want to practice.', 'cp-topic': 'The topic you want to practice.', 'cp-level': 'How much help Claude gives you while you practice.',
+    'p-program': 'The program or web page you practice in.', 'p-assignment': 'Where the real assignment is, so one click opens it.', 'p-label': 'The words shown on the assignment button.', 'p-transcript': 'The lesson text that says what you have to do.',
+    'cheatfiles-all': 'Ticked: cheat sheets from every course. Not ticked: only the course you are on.', 'cheatfiles-search': 'Type a word to show only the cheat sheets that have it.',
+    'handin-show-done': 'Ticked: also shows what you already handed in.', 'handin-suggest-add': 'Puts the ones you ticked on your hand-in list.',
+    'official-hours': "The total your school's own page shows. The app compares its own count with it.", 'official-date': 'The day you read that total.',
+    // ----- courses -----
+    crsPick: 'The course you are working on. Study time, quiz results and cheat sheets all follow it.', crsAddCls: 'Opens your list of courses, to add one or change its name or topics.', crsMod: "The part of the course you are in. The app shows that part's topics.", crsModNext: 'Goes on to the next module of this course.', crsSetup: 'Pick one thing to set up or open for this course, like dates, a link, the syllabus or grades.',
+    'today-course': 'The course you are working on. Boxes 2, 4, 5 and 6 follow it.', 'today-module': 'The part of the course you are in. Box 2 follows it.', 'cs-item': 'Pick one thing to set up or open for this course, like dates, a link, the syllabus or grades.',
+    timerClass: 'Your study time is counted for this course.', crsLockGo: '', timerGo: 'Starts the clock. Keep it on while you study.', timerStop: 'Stops the clock and adds the time to your study log.', addMin: 'How many minutes you studied.', addMinDate: 'The day you studied.', addMinGo: 'Adds that time to your study log.',
+    dueWhat: '', dueDate: 'The day it is due.', dueAdd: 'Puts it on your list of due dates.',
+    semAdd: 'Adds several courses at once. Say them or type them, then check the list.', classNew: '', classAdd: 'Adds only the one course you typed.', classPaste: 'Turns an answer from your own Claude into courses and topics. You check it before it is saved.', mcPracticeX: '',
+    deckPick: 'The set of cards you want to practice.', cardsGo: 'Shows the cards one at a time. You say if you knew the answer.', cardsPaste: 'Turns an answer from your own Claude into flashcards. You check them before they are saved.', cardFlip: 'Turns the card over.', cardDeck: 'The set this card goes in. A new name makes a new set.', cardFront: 'What the card asks.', cardBack: 'What you want to remember.', cardAdd: 'Saves this card in that set.',
+    wrNew: 'Starts an essay or a work document. The app asks what it is, one question at a time.',
+    // ----- to-dos and lists -----
+    projPhotos: 'Reads a list from a picture and turns each line into a to-do.', projPaste: 'Turns an answer from your own Claude into a list. You check it before it is saved.', projNew: 'Starts a new list. You give it a name first.', todoNew: '', todoDue: 'The day it has to be done. You can leave it empty.', todoList: 'The list this to-do goes on.', todoAdd: 'Puts it on that list.', projBack: '',
+    projRename: 'Changes the name of this list.', projDel: 'Takes away this list and everything on it. It asks for a second tap first.', itemNew: '', itemAdd: 'Puts it on this list.', projClearDone: 'Takes the ticked things off this list. The rest stays.', projMore: 'Adds more to this list from an answer your own Claude gave you.', projRead: 'Reads this list to you.',
+    'tasks-show-done': 'Ticked: also shows what is already done.', 'task-newlist-open': 'Starts a new to-do list. You give it a name first.', 'task-newlist-name': '', 'task-newlist-go': 'Makes the list with that name.',
+    'task-title': 'What you have to do, in a few words.', 'task-status': 'Where you are with it: not started, busy with it or done.', 'task-due': 'The day it has to be done. The app shows it as late after that.', 'task-list': 'The list it goes on. A new name makes a new list.', 'task-store': 'For a shopping list: the store where you buy it.', 'task-link': 'A page or file that goes with it, so one click opens it.', 'task-notes': 'Anything you want to remember about it.', 'task-submit': 'Saves the to-do.',
+    'todo-photo-file': 'Take or pick a picture of your list. The app reads the words in it.', 'todo-photo-text': 'The words from the picture. Fix anything that was read wrong.', 'todo-photo-split': 'Makes a separate to-do from each line. You check them before they are saved.', 'todo-file': 'Reads the to-dos from a file instead of a picture.', 'todo-photo-list': 'The list all of these go on.', 'todo-photo-due': 'One day for all of them.', 'todo-photo-more': 'Adds an empty line, for something that was missed.', 'todo-photo-clear': 'Empties this box so you can begin again. To-dos you already saved stay.', 'todo-photo-add': 'Saves all the lines above as to-dos.',
+    'tasks-shared-open': 'Lists you share with someone you trust. You both see the changes.', 'tasks-stores-open': 'The stores you shop at, to sort a shopping list by store.', 'todo-report-print': 'Prints this report on paper.', 'todo-report-copy': 'Copies the report, so you can paste it in a text or an email.',
+    // ----- my group, my devices -----
+    slSetupGo: 'Links people you trust, like family, so you can share lists with them. They only see what you send.', slSetupLists: 'Opens the lists you share with your group.',
+    joinCode: 'The 6 numbers your other device shows.', joinGo: 'Links this device to the one that shows the numbers.', syncNew: 'Do this on your first device. Then add your others from here.', syncCodeIn: 'The long code from a device that is already linked.', syncJoin: 'Links this device with that code.', addDeviceBtn: 'Shows 6 numbers and a square code to use on your other device.', inviteAllow: 'Lets that device join. It will then have the same things as this one.', inviteDeny: 'Keeps that device out.', syncName: 'The name your other devices show for this one.', syncNow: 'Sends and gets the newest changes right away. It also happens by itself.', syncCopy: 'Copies the long code. Anyone who has it can join your devices, so keep it to yourself.', syncRekey: 'Makes a new code. Every other device stops getting changes until you add it again. Use this if you lost a device.', syncStop: 'This device stops sharing changes. What is on it stays.',
+    ctlAllow: 'Ticked: your other linked devices can press buttons here. Not ticked: nothing here can be pressed from another device.',
+    'cloud-add': 'Shows a square code and 6 numbers that put the app on your phone or tablet.', 'phone-pair': 'Shows a 6-digit code to type on your phone or tablet. This one needs the laptop to be on.',
+    // ----- me and my name -----
+    setName: 'The name the app uses to greet you.', setEasy: 'Makes everything bigger and plain black on white.', appNameIn: '', appNameGo: 'Changes the name at the top right away.', setBuddy: 'The fun name shown at the top. (no name) leaves it out.', buddyNew: '', buddyNewDesc: 'A few words about the name, shown under the list.', buddyAdd: 'Puts your name on the list and uses it.', buddyDel: 'Takes the picked name off the list.', buddyAll: 'Brings back the built-in names you removed.',
+    setDate: 'The first day of your exam. Your study plan counts down to it.', setCards: 'How many flashcards your plan gives you each day.', setMbe: 'How many MBE questions your plan gives you each day.', setEssays: 'How many essays your plan gives you each week.', setMpre: 'Ticked: your plan also has ethics exam questions.',
+    'id-full-name': "Used in the app's name when the main name below is empty.", 'id-main': 'Your own words in front of "Study Buddy". Leave it empty to use your full name.', 'id-buddy': "The fun name in the app's name.", 'id-add-name': 'Adds a name of your own to that list.', 'id-remove-name': 'Takes the picked name off the list.', 'id-show-all': 'Brings back the built-in names you removed.', 'id-course': 'Shown under the name at the top.', 'school-name': 'Shown under the name at the top.', 'school-location': 'Shown next to the school.', 'id-sub': 'A second name, for example the company that runs the course.', 'id-sub-on': 'Ticked: the sub-name shows after the school.',
+    // ----- set up my Claude -----
+    clRules: 'Change, add or take out any line before you copy.', clCopy: 'Copies the rules, so you can paste them in your Claude settings.', clReset: 'Takes out your changes and puts the suggested rules back.', clNext1: '', clNext2: '', clBack2: '', clBack3: '', clDone: 'Finishes the setup. Nothing is sent.',
+    // ----- settings -----
+    tbOpen: 'Opens the steps. Nothing changes until you save.', sbReset: 'Puts colours, letters and spacing back the way they came. Your lists and courses stay.',
+    a11yCb: 'Changes the good and bad colours to ones that are easier to tell apart.', a11yInk: 'The colour of the letters in the whole app.', a11yCalm: 'Ticked: nothing slides or flashes.', a11yLine: 'Ticked: every link has a line under it, so it is easy to spot.',
+    ideaText: 'Write it the way you would say it.', ideaMail: 'The email you use. Your message opens there, ready to send.', ideaSend: 'Opens your email with the message in it. You press Send there.', ideaCopy: 'Copies your message, so you can paste it in a text.',
+    backupBtn: 'Saves a file with all your things. Keep it somewhere safe.', restoreBtn: 'Pick a backup file to bring your things back.', restoreFile: '', mergeRestore: 'Ticked: the backup is added to what is here. Not ticked: the backup takes the place of what is here.', resetBtn: 'Takes everything of yours off this device. It asks you to press again first. Make a backup before you do this.', moveSetupBtn: 'Brings over what you saved when the app was at its old web address.',
+    fixApp: '', updBtn: 'Looks for a newer version and puts it in. Your things stay.', newsBtn: 'Shows what changed in the last versions.', lawBtn: 'Shows what changed in the app and in the law.',
+    // ----- speech and alerts -----
+    spVoice: '', spTest: 'Says a few words in the voice you picked.', spNewsNow: 'Reads the headlines for the subjects you ticked below.', spNewsStop: 'Stops the voice.', spRate: 'Left is slower, right is faster.', spPitch: 'Left is a lower voice, right is a higher one.', spOn: '', spPop: '',
+    spDaily: "One time a day: a hello, and what you have today.", spTodo: 'Tells you which to-dos have to be done today.', spDue: 'So you hear about it one day before.', spTimer: 'So you know the clock is really on or off.', spShared: 'Tells you when a shared list comes in.', spMeds: 'Uses the times you set in your Health Monitor.', spAppt: 'Uses the visits in your Health Monitor.', spSugar: 'Uses the low and high numbers set in your Health Monitor.', spLog: 'Only if you did not write that meal down yet.', spWeather: '', spWarnNow: 'Uses your town under Daily news. The app has to be open.', spFamWarn: '', spFamWx: '', spFamNews: '', spQuiet: 'Pick the hours below, for example while you sleep.', spQuietFrom: '~When the quiet starts and when it ends.', spQuietTo: '', spChime: 'So you can hear that your tap worked.', spNews: 'Ticked: the news comes at the times you pick. Not ticked: only when you press Read the news now.',
+    spTown: '', spTownSet: 'Saves the town you typed.', spTownGps: 'Finds your town for you. Your device asks if that is okay first.', spNewsFrom: 'Which country the headlines come from, and in which language.', spFamName: '', spFamTown: '', spFamAdd: 'Adds that person to the list above, with what you ticked.', spFamPick: '', spZip: 'Pick your own. It is shown beside your town.', spNewsOwn: 'Anything you like to hear about, like a team or a hobby.', spNewsAdd: '', spNewsN: 'How many headlines you hear each time.', spNewsAll: 'Ticked: every new headline, however many there are.',
+    spStFind: 'Type part of the name of a radio station.', spStFindGo: 'Looks for stations with that name.', spStName: 'Your own station: its name, its web address and its town.', spStUrl: '', spStTown: '', spStAdd: '',
+    spAlarm: 'Ticked: it rings at the times below while the app is open.', spAlarmSound: 'The sound you wake up to.', spAlarmTry: 'Plays that sound now.', spAlarmTime: 'After the ring, the voice tells you the time.', spAlarmNews: 'After the ring, the voice reads the headlines.', spAlarmText: 'After the ring, the voice says these words.', spAppsOwn: 'An app that is not on the list above.', spAppsAdd: '', spT_daily: 'A time of your own, for example 7:15.', spT_news: 'A time of your own, for example 7:15.', spT_alarm: 'A time of your own, for example 7:15.',
+    // ----- bar exam copy -----
+    restDay: 'Your plan gives you nothing to do on this day.', ptDay: 'The day your plan puts a Performance Test on.', schedOn: 'Not ticked: your schedule stays, but it does not remind you.', schedWhat: 'What you want to study at that time.', schedTime: 'When the reminder comes.', schedSave: 'Puts this time on your schedule.', schedCancel: '', schedDel: 'Takes this time away.',
+    mbeAll: 'Ticks every subject.', mbeNone: 'Takes all the ticks away.', mbeCount: 'How many questions you want this time.', mbeGo: 'Starts the questions you picked.',
+    essayFilter: 'Shows only the questions of one subject.', addOwn: 'Type in a question from your own books or class.', showChecks: 'Lists what to look for in each subject.', checkSubj: 'The subject whose checklist you want to see.', essayBack: '', eMinutes: 'How long you give yourself. The real exam gives 60 minutes.', eStart: 'Starts counting down. Press it again to pause.', eReset: 'Puts the clock back to the start. Your answer stays.', answer: '', eDone: 'Stops the clock and shows how to get your grade.', eWord: 'Saves the question and your answer as a Word file.', eClear: 'Empties your answer. It asks you to press again first.',
+    copyPrompt: 'Copies your answer with instructions for grading it. Paste it in your chatbot.', promptText: '', scoreIn: 'The score the chatbot gave you.', saveScore: 'Keeps the score, so Progress can show your strong and weak subjects.', notesIn: 'What to do better next time.',
+    ptBack: '', ptStart: 'Starts the clock.', ptReset: 'Puts the clock back to the start. Your answer stays.', ptAnswer: '', ptDone: 'Stops the clock and shows how to get your grade.', ptCopy: 'Copies your answer with instructions for grading it. Paste it in your chatbot.', ptPrompt: '', ptScore: 'The score the chatbot gave you.', ptSave: 'Keeps the score, so Progress can show how you are doing.', ptNotes: 'What to do better next time.',
+    // ----- Eric's own copy: cheat sheet, capstone, tools -----
+    'cheat-search': 'Type a word to show only the tasks that have it.', 'cheat-category': 'Shows only one kind of task.', 'cheat-scope': 'Shows only the tasks for one part of your work.', 'cheat-source': 'Shows only the tasks one person or program added.',
+    'idea-name': 'Type the name the same way it is in the Scorecard.', 'tracker-statuses': 'Changes the words you can pick for where a project is.', 'tracker-add': 'Puts a new project on this list.',
+    'toolbox-welcome-add': 'Opens the list, so you can add programs to it.', 'toolbox-welcome-done': 'Keeps these tools and closes this question.', 'toolbox-add-name': 'The words you want on the button.', 'toolbox-add-path': 'Where the program is. In File Explorer, right-click it and pick Copy as path.', 'snip-where': 'The folder your screenshots go in.',
+    // ----- Eric's own copy: setup -----
+    'school-policy': "Your school's rules about using AI, copied from its handbook or web page.", 'school-file': 'Type part of the file name, then press Find.', 'school-file-find': 'Looks for that file in your bootcamp folder.', 'school-copy': 'Copies a message with those rules. Paste it in your Claude chat.', 'school-answer': "Paste everything Claude wrote back.", 'school-import': 'Shows the answer as a list. Nothing counts until you confirm it.',
+    'theme-select': 'Colours and letters for the whole app. You see it right away.', 'theme-accent': 'The colour of buttons and links.', 'theme-accent-def': 'Puts this one colour back the way it came.', 'theme-background': 'The colour behind the boxes.', 'theme-background-def': 'Puts this one colour back the way it came.', 'theme-round': 'Left is square, right is round.', 'theme-follow': 'Ticked: the app turns dark when Windows is dark.', 'theme-vision': 'Changes the good and bad colours to ones that are easier to tell apart.', 'theme-size': 'Left is smaller, right is bigger.', 'theme-motion': '', 'theme-underline': 'So a link is easy to spot.', 'theme-undo': 'Goes back to the look you saved last.', 'theme-reset': 'Brings back the look the app came with.', 'theme-save': 'Keeps the look you see now.',
+    'layout-idea': 'Say it in your own words.', 'layout-ai-copy': 'Copies your idea as a message for Claude. Paste it in your Claude chat.', 'layout-ai-answer': 'Paste everything Claude wrote back.', 'layout-ai-import': 'Makes the tab or list Claude described.', 'layout-reset': 'Brings back the tabs and boxes the app came with.',
+    'needs-check': 'Looks again, after you installed something.', 'needs-install': 'Opens a window that asks you before each program.',
+    'ai-warn-mode': 'How often the app stops to tell you what goes to the AI.', 'ai-warn-forced': 'Ticked: nobody can turn the warnings off without the PIN.', 'ai-warn-pin': '', 'ai-warn-save': 'Keeps these choices.',
+    'restore-file': 'The part of your data you want back.', 'restore-date': 'The day you want to go back to.', 'restore-go': 'Puts that older version in place. What you have now is saved first.',
+    's-display': 'The screen the app opens on.', 's-display-test': 'Shows a blue window on the picked screen, so you can see which one it is.', 's-browser': 'The browser the app opens in.', 's-browser-test': 'Opens the app in that browser now, before you save.', 's-school': 'Ticked: your school pages open too. Not ticked: only Study Buddy opens.', 's-helpers': "Ticked: the two background helpers start by themselves each time. One watches your Scratch Pad, the other keeps the laptop awake.", 's-awake': 'How long the laptop stays on without going to sleep while you study.', 's-stop-closed': 'Ticked: closing the last window turns the app off after about 15 seconds. A tool that is still working finishes first.', 's-phone': "Ticked: the phone and tablet you paired can open this app at home. Other devices can't.", 's-dev': 'Leave this off, unless you change how the app itself is built.',
+    'timer-online': 'The page that opens when you press Start online or Stop online.', 'timer-offline': 'The page that opens when you press Start offline or Stop offline.', 'sites-undo': 'Puts back the list you saved last.', 'sites-save': 'Keeps the list of sites and these two choices.',
+    'folder-pick': 'Pick a folder to see where it is, open it or change it.', 'folder-search': 'Finds a folder when you type part of its name.',
+    'tpl-from': 'The setup your new one starts as a copy of.', 'tpl-name': 'What you want to call it.', 'tpl-create': 'Makes the copy. Your setup now does not change until you press Use this.', 'tpl-field-add': 'Adds an empty line for a name and a value.', 'tpl-fields-save': 'Keeps the fields you filled in.',
+    'ai-log-clear': 'Empties this record. It asks you first.', 'ai-log-copy': 'Copies the whole record, for yourself or your school.',
+    'rules-refresh': "Brings in the newest rules from Claude's memory backup. The ones you wrote stay.", 'rules-search': 'Type a word to show only the rules that have it.', 'rules-tag': 'Shows only the rules about one subject.', 'rules-app': 'Who carries the rule out: this app, or Claude and you.', 'rules-state': 'Shows only the rules that are on, off, changed or deleted.', 'rule-new': 'Write a rule in your own words. It goes into Your rules, switched on.',
+    'upgrade-search': 'Type a word to show only the ideas that have it.', 'upgrade-status': 'Shows only the ideas that are planned, being built or done.', 'upgrade-request': 'Copies the ideas you ticked as a message for Claude.', 'setup-copy': 'Copies which rules are on and off. Paste it in Claude, so Claude knows.',
+  },
+  labels: {
+    "have a 16 letter link code?": "For linking with a code from another device.",
+    "have an old 16 letter sync code?": "For a code you made in an older version.",
+    "when to give me these …": "Pick the times for the daily update.",
+    "when to give me the news …": "Pick the times for the news.",
+    "family and friends' towns …": "Towns whose news and weather you want too.",
+    "family and friends where they live now …": "Towns whose news and weather you want too.",
+    "ring at …": "Pick the times the alarm rings.",
+    "add my own name": "Give this app a name you choose.",
+    "tool name": "What the link is called in the menu.",
+    "web address": "The page it opens. Copy it from the top of your browser.",
+    "to dos and due dates": "Open this for how to-dos and due dates behave.",
+    "display": "Open this for what shows on the screen.",
+    "how this works": "The steps, one at a time.",
+    "+ add a time": "Add one study time to your week.",
+    "read the terms and disclaimer": "Shows the whole text here.",
+    "what is it": "The kind of thing you are adding.",
+    "web link optional": "The page to open, if it has one.",
+    "or a note optional": "Words to keep with it, if there is no link.",
+    // clear without more words
+    '': '', close: '', cancel: '', back: '', next: '', ok: '', done: '', add: '', 'add it': '', 'not now': '', later: '', go: '', 'speak instead of typing': '', 'go there': '', open: '',
+    // the same button in many places
+    save: 'Keeps what you changed.', 'save key': 'Keeps the key on this laptop, in the Windows password safe.', 'undo changes': 'Puts back what you saved last.', 'make a new list': 'Starts a new list. You give it a name first.', 'repeat that': 'Says the last thing again.', stop: 'Stops the voice.', 'read the news now': 'Reads the headlines for the subjects you picked.', 'news topics': 'Pick what you want to hear about.', 'back to default': 'Puts this one colour back the way it came.',
+    'install this app': 'Puts Study Buddy on your home screen, so it opens like any other app.', 'install this app on this device': 'Puts Study Buddy on your home screen, so it opens like any other app.',
+    'by due date': 'Puts what is due first at the top.', 'by date added': 'Puts the newest at the top.', 'by list': 'Keeps the to-dos of each list together.', 'done or not': 'Shows what is left first, then what is done.',
+    // my to-do report
+    late: '~Tick the parts you want to see in the report.', today: '', tomorrow: '', 'next 7 days': '', 'next month': '',
+    'shopping list': 'Ticked: the list is sorted by store.', started: 'The day you began this list.', due: 'The day the whole list has to be done.', send: 'Sends this list to someone in your group.',
+    // study breaks, reminders, quiz, tutor
+    'tell me out loud when to take a break and when it is over': 'Works while your study clock is on.', 'study then rest': 'How long you study before a break, and how long the break is.', 'study minutes': 'Your own times: how long you study, then how long you rest.', 'break minutes': '', 'start the next study time by itself after the break': 'Not ticked: you press start again yourself.',
+    'give me a gentle reminder': 'Pick below how many days before. It uses the voice and messages you picked in Speech and alerts.', '7 days before': '', '3 days before': '', 'the day before': '', 'the same day': '', 'another number of days': 'For example 14, for two weeks before.', 'not before': 'No reminder comes earlier in the day than this.',
+    lesson: 'What you want to work on. It uses your own flashcards and notes.', 'my notes': 'Type or paste what you want to learn here.', 'what to do': 'Teach me explains it in small parts. Quiz me asks questions. Read me reads it to you.', 'start talking': 'Starts the talk. You answer out loud, and you can say stop at any time.', change: 'Picks who answers you: the free tutor in the app, or your own AI.', listening: 'Opens the choices for the microphone.', 'listen to me with the microphone': 'Not ticked: you type your answers.', 'how long it waits after you stop talking': 'Pick a longer time if it cuts you off.', 'i use headphones so let me cut in while it talks': 'You can talk while it is still talking. Without headphones it would hear itself.',
+    'ask me from': 'The cards or notes the questions come from.', 'how many questions': 'How many you get this time.', number: '', 'let me answer by voice uses the microphone': 'Not ticked: you use the buttons to answer.', 'quiz me': 'Reads a question, waits for your answer, then tells you the right one.',
+    'add time i forgot to record': 'For when you studied without the clock.', 'add one card': 'Write a flashcard yourself.', 'also keep my courses as folders on this computer': 'Makes a folder for each course on this computer, for your files.', 'also save my classes as folders on this computer': 'Makes a folder for each class on this computer, for your files.', 'add just one': 'Type one name, without the longer steps.',
+    'full plan': 'Shows every day until your exam.',
+    'every day': 'Ticks all seven days.', weekdays: 'Ticks Monday to Friday.', weekends: 'Ticks Saturday and Sunday.', 'add a time': 'Pick what to study, when, and on which days.',
+    'more options': 'The long code, locking out other devices, and turning this off.',
+    // settings of Study Buddy (a line for each choice with buttons)
+    'show a due date in orange due soon': 'A to-do turns orange when its day gets this close.', 'when i open study buddy tell me what is due today or late': 'Ticked: a short message comes up when the app opens.', 'all my to dos show them': 'How your to-dos are sorted: by the day, by newest, by list, or done and not done.', 'time format the whole app': 'How the clock is shown everywhere.',
+    mode: 'Light is dark letters on a white page. Dark is easier on the eyes at night.', 'buttons and tabs': 'The colour of what you can press.', borders: 'The colour of the line around each box.', 'box background': 'The colour inside the boxes.', 'page behind the boxes': 'The colour around the boxes.', 'top bar name and tabs': 'The colour of the bar at the top.', 'text colour': 'The colour of the letters.', 'box border': 'How thick the line around each box is.', 'box shadow': 'Makes the boxes look flat or a little raised.', 'box corners': 'Round or square corners on every box.', 'space between boxes': 'Roomy is easier to tap. Compact fits more on the screen.', 'page width': 'How much of a big screen the page uses.', 'text size': 'How big the letters are in the whole app.', font: 'The shape of the letters.', 'colour blind friendly': '', 'easier to use': '', 'reduce motion no sliding or moving parts': 'Ticked: nothing slides or flashes.', 'underline links and link buttons': 'So a link is easy to spot.',
+    // Eric's own copy
+    'what do i do next': 'Shows the next step for this topic.', 'check again': 'Looks again, after you changed something.', 'open the course folder': "Opens this course's folder on the laptop.", 'open this module + notes': "Opens this module's folder and your notes in Word.", 'save links': 'Keeps these links.', 'add a link or a note': 'Puts a web page, a file or a note of your own in this box.', 'class time log for this course': 'Every time you studied this course, with the minutes.',
+    'open activity output': 'Shows what the tools did, and any problem.', 'top tabs rename show or hide order': 'Change the names at the top, hide the ones you do not use, or put them in another order.', 'boxes rename show or hide re order': 'Do the same for the boxes on each page.', 'new tab': 'Makes a tab of your own at the top.', 'new box': 'Makes a box of your own, with your own list in it.',
+    'start school group opens it': 'Ticked: this page opens with the others when you press Start School Group.', 'see fields': 'Shows the extra lines this setup has.', 'use this': 'Switches the whole app to this setup.', 'make a copy': 'Makes a setup you can change. This one stays the same.', 'add a tool': 'Adds a program or web page to the school menu at the top.', 'add project': 'Puts a new project on this list.', 'open program': 'Starts that program.',
+    'rebuild report': "Makes the project's report again from its newest files.", 'monthly spending limit us dollars': 'The app stops using paid AI when this is reached.', 'link of your claude study chat': 'So the buttons open the right chat.', 'refresh database export': 'Writes the contractor list out again, for the Scratch Pads that use it.'
+  }
+};
+</script>
+<script>
+/* 💬 A plain explanation under every option (Eric 2026-12-22, every copy).
+   The words are in words.js. This file puts them on the page: it only ever adds its own lines and never moves, wraps or
+   changes a button, box or list, so nothing the app does depends on it. Only what is on the screen is explained, and a line
+   goes away with its option. A button without its own words in words.js shows its hover text, which a phone can't show.
+   Same file in every copy; source: gregs-study-buddy tools/explain/. */
+(function () {
+  'use strict';
+  const WORDS = window.EXPLAIN_WORDS; if (!WORDS || window.BuddyExplain) return;
+  const PAGE = '.tab:not([hidden])', OPTIONS = 'button,input,select,textarea,summary,.lookgrp', BOX = '.card,.tab';
+  const plain = s => String(s || '').replace(/[^\p{L}\p{N}+&'’ ]/gu, ' ').replace(/’/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
+  const seen = e => e.checkVisibility ? e.checkVisibility() : e.getClientRects().length > 0;
+  const ownText = e => { let t = ''; e.childNodes.forEach(n => { if (n.nodeType === 3) t += n.data; else if (n.nodeType === 1 && !/^(SELECT|TEXTAREA|INPUT|BUTTON|OPTION)$/.test(n.tagName) && !n.classList.contains('opt-help')) t += ' ' + ownText(n); }); return t; };
+  function nameOf(e) {
+    if (e.classList.contains('lookgrp')) return (e.querySelector('b') || e).textContent;
+    if (/^(BUTTON|SUMMARY)$/.test(e.tagName)) return ownText(e) || e.getAttribute('aria-label') || '';
+    return (e.labels && e.labels[0] ? ownText(e.labels[0]) : '') || e.getAttribute('aria-label') || e.placeholder || '';
+  }
+  function wordsFor(e, name) {   // [the words, true when they come from words.js]
+    const p = plain(name);
+    if (e.id && WORDS.ids[e.id] !== undefined) return [WORDS.ids[e.id], true];
+    if (WORDS.labels[p] !== undefined) return [WORDS.labels[p], true];
+    const lead = plain(name.split(':')[0]) + ' …';   // 'Ring at: 7:00 AM' is written as 'ring at …': the part after the colon changes
+    if (WORDS.labels[lead] !== undefined) return [WORDS.labels[lead], true];
+    for (const sel in WORDS.match) if (e.matches(sel)) return [WORDS.match[sel], true];
+    const t = (e.getAttribute('title') || '').trim();
+    if (!t || t.includes('\\') || /hover to look/.test(t) || plain(t) === p || p.includes(plain(t)) || e.closest(WORDS.noTitles)) return ['', false];
+    return [/[.!?)]$/.test(t) ? t : t + '.', false];
+  }
+  const cols = s => (s.gridTemplateColumns || '').replace(/\([^)]*\)/g, '').trim().split(/\s+/).length;
+  function sideBySide(p) {   // would a line put right after the option stand beside it instead of under it?
+    if (/^(P|SPAN|B|TR|TD|TH|TBODY|THEAD|SUMMARY|LABEL)$/.test(p.tagName)) return true;
+    const s = getComputedStyle(p);
+    if (/flex/.test(s.display)) return !/column/.test(s.flexDirection);
+    return /grid/.test(s.display) && cols(s) > 1;
+  }
+  function under(e) {
+    let a = e.closest('label') || e;
+    while (a.parentElement && !a.parentElement.matches(BOX) && sideBySide(a.parentElement)) a = a.parentElement;
+    return a;
+  }
+  const common = els => { let a = els[0].parentElement; while (a && !els.every(x => a.contains(x))) a = a.parentElement; return a; };
+
+  let blocks = new Map(), n = 0;   // anchor element -> {el, sig}
+  function plan() {
+    const page = document.querySelector(PAGE), want = new Map(); if (!page) return want;
+    const found = [];
+    page.querySelectorAll(OPTIONS).forEach(e => {
+      if (e.type === 'hidden' || e.closest(WORDS.skip) || !seen(e)) return;
+      if (e.parentElement.closest('.lookgrp') && !WORDS.ids[e.id]) return;
+      const name = nameOf(e).replace(/\s+/g, ' ').trim(), [text, own] = wordsFor(e, name);
+      if (text) found.push({ e, name, text, own, box: e.closest(BOX), key: plain(name) || name });
+    });
+    const groups = new Map();
+    found.forEach(f => { let g = groups.get(f.box); if (!g) groups.set(f.box, g = new Map()); const k = f.key + (f.e.id ? '#' + f.e.id : ''); if (!g.has(k)) g.set(k, []); g.get(k).push(f); });
+    const add = (anchor, before, f) => { let w = want.get(anchor); if (!w) want.set(anchor, w = { before, lines: [] }); if (!w.lines.some(l => l.key === f.key && l.text === f.text)) w.lines.push(f); };
+    groups.forEach((g, box) => g.forEach(list => {
+      if (list.length === 1) return add(under(list[0].e), false, list[0]);
+      if (!list[0].own && list.some(f => f.text !== list[0].text)) return;   // each row says something else: the row speaks for itself
+      let a = common(list.map(f => f.e));   // the same button on every row: said one time, above the list
+      while (a && a !== box && a.parentElement !== box && a.parentElement && sideBySide(a.parentElement)) a = a.parentElement;
+      if (!a || a === box || !box.contains(a)) add(under(list[0].e), false, list[0]); else add(a, true, list[0]);
+    }));
+    return want;
+  }
+  const options = a => (a.matches(OPTIONS) ? 1 : 0) + [...a.querySelectorAll(OPTIONS)].filter(seen).length;
+  function draw() {
+    const want = plan(), jobs = [];
+    want.forEach((w, anchor) => { const names = w.before || w.lines.length > 1 || (options(anchor) > 1 && !anchor.matches('.lookgrp')); jobs.push([anchor, w, names, names + '|' + w.before + '|' + w.lines.map(f => f.name + '~' + f.text).join('|')]); });
+    blocks.forEach((b, a) => { if (!want.has(a)) { b.el.remove(); blocks.delete(a); } });
+    jobs.forEach(([anchor, w, names, sig]) => {
+      let b = blocks.get(anchor);
+      if (!b) blocks.set(anchor, b = { el: document.createElement('div'), sig: '' });
+      if (b.sig !== sig) {
+        b.sig = sig; b.el.className = 'opt-help'; b.el.replaceChildren(...w.lines.map(f => {
+          const d = document.createElement('div'); d.id = f.line = 'opt-help-' + (++n);
+          if (names && f.name && f.text[0] !== '~') { const s = document.createElement('b'); s.textContent = (f.name.length > 46 ? f.name.slice(0, 44).trim() + '…' : f.name).replace(/[:.]$/, '') + ': '; d.append(s); }
+          d.append(f.text.replace(/^~/, '')); return d; }));
+        w.lines.forEach(f => { const old = f.e.getAttribute('aria-describedby'); if (!old || /^opt-help-/.test(old)) f.e.setAttribute('aria-describedby', f.line); });
+      }
+      if (w.before ? anchor.previousElementSibling !== b.el : anchor.nextElementSibling !== b.el) anchor[w.before ? 'before' : 'after'](b.el);
+    });
+  }
+  let due = false, off = 0, last = 0, rest = 0;   // rest: after a slow drawing on a very full page it waits ten times as long before the next one
+  function soon() {
+    if (due || off > 2) return; due = true;
+    const go = () => { due = false; const t = performance.now(); try { draw(); } catch (e) { off++; console.warn('explanations', e); } last = performance.now(); rest = Math.min(3000, (last - t) * 10); };
+    const wait = last + rest - performance.now();
+    if (document.hidden || wait > 16) setTimeout(go, Math.max(wait, document.hidden ? 300 : 0)); else requestAnimationFrame(go);
+  }
+  const mine = x => x.nodeType !== 1 || x.classList.contains('opt-help');
+  new MutationObserver(ms => { if (ms.some(m => m.type === 'attributes' ? !m.target.classList.contains('opt-help') : ![...m.addedNodes, ...m.removedNodes].every(mine))) soon(); })
+    .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'open', 'style'] });
+  document.addEventListener('visibilitychange', soon);
+  const css = document.createElement('style');
+  css.textContent = '.opt-help{margin:.2rem 0 .55rem;font-size:.86rem;line-height:1.4;font-weight:400;text-align:left;color:var(--muted,#555);max-width:75ch;flex:1 1 100%;min-width:0;overflow-wrap:anywhere}.opt-help>div+div{margin-top:.15rem}.opt-help b{font-weight:600;color:inherit}@media print{.opt-help{display:none}}';
+  document.head.append(css);
+  window.BuddyExplain = { draw, plain, nameOf, wordsFor, words: WORDS };
+  soon();
+})();
+</script>
+<!-- EXPLAIN:END -->
 </body>
 </html>
