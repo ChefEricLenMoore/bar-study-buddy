@@ -8,7 +8,7 @@ Speech and alerts (Eric 2026-12-22): easy to find, the same card in every app, a
 - **📰 News**: ▶ Read the news now, ⏹ Stop, 🔁 Repeat that and a 📰 News topics menu on Today and in the card. Any number of headlines or all of them, any hours of the day, new headlines each time, own subjects, new subjects World money and exchange rates and Weather news.
 - **📍 My town, anywhere in the world**: every update starts with severe weather warnings, earthquakes reported nearby in the last day, then the two top local stories. **👪 Family and friends' towns** too.
 - **⏰ Alarm clock** (Stop, Snooze), **🌤 weather line**, **🌙 quiet hours** (the alarm clock and a low or high blood sugar still speak).
-- **📻 Radio and TV stations** for each of those towns: a click opens the station's own page in its own window; keep the ones you like, or ➕ Add a station. Lists: Radio Browser (radio) and iptv-org (TV), both public domain. iHeart's terms don't allow copying its list, so it is one link to its front page.
+- **📻 Radio and TV stations** for each of those towns: a click opens the station's own page in its own window; keep the ones you like, 🔎 Find radio by name, or ➕ Add a station. Lists: Radio Browser (radio) and iptv-org (TV), both public domain. iHeart's terms don't allow copying its list, so it is one link to its front page.
 - Free sources, no account: Google News, Open-Meteo, U.S. National Weather Service, Alert-Hub.org (other countries), U.S. Geological Survey. Only towns and subjects are sent. Everything starts off.
 
 ## Study Buddy 1.15.0 (2026-12-21)
