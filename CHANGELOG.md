@@ -1,5 +1,11 @@
 # Changelog
 
+## Study Buddy 1.26.1, Health Monitor 1.22.1 (2026-12-22)
+The small radio bar had no play button (Eric 2026-12-22).
+- **⏯ Round button in the small bar**: play and pause without making the player big. It shows what the player itself says it does.
+- **Stability**: a player that doesn't answer a pause is loaded again, silent, so the sound always stops; one that doesn't start gets big, so its own ▶ can be pressed. Timers end when the player is closed.
+- Tests: tools/speech_test.mjs.
+
 ## Study Buddy 1.26.0, Health Monitor 1.22.0 (2026-12-22)
 The radio player covered too much of the screen (Eric 2026-12-22).
 - **📻 Smaller player**: about a quarter narrower, with short buttons. It can be dragged by its top line anywhere on the screen, or moved with ✥ and the arrow keys.

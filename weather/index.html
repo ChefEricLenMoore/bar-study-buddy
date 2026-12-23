@@ -311,10 +311,12 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   /* ▶ The station's own player: the one iHeart gives to put on other pages (its Embed button). It stays at the bottom of the
      screen on every page of the app until ✕ is pressed. One at a time, and reading out loud stops first. */
   let pl = null;
-  function playOff() { const o = pl; pl = null; if (o) { clearInterval(o.dog); clearTimeout(o.again); (o.late || []).forEach(clearTimeout); if (o.audio) { o.audio.pause(); o.audio.removeAttribute('src'); o.audio.load(); } } const b = $s('spPlay'); if (b) b.remove(); }
+  function playOff() { const o = pl; pl = null; if (o) { clearInterval(o.dog); clearTimeout(o.again); clearTimeout(o.wait); (o.late || []).forEach(clearTimeout); if (o.audio) { o.audio.pause(); o.audio.removeAttribute('src'); o.audio.load(); } } const b = $s('spPlay'); if (b) b.remove(); }
   function playBox(name, middle) { stop(); playOff(); const b = document.createElement('div'); b.id = 'spPlay'; b.className = 'sp-play'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', name + ', live');
-    b.innerHTML = `<div class="sp-play-h"><button type="button" class="sp-play-m" title="Drag to move it. Or press an arrow key." aria-label="Move the player: drag it, or press an arrow key">✥</button><b>📻 ${esc2(name)}</b><button type="button" class="sp-play-s"></button><button type="button" data-liveoff title="Stop and close" aria-label="Stop and close">✕</button></div><div class="sp-vol" hidden><label for="spVol" title="Only the radio. Everything else keeps its own sound."><b>🔉 Radio volume</b></label><input type="range" id="spVol" min="0" max="100" step="1"><span id="spVolN" aria-hidden="true"></span></div><div class="sp-play-in">${middle}</div>`; document.body.appendChild(b);
-    const v = $s('spVol'); v.value = vol(); volSay(); v.addEventListener('input', () => { wr(C.said + '_vol', {v: +v.value}); volSay(); volSet(); }); boxPlace(b); return b; }
+    b.innerHTML = `<div class="sp-play-h"><button type="button" class="sp-play-m" title="Drag to move it. Or press an arrow key." aria-label="Move the player: drag it, or press an arrow key">✥</button><b>📻 ${esc2(name)}</b><button type="button" class="sp-play-s"></button><button type="button" data-liveoff title="Stop and close" aria-label="Stop and close">✕</button></div><div class="sp-row"><button type="button" class="sp-play-r"></button><div class="sp-vol" hidden><label for="spVol" title="Only the radio. Everything else keeps its own sound."><b>🔉 Radio<span class="sp-w"> volume</span></b></label><input type="range" id="spVol" min="0" max="100" step="1"><span id="spVolN" aria-hidden="true"></span></div></div><div class="sp-play-in">${middle}</div>`; document.body.appendChild(b);
+    const v = $s('spVol'); v.value = vol(); volSay(); v.addEventListener('input', () => { wr(C.said + '_vol', {v: +v.value}); volSay(); volSet(); }); b.querySelector('.sp-play-r').addEventListener('click', () => { if (pl && pl.flip) pl.flip(); }); round(false); boxPlace(b); return b; }
+  // ▶ / ⏸ as a small round button in the small bar, where the player's own button can't be seen (Eric 2026-12-22). It shows what the player says it does.
+  function round(on) { const r = document.querySelector('#spPlay .sp-play-r'); if (!r) return; r.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="${on ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4l14 8-14 8z'}"/></svg>`; r.title = on ? 'Pause' : 'Play'; r.setAttribute('aria-label', on ? 'Pause the radio' : 'Play the radio'); }
   /* The player can be dragged anywhere on the screen (by its top line, or ✥ and the arrow keys) and made into a small bar; the sound goes
      on (Eric 2026-12-22: it covered too much). Both are kept on this device. It never ends up outside the screen. */
   const boxAt = o => { const k = C.said + '_box'; if (o) wr(k, Object.assign(rd(k), o)); return rd(k); };
@@ -340,15 +342,18 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   const IH = 'https://www.iheart.com', tellIt = (method, value, listener) => { try { pl.frame.contentWindow.postMessage(JSON.stringify({context: 'player.js', version: '0.0.11', method, value, listener}), IH); } catch (e) { /* closed */ } };
   function volSet() { if (!pl) return; if (pl.audio) pl.audio.volume = vol() / 100; else if (pl.ready) tellIt('setVolume', vol()); }
   window.addEventListener('message', e => { if (!pl || !pl.frame || e.source !== pl.frame.contentWindow || e.origin !== IH || typeof e.data !== 'string') return; let m; try { m = JSON.parse(e.data); } catch (er) { return; } if (!m || m.context !== 'player.js') return;
-    if (m.event === 'ready') { pl.ready = true; tellIt('addEventListener', 'play', 'sp'); volSet(); volShow(); if (pl.now) { pl.now = false; tellIt('play'); } }
+    if (m.event === 'ready') { pl.ready = true; ['play', 'pause', 'ended'].forEach(t => tellIt('addEventListener', t, 'sp')); volSet(); volShow(); if (pl.now) { pl.now = false; tellIt('play'); } }
+    if (['play', 'pause', 'ended'].includes(m.event)) { clearTimeout(pl.wait); round(pl.on = m.event === 'play'); }
     if (m.event === 'play') { const o = pl; volSet(); o.late.forEach(clearTimeout); o.late = [300, 1200, 4000].map(t => setTimeout(() => { if (pl === o) volSet(); }, t)); } });   // it can go back to its own volume when it starts
   function play(id, name, now) { if (!/^[\w-]+$/.test(id)) return;
     const b = playBox(name, `<iframe sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms" allow="autoplay; encrypted-media" title="${esc2(name)}, live player"></iframe><p class="small">${now ? 'No sound? Press ▶ in the player.' : 'Press ▶ in the player to listen.'} It needs the internet.</p>`);
-    pl = {frame: b.querySelector('iframe'), late: [], now}; pl.frame.src = `${IH}/live/${id}/?embed=true`; }
+    pl = {frame: b.querySelector('iframe'), late: [], now}; const o = pl, load = () => { o.ready = false; o.frame.src = `${IH}/live/${id}/?embed=true`; }; load();
+    // No answer from the player: a pause loads it again, which stops the sound; a play makes the player big, so its own ▶ can be pressed.
+    o.flip = () => { clearTimeout(o.wait); const on = o.on; if (o.ready) tellIt(on ? 'pause' : 'play'); else o.now = !on; o.wait = setTimeout(() => { if (pl !== o || o.on !== on) return; if (on) { o.on = o.now = false; round(false); load(); } else if (boxAt().small) b.querySelector('.sp-play-s').click(); }, on ? 2500 : 9000); }; }
   // A station that is not on iHeart: its own sound, with ▶ and ⏹. When the internet drops it comes back by itself; when it can't play, its own page is one touch away.
   function playStream(url, name, page) { page = webUrl(page); if (!okStream(url)) return page && stOpen(page);
     const b = playBox(name, `<div class="sp-play-b"><button type="button" id="spPlayGo"></button><span id="spPlayMsg" role="status"></span></div>${page ? `<p class="small"><a href="${esc2(page)}" target="_blank" rel="noopener noreferrer">Its own page ↗</a></p>` : ''}`), a = new Audio(), o = pl = {audio: a, on: false, tries: 0, at: 0, last: 0};
-    const go = $s('spPlayGo'), say2 = t => { const m = $s('spPlayMsg'); if (pl === o && m) m.textContent = t; }, face = () => { go.textContent = o.on ? '⏹ Stop' : '▶ Play'; };
+    const go = $s('spPlayGo'), say2 = t => { const m = $s('spPlayMsg'); if (pl === o && m) m.textContent = t; }, face = () => { go.textContent = o.on ? '⏹ Stop' : '▶ Play'; round(o.on); };
     const quiet = () => { a.pause(); a.removeAttribute('src'); a.load(); };
     const off = t => { o.on = false; clearTimeout(o.again); quiet(); face(); say2(t); };
     const start = () => { if (pl !== o || !o.on) return; clearTimeout(o.again); o.again = 0; o.at = Date.now(); o.last = 0; a.src = url; volSet(); const p = a.play(); if (p) p.catch(e => { if (pl === o && o.on && e.name === 'NotAllowedError') off('Press ▶ to listen.'); }); };
@@ -357,7 +362,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
     a.addEventListener('timeupdate', () => { if (a.currentTime > o.last) { o.at = Date.now(); if (a.currentTime > 20) o.tries = 0; o.last = a.currentTime; } });
     o.back = () => { if (o.on) { o.tries = 0; start(); } }; o.dog = setInterval(() => { if (o.on && !o.again && Date.now() - o.at > 20000) { o.at = Date.now(); lost(); } }, 5000);   // no sound for 20 seconds: get it again
     go.addEventListener('click', () => { if (o.on) return off('Stopped.'); o.on = true; o.tries = 0; face(); say2('Starting…'); start(); });
-    volSet(); volShow(); go.click(); }
+    o.flip = () => go.click(); volSet(); volShow(); go.click(); }
   window.addEventListener('online', () => { if (pl && pl.back) pl.back(); });
   // ➕ Lists a person can add to (Eric 2026-12-22): own subjects and own apps are tick boxes like the ready-made ones, with ✕ to take one away.
   const ownSubjects = c => String(c.newsOwn || '').split(',').map(x => x.trim()).filter(Boolean);   // the ticked ones
