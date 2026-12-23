@@ -1,5 +1,13 @@
 # Changelog
 
+## Study Buddy 1.27.0 (2026-12-22)
+The sliders of the Windows volume mixer, right of Speech and alerts (Eric 2026-12-22, every copy).
+- **🎚 Volume mixer**: one slider for each program and one for the whole computer, linked both ways with Windows. 🔊 mutes and unmutes. Windows computers only; not shown on a phone, tablet or Mac.
+- **By voice**: with the 🎤 of Speech and alerts on, "lower Chrome", "raise Chrome", "mute Chrome", "unmute Chrome", with the name of any program in the list.
+- **One small setup per computer**: the Study Buddy Helper (2.0) now also moves the sliders. It answers on this computer only and only to the Study Buddies' own addresses, and can do nothing but tell, move and mute the sliders. Remove it in Settings, Apps.
+- **Stability**: a sound driver that hangs is given up after 4 seconds; a helper that stopped is started again with one button; nothing is asked while the drop-down is closed.
+- Source: gregs-study-buddy tools/volume/, tools/word_files/opener.cmd. Tests: tools/volume_test.mjs, tools/opener_test.ps1 (Windows).
+
 ## Study Buddy 1.26.1, Health Monitor 1.22.1 (2026-12-22)
 The small radio bar had no play button (Eric 2026-12-22).
 - **⏯ Round button in the small bar**: play and pause without making the player big. It shows what the player itself says it does.

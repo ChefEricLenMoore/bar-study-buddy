@@ -50,9 +50,11 @@ const Ear = (() => {
   const TICK = 1000, others = new Set(), streams = new Set();
   let mic = null, micOn = false, state = 'off', asked = false, fails = 0, notBefore = 0, wait = 0, hold = null, granted = null;
   const list = () => SP.stationList(), on = () => !!SP.get().ear;
+  // Another part of the app may listen along for words of its own: {hears(text) → what to do, or null; go(what); ready() → may it (optional)}. A station comes first.
+  let other = null; const also = x => { other = x; look(); }, some = () => list().length > 0 || !!other && (!other.ready || !!other.ready());
   const quiet = () => { try { return !(window.speechSynthesis && speechSynthesis.speaking); } catch (e) { return true; } };
   function busy() { for (const s of streams) if (!s.getAudioTracks().some(t => t.readyState === 'live')) streams.delete(s); return others.size > 0 || streams.size > 0; }
-  const may = () => on() && !!SR && !document.hidden && granted !== 'denied' && list().length > 0 && !SP.radioOn() && quiet() && !busy();
+  const may = () => on() && !!SR && !document.hidden && granted !== 'denied' && some() && !SP.radioOn() && quiet() && !busy();
   const put = s => { if (s !== state) { state = s; draw(); } };
 
   // Any other listening in this page comes first: ours stops before theirs starts, and waits until theirs has ended.
@@ -69,7 +71,7 @@ const Ear = (() => {
   function off() { clearTimeout(wait); const r = mic; mic = null; micOn = false; if (r) try { r.abort(); } catch (e) { /* already off */ } if (hold) { hold.abort(); hold = null; } }
   // Asks for the browser lock, and starts when it is ours. The weather screen takes it away when it needs the microphone.
   function look() {
-    if (!may()) { if (mic || hold) off(); return put(!on() ? 'off' : !SR ? 'cannot' : granted === 'denied' ? 'denied' : !list().length ? 'none' : 'resting'); }
+    if (!may()) { if (mic || hold) off(); return put(!on() ? 'off' : !SR ? 'cannot' : granted === 'denied' ? 'denied' : !some() ? 'none' : 'resting'); }
     if (granted !== 'granted' && !asked) return put('touch');   // the first time after opening: wait for a touch, never ask out of the blue
     if (hold || Date.now() < notBefore) return;
     const h = hold = new AbortController();
@@ -84,7 +86,7 @@ const Ear = (() => {
     let bad = ''; const at = [];
     r.onstart = () => { if (mic === r) { micOn = true; granted = 'granted'; put('on'); } };
     r.onresult = e => { if (mic !== r) return; fails = 0; clearTimeout(wait); const l = e.results, n = l.length - 1; if (n < 0) return; for (let i = e.resultIndex; i <= n; i++) at[i] = Date.now();
-      const said = i => String(l[i][0].transcript).trim().toLowerCase(), hit = i => { for (const x of Array.from(l[i])) { const s = hears(x.transcript, list()); if (s) return s; } return null; };
+      const said = i => String(l[i][0].transcript).trim().toLowerCase(), hit = i => { for (const x of Array.from(l[i])) { const s = hears(x.transcript, list()); if (s) return s; const o = other && (!other.ready || other.ready()) && other.hears(x.transcript); if (o) return {other: o}; } return null; };
       const st = hit(n); if (!st) return;
       const talk = n > 0 && Date.now() - (at[n - 1] || 0) < 1500 && !hit(n - 1) && !said(n).startsWith(said(n - 1));   // said in the middle of talking: not a request
       if (!talk) wait = setTimeout(() => { if (mic === r && may()) go(st); }, l[n].isFinal ? 600 : 1200); };
@@ -97,7 +99,7 @@ const Ear = (() => {
     const old = setTimeout(() => { if (mic === r) try { r.stop(); } catch (e) { /* ending */ } }, 240000);   // a fresh start now and then: a very long session piles up words
     try { r.start(); } catch (e) { clearTimeout(old); fails++; notBefore = Date.now() + Math.min(60000, 500 * 2 ** fails); off(); } }
 
-  async function go(st) { off(); notBefore = Date.now() + 3000; if (await SP.claim('ear:play:' + st.name, 6)) SP.playStation(st); look(); }
+  async function go(st) { off(); notBefore = Date.now() + (st.other ? 300 : 3000); if (st.other) { if (await SP.claim('ear:other:' + JSON.stringify(st.other), 1)) await other.go(st.other); } else if (await SP.claim('ear:play:' + st.name, 6)) SP.playStation(st); look(); }
   // From outside (the laptop's Voice Access opens the app with ?play=NAME): the same names count.
   async function ask(text) { const st = hears('play ' + text, list()); if (st && await SP.claim('ear:play:' + st.name, 6)) SP.playStation(st); return st ? st.name : ''; }
 
@@ -105,7 +107,7 @@ const Ear = (() => {
   function draw() {
     const first = list()[0], ex = first ? '“play ' + (names(first).filter(x => /^[kwcx][a-z]{2,3}$/.test(x))[0] || '').toUpperCase() + '”' : '', say = ex.length > 8 ? ex : first ? '“play ' + first.name.replace(/\s*\(.*/, '') + '”' : '';
     const t = {off: '', cannot: "This browser can't listen. Chrome and Edge can.", denied: "🔇 The microphone is blocked for this app. Allow it in the browser's site settings (the icon beside the address), then open the app again.",
-      none: 'No stations yet. Add one here first, then say “play” and its name.', touch: '👆 Click or touch anywhere once, and it starts listening.', on: '🎤 Listening. Say ' + say + '.', resting: 'Not listening at this moment. It starts again by itself after the voice or another microphone is done, or when you close the station.', trouble: "🔇 It can't hear right now. It keeps trying. Listening needs the internet."}[state];
+      none: 'No stations yet. Add one here first, then say “play” and its name.', touch: '👆 Click or touch anywhere once, and it starts listening.', on: '🎤 Listening.' + (say ? ' Say ' + say + '.' : ''), resting: 'Not listening at this moment. It starts again by itself after the voice or another microphone is done, or when you close the station.', trouble: "🔇 It can't hear right now. It keeps trying. Listening needs the internet."}[state];
     document.querySelectorAll('[data-ear]').forEach(el => { if (el.textContent !== t) el.textContent = t; });
     document.documentElement.classList.toggle('sp-hearing', state === 'on'); }
 
@@ -115,6 +117,6 @@ const Ear = (() => {
   document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.sp === 'ear') { asked = true; fails = 0; notBefore = 0; if (granted === 'denied') granted = null; setTimeout(look, 0); } });
   document.addEventListener('sp:draw', draw);
   (async () => { try { const p = await navigator.permissions.query({name: 'microphone'}); granted = p.state; p.onchange = () => { granted = p.state; notBefore = 0; look(); }; } catch (e) { /* the first touch decides */ } setInterval(look, TICK); look(); })();
-  return {hears, names, ask, get state() { return state; }};
+  return {hears, names, ask, also, get state() { return state; }};
 })();
 // ===== end of 🎤 play a station by voice =====
