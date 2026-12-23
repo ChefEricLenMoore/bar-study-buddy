@@ -44,7 +44,7 @@ static class Program {
 class Server {
   // More than one: the first can be taken by another program, or by the helper of another person signed in on this computer.
   public static readonly int[] Ports = { 47611, 47612, 47613 }, TestPorts = { 47711, 47712, 47713 };
-  static readonly string[] Pages = { "https://gregs-study-buddy.web.app", "https://jacens-study-buddy.web.app", "https://my-study-buddy.web.app",
+  static readonly string[] Pages = { "https://gregs-study-buddy.web.app", "https://jacens-study-buddy.web.app", "https://study-buddy-sync.web.app",
     "https://paulinas-study-buddy.web.app", "https://gregs-study-buddy-test.web.app" };
   const int LimitMs = 4000, Most = 16;
   readonly ISound sound; readonly int[] ports; readonly object busy = new object(); int open, port;
