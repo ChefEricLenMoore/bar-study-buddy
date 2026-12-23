@@ -3317,7 +3317,7 @@ const LAW_UPDATES = [
 // ===================== APP CHANGES (add new ones at the top) =====================
 // Shown once in the same "What's new" box after an update (not law changes: those go in LAW_UPDATES).
 const APP_NEWS = [
-  {v: '1.21.0', title: 'Your own news outlets, and Pause', items: ['📡 Speech and alerts › Daily news › ➕ Add a news source: type the web address of the station or paper you like, to hear its own newest headlines with your news.', '▶ Play live: a radio station you add gets this button when its live page is known.', '⏸ Pause the news while it is read, and ▶ Carry on with the same headline.', '💾 A Save settings line at the bottom of Speech and alerts, with ↶ Undo my changes. Every change also saves by itself.']},
+  {v: '1.21.0', title: 'Your own news outlets, and Pause', items: ['📡 Speech and alerts › Daily news › ➕ Add a news source: type the web address of the station or paper you like, to hear its own newest headlines with your news.', '▶ Play live: a radio station you add gets this button when its live page is known.', '⏸ Pause the news while it is read, and ▶ Carry on with the same headline.', '🔊 Alerts always use the voice you picked. If it can\'t be reached, a like one is used.', '💾 A Save settings line at the bottom of Speech and alerts, with ↶ Undo my changes. Every change also saves by itself.']},
   {v: '1.20.0', title: 'Say a word, hear the weather', items: ['🌤 New Weather screen: say "weather", or touch one big button, and it tells you the weather out loud. Open it from the ▾ menu or from Speech and alerts.', 'You choose the words it listens for, the town, a woman\'s or a man\'s voice, and what it tells you.', '⚠ A slider sets how strongly it gives weather warnings, from not spoken up to an alarm that repeats until you touch "I heard it". Always keep your phone\'s own emergency alerts on.', '☑ Speech and alerts › What the weather tells me: tick what you want to hear, such as rain, wind and tomorrow. ▶ Hear my weather now reads it once.']},
   {v: '1.19.1', title: 'Towns are easier', items: ['📍 Speech and alerts › Mine and family and friends\' towns: type a town or a zip code, and pick the zip code from a list. A period or a missing comma no longer matters.', '👪 Every person is on their own line, with ✏️ Edit for when they move, and room for their phone, address and notes. ✕ asks before it takes anyone away.', 'Pick a town you already typed from a list, instead of typing it again.', '▶ Hear it now, beside each person, reads their town just this once. You pick what you want to hear when you add them.', '⚠ Warnings right away: with the app open, you hear about severe weather or an earthquake near a ticked town within about 5 minutes. For your own town, turn it on under Weather.', 'Start typing a town and a list comes up to pick from.', '📍 Use my location shows the town it found.']},
   {v: '1.19.0', title: 'What every option does', items: ['💬 A short, plain explanation now sits under the buttons, boxes and choices, so you can see what each one does before you press it.']},
@@ -5870,7 +5870,16 @@ const SP = (() => {
 
   // ----- the voice -----
   const voices = () => { try { return speechSynthesis.getVoices(); } catch (e) { return []; } };
-  function apply(u, lang) { const c = get(), two = l => String(l || '').slice(0, 2).toLowerCase(); u.rate = +c.rate || .95; u.pitch = +c.pitch || 1; let v = c.voice && voices().find(x => x.voiceURI === c.voice || x.name === c.voice);
+  /* The browser's list of voices is empty at first and arrives a moment after it is first asked for. Something said in that moment came
+     out in the device's own voice, a man's on Windows (Eric 2026-12-22). So the list is asked for at the start, and talking waits for it. */
+  let voicesLate = false, waiting = [];
+  const listIn = () => voicesLate || !get().voice || voices().length > 0;
+  function whenVoices(fn) { if (listIn() && !waiting.length) return fn(); waiting.push(fn); if (waiting.length > 1) return; const t0 = Date.now(), tick = setInterval(() => { if (Date.now() - t0 > 3000) voicesLate = true; if (!listIn()) return; clearInterval(tick); const l = waiting; waiting = []; l.forEach(f => f()); }, 50); }
+  // The picked voice is not on this device, or needs the internet: another one of the same kind (a woman's for a woman's), in the same language.
+  const MAN = /\b(male|david|mark|guy|andrew|brian|christopher|eric|roger|steffan|davis|jason|tony|alex|fred|ralph|daniel|oliver|arthur|gordon|james|george|ryan|thomas|william|rishi|aaron|evan|nathan|tom|lee)\b/i;
+  const WOMAN = /\b(female|zira|aria|jenny|michelle|emma|ava|ana|samantha|allison|susan|joelle|zoe|nicky|noelle|sara|jane|nancy|karen|moira|tessa|victoria|fiona|serena|kate|martha|catherine|hazel|sonia|libby|maisie|natasha|clara|heather|linda|google us english)\b/i;
+  function likeIt(name, here) { const man = MAN.test(name) && !WOMAN.test(name), me = (navigator.language || 'en').slice(0, 2).toLowerCase(), l = voices().filter(x => String(x.lang).slice(0, 2).toLowerCase() === me && (!here || x.localService)), k = x => man ? MAN.test(x.name) && !WOMAN.test(x.name) : WOMAN.test(x.name); return l.find(x => k(x) && x.lang === navigator.language) || l.find(k); }
+  function apply(u, lang) { const c = get(), two = l => String(l || '').slice(0, 2).toLowerCase(); u.rate = +c.rate || .95; u.pitch = +c.pitch || 1; let v = c.voice && (voices().find(x => x.voiceURI === c.voice || x.name === c.voice) || likeIt(c.voice));
     if (lang && two(lang) !== two(v ? v.lang : navigator.language)) { v = voices().find(x => x.lang === lang) || voices().find(x => two(x.lang) === two(lang)); u.lang = lang; }   // a headline in another language gets a voice for it, when the device has one
     if (v) { u.voice = v; u.lang = v.lang; } return u; }
   // Some browsers stay silent until the page is touched once: then it is said at the first press or key.
@@ -5878,7 +5887,9 @@ const SP = (() => {
   // Alerts waiting for their turn behind a headline (a medicine): when the headline is cut off, they are still said.
   const queued = []; const unqueue = t => { const i = queued.indexOf(t); if (i >= 0) queued.splice(i, 1); };
   function cutOff() { const left = queued.splice(0); try { speechSynthesis.cancel(); } catch (e) { /* none */ } left.forEach(t => say(t, true)); }
-  function say(t, wait) { try { if (!wait) { queued.length = 0; speechSynthesis.cancel(); } const u = apply(new SpeechSynthesisUtterance(t), langOf.get(t)); if (wait) { queued.push(t); u.onstart = u.onend = () => unqueue(t); } u.onerror = e => { if (e.error !== 'canceled') unqueue(t); if (e.error === 'not-allowed') onTouch(() => say(t, true)); }; speechSynthesis.speak(u); return true; } catch (e) { return false; } }
+  // A voice from the internet that can't be reached: said again, once, with a like one that is on the device.
+  const NET = /network|synthesis|unavailable/; function backup(t) { const u = apply(new SpeechSynthesisUtterance(t), langOf.get(t)), v = u.voice && !u.voice.localService && likeIt(u.voice.name, true); if (!v) return null; u.voice = v; u.lang = v.lang; return u; }
+  function say(t, wait) { if (!listIn() || waiting.length) { whenVoices(() => say(t, wait)); return true; } try { if (!wait) { queued.length = 0; speechSynthesis.cancel(); } const u = apply(new SpeechSynthesisUtterance(t), langOf.get(t)); if (wait) { queued.push(t); u.onstart = u.onend = () => unqueue(t); } u.onerror = e => { if (e.error !== 'canceled') unqueue(t); if (e.error === 'not-allowed') onTouch(() => say(t, true)); const b = NET.test(e.error || '') && backup(t); if (b) speechSynthesis.speak(b); }; speechSynthesis.speak(u); return true; } catch (e) { return false; } }
   function chime(up) { if (!get().chime) return; try { const A = window.AudioContext || window.webkitAudioContext, a = new A(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = up ? 880 : 440; g.gain.setValueAtTime(.12, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .25); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .26); } catch (e) { /* no sound */ } }
   /* Spoken alerts stay short (Eric 2026-12-21): one sentence, one detail, never a folder, file path or web address. */
   function short(t) { t = String(t || '').replace(/https?:\/\/\S+/g, ' ').replace(/[A-Za-z]:\\\S*/g, ' ').replace(/(^|\s)\/(?:[\w.-]+\/)+[\w.-]*/g, ' ').replace(/\S+\.(?:docx?|xlsx?|pdf|txt|html?|jpe?g|png|md)\b/gi, ' ').replace(/\s+/g, ' ').trim();
@@ -6094,8 +6105,8 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   function sayList(list, wait, heard) { if (!wait || reading) stop(); let i = 0; const me = reading = {heard: () => { if (heard) heard(i); }, paused: false,
       hold: () => { me.paused = Date.now(); me.u.onend = me.u.onerror = null; i = Math.max(0, i - 1); cutOff(); }, go: () => { me.paused = false; setTimeout(next, 60); },
       again: () => { if (me.paused) { me.go(); return pauseDraw(); } me.u.onend = me.u.onerror = null; i = Math.max(0, i - 1); cutOff(); setTimeout(next, 60); }}; stopButton(true);
-    const next = () => { if (reading !== me || me.paused) return; if (i >= list.length) { me.heard(); reading = null; stopButton(false); return; }
-      try { lastSaid = list[i]; const u = me.u = apply(new SpeechSynthesisUtterance(list[i]), langOf.get(list[i++])); u.onend = next; u.onerror = e => { if (reading !== me) return; if (e.error === 'not-allowed') { i--; onTouch(next); } else if (/cancel|interrupt/.test(e.error || '')) { reading = null; stopButton(false); } else next(); }; speechSynthesis.speak(u); } catch (e) { reading = null; stopButton(false); } };
+    const next = () => { if (reading !== me || me.paused) return; if (!listIn()) return whenVoices(next); if (i >= list.length) { me.heard(); reading = null; stopButton(false); return; }
+      try { lastSaid = list[i]; const u = me.u = apply(new SpeechSynthesisUtterance(list[i]), langOf.get(list[i++])); u.onend = next; u.onerror = e => { if (reading !== me) return; if (e.error === 'not-allowed') { i--; onTouch(next); } else if (/cancel|interrupt/.test(e.error || '')) { reading = null; stopButton(false); } else { const b = NET.test(e.error || '') && backup(list[i - 1]); if (!b) return next(); me.u = b; b.onend = next; b.onerror = next; speechSynthesis.speak(b); } }; speechSynthesis.speak(u); } catch (e) { reading = null; stopButton(false); } };
     next(); }
   // 🔁 Repeat that: the headline being read again and then on with the rest; afterwards, the last thing that was said.
   function repeat() { if (reading && reading.u) return reading.again(); if (lastSaid) say(lastSaid); else document.querySelectorAll('[data-newsmsg]').forEach(m => { m.textContent = 'Nothing has been read yet.'; }); }
@@ -6426,14 +6437,14 @@ let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk
     draw(); }
   // Choices made before the two apps shared them: keep everything that was turned on or changed in either one.
   function adopt(old, now) { const add = {}; Object.keys(STD).forEach(k => { const same = v => v === undefined || JSON.stringify(v) === JSON.stringify(STD[k]); if (!same(old[k]) && same(now[k])) add[k] = old[k]; }); return add; }
-  async function start(cfg) { C = Object.assign(C, cfg);
+  async function start(cfg) { C = Object.assign(C, cfg); voices();
     if (C.from && C.from !== C.key && localStorage.getItem(C.from) && !localStorage.getItem(C.key + '_moved')) { const add = adopt(rd(C.from), rd(C.key)); if (Object.keys(add).length) wr(C.key, Object.assign(rd(C.key), add)); try { localStorage.setItem(C.key + '_moved', '1'); } catch (e) { /* full */ } }
     at('alarm', alarmDue); setTimeout(watch, C.watchAfter || 90000); setInterval(watch, 300000); mount(C.box); document.querySelectorAll('[data-sptoday]').forEach(today);
     window.addEventListener('storage', e => { if (e.key === C.key) draw(); });
     if (C.server) { try { const s = C.key + '_joined'; if (!localStorage.getItem(s)) { const mine = rd(C.key); await call('/join', 'POST', {prefs: mine}); localStorage.setItem(s, '1'); } } catch (e) { /* on its own for now */ }
       await pull(); const look = () => { if (document.visibilityState === 'visible') pull(); }; window.addEventListener('focus', look); document.addEventListener('visibilitychange', look);
       setInterval(() => { if (box && box.offsetParent !== null) look(); }, 4000); } }
-  return {findTowns, suggest, townText, warnings, start, extra, read, quietNow: () => quietNow(get()), at, today, mount, show, stop, get, save, apply, say, short, alert, claim, draw, newsDaily, watch, day, adopt, STD};
+  return {findTowns, suggest, townText, warnings, start, extra, read, whenVoices, quietNow: () => quietNow(get()), at, today, mount, show, stop, get, save, apply, say, short, alert, claim, draw, newsDaily, watch, day, adopt, STD};
 })();
 // ===== end of 🔊 speech and alerts =====
 // How this copy uses it: Paulina's Health Monitor (health/?who=paulina) has the same address, so both use sb_speech.
