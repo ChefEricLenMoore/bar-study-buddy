@@ -1,9 +1,9 @@
 # Changelog
 
 ## Study Buddy 1.21.0, Health Monitor 1.17.0 (2026-12-22)
-KFI AM 640, own news sources and a Save settings line in Speech and alerts (Eric 2026-12-22).
-- **📡 News sources**: tick KFI AM 640 to hear its own newest headlines with the news. **➕ Add a news source** takes the web address of any station or paper. The headlines come from the same free Google News feeds, and only the story is read, not the station and show names after it.
-- **▶ Play live** opens KFI's own player from iHeart (its Embed code) at the bottom of the screen, on every page, until ✕ Stop and close. iHeart stations found under Radio and TV play there too.
+Your own news outlets, Pause and a Save settings line in Speech and alerts (Eric 2026-12-22).
+- **📡 News sources**: everybody picks their own: **➕ Add a news source** takes the web address of any station or paper. Its newest headlines come from the same free Google News feeds, and only the story is read, not the station and show names after it.
+- **▶ Play live**: iHeart stations play in iHeart's own player (its Embed code) at the bottom of the screen, on every page, until ✕ Stop and close. An added radio station is looked up in the free Radio Browser list and gets the button too; one that is not on iHeart opens its own page.
 - **💾 Save settings** at the bottom of the card, as in the Health Monitor, with Close and ↶ Undo my changes. Every change still saves by itself; the button checks that it did. Undo only puts back what was changed on that page.
 - **⏸ Pause** beside Stop and Repeat while the news is read, and **▶ Carry on**, which starts with the headline it was in. Alerts are still said while it is paused.
 - **Stability**: a medicine alert waiting behind a headline is no longer lost when the reading is stopped, paused or repeated; the news at a set time no longer cuts off a reading that is going on; the player stays under every alarm and question; one player at a time, and it can't take the app's page anywhere else; reading out loud stops when a player opens; a browser without room to save now says so; a source that brings no headlines says so.
