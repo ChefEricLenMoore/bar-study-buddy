@@ -374,7 +374,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     const wide = x => `margin-left:-${x};margin-right:-${x};padding-left:${x};padding-right:${x}`;
     return `${bar}{${zone(base, { bg: stripe, own: true, accent, line })};color:var(--text);background:${stripe};${wide(pad)};padding-top:.4rem;padding-bottom:.4rem;gap:.4rem;grid-template-columns:repeat(auto-fit,minmax(6.75rem,1fr));grid-auto-rows:1fr;-webkit-mask-image:none;mask-image:none}`
       + `${bar} .about-menu{margin-left:0}${bar} #about-btn{border-color:${readable(mix(stripe, fg, .45), stripe)}}`
-      + `${tab}{box-sizing:border-box;width:100%;min-width:0;max-width:none;height:100%;min-height:44px;margin:0;padding:.3rem .35rem;border:1px solid ${readable(mix(stripe, fg, .45), stripe)};border-radius:8px;background:${plain};color:${fg}!important;white-space:normal;line-height:1.2;font-size:.92rem;text-align:center}`
+      + `${tab}{box-sizing:border-box;width:100%;min-width:0;max-width:none;height:100%;min-height:44px;margin:0;padding:.3rem .35rem;border:1px solid ${readable(mix(stripe, fg, .45), stripe)};border-radius:8px;background:${plain};color:${fg}!important;white-space:normal;overflow-wrap:break-word;line-height:1.2;font-size:.92rem;text-align:center}`
       + `${bar}>button[aria-selected=true],${bar}>.tab-list>button[aria-selected=true]{background:${fill};color:${textOn(fill)}!important;border:2px solid ${fg}}`
       + `@media (max-width:${phoneAt}){${bar}{${wide(padPhone)};${phone}}${tab}{font-size:.82rem;padding:.3rem .15rem}}`;
   }
@@ -588,7 +588,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     }
     if (!hm) {   // .top has 1.1rem of room at its sides, .7rem on a phone
       const row = `${R}:not(.solo):not(.paged) .top .tabs`;
-      out += `${row}{display:grid}` + tabRow(b, row, { stripe: isHex(L.tabs) ? L.tabs : STRIPE, on: L.tabOn, accent: L.accent, line: L.border, pad: '1.1rem', padPhone: '.7rem', phoneAt: '600px', phone: 'grid-template-columns:repeat(3,minmax(0,1fr))' });
+      out += `${row}{display:grid}` + tabRow(b, row, { stripe: isHex(L.tabs) ? L.tabs : STRIPE, on: L.tabOn, accent: L.accent, line: L.border, pad: '1.1rem', padPhone: '.7rem', phoneAt: '600px', phone: 'grid-template-columns:repeat(auto-fit,minmax(6.4rem,1fr))' });
     }
     // Words on a button or mark in the picked color: black or white, whichever reads.
     out += `${R} button.primary,${R} .btn.primary,${R} .logo,${R} .count,${R} .skip,${R} .sw-btn[aria-expanded=true],${R} .hm-bar button.active,${R} .hm-range button[aria-pressed=true]{color:var(--on-brand,#fff)}${R} button.ok,${R} .steps li.done .n{color:var(--ok-on,#fff)}`;
