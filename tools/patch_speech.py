@@ -13,6 +13,8 @@ import os, re, sys
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'speech')
 def rd(n): return open(os.path.join(HERE, n), encoding='utf-8').read()
 JS, CSS = rd('speech.js'), rd('speech.css')
+WX = rd('../weather/forecast.js')   # 🌤 the weather sentences: the card needs them, so they go in just before it
+WX_A, WX_B = WX.split('\n', 1)[0] + '\n', '// ===== end of 🌤 forecast =====\n'
 FIRST, END = JS.split('\n', 1)[0] + '\n', '// ===== end of 🔊 speech and alerts =====\n'
 CSS_A, CSS_B = '/* 🔊 speech:begin */\n', '/* 🔊 speech:end */\n'
 OLD = "/* ===== Speech and alerts, Help and fixes (Eric's notes 2026-12-21; every switch starts OFF) ===== */\n"
@@ -36,6 +38,8 @@ def patch(path):
         assert s.count(a) == n, (path, s.count(a), a[:110]); s = s.replace(a, b)
     if FIRST in s:   # already there: put the current files in
         a, b = s.index(FIRST), s.index(END) + len(END); s = s[:a] + JS + s[b:]
+        if WX_A in s: a, b = s.index(WX_A), s.index(WX_B) + len(WX_B); s = s[:a] + s[b:]
+        a = s.index(FIRST); s = s[:a] + WX + s[a:]
         a, b = s.index(CSS_A), s.index(CSS_B); s = s[:a] + CSS_A + CSS + s[b:]
         open(path, 'w', encoding='utf-8').write(s); print('updated', path); return
     k = s.index('</style>'); s = s[:k] + ('' if s[k - 1] == '\n' else '\n') + CSS_A + CSS + CSS_B + s[k:]
@@ -47,7 +51,7 @@ def patch(path):
     # ---- the old code out, the shared part in
     a = s.index(OLD); m = re.compile(r"\nnewsMount\(\); setTimeout\(\(\) => newsDaily\([^\n]*\), 8000\);\n").search(s, a); old = s[a:m.end()]
     if study:
-        code = JS + r"""// How this copy uses it: Paulina's Health Monitor (health/?who=paulina) has the same address, so both use sb_speech.
+        code = WX + JS + r"""// How this copy uses it: Paulina's Health Monitor (health/?who=paulina) has the same address, so both use sb_speech.
 SP.start({key: 'sb_speech', said: 'sb_spSaid', box: document.getElementById('sbSpeechCard'), row: 'chk', apps: 'both', from: 'hm_speech', healthNote: 'Study alerts are said by the Study Buddy and the Health Monitor, health alerts by the Health Monitor, while they are open.'});
 window.sbSayAlert = SP.alert;
 document.getElementById('spOpen').onclick = () => spOpenCard();
@@ -79,7 +83,7 @@ SP.start({key: SP_BOTH ? 'sb_speech' : PFX + 'speech', said: SP_BOTH ? 'sb_spSai
         else: cfg = r"""// How this copy uses it: Study Buddy and the Health Monitor are one app here, so one set of choices serves both.
 SP.start({key: 'gsb_speech', said: 'gsb_spSaid', box: document.querySelector('#tab-setup .card[data-part="speech"]'), row: 'chk', apps: 'both'});
 """
-        code = JS + cfg + r"""function spGet(){ return SP.get(); }
+        code = WX + JS + cfg + r"""function spGet(){ return SP.get(); }
 function spApply(u){ SP.apply(u); }
 function sayAlert(kind, text, id, secs){ return SP.alert(kind, text, id, secs); }
 $('spOpen').onclick = () => { go('setup', 'speech'); SP.show(); };

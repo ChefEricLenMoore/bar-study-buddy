@@ -163,3 +163,12 @@ Everything starts off. To hear reminders, turn on **Read things out loud** in �
 2. Pick the button and tap **Next**. Pick the time, **Next**. Pick the days, **Next**. Pick how long, **Save**.
 3. Leave the Health Monitor **open on that device, with its screen on**. If it was closed at that time, it tells you what it missed, and you can tap **Do it now**.
 4. If two times overlap, a red button shows. Tap it, then tap the one you want to keep. You can change your mind there any time.
+
+## 🌤 Weather screen
+1. Press **▾** beside the name at the top, then **🌤 Weather screen**.
+2. The first time, type your town or zip code.
+3. Say **"weather"**, or touch the big button. It tells you the weather out loud.
+
+Press **⚙ Set up** there to change the words, the town, the voice, what it tells you and how strongly it gives warnings. It can hear you only while that screen is open and lit.
+
+**Keep your phone's own emergency alerts on.** They reach you when this app is closed. The weather screen can't.

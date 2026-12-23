@@ -23,11 +23,13 @@ location.replace(location.pathname.replace(/[^/]*$/,'')+'v/'+p.v+'.html'+locatio
 <!-- SU-HEAD:END -->
 <script>/* Self-repair: two failed starts in a row = clear saved update files, reload once. Your things stay. */
 (function(){try{var k='hm_'+'boot',n=+(localStorage.getItem(k)||0);localStorage.setItem(k,String(n+1));
-if(n>=2&&!sessionStorage.getItem('hm_repaired')){sessionStorage.setItem('hm_repaired','1');localStorage.setItem(k,'0');
+if(n>=2&&!sessionStorage.getItem('hm_repaired'))
+/* only when the app's own address answers: with no internet the saved copy is all there is, so it is kept */
+fetch(location.pathname.replace(/(v[/])?[^/]*$/,'')+'version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(){sessionStorage.setItem('hm_repaired','1');localStorage.setItem(k,'0');
 var go=function(){location.reload()},w=[];
 if(navigator.serviceWorker)w.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
 if(window.caches)w.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(x){return caches.delete(x)}))}));
-Promise.all(w).then(go,go);}}catch(e){}})();
+return Promise.all(w).then(go,go);}).catch(function(){});}catch(e){}})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d5f7a">
@@ -309,6 +311,8 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 .sp-notes{position:fixed;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:9998;width:min(26rem,calc(100vw - 24px));max-height:70vh;overflow:auto;display:grid;gap:8px}.sp-notes:empty{display:none}
 .sp-note{background:#fff;color:#1b2733;border:2px solid #1f5f7a;border-radius:12px;padding:.6rem .8rem;box-shadow:0 4px 16px rgba(0,0,0,.35);overflow-wrap:anywhere}.sp-note p{margin:.3rem 0 0}.sp-note ol{margin:.4rem 0 0;padding-left:2rem;max-height:45vh;overflow:auto}.sp-note li{margin:0 0 .25rem}
 .sp-note-h{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.sp-note-h span{font-size:.85rem}.sp-note-h button{margin-left:auto;background:#fff;color:#1b2733;border:1px solid #1f5f7a;border-radius:8px;min-height:32px;padding:.2rem .6rem}
+.sp-save{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem;margin:1rem 0 0;padding:.45rem .7rem;background:var(--card,var(--panel,#fff));color:var(--text,var(--ink,var(--fg,inherit)));border:2px solid var(--brand,var(--accent,#1f5f7a));border-radius:14px}.sp-save button{min-height:30px;padding:.15rem .7rem;font-size:.85rem;line-height:1.2}.sp-save #spSaveAll{font-weight:700}@media (max-width:600px){.sp-save{position:static}}
+.sp-play{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:49;width:min(30rem,calc(100vw - 24px));box-sizing:border-box;background:#fff;color:#1b2733;border:2px solid #1f5f7a;border-radius:12px;padding:.5rem .6rem;box-shadow:0 4px 16px rgba(0,0,0,.4)}.sp-play iframe{display:block;width:100%;height:200px;border:0}.sp-play p{margin:.3rem 0 0;color:#1b2733}.sp-play-h{display:flex;gap:.5rem;align-items:center;justify-content:space-between;margin-bottom:.4rem}.sp-play-h button{min-height:40px;font-weight:700;background:#8a1c1c;color:#fff;border:1px solid #8a1c1c;border-radius:8px;padding:.2rem .8rem}
 @media (max-width:1000px){.sp-open .hdr-tx{display:none}}
 @media (pointer:coarse){.sp-tick{min-height:34px}.sp-tick input{width:24px;height:24px}.sp-own button{min-width:36px;min-height:32px}}
 /* 🔊 speech:end */
@@ -350,6 +354,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
         <button type="button" role="menuitem" data-am="health">🩺 Health Monitor</button>
         <button type="button" role="menuitem" data-inst class="inst-menu">📲 Install this app</button>
         <button type="button" role="menuitem" data-am="setup:speech">🔊 Speech and alerts</button>
+        <button type="button" role="menuitem" data-wx="">🌤 Weather screen</button>
         <button type="button" role="menuitem" data-am="setup:look">⚙ Settings</button>
         <button type="button" role="menuitem" data-am="setup:idea">💡 Send a review or suggestion</button>
         <button type="button" role="menuitem" data-am="terms">📜 Terms and disclaimer</button>
@@ -522,8 +527,15 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     <!-- Physicians -->
     <div class="card stack" data-part="team">
       <h2 id="hmTeamH">👩‍⚕️ Care team</h2>
-      <p class="small muted">Your doctors come from <b>My health card</b>. Add or change them there.</p>
       <div id="hmTeam"></div>
+      <button id="mdNew">➕ Add a new doctor</button> <span class="msg" id="mdMsg" role="status"></span>
+      <div id="mdForm" class="stack hidden" role="group" aria-label="Doctor's details" style="border:2px solid var(--accent);border-radius:10px;padding:.8rem">
+        <div class="row"><label style="flex:1;min-width:12rem">Doctor's name<br><input type="text" id="mdName" maxlength="80" placeholder="e.g. Dr. Smith" style="width:100%"></label><label style="flex:1;min-width:12rem">What kind of doctor?<br><input type="text" id="mdKind" maxlength="60" placeholder="e.g. Primary care" style="width:100%"></label></div>
+        <div class="row"><label style="flex:1;min-width:12rem">Phone<br><input type="text" inputmode="tel" data-mic="off" id="mdPhone" maxlength="60" style="width:100%"></label><label style="flex:1;min-width:12rem">Email<br><input type="text" inputmode="email" autocapitalize="off" data-mic="off" id="mdEmail" maxlength="120" placeholder="You can add this later" style="width:100%"></label></div>
+        <div><label>Address<br><input type="text" id="mdAddr" maxlength="240" style="width:100%"></label></div>
+        <div><label>Notes about this doctor<br><textarea id="mdNote" rows="3" maxlength="2000" style="width:100%"></textarea></label></div>
+        <div class="row"><button class="primary" id="mdSave">💾 Save</button><button id="mdCancel">Cancel</button></div>
+      </div>
       <h3 id="hmQH">❓ Questions for each doctor</h3>
       <p class="small muted">From your doctor visits. Add questions when you add a visit.</p>
       <div id="hmQ"></div>
@@ -558,6 +570,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
         <li><b>Blood pressure:</b> "blood pressure 128 over 82 pulse 70"</li>
         <li><b>Insulin:</b> "fast acting insulin 6 units" or "long acting 40 units"</li>
         <li><b>Meal:</b> "breakfast two eggs and toast", "lunch turkey sandwich", "dinner grilled cheese", "snack an apple"</li>
+        <li><b>Not having a meal:</b> "I'm not having lunch today" stops today's reminders for it. No meal is saved.</li>
         <li><b>Pills:</b> "medications" or "I took my meds" ticks the ones due now (never the only-when-needed ones)</li>
         <li><b>Blood sugar:</b> "blood sugar 145" &nbsp; <b>Weight:</b> "weight 262"</li>
         <li class="muted">Take your time: it keeps listening until you have been quiet for 15 seconds (a whole meal fits). Tap ⏹ Done when you are finished.</li>
@@ -630,6 +643,12 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
         <textarea id="mealAiText" rows="4" placeholder="Paste Claude's answer here"></textarea>
         <div id="mealAiShow" class="small"></div></details>
       </details>
+      <fieldset id="mealSkip" style="border:1px solid var(--line);border-radius:10px;padding:.4rem .8rem .6rem;margin:0">
+        <legend><b>Not having this meal today</b></legend>
+        <div class="row"><label><input type="checkbox" data-skip="breakfast"> Breakfast</label><label><input type="checkbox" data-skip="lunch"> Lunch</label><label><input type="checkbox" data-skip="dinner"> Dinner</label></div>
+        <p class="small muted" style="margin:.3rem 0">A ticked meal has no reminders today. It is not saved as a meal, and tomorrow starts fresh.</p>
+        <label class="small"><input type="checkbox" id="mealRemOn"> Meal reminders <span class="muted">(only meals; pills, blood pressure and blood sugar are not changed)</span></label>
+      </fieldset>
       <div class="row meal-when"><label>Meal <select id="mealSlot"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Late night</option><option>Snack</option><option>Drink</option></select></label>
         <label>Time eaten <span class="small muted" id="mealAtNow">(now)</span><span class="row" style="gap:.3rem"><input type="datetime-local" id="mealAt" style="max-width:100%"><button type="button" id="mealAtNowBtn">Now</button></span></label></div>
       <label class="meal-part">Main dish<span class="row"><input type="text" id="mealWhat" list="mealPastMain" placeholder="e.g. Turkey sandwich" style="flex:1;min-width:10rem"><input type="number" id="mealAmtMain" placeholder="Amt" min="0" max="1000" step="0.25" style="width:5.5rem" inputmode="decimal" aria-label="Main dish amount"><select id="mealUnitMain" aria-label="Main dish unit"><option value="">unit</option><option>serving</option><option>plate</option><option>bowl</option><option>cup</option><option>piece</option><option>slice</option><option>sandwich</option><option>oz</option><option>g</option><option>tbsp</option><option>can</option><option>bottle</option><option>glass</option></select></span></label>
@@ -683,7 +702,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     <!-- Appointments -->
     <div class="card stack" data-part="appts">
       <h2>👨‍⚕️ Doctor visits</h2>
-      <div class="row"><input type="text" id="apDoc" placeholder="Doctor or clinic" style="flex:1;min-width:10rem"><input type="datetime-local" id="apAt"></div>
+      <div class="row"><datalist id="mdNames"></datalist><input type="text" id="apDoc" list="mdNames" placeholder="Doctor or clinic" style="flex:1;min-width:10rem"><input type="datetime-local" id="apAt"></div>
       <textarea id="apAsk" rows="2" placeholder="Questions to ask (one per line)"></textarea>
       <div class="row"><label class="chk" style="padding:0"><input type="checkbox" id="apFast"> <span>Blood test: don't eat before</span></label><label class="chk" style="padding:0"><input type="checkbox" id="apVid"> <span>Video visit</span></label><button class="primary" id="apAdd">Add visit</button></div>
       <div id="apList"></div>
@@ -696,7 +715,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
       <label>Health problems (conditions)<br><textarea id="hcCond" rows="2"></textarea></label>
       <label>Allergies<br><textarea id="hcAll" rows="2"></textarea></label>
       <label>Emergency contacts (name and phone)<br><textarea id="hcCont" rows="2"></textarea></label>
-      <label>My doctors (name and phone)<br><textarea id="hcDocs" rows="2"></textarea></label>
+      <div><b>My doctors</b><div id="hcDocs" class="small"></div><button class="link" id="hcDocsGo">✏️ Add or change my doctors</button></div>
       <label>Insurance and other notes<br><textarea id="hcNotes" rows="2"></textarea></label>
       <div class="row"><button class="primary" id="hcSave">💾 Save</button><button id="hcPrint">🖨 Print my card</button><span class="msg" id="hcMsg"></span></div>
       <div data-trk="dx" class="stack"><h3 id="hmDx">🩺 My diagnoses</h3>
@@ -960,6 +979,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     </div>
     <div class="card stack" data-part="speech">
       <h2>🔊 Speech and alerts</h2>
+      <div class="wx-link"><button type="button" id="wxOpen" data-wx="">🌤 Weather screen</button> <span class="small muted">A screen of its own: say a word, or touch one big button, and hear the weather. This app stays open beside it.</span></div>
     </div>
     <div class="card stack" data-part="help">
       <h2>❓ Help and fixes</h2>
@@ -3437,7 +3457,11 @@ var qrcode = function() {
 'use strict';
 // ===================== APP CHANGES (add new ones at the top) =====================
 const APP_NEWS = [
-  {v: '1.15.0', title: 'Join your video visit', items: ['🎥 Health Monitor › Appointments: tick Video visit, then paste the link the clinic sent you. A big Join my visit button shows on the visit.', "✉ If you want, the app can look for the clinic's link in your own email. It is off until you turn it on, and it can only read, never send or delete."]},
+  {v: '1.19.0', title: 'Join your video visit', items: ['🎥 Health Monitor › Appointments: tick Video visit, then paste the link the clinic sent you. A big Join my visit button shows on the visit.', "✉ If you want, the app can look for the clinic's link in your own email. It is off until you turn it on, and it can only read, never send or delete."]},
+  {v: '1.18.0', title: 'Your own town first', items: ['🌤 The Weather screen and your updates now start with your own town. Family and friends\' towns come after it.', '🌤 Weather screen › ⚙ Set up › Family and friends\' towns: tick whose weather you want to hear after yours. The towns come from Speech and alerts.', '🕗 Speech and alerts › Weather: tick The weather by itself, at the times I pick, and choose the times. You hear any weather, calm or stormy.', '👂 Weather screen: it starts when a word is said by itself, asked for or spelled out, not when people only talk about the weather.', '🎤 Turn listening on or off with the new button right under the big circle. ✕ Close is at the top.', '🔊 The voice lists now say female or male beside each name, where it is known. Pick A female voice or A male voice at the top. The dry computer voice of Windows is no longer used.', '⚠ A warning for somebody else\'s town now says first that it is not for your town.']},
+  {v: '1.17.0', title: 'Your own news outlets, and Pause', items: ['📡 Speech and alerts › Daily news › ➕ Add a news source: type the web address of the station or paper you like, to hear its own newest headlines with your news.', '▶ Play live: a radio station you add gets this button when its live page is known.', '⏸ Pause the news while it is read, and ▶ Carry on with the same headline.', '🔊 Alerts always use the voice you picked. If it can\'t be reached, a like one is used.', '💾 A Save settings line at the bottom of Speech and alerts, with ↶ Undo my changes. Every change also saves by itself.']},
+  {v: '1.16.0', title: 'Your doctors, with phone, email, address and notes', items: ['👩\u200d⚕️ Physicians › Care team: tap ➕ Add a new doctor. Only the name is needed. Phone, email, address and your own notes can be added any time with ✏️ Edit.', 'The doctors you had typed in My health card are already there. The health card shows the same list.', 'Doctor visits: the Doctor or clinic box now offers your doctors to pick from.', '🍽 Not having this meal today: tick it where you add a meal, or say "I\'m not having lunch today". That meal\'s reminders stop for the day, and no meal is saved.', '🔔 Meal reminders can be turned off on their own, in the same place. Pills, blood pressure and blood sugar reminders stay as they are.']},
+  {v: '1.15.0', title: 'Say a word, hear the weather', items: ['🌤 New Weather screen: say "weather", or touch one big button, and it tells you the weather out loud. Open it from the ▾ menu or from Speech and alerts.', 'You choose the words it listens for, the town, a woman\'s or a man\'s voice, and what it tells you.', '⚠ A slider sets how strongly it gives weather warnings, from not spoken up to an alarm that repeats until you touch "I heard it". Always keep your phone\'s own emergency alerts on.', '☑ Speech and alerts › What the weather tells me: tick what you want to hear, such as rain, wind and tomorrow. ▶ Hear my weather now reads it once.']},
   {v: '1.14.1', title: 'Towns are easier', items: ['📍 Speech and alerts › Mine and family and friends\' towns: type a town or a zip code, and pick the zip code from a list. A period or a missing comma no longer matters.', '👪 Every person is on their own line, with ✏️ Edit for when they move, and room for their phone, address and notes. ✕ asks before it takes anyone away.', 'Pick a town you already typed from a list, instead of typing it again.', '▶ Hear it now, beside each person, reads their town just this once. You pick what you want to hear when you add them.', '⚠ Warnings right away: with the app open, you hear about severe weather or an earthquake near a ticked town within about 5 minutes. For your own town, turn it on under Weather.', 'Start typing a town and a list comes up to pick from.', '📍 Use my location shows the town it found.']},
   {v: '1.14.0', title: 'Spoken quizzes, reminders and your week', items: ['💧 Reminders for water, medicines that are not ticked yet, and anything of your own.', '🌙 Evening check-in: how you felt, how you slept, and your own questions.', '📖 My week, read out loud: what you logged in the last 7 days.', 'Everything starts off. No AI is used.']},
   {v: '1.13.1', title: 'Timers on the remotes you make', items: ['⏰ My schedule: every remote you make can now press one of its buttons by itself, at the time and on the days you pick. Open the remote and tap ⏰ My schedule, then + Add a time.', 'The Health Monitor must be open on that device at that time, with the device awake. If it was closed, it tells you what it missed and you can do it then.', 'When two timers overlap, a list lets you tap the one to keep. Every overlap stays in the list, so you can change your mind.']},
@@ -3465,7 +3489,7 @@ const APP_NEWS = [
   {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];
-const APP_VERSION = '1.15.0', BUILD_DATE = '2026-12-22';
+const APP_VERSION = '1.19.0', BUILD_DATE = '2026-12-23';
 const HOME_URL = 'https://paulinas-study-buddy.web.app/health/';
 const UPDATE_URL = HOME_URL + 'version.json';
 const HOSTED = /^https?:/.test(location.protocol);
@@ -3507,7 +3531,7 @@ const fmtMin = m => { m = Math.round(m); return m < 60 ? m + ' min' : Math.floor
 const fmtWhen = iso => new Date(iso).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', hour12: HOUR12(), minute: '2-digit'});
 const KEY = PFX + 'state';
 // Lists are arrays of objects with an id and an "at" time, so two devices can be combined item by item.
-const LISTS = ['projects', 'classes', 'dues', 'cards', 'sessions', 'bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms', 'ideas', 'people', 'dx', 'allergies', 'hx', 'checkins', 'remotes', 'rmTimers', 'rmPicks'];
+const LISTS = ['projects', 'classes', 'dues', 'cards', 'sessions', 'bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms', 'ideas', 'people', 'dx', 'allergies', 'hx', 'doctors', 'mealSkips', 'checkins', 'remotes', 'rmTimers', 'rmPicks'];
 const DEFAULT = () => { const o = {v: 1, profile: {name: HMP_NAME, easy: false, welcomed: false, at: null}, gone: {}, updated: null}; LISTS.forEach(k => o[k] = []); return o; };
 function fill(n){ const d = DEFAULT(), o = Object.assign(d, n || {}); o.profile = Object.assign(DEFAULT().profile, (n || {}).profile || {}); LISTS.forEach(k => { if (!Array.isArray(o[k])) o[k] = []; }); o.gone = o.gone || {}; return o; }
 // Moved to a new address (1.8.6, 2026-12-17): the Study Buddy brought this person's Health Monitor over from the old
@@ -3567,7 +3591,7 @@ let LOOK = (() => { try { return Object.assign({}, LOOK_STD, JSON.parse(ls.get(L
 // How it works: every health item carries `who` (empty = the main user). While someone else is shown in the Health
 // Monitor, S holds only that person's items and S.profile is that person's record; the rest wait in WHO_HID and
 // save() puts them all back together, so sync and backups always see everything.
-const HM_LISTS = ['bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms', 'dx', 'allergies', 'hx', 'checkins'];
+const HM_LISTS = ['bp', 'glucose', 'insulin', 'meds', 'medsTaken', 'meals', 'savedMeals', 'mealPlan', 'exercise', 'weight', 'appts', 'labs', 'symptoms', 'dx', 'allergies', 'hx', 'doctors', 'mealSkips', 'checkins'];
 let WHO = ls.get(PFX + 'who') || '', WHO_SPLIT = false, WHO_ACTIVE = '', WHO_ME = null, WHO_HID = {};
 // What to track, per person (Eric 2026-12-16: not everyone tracks blood sugar). Kept in that person's profile, so it syncs.
 // Every topic can be turned on or off for each person (Eric 2026-12-16). Off only hides it; saved data is kept.
@@ -3938,9 +3962,8 @@ function hmRender(){ if (!$('hmBar')) return; $('spHmToday').style.display = ['h
   // Home tiles and the care team
   $('hmTiles').innerHTML = gs.filter(t => t.id !== 'home' && t.items.some(trkOk)).map(t => `<button type="button" class="hm-tile" data-tile="${t.id}"><b>${t.icon} ${esc(t.heading)}</b>${t.items.filter(x => trkOk(x) && !hmNav.hidden.includes(x.k)).map(x => `<span class="small">${x.icon} ${esc(x.label)}</span>`).join('')}</button>`).join('');
   $('hmTiles').querySelectorAll('[data-tile]').forEach(b => b.onclick = () => { const t = byId(b.dataset.tile); hmTabId = t.id; hmGo(t.items[0].v, t.items[0].a, true); });
-  const docs = String((S.profile.card || {}).docs || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
   $('hmTeamH').textContent = '👩‍⚕️ ' + hmPossessive() + ' care team';
-  $('hmTeam').innerHTML = docs.length ? docs.map(d => `<div class="item"><span class="t">${esc(d)}</span></div>`).join('') : '<p class="muted">No doctors yet. Add them in Health Management › Emergency card.</p>';
+  renderDoctors();
   const visits = newest(S.appts).filter(a => (a.ask || '').trim());
   $('hmQ').innerHTML = visits.length ? visits.map(a => `<div class="item"><span class="t"><b>${esc(a.doc)}</b> <span class="small muted">${esc(fmtWhen(a.when))}</span><br>${esc(a.ask).replace(/\n/g, '<br>')}</span></div>`).join('') : '<p class="muted">No questions yet.</p>'; }
 document.addEventListener('click', e => { const m = $('hmAcctMenu'); if (m && !m.classList.contains('hidden') && !e.target.closest('.hm-acct')) m.classList.add('hidden'); });
@@ -4949,7 +4972,7 @@ function vlMount(){ if (!window.VisitLink) return; const one = id => S.appts.fin
   $('apList').querySelectorAll('[data-apvid]').forEach(b => b.onclick = () => { const a = one(b.dataset.apvid); if (!a) return; a.video = !a.video; touch(a); save(); renderHealth(); });
   $('apList').querySelectorAll('[data-apvl]').forEach(d => { const a = one(d.dataset.apvl); if (a) VisitLink.box(d, {id: a.id, link: a.link || null, save: async x => { const v = one(a.id); if (!v) throw new Error('gone'); v.link = x; touch(v); save(); }}); });
   if (!$('vlSettings').firstChild) VisitLink.settings($('vlSettings')); }
-function renderHealth(){ ['bpAt', 'gluAt', 'insAt', 'mealAt', 'apAt'].forEach(i => { if (!$(i).dataset.set) $(i).value = localDT(new Date()); }); ['wtAt', 'labAt'].forEach(i => { if (!$(i).value) $(i).value = today(); });
+function renderHealth(){ renderDoctors(); renderMealSkips(); ['bpAt', 'gluAt', 'insAt', 'mealAt', 'apAt'].forEach(i => { if (!$(i).dataset.set) $(i).value = localDT(new Date()); }); ['wtAt', 'labAt'].forEach(i => { if (!$(i).value) $(i).value = today(); });
   renderWeek();
   // Blood pressure
   const bpAll = newest(S.bp), nums = trk('sysdia'), pul = trk('pulse'), bp = bpAll.filter(x => (nums && x.sys) || (pul && x.pulse)), bpN = bp.filter(x => x.sys), b7 = sinceDays(bpN, 7), b30 = sinceDays(bpN, 30);
@@ -5046,7 +5069,7 @@ function renderHealth(){ ['bpAt', 'gluAt', 'insAt', 'mealAt', 'apAt'].forEach(i 
   $('apList').querySelectorAll('[data-apnote]').forEach(i => i.addEventListener('change', () => { const a = S.appts.find(x => x.id === i.dataset.apnote); a.notes = i.value.trim(); touch(a); save(); renderHealth(); }));
   $('apList').querySelectorAll('[data-apbp]').forEach(b => b.onclick = () => { const a = S.appts.find(x => x.id === b.dataset.apbp); subShow('health', 'bp'); $('bpWhere').value = 'At the doctor'; $('bpAt').value = localDT(new Date(Math.min(Date.now(), tOf(a.when)))); $('bpNote').value = a.doc; $('bpSys').focus(); });
   // Health card, labs, symptoms
-  const hc = S.profile.card || {}; [['hcCond', 'cond'], ['hcAll', 'all'], ['hcCont', 'cont'], ['hcDocs', 'docs'], ['hcNotes', 'notes']].forEach(([i, k]) => { if (document.activeElement !== $(i)) $(i).value = hc[k] || ''; });
+  const hc = S.profile.card || {}; [['hcCond', 'cond'], ['hcAll', 'all'], ['hcCont', 'cont'], ['hcNotes', 'notes']].forEach(([i, k]) => { if (document.activeElement !== $(i)) $(i).value = hc[k] || ''; });
   healthTable('labList', newest(S.labs), r => `<td>${esc(new Date(r.when + 'T12:00').toLocaleDateString())}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.val)}${r.flag ? ' <span class="chip small bad">⚠ ' + esc(r.flag) + '</span>' : ''}${r.range ? '<br><span class="small muted">normal: ' + esc(r.range) + '</span>' : ''}</td>`, 'labs', 12);
   $('dxList').innerHTML = S.dx.length ? S.dx.slice().sort((a, b) => (a.status === 'past') - (b.status === 'past') || a.name.localeCompare(b.name)).map(d => `<div class="item"><span class="t"><b>${esc(d.name)}</b>${d.code ? ' <span class="small muted">' + esc(d.code) + '</span>' : ''} <span class="small muted">${esc([d.since ? 'since ' + d.since : '', d.status === 'past' ? 'past, resolved' : '', d.note].filter(Boolean).join(' · '))}</span></span>${xBtn(d.id)}</div>`).join('') : '<p class="empty">None yet.</p>';
   const AK = {food: '🍽 Food', medicine: '💊 Medicine', other: '🌼 Other'};
@@ -5351,14 +5374,32 @@ $('mealAdd').onclick = () => { const m = mealFromForm(); if (!m) return; const i
   const mWhen = atOf('mealAt'); if (sameNear('meals', mWhen, x => x.slot === $('mealSlot').value && x.what === m.what, 30)) { if (m.photo) ls.del(PHOTO + id); $('mealWhat').value = $('mealCarbs').value = ''; mealFormClear(); renderHealth(); flashMsg('mealMsg', 'Already saved: this meal is in your list, so it was not added twice.'); return; }
   S.meals.push(touch(Object.assign({id, when: mWhen, slot: $('mealSlot').value}, m))); save(); $('mealWhat').value = $('mealCarbs').value = ''; mealFormClear(); renderHealth(); const ah = allergyHits(m.what + ' ' + (m.desc || ''), ['food']);
   flashMsg('mealMsg', '✔ Saved' + note + (ah.length ? '. ⚠ It mentions ' + ah.map(x => x.word).join(', ') + ', which is on your allergy list.' : ''), !!note || !!ah.length); };
+// ---- Not having this meal today (Eric 2026-12-22): for the reminders only, never a meal; the next day starts fresh ----
+const SKIP_SLOTS = ['breakfast', 'lunch', 'dinner'];
+const skipsToday = slot => S.mealSkips.filter(x => x.date === today() && x.slot === slot && (WHO_ACTIVE || !x.who));   // outside the Health Monitor everyone's items are together
+const mealSkipped = slot => skipsToday(slot).length > 0;
+function mealSkipSet(slot, on){ const mine = skipsToday(slot);
+  if (!on) { mine.forEach(x => remove('mealSkips', x.id)); return ''; } if (mine.length) return '';
+  const r = touch({id: uid(), date: today(), slot}); S.mealSkips.push(r); save(); return r.id; }
+function renderMealSkips(){ const box = $('mealSkip'); if (!box) return;
+  box.querySelectorAll('[data-skip]').forEach(c => { c.checked = mealSkipped(c.dataset.skip); }); $('mealRemOn').checked = !S.profile.mealRemOff; }
+$('mealSkip').querySelectorAll('[data-skip]').forEach(c => c.onchange = () => { mealSkipSet(c.dataset.skip, c.checked); renderMealSkips(); });
+$('mealRemOn').onchange = () => { S.profile.mealRemOff = !$('mealRemOn').checked; touch(S.profile); save(); };
+setInterval(renderMealSkips, 60000);   // a page left open past midnight
+const SKIP_MEAL = '(?:breakfast|lunch|dinner|supper)';
+const SKIP_RE = new RegExp("\\b(?:please\\s+)?(?:(?:i|we)(?:'m|'re|'ll| am| are| will)?\\s+)?(?:just\\s+)?(?:no|skip|skipped|skipping|(?:turn|switch) off|not (?:having|eating|going to have|going to eat|gonna have|gonna eat)|won't (?:have|eat|be having|be eating)|will not (?:have|eat|be having|be eating)|didn't (?:have|eat)|did not (?:have|eat))\\s+(?:my\\s+|the\\s+|any\\s+)?(" + SKIP_MEAL + "(?:\\s*(?:,|and|or)\\s*(?:my\\s+)?" + SKIP_MEAL + ")*)(?:\\s+reminders?)?(?:\\s+(?:for\\s+)?(?:today|tonight|this (?:morning|afternoon|evening)))?(?=\\s*(?:$|[.,;!]|(?:and|but)\\b))", 'i');
+const NOT_EATEN = /\b(?:no|skip(?:ped|ping)?|not (?:having|eating)|(?:didn|won)['\u2019]t (?:have|eat))\s*$/;
+function parseSkip(text){ const t = String(text || '').replace(/[\u2018\u2019]/g, "'"), m = t.match(SKIP_RE); if (!m) return null; const said = m[1].toLowerCase().replace(/supper/g, 'dinner');
+  return {slots: SKIP_SLOTS.filter(x => said.includes(x)), rest: (t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length)).replace(/\s+/g, ' ').replace(/^[\s.,;!]+|[\s.,;!]+$/g, '').replace(/^(?:and|but)\b\s*/i, '')}; }
 // ---- Say a reading (Eric 2026-12-21; same words as his own Health Monitor) ----
 const SAY_NUM = {zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50};
 const sayDigits = t => t.replace(/\b(twenty|thirty|forty|fifty)[ -](one|two|three|four|five|six|seven|eight|nine)\b/g, (_, a, b) => String(SAY_NUM[a] + SAY_NUM[b])).replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty)\b/g, w => String(SAY_NUM[w]));
 const SAY_MEALS = {'late night snack': 'Snack', 'late night': 'Snack', breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', supper: 'Dinner', snack: 'Snack'};
 const SAY_MEAL_RE = /\b(?:for |my |a )?(late night snack|late night|breakfast|lunch|dinner|supper|snack)\b[\s:,-]*(?:(?:i |we )?(?:had|ate|was|is|of|were)\b\s*)?/;
 const SAY_FAST = /\b(fast|quick|rapid|short|meal ?time|bolus|humalog|novolog|lispro|aspart|admelog|fiasp|lyumjev|apidra)\b/, SAY_LONG = /\b(long|slow|basal|tresiba|degludec|lantus|basaglar|toujeo|glargine|levemir|detemir)\b/;
-function sayParse(text){ const base = String(text || '').trim().replace(/\s+/g, ' '), low = base.toLowerCase().replace(/,/g, ' '), out = []; let t = low;
-  const m = low.match(SAY_MEAL_RE);
+function sayParse(text){ const skip = parseSkip(text), base = (skip ? skip.rest : String(text || '')).trim().replace(/\s+/g, ' '), low = base.toLowerCase().replace(/,/g, ' '), out = []; let t = low;
+  if (skip) out.push({kind: 'skip', slots: skip.slots, text: 'Not having ' + skip.slots.join(' or ') + ' today: no reminders for it'});
+  const mm = low.match(SAY_MEAL_RE), m = mm && !NOT_EATEN.test(low.slice(0, mm.index)) ? mm : null;   // "I skipped lunch yesterday" is not a meal
   if (m) { const slot = SAY_MEALS[m[1]], words = base.slice(m.index + m[0].length).replace(/^[\s:,-]+/, '').replace(/[.\s]+$/, ''); t = low.slice(0, m.index);
     const before = base.slice(0, m.index).replace(/^\s*(?:i |we )?(?:just )?(?:had|ate)\b\s*/i, '').replace(/[\s:,-]+$/, ''), said = words || (/\d|pressure|glucose|sugar|insulin|units|weigh|med|pill/i.test(before) ? '' : before);
     if (said) out.push({kind: 'meal', slot, what: said.charAt(0).toUpperCase() + said.slice(1), text: slot + ': ' + said}); if (!words && said) t = ''; }
@@ -5377,6 +5418,7 @@ function sayPreview(){ const v = $('sayText').value, it = sayParse(v); $('saySav
   $('sayPrev').textContent = !v.trim() ? '' : !it.length ? 'Nothing to save in that yet. Try "blood pressure 128 over 82".' : it.some(i => i.kind === 'insulin' && !i.ins) ? 'Say or type fast or long acting for the insulin.' : 'Will save: ' + it.map(i => i.text).join('; '); }
 function saySave(items){ items = items || sayParse($('sayText').value); if (!sayReady(items)) return; const when = now(), said = [], made = [];
   for (const it of items) {
+    if (it.kind === 'skip') it.slots.forEach(x => { const id = mealSkipSet(x, true); if (id) made.push(['mealSkips', id]); });
     if (it.kind === 'bp') { if (sameNear('bp', when, x => x.sys === it.sys && x.dia === it.dia)) { said.push(it.text + ' (already saved)'); continue; } const r = touch({id: uid(), when, sys: it.sys, dia: it.dia, pulse: it.pulse, where: 'At home', note: ''}); S.bp.push(r); made.push(['bp', r.id]); }
     if (it.kind === 'glucose') { if (sameNear('glucose', when, x => +x.mg === it.mg)) { said.push(it.text + ' (already saved)'); continue; } const r = touch({id: uid(), when, mg: it.mg, tag: '', note: ''}); S.glucose.push(r); made.push(['glucose', r.id]); }
     if (it.kind === 'insulin') { const k = it.ins === 'fast' ? 'Fast-acting' : 'Long-acting'; if (sameNear('insulin', when, x => +x.units === it.units && x.kind === k)) { said.push(it.text + ' (already saved)'); continue; } const r = touch({id: uid(), when, units: it.units, kind: k}); S.insulin.push(r); made.push(['insulin', r.id]); }
@@ -5416,7 +5458,7 @@ $('exAdd').onclick = () => { const w = $('exWhat').value.trim(), m = +$('exMin')
 $('wtAdd').onclick = () => { const v = +$('wtVal').value; if (!(v >= 50 && v <= 700)) return; S.weight.push(touch({id: uid(), when: $('wtAt').value || today(), lb: v})); save(); $('wtVal').value = ''; renderHealth(); };
 ['wtGoal', 'wtPace'].forEach(i => $(i).addEventListener('change', () => { S.profile.wtGoal = +$('wtGoal').value || null; S.profile.wtPace = +$('wtPace').value || 0; touch(S.profile); save(); renderHealth(); }));
 $('apAdd').onclick = () => { const d = $('apDoc').value.trim(); if (!d) return; S.appts.push(touch({id: uid(), doc: d, when: new Date($('apAt').value || Date.now()).toISOString(), ask: $('apAsk').value.trim(), fast: $('apFast').checked, video: $('apVid').checked, notes: ''})); save(); $('apDoc').value = $('apAsk').value = ''; $('apFast').checked = $('apVid').checked = false; $('apAt').value = ''; renderHealth(); };
-$('hcSave').onclick = () => { S.profile.card = {cond: $('hcCond').value.trim(), all: $('hcAll').value.trim(), cont: $('hcCont').value.trim(), docs: $('hcDocs').value.trim(), notes: $('hcNotes').value.trim()}; touch(S.profile); save(); flashMsg('hcMsg', '✔ Saved'); };
+$('hcSave').onclick = () => { S.profile.card = {cond: $('hcCond').value.trim(), all: $('hcAll').value.trim(), cont: $('hcCont').value.trim(), docs: docsText(), notes: $('hcNotes').value.trim()}; touch(S.profile); save(); flashMsg('hcMsg', '✔ Saved'); };
 $('dxAdd').onclick = () => { const n = $('dxName').value.trim(); if (!n) return; if (S.dx.some(d => d.name.toLowerCase() === n.toLowerCase())) { toast('That one is already on your list.', 8000); return; } S.dx.push(touch({id: uid(), name: n, since: $('dxSince').value.trim(), note: $('dxNote').value.trim(), status: 'active', added: now()})); save(); $('dxName').value = $('dxSince').value = $('dxNote').value = ''; renderHealth(); };
 $('labAdd').onclick = () => { const n = $('labName').value.trim(), v = $('labVal').value.trim(); if (!n || !v) return; S.labs.push(touch(labTidy({id: uid(), when: $('labAt').value || today(), name: n, val: v, range: $('labRange').value.trim()}))); save(); $('labName').value = $('labVal').value = $('labRange').value = ''; renderHealth(); };
 $('symAdd').onclick = () => { const t = $('symText').value.trim(), k = $('symKind').value; if (!t && !k) return;
@@ -5427,6 +5469,42 @@ $('alAdd').onclick = () => { const n = $('alName').value.trim(); if (!n) return;
 $('alName').addEventListener('keydown', e => { if (e.key === 'Enter') $('alAdd').click(); });
 $('symText').addEventListener('keydown', e => { if (e.key === 'Enter') $('symAdd').click(); });
 // ===================== MEDICAL HISTORY AND KIDNEY HEALTH (Eric 2026-12-21, Offline Notes item 25) =====================
+// ---- 👩‍⚕️ My doctors (Eric 2026-12-22): S.doctors, per person, synced; name, kind, phone, email, address, notes ----
+let mdEditId = '', mdWho = '';
+const docsSorted = () => [...S.doctors].sort((a, b) => String(a.added || '').localeCompare(String(b.added || '')) || a.name.localeCompare(b.name));
+// One line each, for the printed health card and for a device that still has the older version.
+const docsText = () => docsSorted().map(d => [d.name, d.phone].filter(Boolean).join(' ')).join('\n');
+// Once: the doctors typed as text on the health card become entries. The id comes from the text, so two devices that
+// both do this make the same entries, and the old time stamp lets any later change win. The profile's own time stamp is
+// left alone: a device that was off for a week must not beat what was changed on another one since.
+function docsMove(){ const p = S.profile, c = p.card || {}; let ch = false;
+  if (!p.docsMoved) { const seen = new Set(S.doctors.map(d => d.id));
+    String(c.docs || '').split(/\n+/).map(x => x.trim()).filter(Boolean).forEach((line, i) => { const id = 'doc' + [...((p.id || '') + '|' + line)].reduce((h, ch2) => (h * 31 + ch2.codePointAt(0)) >>> 0, 7).toString(36);
+      if (seen.has(id) || S.gone[id]) return; seen.add(id); const ph = (line.match(/\+?\(?\d[\d\s().-]{5,}\d(?:\s*(?:x|ext\.?)\s*\d+)?/i) || [''])[0];
+      const name = line.replace(ph, '').replace(/[\s,;:|·–-]+$/, '').replace(/^[\s,;:|·–-]+/, '').trim() || line;
+      if (S.doctors.some(d => d.name.toLowerCase() === name.toLowerCase())) return;
+      S.doctors.push({id, at: '2000-01-01T00:00:00.000Z', added: '2000-01-01T00:00:' + String(i % 60).padStart(2, '0') + '.000Z', name, kind: '', phone: ph.trim(), email: '', addr: '', note: ''}); });
+    p.docsMoved = true; ch = true; }
+  const t = docsText(); if ((c.docs || '') !== t) { p.card = Object.assign({}, c, {docs: t}); ch = true; }
+  if (ch) save(); }
+function renderDoctors(){ if (!$('mdName')) return; docsMove(); if (mdWho !== WHO_ACTIVE) mdShut(); /* someone else is shown now */ const L = docsSorted(), tel = x => 'tel:' + x.replace(/(?:ext\.?|x)/i, ',').replace(/[^\d+,;#*]/g, '');
+  $('hmTeam').innerHTML = L.length ? L.map(d => `<div class="item" style="align-items:flex-start"><button data-mdedit="${esc(d.id)}" aria-label="Edit ${esc(d.name)}">✏️ Edit</button><span class="t"><b>${esc(d.name)}</b>${d.kind ? ` <span class="small muted">· ${esc(d.kind)}</span>` : ''}${d.phone ? `<br>📞 <a href="${esc(tel(d.phone))}">${esc(d.phone)}</a>` : ''}${d.email ? `<br>✉ <a href="mailto:${esc(encodeURIComponent(d.email).replace('%40', '@'))}">${esc(d.email)}</a>` : ''}${d.addr ? `<br>📍 ${esc(d.addr)}` : ''}${d.note ? `<br>📝 ${esc(d.note).replace(/\n/g, '<br>')}` : ''}</span>${xBtn(d.id)}</div>`).join('') : '<p class="muted">No doctors yet.</p>';
+  wireDeletes($('hmTeam'), 'doctors');
+  $('hmTeam').querySelectorAll('[data-mdedit]').forEach(b => b.onclick = () => mdOpen(b.dataset.mdedit));
+  $('mdNames').innerHTML = L.map(d => `<option value="${esc(d.name)}"></option>`).join('');
+  $('hcDocs').innerHTML = L.length ? L.map(d => esc([d.name, d.phone].filter(Boolean).join(' · '))).join('<br>') : '<span class="muted">No doctors yet.</span>'; }
+function mdOpen(id){ const d = S.doctors.find(x => x.id === id) || {}; mdEditId = d.id || ''; mdWho = WHO_ACTIVE; [['mdName', 'name'], ['mdKind', 'kind'], ['mdPhone', 'phone'], ['mdEmail', 'email'], ['mdAddr', 'addr'], ['mdNote', 'note']].forEach(([i, k]) => { $(i).value = d[k] || ''; });
+  $('mdForm').classList.remove('hidden'); $('mdNew').classList.add('hidden'); $('mdName').focus(); }
+function mdShut(){ mdEditId = ''; mdWho = WHO_ACTIVE; $('mdForm').classList.add('hidden'); $('mdNew').classList.remove('hidden'); }
+$('mdNew').onclick = () => mdOpen(''); $('mdCancel').onclick = mdShut;
+$('mdSave').onclick = () => { const v = {name: $('mdName').value.trim(), kind: $('mdKind').value.trim(), phone: $('mdPhone').value.trim(), email: $('mdEmail').value.trim(), addr: $('mdAddr').value.trim(), note: $('mdNote').value.trim()};
+  if (!v.name) { flashMsg('mdMsg', "Type the doctor's name first.", true); $('mdName').focus(); return; }
+  if (v.email && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(v.email)) { flashMsg('mdMsg', "That email address doesn't look right.", true); $('mdEmail').focus(); return; }
+  if (S.doctors.some(d => d.id !== mdEditId && d.name.toLowerCase() === v.name.toLowerCase())) { flashMsg('mdMsg', 'That doctor is already on your list. Tap ✏️ Edit next to the name.', true); return; }
+  const old = mdEditId && S.doctors.find(d => d.id === mdEditId);
+  if (old) Object.assign(touch(old), v); else S.doctors.push(touch(Object.assign({id: uid(), added: now()}, v)));
+  mdShut(); save(); renderHealth(); flashMsg('mdMsg', '✔ Saved'); };
+$('hcDocsGo').onclick = () => hmGo('doctors', 'team');
 // Surgeries and the like are a list (S.hx, per person, synced). Health questions and kidney facts live in that person's
 // profile (S.profile.hxq, S.profile.kidney), so they follow the person and sync too. Nothing here gives advice.
 function HX_KINDS(){ return {surgery: 'Surgery or procedure', hospital: 'Hospital stay', injury: 'Injury or broken bone', other: 'Other'}; }
@@ -6607,6 +6685,56 @@ function bxcBind(root){ root.querySelectorAll('[data-bxcset]').forEach(i => i.on
   const all = root.querySelector('#bxcAllDef'); if (all) all.onclick = () => { lookSet('boxCol', {}); lookSet('sideCol', {}); bxcApply(); }; }
 document.addEventListener('click', () => setTimeout(bxcApply, 0), true);
 
+/* 🌤 The weather as short, plain sentences (Eric 2026-12-22). One file for every copy; it never speaks and saves nothing.
+     Forecast.lines(place, items)  -> Promise of [{k, text}], always in the same order
+     Forecast.words(data, air, items, us, mph) -> the same from data already here
+   place = {lat, lon, us, cc}; items = the names in Forecast.ITEMS to include (nothing = all of them).
+   From Open-Meteo.com: free, no account. Only the town's position is sent. */
+const Forecast = (() => {
+  const ITEMS = [['temp', 'Temperature'], ['sky', 'Sky'], ['rain', 'Rain or snow'], ['wind', 'Wind'], ['humid', 'Humidity'], ['tonight', "Tonight's low"], ['air', 'Air quality'], ['tomorrow', 'Tomorrow'], ['days', 'The days after']];
+  const num = x => typeof x === 'number' && isFinite(x), deg = x => { const n = Math.round(x) || 0; return n < 0 ? 'minus ' + -n : String(n); };
+  const LOOKS = c => c === 0 ? 'sunny' : c <= 2 ? 'partly sunny' : c === 3 ? 'cloudy' : c <= 48 ? 'foggy' : c <= 57 ? 'a little drizzly' : c <= 67 ? 'rainy' : c <= 77 ? 'snowy' : c <= 82 ? 'rainy at times' : c <= 86 ? 'snowy at times' : 'stormy';
+  const NIGHT = c => c === 0 ? 'clear' : c <= 2 ? 'partly cloudy' : LOOKS(c), wet = c => c >= 51, snow = c => (c >= 71 && c <= 77) || c === 85 || c === 86;
+  const PIC = (c, dark) => c === 0 ? (dark ? '🌙' : '☀️') : c <= 2 ? (dark ? '☁️' : '🌤️') : c <= 3 ? '☁️' : c <= 48 ? '🌫️' : snow(c) ? '🌨️' : c >= 95 ? '⛈️' : '🌧️';
+  // Times are the town's own ("2026-12-22T16:00"), so they are read as text and never turned into this device's time zone.
+  const hr = t => +t.slice(11, 13), clock = h => h === 0 ? 'midnight' : h === 12 ? 'noon' : (h % 12) + (h < 12 ? ' AM' : ' PM');
+  const weekday = d => { const [y, m, n] = d.split('-').map(Number); return new Date(y, m - 1, n).toLocaleDateString('en-US', {weekday: 'long'}); };
+
+  function rain(j) { const c = j.current, h = j.hourly, now = c.time.slice(0, 13), today = c.time.slice(0, 10), late = hr(c.time) >= 18, when = late ? 'tonight' : 'today';
+    const l = h.time.map((t, i) => ({t, p: h.precipitation_probability[i], c: h.weather_code[i]})).filter(x => x.t.slice(0, 13) >= now && x.t.slice(0, 10) === today && num(x.p));
+    if (wet(c.weather_code)) { const w = snow(c.weather_code) ? 'snowing' : 'raining', end = l.slice(1).find(x => x.p < 30 && !wet(x.c)); return `It is ${w} now.` + (end ? ` It may stop around ${clock(hr(end.t))}.` : ''); }
+    if (!l.length) return ''; const top = Math.max(...l.map(x => x.p)), at = l.find(x => x.p >= (top >= 50 ? 50 : top)), w = snow(at.c) ? 'snow' : 'rain', soon = at === l[0] ? 'soon' : 'around ' + clock(hr(at.t));
+    return top >= 50 ? `${w === 'snow' ? 'Snow' : 'Rain'} is likely ${soon}.` : top >= 20 ? `There is a small chance of ${w} ${soon}.` : `No rain is expected ${when}.`; }
+  function wind(v, mph) { const m = mph ? v : v / 1.609, n = Math.round(v), u = mph ? 'miles an hour' : 'kilometers an hour'; if (n < 2) return 'There is no wind.';
+    return `${m < 8 ? 'The wind is light' : m < 16 ? 'There is a gentle breeze' : m < 25 ? 'It is breezy' : m < 39 ? 'It is windy' : 'It is very windy'}, ${n} ${u}.`; }
+  // Tonight = from 6 in the evening (or now, if later) until 6 in the morning. After midnight it is what is left of this night.
+  function low(j) { const now = j.current.time.slice(0, 13), days = j.daily.time, early = hr(j.current.time) < 6, from = early ? now : days[0] + 'T18', to = (early ? days[0] : days[1]) + 'T06';
+    const l = j.hourly.time.map((t, i) => [t.slice(0, 13), j.hourly.temperature_2m[i]]).filter(x => x[0] >= from && x[0] >= now && x[0] <= to && num(x[1])); return l.length ? Math.min(...l.map(x => x[1])) : NaN; }
+  const airWord = a => a <= 50 ? 'The air is clean.' : a <= 100 ? 'The air is okay.' : a <= 150 ? 'The air is a little smoky or dusty. It is better not to run around outside for long.' : 'The air is not good today. It is better to stay inside.';
+
+  function words(j, air, items, us, mph) { const on = k => !items || items.includes(k), out = [], add = (k, t) => { if (t) out.push({k, text: t}); }, c = j.current, d = j.daily, dark = c.is_day === 0;
+    // one missing number leaves out its own sentence, never the rest
+    const part = (k, f) => { if (on(k)) try { add(k, f()); } catch (e) { /* not in today's data */ } };
+    part('temp', () => num(c.temperature_2m) ? `It is ${deg(c.temperature_2m)} degrees now.` + (num(d.temperature_2m_max[0]) && hr(c.time) < 17 ? ` It will go up to ${deg(Math.max(c.temperature_2m, d.temperature_2m_max[0]))} today.` : '') : '');
+    part('sky', () => num(c.weather_code) ? `It is ${(dark ? NIGHT : LOOKS)(c.weather_code)} outside.` : '');
+    part('rain', () => rain(j));
+    part('wind', () => num(c.wind_speed_10m) ? wind(c.wind_speed_10m, mph) : '');
+    part('humid', () => { const h = c.relative_humidity_2m; return num(h) ? `The air feels ${h < 30 ? 'dry' : h < 65 ? 'comfortable' : 'damp'}. Humidity is ${Math.round(h)} percent.` : ''; });
+    part('tonight', () => { const n = low(j); return num(n) ? `Tonight it goes down to ${deg(n)}.` : ''; });
+    part('air', () => num(air) ? airWord(air) : '');
+    const ahead = i => num(d.weather_code[i]) && num(d.temperature_2m_max[i]) ? ` will be ${LOOKS(d.weather_code[i])}, ${deg(d.temperature_2m_max[i])} degrees.` : '';
+    part('tomorrow', () => ahead(1) && 'Tomorrow' + ahead(1));
+    if (on('days')) [2, 3, 4].forEach(i => part('days', () => ahead(i) && weekday(d.time[i]) + ahead(i)));
+    return out; }
+
+  async function getJ(u) { const c = new AbortController(), t = setTimeout(() => c.abort(), 12000); try { const r = await fetch(u, {signal: c.signal}); if (!r.ok) throw new Error(String(r.status)); return await r.json(); } finally { clearTimeout(t); } }
+  async function load(p, items) { const us = p.us === undefined ? /-US$/.test(navigator.language) : p.us, mph = us || p.cc === 'gb', at = `latitude=${p.lat}&longitude=${p.lon}&timezone=auto`;
+    const [j, a] = await Promise.all([getJ(`https://api.open-meteo.com/v1/forecast?${at}&forecast_days=5&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,is_day&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max` + (us ? '&temperature_unit=fahrenheit' : '') + (mph ? '&wind_speed_unit=mph' : '')),
+      !items || items.includes('air') ? getJ(`https://air-quality-api.open-meteo.com/v1/air-quality?${at}&current=us_aqi`).then(x => x.current.us_aqi).catch(() => null) : null]);
+    if (!j || !j.current || !j.current.time || !j.hourly || !j.daily) throw new Error('no weather'); return {lines: words(j, a, items, us, mph), pic: PIC(j.current.weather_code, j.current.is_day === 0)}; }
+  return {ITEMS, load, words, lines: async (p, items) => (await load(p, items)).lines};
+})();
+// ===== end of 🌤 forecast =====
 /* ===== 🔊 SPEECH AND ALERTS (Eric's notes 2026-12-21, one shared part since 2026-12-22; every switch starts OFF) =====
    One file for every copy: Greg's, Jacen's, the standard copy, Paulina's (Study Buddy and Health Monitor) and Eric's own
    Study Buddy (web/static/speech_core.js). Source of truth: gregs-study-buddy tools/speech/speech.js; tools/patch_speech.py
@@ -6621,7 +6749,7 @@ document.addEventListener('click', () => setTimeout(bxcApply, 0), true);
      from    an older localStorage name whose choices are taken over once                how   text for "Messages from other apps" */
 const SP = (() => {
   const STD = {on: false, voice: '', rate: .95, pitch: 1, daily: false, todo: false, timer: false, due: false, shared: false, meds: false, sugar: false, log: false, appt: false,
-    news: false, newsTopics: ['top'], newsOwn: '', newsMine: [], newsN: 5, newsAll: false, dailyWhen: ['open'], dailyMine: [], newsWhen: ['open'], newsMineT: [], alarm: false, alarmWhen: [], alarmMine: [], alarmSound: 'chime', alarmTime: false, alarmNews: false, alarmText: '', weather: false, warnNow: false, town: '', place: null, towns: [], newsFrom: 'town', quiet: false, quietFrom: '22:00', quietTo: '07:00', chime: false, pop: false, apps: {}, appsMine: [], stations: []};
+    news: false, newsTopics: ['top'], newsOwn: '', newsMine: [], newsSrc: [], srcMine: [], newsN: 5, newsAll: false, dailyWhen: ['open'], dailyMine: [], newsWhen: ['open'], newsMineT: [], alarm: false, alarmWhen: [], alarmMine: [], alarmSound: 'chime', alarmTime: false, alarmNews: false, alarmText: '', weather: false, wxt: false, wxtWhen: [], wxtMine: [], wxItems: ['temp', 'sky'], mild: false, warnNow: false, town: '', place: null, towns: [], newsFrom: 'town', quiet: false, quietFrom: '22:00', quietTo: '07:00', chime: false, pop: false, apps: {}, appsMine: [], stations: []};
   const DAILY = [['daily', 'Daily update: a short hello and what is on today'], ['todo', 'My to-dos due today']];
   const STUDY = [['due', 'Tell me when something is due tomorrow'], ['timer', 'Tell me when a study timer starts and stops'], ['shared', 'Tell me when someone sends me a list']];
   const HEALTH = [['meds', 'Tell me when a medicine is due'], ['appt', 'Tell me when an appointment is coming up'], ['sugar', 'Tell me when a blood sugar reading is low or high'],
@@ -6641,7 +6769,9 @@ const SP = (() => {
   const rd = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
   const wr = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) { /* full */ } };
   const get = () => Object.assign({}, STD, rd(C.key));
-  function save(patch) { edits++; wr(C.key, Object.assign(rd(C.key), patch)); if (C.server) { pending = Object.assign(pending || {}, patch); push(); } }
+  // ↶ Undo my changes puts back what was there when the page was opened: only what was changed here, never the other app's changes.
+  let olds = {};
+  function save(patch) { const c = get(); Object.keys(patch).forEach(k => { if (!(k in olds)) olds[k] = c[k] === undefined ? null : c[k]; }); edits++; wr(C.key, Object.assign(rd(C.key), patch)); if (C.server) { pending = Object.assign(pending || {}, patch); push(); } undoDraw(); if ($s('spSaveMsg')) $s('spSaveMsg').textContent = ''; }
 
   // ----- the two apps at two addresses on one computer: the choices are kept by the computer (see /api/speech) -----
   const call = async (path, method, body) => { const r = await fetch(C.server + path, {method, headers: Object.assign(body ? {'Content-Type': 'application/json'} : {}, C.headers ? C.headers() : {}), body: body ? JSON.stringify(body) : undefined, cache: 'no-store'});
@@ -6664,12 +6794,36 @@ const SP = (() => {
 
   // ----- the voice -----
   const voices = () => { try { return speechSynthesis.getVoices(); } catch (e) { return []; } };
-  function apply(u, lang) { const c = get(), two = l => String(l || '').slice(0, 2).toLowerCase(); u.rate = +c.rate || .95; u.pitch = +c.pitch || 1; let v = c.voice && voices().find(x => x.voiceURI === c.voice || x.name === c.voice);
-    if (lang && two(lang) !== two(v ? v.lang : navigator.language)) { v = voices().find(x => x.lang === lang) || voices().find(x => two(x.lang) === two(lang)); u.lang = lang; }   // a headline in another language gets a voice for it, when the device has one
+  /* The browser's list of voices is empty at first and arrives a moment after it is first asked for. Something said in that moment came
+     out in the device's own voice, a man's on Windows (Eric 2026-12-22). So the list is asked for at the start, and talking waits for it. */
+  let voicesLate = false, waiting = [];
+  const listIn = () => voicesLate || voices().length > 0;
+  function whenVoices(fn) { if (listIn() && !waiting.length) return fn(); waiting.push(fn); if (waiting.length > 1) return; const t0 = Date.now(), tick = setInterval(() => { if (Date.now() - t0 > 3000) voicesLate = true; if (!listIn()) return; clearInterval(tick); const l = waiting; waiting = []; l.forEach(f => f()); }, 50); }
+  // The picked voice is not on this device, or needs the internet: another one of the same kind (a woman's for a woman's), in the same language.
+  const MAN = /\b(male|david|mark|guy|andrew|brian|christopher|eric|roger|steffan|davis|jason|tony|alex|fred|ralph|daniel|oliver|arthur|gordon|james|george|ryan|thomas|william|rishi|aaron|evan|nathan|tom|lee|brandon|jacob|liam|aman|ravi|prabhat|connor|mitchell|wayne|luke|eddy|reed|rocko|grandpa|junior)\b/i;
+  const WOMAN = /\b(female|zira|aria|jenny|michelle|emma|ava|ana|samantha|allison|susan|joelle|zoe|nicky|noelle|sara|jane|nancy|karen|moira|tessa|victoria|fiona|serena|kate|martha|catherine|hazel|sonia|libby|maisie|natasha|clara|heather|linda|google us english|amber|ashley|cora|elizabeth|monica|kathy|vicki|neerja|emily|molly|luna|leah|heera|veena|tara|isha|flo|sandy|shelley|grandma)\b/i;
+  /* Female or male, shown beside each name in every voice list (Eric 2026-12-22: "it doesn't say male or female"). A browser doesn't tell, so it goes
+     by the names that are known, and says nothing about the others. */
+  const voiceKind = n => { n = String(n || ''); return /\bfemale\b/i.test(n) ? 'female' : /\bmale\b/i.test(n) ? 'male' : WOMAN.test(n) ? 'female' : MAN.test(n) ? 'male' : ''; };
+  const voiceTag = n => { const k = voiceKind(n); return k && !new RegExp('\\b' + k + '\\b', 'i').test(n) ? ', ' + k : ''; };
+  /* The dry computer voice (Eric 2026-12-22: "one thing I want to disclude"). It is the normal voice of Windows, so it also spoke whenever no voice
+     was picked. It is in no list and never a stand-in; it only speaks on a device that has no other voice for the language, so a warning is still heard. */
+  const DRY = /\bmicrosoft david\b/i, goodVoices = () => { const l = voices(), g = l.filter(x => !DRY.test(x.name)); return g.length ? g : l; };
+  const human = v => /natural|online|neural|enhanced|premium|google/i.test(v.name);
+  function likeIt(name, here) { const want = voiceKind(name) === 'male' ? 'male' : 'female', me = (navigator.language || 'en').slice(0, 2).toLowerCase(), rank = x => (x.lang === navigator.language ? 0 : 2) + (human(x) ? 0 : 1);
+    return goodVoices().filter(x => String(x.lang).slice(0, 2).toLowerCase() === me && (!here || x.localService) && voiceKind(x.name) === want).sort((a, b) => rank(a) - rank(b))[0]; }
+  function normal() { const l = voices(), d = l.find(x => x.default) || l.find(x => DRY.test(x.name)), two = x => String(x.lang).slice(0, 2).toLowerCase(); return d && DRY.test(d.name) ? likeIt('female') || goodVoices().find(x => two(x) === two(d)) : null; }   // null: the device's own voice is fine
+  function apply(u, lang) { const c = get(), two = l => String(l || '').slice(0, 2).toLowerCase(), l = goodVoices(); u.rate = +c.rate || .95; u.pitch = +c.pitch || 1; let v = (c.voice && (l.find(x => x.voiceURI === c.voice || x.name === c.voice) || likeIt(c.voice))) || normal();
+    if (lang && two(lang) !== two(v ? v.lang : navigator.language)) { v = l.find(x => x.lang === lang) || l.find(x => two(x.lang) === two(lang)); u.lang = lang; }   // a headline in another language gets a voice for it, when the device has one
     if (v) { u.voice = v; u.lang = v.lang; } return u; }
   // Some browsers stay silent until the page is touched once: then it is said at the first press or key.
   const onTouch = fn => { const go = () => { ['pointerdown', 'keydown'].forEach(e => removeEventListener(e, go, true)); setTimeout(fn, 50); }; ['pointerdown', 'keydown'].forEach(e => addEventListener(e, go, true)); };
-  function say(t, wait) { try { if (!wait) speechSynthesis.cancel(); const u = apply(new SpeechSynthesisUtterance(t), langOf.get(t)); u.onerror = e => { if (e.error === 'not-allowed') onTouch(() => say(t, true)); }; speechSynthesis.speak(u); return true; } catch (e) { return false; } }
+  // Alerts waiting for their turn behind a headline (a medicine): when the headline is cut off, they are still said.
+  const queued = []; const unqueue = t => { const i = queued.indexOf(t); if (i >= 0) queued.splice(i, 1); };
+  function cutOff() { const left = queued.splice(0); try { speechSynthesis.cancel(); } catch (e) { /* none */ } left.forEach(t => say(t, true)); }
+  // A voice from the internet that can't be reached: said again, once, with a like one that is on the device.
+  const NET = /network|synthesis|unavailable/; function backup(t) { const u = apply(new SpeechSynthesisUtterance(t), langOf.get(t)), v = u.voice && !u.voice.localService && likeIt(u.voice.name, true); if (!v) return null; u.voice = v; u.lang = v.lang; return u; }
+  function say(t, wait) { if (!listIn() || waiting.length) { whenVoices(() => say(t, wait)); return true; } try { if (!wait) { queued.length = 0; speechSynthesis.cancel(); } const u = apply(new SpeechSynthesisUtterance(t), langOf.get(t)); if (wait) { queued.push(t); u.onstart = u.onend = () => unqueue(t); } u.onerror = e => { if (e.error !== 'canceled') unqueue(t); if (e.error === 'not-allowed') onTouch(() => say(t, true)); const b = NET.test(e.error || '') && backup(t); if (b) speechSynthesis.speak(b); }; speechSynthesis.speak(u); return true; } catch (e) { return false; } }
   function chime(up) { if (!get().chime) return; try { const A = window.AudioContext || window.webkitAudioContext, a = new A(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = up ? 880 : 440; g.gain.setValueAtTime(.12, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .25); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .26); } catch (e) { /* no sound */ } }
   /* Spoken alerts stay short (Eric 2026-12-21): one sentence, one detail, never a folder, file path or web address. */
   function short(t) { t = String(t || '').replace(/https?:\/\/\S+/g, ' ').replace(/[A-Za-z]:\\\S*/g, ' ').replace(/(^|\s)\/(?:[\w.-]+\/)+[\w.-]*/g, ' ').replace(/\S+\.(?:docx?|xlsx?|pdf|txt|html?|jpe?g|png|md)\b/gi, ' ').replace(/\s+/g, ' ').trim();
@@ -6697,7 +6851,6 @@ const SP = (() => {
 
   /* ----- 🌤 weather (Eric 2026-12-22): one short line, once a day, with the first daily update or news. Open-Meteo: free, no account.
      Only the town (or, when the person presses 📍, a rounded location) is sent. ----- */
-  const SKY = c => c === 0 ? 'clear' : c <= 2 ? 'partly cloudy' : c === 3 ? 'cloudy' : c <= 48 ? 'foggy' : c <= 57 ? 'drizzle' : c <= 67 ? 'rain' : c <= 77 ? 'snow' : c <= 82 ? 'showers' : c <= 86 ? 'snow showers' : 'thunderstorms';
   const getJ = async u => { const r = await fetch(u); if (!r.ok) throw new Error(String(r.status)); return r.json(); };
   const STATE = {AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming'};
   const ALSO = {uk: 'united kingdom', 'great britain': 'united kingdom', britain: 'united kingdom', usa: 'united states', 'u.s.': 'united states', 'u.k.': 'united kingdom', uae: 'united arab emirates', holland: 'netherlands'};
@@ -6752,13 +6905,25 @@ const SP = (() => {
   async function pickTown(text, m, done) { if (picked.has(text)) return done(picked.get(text)); m.textContent = 'Looking for it…'; let l; try { l = await findTowns(text); } catch (e) { m.textContent = "Couldn't look it up right now. Check the internet and try again."; return; }
     if (!l.length) { m.textContent = 'Nothing found for that. Try the town with its state or country, like Fresno, CA or Leeds, UK, or its zip code.'; return; } if (l.length === 1) return done(l[0]);
     m.innerHTML = '<b>Which one?</b> ' + l.map((x, i) => `<button type="button" data-pick="${i}">${esc2(x.full)}</button>`).join(' '); m.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => done(l[+b.dataset.pick]))); m.querySelector('button').focus(); }
-  async function weatherLine(c, t) { const p = t ? t.place : c.place; if (!p) return ''; const us = p.us === undefined ? /-US$/.test(navigator.language) : p.us;
-    try { const j = await getJ(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m&daily=weather_code,temperature_2m_max&forecast_days=1&timezone=auto` + (us ? '&temperature_unit=fahrenheit' : ''));
-      return `${t ? who(t) + ' weather' : 'Weather' + (p.name ? ' for ' + p.name : '')}: ${Math.round(j.current.temperature_2m)} degrees now, high of ${Math.round(j.daily.temperature_2m_max[0])}, ${SKY(j.daily.weather_code[0])}.`; } catch (e) { return ''; } }
+  /* What the weather tells is ticked too (Eric 2026-12-22: "all of them", and only the ones he ticks are on). The sentences are tools/weather/forecast.js. */
+  const wxOn = c => Forecast.ITEMS.map(i => i[0]).filter(k => (Array.isArray(c.wxItems) ? c.wxItems : STD.wxItems).includes(k));
+  async function weatherLine(c, t) { const p = t ? t.place : c.place, on = wxOn(c); if (!p || !on.length) return '';
+    try { const l = (await Forecast.lines(p, on)).map(x => x.text); return l.length ? `${t ? who(t) + ' weather' : 'Weather' + (p.name ? ' for ' + p.name : '')}: ${l.join(' ')}` : ''; } catch (e) { return ''; } }
 const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name;   // family and friends: whose town it is comes first
   const towns = (c, k) => (c.towns || []).filter(t => t.place && t[k]);
-  const weatherAll = async c => (await Promise.all([c.weather ? weatherLine(c) : '', ...towns(c, 'wx').map(t => weatherLine(c, t))])).filter(Boolean);
-  async function weatherOnce(c) { if (!((c.weather && c.place) || towns(c, 'wx').length) || doneHere('weather')) return []; const w = await weatherAll(c); return w.length && await claim('weather') ? w : []; }
+  const at4 = p => p ? p.lat + ',' + p.lon : '', whose = (l, of) => Object.assign(l, {of});   // of: which town each line is about
+  const weatherAll = async c => { const all = [...(c.weather && c.place ? [null] : []), ...towns(c, 'wx')], l = (await Promise.all(all.map(t => weatherLine(c, t)))).map((x, i) => [x, at4((all[i] || c).place)]).filter(x => x[0]); return whose(l.map(x => x[0]), l.map(x => x[1])); };
+  /* The person's own town first, its warnings and its weather, and only then family and friends' towns, one after the other
+     (Eric 2026-12-22: "I think it should start with the weather currently here"). mark: what is written in front of a warning. */
+  function homeFirst(c, near, w, mark) { const l = [...near.lines.map((x, i) => [(mark || '') + x, near.of[i]]), ...w.map((x, i) => [x, (w.of || [])[i]])], order = [...new Set([at4(c.place), ...l.map(x => x[1])])];
+    return order.flatMap(p => l.filter(x => x[1] === p).map(x => x[0])); }
+  async function weatherOnce(c) { if (!((c.weather && c.place) || towns(c, 'wx').length) || doneHere('weather')) return []; const w = await weatherAll(c); if (!w.length || !await claim('weather')) return []; wxTold = Date.now(); return w; }
+  /* 🌤 The everyday weather by itself, at the times the person picks (Eric 2026-12-22: "I want to hear the actual weather, whether it's calm or freezing"):
+     my own town first, then the family towns with Weather ticked. Not again when an update told it a moment ago. */
+  let wxTold = 0;
+  async function weatherAt(slot) { const id = 'wxt:' + slot; let c = get(); if (!c.wxt || !(c.on || c.pop) || doneHere(id) || !(c.place || towns(c, 'wx').length) || !wxOn(c).length) return true; if (midNews()) return false;
+    const w = await weatherAll(Object.assign({}, c, {weather: true})); if (!w.length) return false; c = get(); if (!c.wxt) return true; if (midNews()) return false; if (!await claim(id) || Date.now() - wxTold < 600000) return true;
+    await claim('weather'); wxTold = Date.now(); if (c.pop) pop('Weather', w); if (c.on && !quietNow(c)) w.forEach(x => say(x, true)); return true; }
 
   /* ----- 📰 daily news (Eric 2026-12-21): each person ticks a mix of subjects and adds their own. Free Google News feeds, no AI, no cost. ----- */
   const EDITIONS = {en: 'au bw ca et gh in ie ke my na nz ng pk ph sg za tz ug gb us zw', de: 'de at ch', 'es-419': 'ar cl co cu mx pe ve', es: 'es', fr: 'be fr ma sn', it: 'it', nl: 'nl', no: 'no', pl: 'pl', 'pt-BR': 'br', 'pt-PT': 'pt', ro: 'ro', sv: 'se', cs: 'cz', sk: 'sk', sl: 'si', hu: 'hu', lt: 'lt', lv: 'lv', el: 'gr', bg: 'bg', ru: 'ru', sr: 'rs', uk: 'ua', tr: 'tr', he: 'il', ar: 'ae sa lb eg', th: 'th', vi: 'vn', id: 'id', ja: 'jp', ko: 'kr', bn: 'bd', 'zh-CN': 'cn', 'zh-TW': 'tw', 'zh-HK': 'hk'};
@@ -6773,7 +6938,32 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       const t = [...new DOMParser().parseFromString(await r.text(), 'text/xml').querySelectorAll('item > title')].map(x => x.textContent); if (t.length) return t; } catch (e2) { /* the next way */ } }
     return []; }
   const clean = t => String(t || '').replace(/\s+-\s+[^-]{2,40}$/, '').replace(/\s+/g, ' ').trim();   // drop " - Source name"
-  const topicsOn = c => Array.isArray(c.newsTopics) && (c.newsTopics.length || String(c.newsOwn || '').trim()) ? c.newsTopics : ['top'];
+  const topicsOn = c => Array.isArray(c.newsTopics) && (c.newsTopics.length || String(c.newsOwn || '').trim() || srcOn(c).length) ? c.newsTopics : ['top'];
+  /* 📡 News sources (Eric 2026-12-22): the newest headlines of one station or paper, found by its web address in the same free
+     Google News feeds. Everybody picks their own outlet: only Eric's two apps start with one by name (sources: in SP.start, as
+     [web address, name, number of its live player at iHeart]). Added ones are in srcMine, ticked ones in newsSrc. */
+  const ready = () => C.sources || [], isReady = site => ready().some(s => s[0] === site);
+  const srcAll = c => [...ready(), ...(c.srcMine || []).filter(x => x && x.site && !isReady(x.site)).map(x => [x.site, x.name || x.site, x.live, x.page])];
+  const srcOn = c => srcAll(c).map(x => x[0]).filter(x => (c.newsSrc || []).includes(x)), srcCode = site => '?site:' + site, isSrc = code => code.startsWith('?site:');
+  const srcClean = (cd, h) => isSrc(cd) ? h.split(' | ')[0].trim() : h;   // "Story | Station | Show": only the story is read
+  function srcDraw(c) { const on = srcOn(c), h = srcAll(c).map(([site, name, live, page]) => `<span class="sp-own"><label class="${C.row} sp-tick"><input type="checkbox" data-src="${esc2(site)}"> ${esc2(name)}</label>${live ? `<button type="button" data-live="${esc2(live)}" data-livename="${esc2(name)}">▶ Play live</button>` : page ? `<button type="button" data-stopen="${esc2(page)}" title="Opens its page in its own window">▶ Play live</button>` : ''}${isReady(site) ? '' : `<button type="button" data-srcx="${esc2(site)}" aria-label="Remove ${esc2(name)}" title="Remove ${esc2(name)}">✕</button>`}</span>`).join('');
+    document.querySelectorAll('[data-srclist]').forEach(el => { if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; } el.querySelectorAll('[data-src]').forEach(b => { b.checked = on.includes(b.dataset.src); }); }); }
+  async function srcAdd() { const n = $s('spSrcName'), u = $s('spSrcUrl'), m = $s('spSrcMsg'), url = webUrl(u.value); if (!url) { m.textContent = 'Type its web address, like www.paper.com.'; return u.focus(); }
+    const site = new URL(url).hostname.replace(/^www\./, ''), name = n.value.trim() || site, c = get(), first = [...(c.newsSrc || []).filter(x => x !== site), site];
+    save(isReady(site) ? {newsSrc: first} : {newsSrc: first, srcMine: [...(c.srcMine || []).filter(x => x.site !== site), {name, site}]}); n.value = u.value = ''; draw(); m.textContent = '✓ Added ' + name + '. Looking for its headlines…';
+    const [l] = await Promise.all([feed(newsUrl(srcCode(site), edition(c.place))).catch(() => []), isReady(site) ? null : srcLive(site, name)]); m.textContent = '✓ Added ' + name + '. ' + (l.length ? 'Its headlines come through.' : "No headlines from it were found just now. Check its web address if that doesn't change."); }
+  // A radio station (looked up in the free list, by its web address) also gets ▶ Play live: iHeart's own player, or its own page.
+  async function srcLive(site, name) { const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+    try { const hit = radioRows(await radio('name=' + encodeURIComponent(name === site ? site.split('.')[0] : name)), '').filter(x => !x.find && host(x.url) === site).sort((a, b) => !!b.live - !!a.live)[0]; if (!hit) return;
+      const l = get().srcMine || []; if (l.some(x => x.site === site)) { save({srcMine: l.map(x => x.site === site ? Object.assign({}, x, hit.live ? {live: hit.live} : {page: hit.url}) : x)}); draw(); } } catch (e) { /* no list right now: the headlines still work */ } }
+  document.addEventListener('change', e => { const b = e.target, site = b.dataset && b.dataset.src; if (!site) return; const l = (get().newsSrc || []).filter(x => x !== site); if (b.checked) l.push(site); save({newsSrc: l}); chime(b.checked); draw(); });
+  document.addEventListener('click', e => { const q = x => e.target.closest && e.target.closest(x), x = q('[data-srcx]'), l = q('[data-live]'); if (l) return play(l.dataset.live, l.dataset.livename);
+    if (x) { const c = get(), site = x.dataset.srcx; save({newsSrc: (c.newsSrc || []).filter(y => y !== site), srcMine: (c.srcMine || []).filter(y => y.site !== site)}); draw(); } if (q('[data-liveoff]')) playOff(); });
+  /* ▶ The station's own player: the one iHeart gives to put on other pages (its Embed button). It stays at the bottom of the
+     screen on every page of the app until ✕ is pressed. One at a time, and reading out loud stops first. */
+  function playOff() { const b = $s('spPlay'); if (b) b.remove(); }
+  function play(id, name) { if (!/^[\w-]+$/.test(id)) return; stop(); playOff(); const b = document.createElement('div'); b.id = 'spPlay'; b.className = 'sp-play'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', name + ', live');
+    b.innerHTML = `<div class="sp-play-h"><b>📻 ${esc2(name)}</b><button type="button" data-liveoff>✕ Stop and close</button></div><iframe sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms" src="https://www.iheart.com/live/${id}/?embed=true" allow="autoplay; encrypted-media" title="${esc2(name)}, live player"></iframe><p class="small">Press ▶ in the player to listen. It needs the internet.</p>`; document.body.appendChild(b); }
   // ➕ Lists a person can add to (Eric 2026-12-22): own subjects and own apps are tick boxes like the ready-made ones, with ✕ to take one away.
   const ownSubjects = c => String(c.newsOwn || '').split(',').map(x => x.trim()).filter(Boolean);   // the ticked ones
   const mineNews = c => [...new Set([...(c.newsMine || []), ...ownSubjects(c)])], mineApps = c => c.appsMine || [];
@@ -6796,9 +6986,10 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   const miles = (a, b, c2, d) => { const R = Math.PI / 180, h = Math.sin((c2 - a) * R / 2) ** 2 + Math.cos(a * R) * Math.cos(c2 * R) * Math.sin((d - b) * R / 2) ** 2; return 7918 * Math.asin(Math.sqrt(h)); };
   const hour = t => new Date(t).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
   const until = x => { const e = new Date(x || NaN); return isNaN(e) ? '' : ' until ' + hour(e) + (e.toDateString() === new Date().toDateString() ? '' : ' ' + e.toLocaleDateString([], {weekday: 'long'})); };
-  const byWorst = l => { const seen = new Set(); return l.filter(a => a.event && !seen.has(a.event.toLowerCase()) && seen.add(a.event.toLowerCase())).sort((a, b) => (a.severity === 'Extreme' ? 0 : 1) - (b.severity === 'Extreme' ? 0 : 1)); };
-  async function usWarnings(p) { const j = await getJ(`https://api.weather.gov/alerts/active?point=${(+p.lat).toFixed(4)},${(+p.lon).toFixed(4)}`);
-    return (j.features || []).map(f => f.properties).filter(a => a && a.status === 'Actual' && a.messageType !== 'Cancel' && /^(Extreme|Severe)$/.test(a.severity)).map(a => ({event: a.event, severity: a.severity, end: a.ends || a.expires})); }
+  const RANK = ['Extreme', 'Severe', 'Moderate', 'Minor'], sevOk = (v, mild) => { const i = RANK.indexOf(v); return i >= 0 && i < (mild ? 4 : 2); };
+  const byWorst = l => { const seen = new Set(); return l.filter(a => a.event && !seen.has(a.event.toLowerCase()) && seen.add(a.event.toLowerCase())).sort((a, b) => RANK.indexOf(a.severity) - RANK.indexOf(b.severity)); };
+  async function usWarnings(p, mild) { const j = await getJ(`https://api.weather.gov/alerts/active?point=${(+p.lat).toFixed(4)},${(+p.lon).toFixed(4)}`);
+    return (j.features || []).map(f => f.properties).filter(a => a && a.status === 'Actual' && a.messageType !== 'Cancel' && sevOk(a.severity, mild)).map(a => ({event: a.event, severity: a.severity, end: a.ends || a.expires})); }
   /* Every other country: Alert-Hub.org, the free public hub that collects the official warnings of about 150 countries (the CAP format of the World
      Meteorological Organization's members). It lists a country's newest warnings; each one's own map area decides whether the town is inside. */
   const caps = new Map(), HUB = 'https://cap-alerts.s3.amazonaws.com/';
@@ -6807,39 +6998,41 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   const inside = (lat, lon, poly) => { let hit = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [a, o] = poly[i], [b, q] = poly[j]; if ((o > lon) !== (q > lon) && lat < (b - a) * (lon - o) / (q - o) + a) hit = !hit; } return hit; };
   async function capRead(u) { if (caps.has(u)) return caps.get(u); const d = await xml(u), infos = tag(d, 'info'), me = (navigator.language || 'en').slice(0, 2).toLowerCase(), by = l => infos.filter(i => txt(i, 'language').toLowerCase().startsWith(l)), best = [by(me), by('en'), infos].find(l => l.length) || [];
     const o = {id: txt(d, 'identifier'), old: txt(d, 'references').split(/\s+/).map(x => x.split(',')[1]).filter(Boolean), off: txt(d, 'status') !== 'Actual' || txt(d, 'msgType') === 'Cancel',
-      infos: best.filter(i => /^(Extreme|Severe)$/.test(txt(i, 'severity')) && !/AllClear/.test(txt(i, 'responseType'))).map(i => ({event: txt(i, 'event'), severity: txt(i, 'severity'), from: txt(i, 'onset') || txt(i, 'effective'), end: txt(i, 'expires'),
+      infos: best.filter(i => sevOk(txt(i, 'severity'), true) && !/AllClear/.test(txt(i, 'responseType'))).map(i => ({event: txt(i, 'event'), severity: txt(i, 'severity'), from: txt(i, 'onset') || txt(i, 'effective'), end: txt(i, 'expires'),
         polys: tag(i, 'polygon').map(x => x.textContent.trim().split(/\s+/).map(y => y.split(',').map(Number))), rounds: tag(i, 'circle').map(x => x.textContent.trim().split(/[\s,]+/).map(Number))}))}; caps.set(u, o); return o; }
-  async function worldWarnings(p) { if (!p.cc) return null; const cc = p.cc === 'gb' ? 'uk' : p.cc, d = await xml(`${HUB}country-${p.cc}-lang-en/rss.xml`).catch(e => { if (/^40[34]$/.test(e.message)) return null; throw e; }); if (!d) return null;
+  async function worldWarnings(p, mild) { if (!p.cc) return null; const cc = p.cc === 'gb' ? 'uk' : p.cc, d = await xml(`${HUB}country-${p.cc}-lang-en/rss.xml`).catch(e => { if (/^40[34]$/.test(e.message)) return null; throw e; }); if (!d) return null;
     const rows = tag(d, 'item').map(i => ({src: txt(i, 'sourceFeed'), u: txt(i, 'preservationCopy'), t: Date.parse(txt(i, 'pubDate'))})).filter(x => x.src.startsWith(cc + '-') && x.u.startsWith('https://')); if (!rows.length) return null;   // nothing from this country's own services
     const en = new Set(rows.filter(x => /-en$/.test(x.src)).map(x => x.src.slice(0, -3))), use = rows.filter(x => /-en$/.test(x.src) || !en.has(x.src.replace(/-\w\w$/, ''))).filter(x => !(Date.now() - x.t > 4 * 864e5)).slice(0, 60);
     const got = await Promise.all(use.map(x => capRead(x.u).catch(() => null))); if (use.length && got.every(x => !x)) throw new Error('none'); const old = new Set(got.flatMap(x => x ? x.old : []));
-    return got.filter(x => x && !x.off && !old.has(x.id)).flatMap(x => x.infos).filter(i => Date.parse(i.end) > Date.now() && (i.polys.some(q => inside(+p.lat, +p.lon, q)) || i.rounds.some(([a, o, km]) => miles(+p.lat, +p.lon, a, o) * 1.609 <= km))); }
-  const warnings = p => p.us || (p.us === undefined && !p.cc) ? usWarnings(p) : worldWarnings(p);
+    return got.filter(x => x && !x.off && !old.has(x.id)).flatMap(x => x.infos).filter(i => sevOk(i.severity, mild) && Date.parse(i.end) > Date.now() && (i.polys.some(q => inside(+p.lat, +p.lon, q)) || i.rounds.some(([a, o, km]) => miles(+p.lat, +p.lon, a, o) * 1.609 <= km))); }
+  const warnings = (p, mild) => p.us || (p.us === undefined && !p.cc) ? usWarnings(p, mild) : worldWarnings(p, mild);   // mild: milder notices too, like a wind advisory
   async function quakes(p, here, told, ids) { const j = await getJ(`https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=${p.lat}&longitude=${p.lon}&maxradiuskm=480&minmagnitude=3.5&orderby=magnitude&limit=50&starttime=${new Date(Date.now() - 864e5).toISOString().slice(0, 19)}`);
     return (j.features || []).map(f => ({id: 'quake:' + f.id, m: f.properties.mag, t: f.properties.time, far: miles(p.lat, p.lon, f.geometry.coordinates[1], f.geometry.coordinates[0])})).filter(q => (q.far <= 50 || (q.m >= 5 && q.far <= 150) || q.m >= 6.5) && !told.has(q.id)).slice(0, 2)
       .map(q => { ids.push(q.id); const mi = p.us !== false || p.cc === 'gb'; return `magnitude ${q.m.toFixed(1)}, ${Math.max(1, Math.round(mi ? q.far : q.far * 1.609))} ${mi ? 'miles' : 'kilometers'} from ${here}, at ${hour(q.t)}${new Date(q.t).toDateString() === new Date().toDateString() ? '' : ' yesterday'}.`; }); }
   // The person's own town first, then family and friends' towns.
-  async function nearby(c, fresh) { const out = {lines: [], ids: [], keys: [], bad: false, none: []}, all = [...(c.place ? [{place: c.place}] : []), ...towns(c, 'warn')]; if (!all.length) return out; const told = fresh ? await heads() : new Set();
+  async function nearby(c, fresh) { const out = {lines: [], ids: [], keys: [], of: [], bad: false, none: []}, all = [...(c.place ? [{place: c.place}] : []), ...towns(c, 'warn')]; if (!all.length) return out; const told = fresh ? await heads() : new Set();
     const got = await Promise.all(all.map(async t => { const p = t.place, own = p === c.place, here = p.name || 'your area', pre = own ? '' : who(t) + ': ', ids = [];
-      const [w, q] = await Promise.all([warnings(p), quakes(p, here, told, ids)].map(x => x.catch(() => { out.bad = true; return []; }))); if (w === null && !out.none.includes(p.country || here)) out.none.push(p.country || here);
-      const top = byWorst(w || []).slice(0, own ? 5 : 2); return {ids, k: [...top.map(a => 'warn:' + (p.full || here) + ':' + a.event + until(a.end)), ...q.map((x, i) => ids[i] + ':' + (p.full || here))], l: [...top.map(a => own ? `${a.event} for ${here}${until(a.end)}.` : `${pre}${a.event}${until(a.end)}.`), ...q.map(x => pre + (pre ? 'earthquake report, ' : 'Earthquake report: ') + x)]}; }));
-    const seen = new Set(); got.forEach(g => { out.ids.push(...g.ids); g.l.forEach((x, i) => { if (!seen.has(x)) { seen.add(x); out.lines.push(x); out.keys.push(g.k[i]); } }); }); return out; }
+      const [w, q] = await Promise.all([warnings(p, c.mild), quakes(p, here, told, ids)].map(x => x.catch(() => { out.bad = true; return []; }))); if (w === null && !out.none.includes(p.country || here)) out.none.push(p.country || here);
+      const top = byWorst(w || []).slice(0, own ? 5 : 2); return {ids, p: at4(p), k: [...top.map(a => 'warn:' + (p.full || here) + ':' + a.event + until(a.end)), ...q.map((x, i) => ids[i] + ':' + (p.full || here))], l: [...top.map(a => own ? `${a.event} for ${here}${until(a.end)}.` : `${pre}${a.event}${until(a.end)}.`), ...q.map(x => pre + (pre ? 'earthquake report, ' : 'Earthquake report: ') + x)]}; }));
+    const seen = new Set(); got.forEach(g => { out.ids.push(...g.ids); g.l.forEach((x, i) => { if (!seen.has(x)) { seen.add(x); out.lines.push(x); out.keys.push(g.k[i]); out.of.push(g.p); } }); }); return out; }
   /* ⚠ Warnings as they happen (Eric 2026-12-22: "if something severe was happening, like a tornado, I would hear about those warnings"):
      while the app is open it looks every 5 minutes (15 for a town outside the U.S., whose list is a big file) for each family town with Warnings
      ticked, and for the person's own town when warnNow is on. Each warning is told once. In quiet hours it is only written; it is said when they end, if it still lasts. */
   let looks = 0, looking = false;
   async function watch() { if (looking) return; looking = true; try { if (C.server) await pull(); const c = get(), far = looks++ % 3 !== 0, now = p => p && !(far && p.us === false), loud = c.on && !quietNow(c); if (!loud && !c.pop) return;
       const near = await nearby({place: c.warnNow && now(c.place) ? c.place : null, towns: (c.towns || []).filter(t => now(t.place))}, true), l = [];
-      for (let i = 0; i < near.lines.length; i++) if (await claim(near.keys[i] + (loud ? '' : ':written'))) l.push(near.lines[i]); if (!l.length) return;
-      if (near.ids.length) heads(near.ids); if (c.pop) pop('⚠ Warning', l); if (loud) l.forEach(x => say(x, true)); } catch (e) { /* the next look */ } finally { looking = false; } }
+      for (let i = 0; i < near.lines.length; i++) if (await claim(near.keys[i] + (loud ? '' : ':written'))) l.push([near.lines[i], near.of[i]]); if (!l.length) return;
+      if (near.ids.length) heads(near.ids); if (c.pop) pop('⚠ Warning', l.map(x => x[0]));
+      // It comes out of the blue, so a warning for somebody else's town first says that it isn't for here (Eric 2026-12-22 took one for his own weather).
+      if (loud) { let far1 = false; l.forEach(([x, p]) => { if (c.place && p !== at4(c.place) && !far1) { far1 = true; say(`This is not for ${c.place.name || 'your town'}.`, true); } say(x, true); }); } } catch (e) { /* the next look */ } finally { looking = false; } }
   const checks = near => (near.bad ? " Couldn't check for some warnings right now." : '') + (near.none.length ? ' Official warnings are not available here for ' + near.none.join(', ') + '.' : '');
   const localCode = p => p && p.full ? 'geo:' + p.full.split(', ').slice(0, p.us ? 2 : 3).join(', ') : '';
   const howMany = c => c.newsAll ? Infinity : Math.max(1, Math.floor(+c.newsN) || 5);
   async function headlines(fresh) { const c = get(), want = topicsOn(c), n = howMany(c), codes = TOPICS.filter(t => want.includes(t[0])).map(t => t[2]);
-    String(c.newsOwn || '').split(',').map(x => x.trim()).filter(Boolean).forEach(x => codes.push('?' + x));
+    String(c.newsOwn || '').split(',').map(x => x.trim()).filter(Boolean).forEach(x => codes.push('?' + x)); srcOn(c).forEach(x => codes.push(srcCode(x)));
     // Subjects looked up by English words stay with an English edition; the rest follow the town's country (or the U.S. when picked).
-    const ed = c.newsFrom === 'us' ? HOME : edition(c.place), edOf = cd => cd[0] === '?' && !/^en/.test(ed.lang) ? HOME : ed, mark = (h, l) => { langOf.set(h, l); return h; }, fam = towns(c, 'news');
-    const lists = await Promise.all(codes.map(async cd => { const e = edOf(cd); return (await feed(newsUrl(cd, e), n > 10 * codes.length)).map(x => mark(clean(x), e.lang)); }));
+    const ed = c.newsFrom === 'us' ? HOME : edition(c.place), edOf = cd => isSrc(cd) ? (ready().some(x => srcCode(x[0]) === cd) ? HOME : ed) : cd[0] === '?' && !/^en/.test(ed.lang) ? HOME : ed, mark = (h, l) => { langOf.set(h, l); return h; }, fam = towns(c, 'news');
+    const lists = await Promise.all(codes.map(async cd => { const e = edOf(cd); return (await feed(newsUrl(cd, e), n > 10 * codes.length)).map(x => mark(srcClean(cd, clean(x)), e.lang)); }));
     const near = await Promise.all([c.place, ...fam.map(t => t.place)].map(async p => { const e = edition(p); return localCode(p) ? (await feed(newsUrl(localCode(p), e))).map(x => [clean(x), e.lang]) : []; }));
     const out = [], seen = new Set(), old = fresh ? await heads() : seen; let any = 0;
     // The two top local stories, then one from each family or friend's town.
@@ -6848,13 +7041,19 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
     const all = [...local, ...out]; all.any = any; all.short = out.length < n; return all; }
   // Reads one headline after the other, with a ⏹ Stop button on the screen the whole time. One at a time, so an alert (a medicine) is heard between two headlines and not after the last one.
   let reading = null;
-  function stopButton(on) { let b = $s('spBar'); if (!b && on) { b = document.createElement('div'); b.id = 'spBar'; b.className = 'sp-bar'; b.innerHTML = '<button type="button" id="spStop" data-newsstop>⏹ Stop reading</button><button type="button" data-newsrepeat>🔁 Repeat that</button>'; document.body.appendChild(b); } if (b) { b.hidden = !on; $s('spStop').hidden = !on; } }
-  function stop() { if (reading) reading.heard(); reading = null; stopButton(false); try { speechSynthesis.cancel(); } catch (e) { /* none */ } }
+  function stopButton(on) { let b = $s('spBar'); if (!b && on) { b = document.createElement('div'); b.id = 'spBar'; b.className = 'sp-bar'; b.innerHTML = '<button type="button" id="spStop" data-newsstop>⏹ Stop reading</button><button type="button" data-newspause>⏸ Pause</button><button type="button" data-newsrepeat>🔁 Repeat that</button>'; document.body.appendChild(b); } if (b) { b.hidden = !on; $s('spStop').hidden = !on; } pauseDraw(); }
+  /* ⏸ Pause and ▶ Carry on (Eric 2026-12-22). The voice's own pause is not used: many voices ignore it or never start again, and
+     it would hold back an alert. The reading is cut off, and Carry on starts with the headline it was in. */
+  function pauseDraw() { document.querySelectorAll('[data-newspause]').forEach(b => { b.disabled = !reading; b.textContent = reading && reading.paused ? '▶ Carry on' : '⏸ Pause'; }); }
+  function pause() { if (!reading || !reading.u) return; if (reading.paused) reading.go(); else reading.hold(); pauseDraw(); }
+  function stop(keep) { if (reading) reading.heard(); reading = null; stopButton(false); if (keep !== true) queued.length = 0; cutOff(); }   // keep: ⏹ ends the news, not a medicine alert waiting behind it
   function sayNews(hs, wait, last, first) { first = first || []; const lead = first.length + 1;
     sayList([...first, 'Here is your news.', ...hs.map(h => { const t = short(h.replace(/[.!?]*$/, '.')); langOf.set(t, langOf.get(h)); return t; }), ...(last ? [last] : [])], wait, n => { const h = lower(hs.slice(0, Math.max(0, n - lead))); if (h.length) heads(h); }); }
-  function sayList(list, wait, heard) { if (!wait || reading) stop(); let i = 0; const me = reading = {heard: () => { if (heard) heard(i); }, again: () => { me.u.onend = me.u.onerror = null; speechSynthesis.cancel(); i = Math.max(0, i - 1); setTimeout(next, 60); }}; stopButton(true);
-    const next = () => { if (reading !== me) return; if (i >= list.length) { me.heard(); reading = null; stopButton(false); return; }
-      try { lastSaid = list[i]; const u = me.u = apply(new SpeechSynthesisUtterance(list[i]), langOf.get(list[i++])); u.onend = next; u.onerror = e => { if (reading !== me) return; if (e.error === 'not-allowed') { i--; onTouch(next); } else if (/cancel|interrupt/.test(e.error || '')) { reading = null; stopButton(false); } else next(); }; speechSynthesis.speak(u); } catch (e) { reading = null; stopButton(false); } };
+  function sayList(list, wait, heard) { if (!wait || reading) stop(); let i = 0; const me = reading = {heard: () => { if (heard) heard(i); }, paused: false,
+      hold: () => { me.paused = Date.now(); me.u.onend = me.u.onerror = null; i = Math.max(0, i - 1); cutOff(); }, go: () => { me.paused = false; setTimeout(next, 60); },
+      again: () => { if (me.paused) { me.go(); return pauseDraw(); } me.u.onend = me.u.onerror = null; i = Math.max(0, i - 1); cutOff(); setTimeout(next, 60); }}; stopButton(true);
+    const next = () => { if (reading !== me || me.paused) return; if (!listIn()) return whenVoices(next); if (i >= list.length) { me.heard(); reading = null; stopButton(false); return; }
+      try { lastSaid = list[i]; const u = me.u = apply(new SpeechSynthesisUtterance(list[i]), langOf.get(list[i++])); u.onend = next; u.onerror = e => { if (reading !== me) return; if (e.error === 'not-allowed') { i--; onTouch(next); } else if (/cancel|interrupt/.test(e.error || '')) { reading = null; stopButton(false); } else { const b = NET.test(e.error || '') && backup(list[i - 1]); if (!b) return next(); me.u = b; b.onend = next; b.onerror = next; speechSynthesis.speak(b); } }; speechSynthesis.speak(u); } catch (e) { reading = null; stopButton(false); } };
     next(); }
   // 🔁 Repeat that: the headline being read again and then on with the rest; afterwards, the last thing that was said.
   function repeat() { if (reading && reading.u) return reading.again(); if (lastSaid) say(lastSaid); else document.querySelectorAll('[data-newsmsg]').forEach(m => { m.textContent = 'Nothing has been read yet.'; }); }
@@ -6866,24 +7065,26 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   async function newsNow() { const say1 = t => document.querySelectorAll('[data-newsmsg]').forEach(m => { m.textContent = t; }); say1('Getting the news…'); const c = get(), [hs, near, w] = await Promise.all([headlines(), nearby(c), weatherAll(c)]);
     if (!hs.length && !near.lines.length) { say1("Couldn't get the news right now. Check the internet and try again."); return; }
     say1('✓ ' + count(hs.length) + ' ' + (noSubject(c) ? 'No subject is ticked, so these are the top stories. ' : '') + allThere(hs, c) + checks(near) + noTown(c)); if (near.ids.length) heads(near.ids);
-    if (c.pop) { heads(lower(hs)); pop("Today's news", [...near.lines.map(x => '⚠ ' + x), ...hs]); } sayNews(hs, false, allThere(hs, c), [...near.lines, ...w]); }
+    if (c.pop) { heads(lower(hs)); pop("Today's news", [...homeFirst(c, near, w, '⚠ '), ...hs]); } sayNews(hs, false, allThere(hs, c), homeFirst(c, near, w)); }
   // ▶ Hear it now, beside each person: their town just this once, whatever is ticked (Eric 2026-12-22: they are not in his morning updates unless he asks).
   async function townNow(t, say1) { say1('Getting the news for ' + t.place.name + '…'); const c = get(), p = t.place, e = edition(p);
-    const [near, w, l] = await Promise.all([nearby({towns: [Object.assign({}, t, {warn: true})]}), weatherLine(c, t), localCode(p) ? feed(newsUrl(localCode(p), e)) : []]);
+    const [near, w, l] = await Promise.all([nearby({mild: c.mild, towns: [Object.assign({}, t, {warn: true})]}), weatherLine(c, t), localCode(p) ? feed(newsUrl(localCode(p), e)) : []]);
     const hs = l.map(clean).filter(Boolean).slice(0, 3).map(h => { const x = short(h.replace(/[.!?]*$/, '.')); langOf.set(x, e.lang); return x; }), all = [...near.lines, ...(w ? [w] : []), ...(hs.length ? ['Local news for ' + p.name + '.', ...hs] : [])];
     if (!all.length) { say1("Couldn't get anything for " + p.name + ' right now. Check the internet and try again.'); return; }
     say1('✓ ' + p.name + ': ' + [w ? 'the weather' : '', hs.length ? count(hs.length).replace('.', '') : ''].filter(Boolean).join(' and ') + (near.lines.length ? ', and warnings' : near.bad || near.none.length ? '' : ', no warnings') + '.' + checks(near)); if (c.pop) pop('News for ' + p.name, all); sayList(all); }
   // At each time the person picked. It counts as given only when there are headlines, so a time without internet is tried again.
   const doneHere = id => { const o = rd(C.said); return o.d === day() && (o.ids || []).includes(id); };
-  async function newsDaily(slot) { slot = slot || 'open'; let c = get(); if (!c.news || !(c.on || c.pop) || doneHere('news:' + slot)) return true;
-    const [hs, near] = await Promise.all([headlines(true), nearby(c, true)]); if (!hs.any && !near.lines.length) return false; c = get(); if (!c.news || !await claim('news:' + slot)) return true;
-    const w = await weatherOnce(c), first = [...near.lines, ...w], loud = c.on && !quietNow(c); if (near.ids.length) heads(near.ids);
-    if (c.pop) { heads(lower(hs)); pop("Today's news", [...near.lines.map(x => '⚠ ' + x), ...w, ...(checks(near) ? [checks(near).trim()] : []), ...(hs.length ? hs : ['No new headlines since the last time.'])]); }
+  // The news at a set time waits (ten minutes, then looks again) for a reading that is going on or was paused a moment ago.
+  const midNews = () => !!reading && (!reading.paused || Date.now() - reading.paused < 600000);
+  async function newsDaily(slot) { slot = slot || 'open'; let c = get(); if (!c.news || !(c.on || c.pop) || doneHere('news:' + slot)) return true; if (midNews()) return false;
+    const [hs, near] = await Promise.all([headlines(true), nearby(c, true)]); if (!hs.any && !near.lines.length) return false; c = get(); if (!c.news) return true; if (midNews()) return false; if (!await claim('news:' + slot)) return true;
+    const w = await weatherOnce(c), first = homeFirst(c, near, w), loud = c.on && !quietNow(c); if (near.ids.length) heads(near.ids);
+    if (c.pop) { heads(lower(hs)); pop("Today's news", [...homeFirst(c, near, w, '⚠ '), ...(checks(near) ? [checks(near).trim()] : []), ...(hs.length ? hs : ['No new headlines since the last time.'])]); }
     if (loud) { if (hs.length) sayNews(hs, true, allThere(hs, c), first); else [...first, 'No new headlines since the last time.'].forEach(t => say(t, true)); } return true; }
 
   /* ----- 🕗 when (Eric 2026-12-22): the daily update and the news each have a list of times, as many as the person wants.
      'open' = when the app first opens that day. Closed through several times: only the latest one is given at the next opening. ----- */
-  const QUICK = Array.from({length: 24}, (_, h) => String(h).padStart(2, '0') + ':00'), WHEN = {daily: 'dailyMine', news: 'newsMineT', alarm: 'alarmMine'}, jobs = [];
+  const QUICK = Array.from({length: 24}, (_, h) => String(h).padStart(2, '0') + ':00'), WHEN = {daily: 'dailyMine', news: 'newsMineT', alarm: 'alarmMine', wxt: 'wxtMine'}, jobs = [];
   const clock = t => { const [h, m] = t.split(':'); return new Date(2000, 0, 1, +h, +m).toLocaleTimeString([], m === '00' ? {hour: 'numeric'} : {hour: 'numeric', minute: '2-digit'}); };
   const when = (c, k) => Array.isArray(c[k + 'When']) ? c[k + 'When'] : STD[k + 'When'];
   const nowT = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
@@ -6898,7 +7099,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       if (slot) { const q = get(), ok = j.k !== 'alarm' && !q.pop && quietNow(q) ? false : await j.fn(slot); if (ok === false) { j.slot = slot; j.day = d; j.again = Date.now() + 600000; } else { j.slot = ''; const c = get(); if (first && slot !== 'open' && list.includes('open') && c[j.k] && (c.on || c.pop)) await claim(j.k + ':open'); } }
     } catch (e) { /* the next look */ } j.busy = false; } }
   const whenRow = (k, t, mine) => `<span class="sp-own"><label class="${C.row} sp-tick"><input type="checkbox" data-when="${k}" value="${t}"> ${t === 'open' ? 'When the app first opens each day' : clock(t)}</label>${mine ? `<button type="button" data-whenx="${k}" value="${t}" aria-label="Remove ${clock(t)}" title="Remove ${clock(t)}">✕</button>` : ''}</span>`;
-  const whenHtml = (k, title) => `<details class="sp-when"><summary>🕗 <b>${title}:</b> <span data-whensum="${k}"></span></summary>${k === 'alarm' || EXTRA.some(x => x.k === k) ? '' : `<div data-whenopen="${k}"></div>`}<div data-whenlist="${k}" class="sp-hours"></div>
+  const whenHtml = (k, title) => `<details class="sp-when"><summary>🕗 <b>${title}:</b> <span data-whensum="${k}"></span></summary>${k === 'alarm' || k === 'wxt' || EXTRA.some(x => x.k === k) ? '' : `<div data-whenopen="${k}"></div>`}<div data-whenlist="${k}" class="sp-hours"></div>
       <div class="sp-voice sp-add"><label for="spT_${k}"><b>➕ Add a time</b></label><input type="time" id="spT_${k}"><button type="button" data-whenadd="${k}">Add</button></div>
       <p class="small muted">${k === 'alarm' ? 'Tick as many as you like.' : 'Tick as many as you like. The app has to be open at that time. If it is closed, you get the latest one when you next open it that day.'}</p></details>`;
   function whenDraw(c) { Object.keys(WHEN).forEach(k => { const el = box.querySelector(`[data-whenlist="${k}"]`); if (!el) return; const on = when(c, k), mine = [...new Set([...(c[WHEN[k]] || []), ...on])].filter(t => /^\d\d:\d\d$/.test(t) && !QUICK.includes(t));
@@ -6932,7 +7133,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       <p class="small muted">It rings only while this app is open and the device is awake. For anything you can't miss, use your phone's own alarm too.</p>`;
 
   /* ----- 📻 radio and TV stations (Eric 2026-12-22): for the person's own town and each family town. A click opens the station's
-     own page in a separate window; nothing is played inside this app. Radio: Radio Browser, a free public list anyone may use.
+     own page in a separate window, or the player iHeart gives for other pages (play). Radio: Radio Browser, a free public list anyone may use.
      TV: the iptv-org database (public domain): only its station names, towns and official websites are used.
      iHeart's terms don't let other apps copy its station list or link past its front page, so there is just a link to that page. ----- */
   const RADIO = ['all', 'de1', 'de2', 'fi1', 'at1'], NETS = 'ABC NBC CBS Fox PBS TheCW Univision Telemundo UniMas AztecaUS EstrellaTV'.split(' ');
@@ -6941,7 +7142,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   async function radio(q) { for (const h of RADIO) { try { const c = new AbortController(), t = setTimeout(() => c.abort(), 8000), res = await fetch(`https://${h}.api.radio-browser.info/json/stations/search?hidebroken=true&order=clickcount&reverse=true&limit=200&${q}`, {signal: c.signal}); clearTimeout(t); if (res.ok) return await res.json(); } catch (e) { /* the next copy of the list */ } } throw new Error('radio'); }
   // News and talk stations first, then the most listened to. Each one once.
   function radioRows(l, town) { const seen = new Set(), talk = x => /news|talk|public radio|npr|information/i.test(x.tags + ' ' + x.name);
-    return l.map(x => ({name: String(x.name || '').replace(/\s+/g, ' ').trim().slice(0, 70), url: webUrl(x.homepage), talk: talk(x)})).filter(x => { const k = x.name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''), u = x.url && 'u:' + x.url; if (!k || seen.has(k) || (u && seen.has(u))) return false; seen.add(k); if (u) seen.add(u); return true; })
+    return l.map(x => ({name: String(x.name || '').replace(/\s+/g, ' ').trim().slice(0, 70), url: webUrl(x.homepage), talk: talk(x), live: (/^https?:\/\/stream\.revma\.ihrhls\.com\/zc(\d+)/.exec(x.url_resolved || x.url || '') || [])[1]})).filter(x => { const k = x.name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''), u = x.url && 'u:' + x.url; if (!k || seen.has(k) || (u && seen.has(u))) return false; seen.add(k); if (u) seen.add(u); return true; })
       .map(x => Object.assign(x, x.url ? {} : {url: lookUp(x.name + ' radio ' + town + ' listen live'), find: true})).sort((a, b) => b.talk - a.talk).slice(0, 40); }
   async function radioNear(p) { let l = await radio(`geo_lat=${p.lat}&geo_long=${p.lon}&geo_distance=80000`), wide = ''; const area = (p.full || '').split(', ');
     if (l.length < 3 && p.cc) { const more = await radio(`countrycode=${p.cc.toUpperCase()}&tag=news` + (area.length > 2 ? '&state=' + encodeURIComponent(area[1]) : '')); l = l.concat(more); wide = area.length > 2 ? area[1] : p.country; } return {rows: radioRows(l, p.name), wide}; }
@@ -6960,13 +7161,13 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   const stKey = x => (x.town || '') + '|' + x.url, stTowns = c => [c.place && c.place.name ? {t: c.place.name, p: c.place, label: 'Mine, ' + c.place.name} : null, ...(c.towns || []).filter(t => t.place).map(t => ({t: t.place.name, p: t.place, label: who(t)}))].filter(Boolean);
   // Opened from a click only, so the browser allows it. Reading out loud stops, so the two don't talk over each other.
   function stOpen(url) { url = webUrl(url); if (!url) return; stop(); window.open(url, '_blank', 'noopener,popup,width=980,height=760'); }
-  function stKeep(x, on) { const l = (get().stations || []).filter(y => stKey(y) !== stKey(x)); if (on) l.push({name: x.name, url: x.url, town: x.town || ''}); save({stations: l}); draw(); }
-  const stBtn = x => `<button type="button" class="sp-st" data-stopen="${esc2(x.url)}" title="Opens in its own window">▶ ${esc2(x.name)}${x.find ? ' <span class="small">(finds its page)</span>' : ''}</button>`;
+  function stKeep(x, on) { const l = (get().stations || []).filter(y => stKey(y) !== stKey(x)); if (on) l.push(Object.assign({name: x.name, url: x.url, town: x.town || ''}, x.live ? {live: x.live} : {})); save({stations: l}); draw(); }
+  const stBtn = x => `<button type="button" class="sp-st" ${x.live ? `data-live="${esc2(x.live)}" data-livename="${esc2(x.name)}" title="Opens its player at the bottom of the screen"` : `data-stopen="${esc2(x.url)}" title="Opens in its own window"`}>▶ ${esc2(x.name)}${x.find ? ' <span class="small">(finds its page)</span>' : ''}</button>`;
   const stMine = (c, x) => (c.stations || []).map((s, i) => [s, i]).filter(([s]) => x === undefined || (s.town || '') === x);
   // The kept ones, under their towns: on the card (with ✕) and in the menu on the Today page.
   function stKept(c, bare) { const names = [...new Set((c.stations || []).map(s => s.town || ''))].sort(); return names.map(n => `<p class="small sp-group"><b>${esc2(n || 'Anywhere')}</b></p><div class="sp-topics">` + stMine(c, n).map(([s, i]) => `<span class="sp-own">${stBtn(s)}${bare ? '' : `<button type="button" data-stx="${i}" aria-label="Remove ${esc2(s.name)}" title="Remove ${esc2(s.name)}">✕</button>`}</span>`).join('') + '</div>').join(''); }
   const stHtml = () => `<h3>📻 Radio and TV stations</h3>
-      <p class="small muted">Click a station and it opens in its own window. Press ➕ to keep one: it is then also under 📰 News topics on the Today page.</p>
+      <p class="small muted">Click a station and it opens in its own window, or its player opens at the bottom of the screen. Press ➕ to keep one: it is then also under 📰 News topics on the Today page.</p>
       <div id="spStKept"></div><div id="spStTowns"></div>
       <div class="sp-voice sp-add"><label for="spStFind"><b>🔎 Find radio by name</b></label><input type="text" id="spStFind" maxlength="80" placeholder="e.g. its call letters"><button type="button" id="spStFindGo">Find</button></div><div id="spStFound" role="status"></div>
       <div class="sp-voice sp-add"><label for="spStName"><b>➕ Add a station</b></label><input type="text" id="spStName" maxlength="80" placeholder="Its name"><input type="text" id="spStUrl" maxlength="500" inputmode="url" aria-label="Its web address" placeholder="Its web address, e.g. www.station.com"><select id="spStTown" aria-label="For which town"></select><button type="button" id="spStAdd">Add</button></div>
@@ -6989,8 +7190,8 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   function stAdd() { const n = $s('spStName'), u = $s('spStUrl'), m = $s('spStMsg'), url = webUrl(u.value), name = n.value.trim(); if (!name) { m.textContent = 'Type its name first.'; return n.focus(); } if (!url) { m.textContent = "Type its web address, like www.station.com."; return u.focus(); }
     stKeep({name, url, town: $s('spStTown').value}, true); n.value = u.value = ''; m.textContent = '✓ Added ' + name + '.'; }
   document.addEventListener('click', e => { const q = x => e.target.closest && e.target.closest(x), o = q('[data-stopen]'), k = q('[data-stkeep]'), x = q('[data-stx]'); if (o) return stOpen(o.dataset.stopen);
-    if (k) { const st = k.closest('details').querySelector('div')._st, [kind, i] = k.dataset.stkeep.split(':'), s = st.f[kind].rows[+i]; stKeep({name: s.name, url: s.url, town: st.x.t}, true); const m = $s('spStMsg'); if (m) m.textContent = '✓ Kept ' + s.name + '.'; }
-    const kf = q('[data-stkeepf]'); if (kf) { const s = $s('spStFound')._st[+kf.dataset.stkeepf]; stKeep({name: s.name, url: s.url, town: $s('spStTown').value}, true); $s('spStMsg').textContent = '✓ Kept ' + s.name + '.'; }
+    if (k) { const st = k.closest('details').querySelector('div')._st, [kind, i] = k.dataset.stkeep.split(':'), s = st.f[kind].rows[+i]; stKeep({name: s.name, url: s.url, live: s.live, town: st.x.t}, true); const m = $s('spStMsg'); if (m) m.textContent = '✓ Kept ' + s.name + '.'; }
+    const kf = q('[data-stkeepf]'); if (kf) { const s = $s('spStFound')._st[+kf.dataset.stkeepf]; stKeep({name: s.name, url: s.url, live: s.live, town: $s('spStTown').value}, true); $s('spStMsg').textContent = '✓ Kept ' + s.name + '.'; }
     if (x) save({stations: (get().stations || []).filter((y, i) => i !== +x.dataset.stx)}), draw();
     if (q('[data-stgo]')) { menuClose(); const b = $s('spOpen'); if (b) b.click(); setTimeout(() => { const h = $s('spStKept'); if (h) { const t = h.previousElementSibling.previousElementSibling; t.style.scrollMarginTop = (box.style.scrollMarginTop || '120px'); t.scrollIntoView({block: 'start'}); } }, 900); } });
 
@@ -7001,16 +7202,16 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   const topicRow = id => `<label class="${C.row} sp-tick"><input type="checkbox" data-news="${id}"> ${TOPICS.find(t => t[0] === id)[1]}</label>`;
   function topicSet(id, on) { const l = (get().newsTopics || []).filter(x => x !== id); if (on) l.push(id); save({newsTopics: l}); draw(); }
   function today(el) { if (!el || el.dataset.sp) return; el.dataset.sp = '1'; el.classList.add('sp-today');
-    el.innerHTML = '<button type="button" data-newsnow>▶ Read the news now</button><button type="button" data-newsstop>⏹ Stop</button><button type="button" data-newsrepeat>🔁 Repeat that</button><button type="button" data-newsmenu aria-expanded="false">📰 News topics ▾</button><span class="small" data-newsmsg role="status"></span>'; }
+    el.innerHTML = '<button type="button" data-newsnow>▶ Read the news now</button><button type="button" data-newsstop>⏹ Stop</button><button type="button" data-newspause disabled>⏸ Pause</button><button type="button" data-newsrepeat>🔁 Repeat that</button><button type="button" data-newsmenu aria-expanded="false">📰 News topics ▾</button><span class="small" data-newsmsg role="status"></span>'; }
   function menuClose(back) { if (!menu) return; menu.remove(); menu = null; opener.setAttribute('aria-expanded', 'false'); if (back) opener.focus(); }
   function groupOpen(g, on) { menu.querySelectorAll('[data-grp]').forEach(b => { const me = b === g && on, f = b.nextElementSibling; b.setAttribute('aria-expanded', String(me)); f.hidden = !me; f.classList.remove('sp-left'); f.style.top = '';
       if (me && getComputedStyle(f).position === 'absolute') { if (f.getBoundingClientRect().right > document.documentElement.clientWidth - 4) f.classList.add('sp-left'); const low = f.getBoundingClientRect().bottom - innerHeight + 8; if (low > 0) f.style.top = -low + 'px'; } }); }
   function menuOpen(b) { menuClose(); opener = b; b.setAttribute('aria-expanded', 'true'); menu = document.createElement('div'); menu.className = 'sp-menu'; menu.id = 'spMenu'; menu.setAttribute('role', 'group'); menu.setAttribute('aria-label', 'News topics');
-    menu.innerHTML = [...GROUPS.map(([t, ids]) => [t, ids.map(topicRow).join('')]), ['My own subjects', '<div data-ownlist="news"></div><label class="small" for="spMenuOwn"><b>➕ Add my own subject</b></label><div class="sp-voice sp-add"><input type="text" id="spMenuOwn" maxlength="200" placeholder="e.g. Dodgers"><button type="button" data-ownadd="spMenuOwn">Add</button></div>'], ['📻 Radio and TV', '<div data-stmenu></div><button type="button" data-stgo>🔎 Find or add stations</button>']]
+    menu.innerHTML = [...GROUPS.map(([t, ids]) => [t, ids.map(topicRow).join('')]), ['My own subjects', '<div data-ownlist="news"></div><label class="small" for="spMenuOwn"><b>➕ Add my own subject</b></label><div class="sp-voice sp-add"><input type="text" id="spMenuOwn" maxlength="200" placeholder="e.g. Dodgers"><button type="button" data-ownadd="spMenuOwn">Add</button></div>'], ['News sources', '<div data-srclist></div>'], ['📻 Radio and TV', '<div data-stmenu></div><button type="button" data-stgo>🔎 Find or add stations</button>']]
       .map(([t, h], i) => `<div class="sp-grp"><button type="button" data-grp="${i}" aria-expanded="false" aria-controls="spFly${i}"><span>${t}</span> <span class="small" data-grpn></span> <span aria-hidden="true">▸</span></button><div class="sp-fly" id="spFly${i}" role="group" aria-label="${t}" hidden>${h}</div></div>`).join('') + '<button type="button" data-menudone>✓ Done</button>';
     document.body.appendChild(menu); const r = b.getBoundingClientRect(), w = menu.offsetWidth; menu.style.left = Math.max(8, Math.min(r.left, document.documentElement.clientWidth - w - 8)) + scrollX + 'px'; menu.style.top = r.bottom + 4 + scrollY + 'px'; draw(); menu.querySelector('[data-grp]').focus(); }
   document.addEventListener('click', e => { const t = e.target.closest ? e.target : null; if (!t) return; const q = x => t.closest(x);
-    if (q('[data-newsnow]')) return void newsNow(); if (q('[data-newsrepeat]')) return void repeat(); if (q('[data-newsstop]')) { stop(); return void document.querySelectorAll('[data-newsmsg]').forEach(m => { m.textContent = ''; }); }
+    if (q('[data-newsnow]')) return void newsNow(); if (q('[data-newsrepeat]')) return void repeat(); if (q('[data-newspause]')) return void pause(); if (q('[data-newsstop]')) { stop(true); return void document.querySelectorAll('[data-newsmsg]').forEach(m => { m.textContent = ''; }); }
     const m = q('[data-newsmenu]'); if (m) return void (menu && opener === m ? menuClose(true) : menuOpen(m)); if (!menu) return;
     const g = q('[data-grp]'); if (g) return groupOpen(g, g.getAttribute('aria-expanded') !== 'true'); if (q('[data-menudone]')) return menuClose(true); if (t.isConnected && !menu.contains(t)) menuClose(); });
   document.addEventListener('focusin', e => { if (menu && !menu.contains(e.target) && e.target !== opener) menuClose(); });
@@ -7030,7 +7231,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
     return `<p class="small muted">${C.apps === 'both' ? 'Everything here starts off. Turn on only what you want. <b>Your Study Buddy and your Health Monitor share these choices</b> on this device: change one here and it changes there too, and nothing is read twice.' : 'Everything here starts off. Turn on only what you want. Saved on this device only.'}</p>
       <h3>🗣 Pick a voice</h3>
       <div class="sp-voice"><label for="spVoice"><b>Voice</b></label><select id="spVoice"></select><button type="button" id="spTest">▶ Try this voice</button></div>
-      <div class="sp-voice"><button type="button" id="spNewsNow" data-newsnow>▶ Read the news now</button><button type="button" id="spNewsStop" data-newsstop>⏹ Stop</button><button type="button" data-newsrepeat>🔁 Repeat that</button><span class="small" id="spNewsMsg" data-newsmsg role="status"></span></div>
+      <div class="sp-voice"><button type="button" id="spNewsNow" data-newsnow>▶ Read the news now</button><button type="button" id="spNewsStop" data-newsstop>⏹ Stop</button><button type="button" data-newspause disabled>⏸ Pause</button><button type="button" data-newsrepeat>🔁 Repeat that</button><span class="small" id="spNewsMsg" data-newsmsg role="status"></span></div>
       <p class="small muted">Pick a voice from the list and you hear it right away. The ones at the top of the list sound the most like a person.</p>
       <div class="sp-voice"><label for="spRate">Speed</label><input type="range" id="spRate" min="0.6" max="1.4" step="0.05"></div>
       <div class="sp-voice"><label for="spPitch">Pitch</label><input type="range" id="spPitch" min="0.6" max="1.4" step="0.05"></div>
@@ -7041,7 +7242,10 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       <p class="small muted">Then tick what you want to know about.</p>
       ${group('Every day', keep(DAILY))}${whenHtml('daily', 'When to give me these')}${group('To-dos and study', keep(STUDY))}${group('Health', keep(HEALTH))}${C.healthNote ? `<p class="small muted">${C.healthNote}</p>` : ''}
       ${[...new Set(EXTRA.map(x => x.group))].map(g => `<p class="small sp-group"><b>${g}</b></p>` + EXTRA.filter(x => x.group === g).map(x => tick(x.k, x.label) + (x.times ? whenHtml(x.k, x.title) : '')).join('')).join('')}
-      <p class="small sp-group"><b>Weather</b></p>${tick('weather', 'A short weather line, once a day, with the first daily update or news (for the town under Daily news)')}${tick('warnNow', 'Tell me right away about a severe weather warning or an earthquake near my town')}
+      <p class="small sp-group"><b>Weather</b></p>${tick('weather', 'The weather in my town, once a day, with the first daily update or news')}${tick('wxt', 'The weather by itself, at the times I pick: my town first, then family and friends with Weather ticked')}${whenHtml('wxt', 'When to tell me the weather')}
+      <p class="small">What the weather tells me, for my town and for family and friends:</p><div class="sp-main" id="spWx">${Forecast.ITEMS.map(([k, n]) => `<label class="${C.row} sp-tick"><input type="checkbox" data-wxi="${k}"> ${n}</label>`).join('')}</div>
+      <p><button type="button" id="spWxHear">▶ Hear my weather now</button></p><p class="msg small" id="spWxMsg" role="status"></p>
+      ${tick('mild', 'Milder weather notices too, like a wind advisory, in my news updates')}${tick('warnNow', 'Tell me right away about a severe weather warning or an earthquake near my town')}<div class="small" id="spWarnOff" role="alert"></div>
       <p class="small sp-group"><b>Quiet hours</b></p>${tick('quiet', 'Nothing speaks by itself during these hours')}
       <div class="sp-voice sp-hush"><label for="spQuietFrom">From</label><input type="time" id="spQuietFrom"><label for="spQuietTo">to</label><input type="time" id="spQuietTo"></div>
       <p class="small muted">Your own alarm clock still rings, a low or high blood sugar is still said, and written messages still show.</p>
@@ -7068,6 +7272,11 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       <div id="spNewsTopics" class="sp-topics">${TOPICS.map(([id, label]) => `<label class="${C.row} sp-tick"><input type="checkbox" data-news="${id}"> ${label}</label>`).join('')}</div>
       <div data-ownlist="news" class="sp-topics"></div>
       <div class="sp-voice sp-add"><label for="spNewsOwn"><b>➕ Add my own subject</b></label><input type="text" id="spNewsOwn" maxlength="200" placeholder="e.g. Dodgers, Ceylon cinnamon"><button type="button" id="spNewsAdd">Add</button></div>
+      <p class="small sp-group"><b>News sources</b></p>
+      <p class="small muted">Pick your own station or paper: add it by its web address, and tick it to hear its own newest headlines with your news. A radio station also gets ▶ Play live when its live page is known.</p>
+      <div data-srclist class="sp-topics"></div>
+      <div class="sp-voice sp-add"><label for="spSrcUrl"><b>➕ Add a news source</b></label><input type="text" id="spSrcName" maxlength="60" aria-label="Its name" placeholder="Its name"><input type="text" id="spSrcUrl" maxlength="200" inputmode="url" placeholder="Its web address, e.g. www.paper.com"><button type="button" id="spSrcAdd">Add</button></div>
+      <p class="small" id="spSrcMsg" role="status"></p>
       <div class="sp-voice sp-many"><label for="spNewsN">How many headlines</label><input type="number" id="spNewsN" min="1" step="1" inputmode="numeric"><label class="${C.row} sp-tick"><input type="checkbox" id="spNewsAll"> All of them</label></div>
       <p class="small muted">Headlines come from Google News's free public feeds. Only your subjects are sent, to look them up.</p>
       ${stHtml()}
@@ -7077,14 +7286,19 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       <div id="spApps" class="sp-topics">${OTHER.map(([id, label]) => `<label class="${C.row} sp-tick"><input type="checkbox" data-spapp="${id}"> ${label}</label>`).join('')}</div>
       <div data-ownlist="apps" class="sp-topics"></div>
       <div class="sp-voice sp-add"><label for="spAppsOwn"><b>➕ Add another app</b></label><input type="text" id="spAppsOwn" maxlength="200" placeholder="e.g. Discord"><button type="button" id="spAppsAdd">Add</button></div>
-      <div class="notice small hidden" id="spHow" hidden></div>`; }
+      <div class="notice small hidden" id="spHow" hidden></div>
+      ${C.bar === false ? '' : `<div class="sp-save"><button type="button" id="spSaveAll">💾 Save settings</button><span class="small muted">Every change also saves by itself.</span><button type="button" id="spClose">Close</button><button type="button" id="spUndo" disabled>↶ Undo my changes (nothing yet)</button><span class="small" id="spSaveMsg" role="status"></span></div>`}`; }
+  /* 💾 The same line as in the Health Monitor's Settings (Eric 2026-12-22). Every tick is saved at once; the button checks that it really was. */
+  async function saveAll() { const m = $s('spSaveMsg'); m.textContent = 'Saving…'; if (pending) await push(); let ok = true; try { const k = C.key + '_try'; localStorage.setItem(k, '1'); localStorage.removeItem(k); } catch (e) { ok = false; } m.textContent = !ok ? 'Not saved: this browser has no room left for the app.' : pending ? "Kept on this page. It saves by itself as soon as the app answers again." : '✓ Saved'; }
+  function undoAll() { const back = olds; olds = {}; if (Object.keys(back).length) save(back); olds = {}; draw(); undoDraw(); $s('spSaveMsg').textContent = '✓ Your changes are undone.'; }
+  function undoDraw() { const b = $s('spUndo'); if (!b) return; const c = get(), some = Object.keys(olds).some(k => JSON.stringify(olds[k]) !== JSON.stringify(c[k] === undefined ? null : c[k])); b.disabled = !some; b.textContent = '↶ Undo my changes' + (some ? '' : ' (nothing yet)'); }
   function show() { if (box) setTimeout(() => { const top = [...document.querySelectorAll('header,nav')].filter(x => /sticky|fixed/.test(getComputedStyle(x).position)).reduce((m, x) => { const r = x.getBoundingClientRect(); return (parseFloat(getComputedStyle(x).top) || 0) <= 5 && r.width > innerWidth / 2 && r.height < innerHeight / 2 ? Math.max(m, r.height) : m; }, 0); box.style.scrollMarginTop = top + 8 + 'px'; box.scrollIntoView({block: 'start'}); }, 80); }   // after 🔊 at the top: straight to the card
-  function fillVoices() { const sel = $s('spVoice'); if (!sel) return; const c = get(), vs = voices(), me = (navigator.language || 'en').slice(0, 2).toLowerCase();
-    const mine = v => String(v.lang || '').toLowerCase().startsWith(me), human = v => /natural|online|neural|enhanced|premium|google/i.test(v.name);
-    const opt = v => `<option value="${esc2(v.voiceURI)}">${esc2(v.name)} (${esc2(v.lang)})</option>`, grp = (t, l) => l.length ? `<optgroup label="${t}">${l.map(opt).join('')}</optgroup>` : '';
-    const h = `<option value="">The device's normal voice</option>` + grp('Sound the most like a person', vs.filter(v => mine(v) && human(v))) + grp('More voices', vs.filter(v => mine(v) && !human(v))) + grp('Other languages', vs.filter(v => !mine(v)))
-      + (c.voice && !vs.some(v => v.voiceURI === c.voice) ? `<option value="${esc2(c.voice)}">${esc2(c.voice.split(':').pop())} (not in this browser)</option>` : '');
-    if (sel.dataset.h !== h) { sel.innerHTML = h; sel.dataset.h = h; } sel.value = c.voice || ''; }
+  function fillVoices() { const sel = $s('spVoice'); if (!sel) return; const c = get(), vs = goodVoices(), me = (navigator.language || 'en').slice(0, 2).toLowerCase();
+    const mine = v => String(v.lang || '').toLowerCase().startsWith(me), saved = DRY.test(c.voice) ? 'male' : c.voice || '', short = ['female', 'male'];   // Eric 2026-12-22: "Let's just choose between male and female"
+    const opt = v => `<option value="${esc2(v.voiceURI)}">${esc2(v.name)} (${esc2(v.lang)})${voiceTag(v.name)}</option>`, grp = (t, l) => l.length ? `<optgroup label="${t}">${l.map(opt).join('')}</optgroup>` : '';
+    const h = `<option value="female">A female voice</option><option value="male">A male voice</option><option value="">The device's normal voice</option>` + grp('Sound the most like a person', vs.filter(v => mine(v) && human(v))) + grp('More voices', vs.filter(v => mine(v) && !human(v))) + grp('Other languages', vs.filter(v => !mine(v)))
+      + (saved && !short.includes(saved) && !vs.some(v => v.voiceURI === saved) ? `<option value="${esc2(saved)}">${esc2(saved.split(':').pop())} (not in this browser)</option>` : '');
+    if (sel.dataset.h !== h) { sel.innerHTML = h; sel.dataset.h = h; } sel.value = saved; }
   function how() { const b = $s('spHow'), c = get(), a = c.apps || {}, on = OTHER.filter(([id]) => a[id]).map(x => x[1]).concat(mineApps(c).filter(x => a['own:' + x])), ua = navigator.userAgent; b.hidden = !on.length; b.classList.toggle('hidden', !on.length); if (!on.length) return;
     b.innerHTML = '<b>To hear ' + esc2(on.join(', ')) + ':</b> ' + esc2(C.how || (/iPhone|iPad/.test(ua) ? 'On this iPhone or iPad: Settings › Notifications › Announce Notifications › turn it on, then pick each app (it reads them through AirPods or CarPlay).'
       : /Android/.test(ua) ? "On this Android phone: Settings › Accessibility › TalkBack (reads everything), or install Google's Voice Access. Samsung: Settings › Accessibility › Hearing enhancements › Speak notifications if your phone has it."
@@ -7111,7 +7325,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
     const o = known(c).map((p, i) => `<option value="${i}">${esc2(townText(p))}</option>`).join(''), pick = $s('spFamPick'), all = '<option value="">Pick a town you already have…</option>' + o; if (pick.dataset.h !== all && document.activeElement !== pick) { pick.innerHTML = all; pick.dataset.h = all; } $s('spFamPickRow').hidden = !o; $s('spFamTownOf').textContent = o ? 'Or type a new town or zip code' : 'Their town or zip code';
     const el = $s('spFamList'); if (el.dataset.h !== h) { const same = el.dataset.k === famEdit, f = document.activeElement, was = same && famEdit ? [...el.querySelectorAll('.sp-fam-f input,.sp-fam-f textarea')].map(x => [x.id, x.value, x === f && x.selectionStart]) : []; el.innerHTML = h; el.dataset.h = h; el.dataset.k = famEdit;
       was.forEach(([id, v, at]) => { const x = $s(id); if (!x) return; x.value = v; if (at !== false) { x.focus(); try { x.setSelectionRange(at, at); } catch (e) { /* no cursor */ } } }); } el.querySelectorAll('[data-fam]').forEach(b => { b.checked = !!(l[+b.dataset.fam] || {})[b.dataset.famk]; }); }
-  function draw() { const c = get(), on = c.newsTopics || []; document.querySelectorAll('[data-news]').forEach(b => { b.checked = on.includes(b.dataset.news); }); ownDraw(c);
+  function draw() { const c = get(), on = c.newsTopics || [], wx = wxOn(c); document.querySelectorAll('[data-wxi]').forEach(b => { b.checked = wx.includes(b.dataset.wxi); }); document.querySelectorAll('[data-news]').forEach(b => { b.checked = on.includes(b.dataset.news); }); ownDraw(c); srcDraw(c);
     if (menu) menu.querySelectorAll('[data-grp]').forEach(b => { const n = b.nextElementSibling.querySelectorAll('input:checked').length; b.querySelector('[data-grpn]').textContent = n ? n + ' on' : ''; }); const sm = menu && menu.querySelector('[data-stmenu]'); if (sm) sm.innerHTML = stKept(c, true);
     if (!box || !box.isConnected) return; const put = (el, v) => { if (el && document.activeElement !== el) el.value = v; };
     box.querySelectorAll('[data-sp]').forEach(b => { b.checked = !!c[b.dataset.sp]; });
@@ -7121,11 +7335,14 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   const townNote = t => { const m = $s('spTownMsg'); if (m.dataset.t !== t) { m.dataset.t = t; m.textContent = t; } };
   const msg = t => { const m = $s('spMsg'); if (m) m.textContent = t; };
   const TRY = 'Hello. This is how I will sound when I read things out loud.';
+  /* Turning warnings off (Eric 2026-12-22): first say what is given up, then let the person choose. Nothing changes until they do. */
+  function askOff(el, b, where, off) { b.checked = true; el.innerHTML = `<b>Are you sure you want warnings off for ${esc2(where)}?</b> This app will not tell you right away about a tornado, a flood or a bad storm there. It never touches your phone's own emergency alerts. Please never turn those off. <button type="button" data-keep>Keep warnings on</button> <button type="button" data-off>Turn them off anyway</button>`;
+    const end = t => { el.textContent = t; b = b.isConnected ? b : null; if (b) b.focus(); }; el.querySelector('[data-keep]').onclick = () => end('✓ Warnings stay on.'); el.querySelector('[data-off]').onclick = () => { off(); draw(); end('Warnings are off for ' + where + '.'); }; el.querySelector('[data-keep]').focus(); }
   function mount(el) { if (!el || (box && box.isConnected)) return; el.insertAdjacentHTML('beforeend', html()); box = el; suggWire(el);
-    box.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('change', async () => { const k = b.dataset.sp;
+    box.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('change', async () => { const k = b.dataset.sp; if (k === 'warnNow') { if (!b.checked) return askOff($s('spWarnOff'), b, (get().place || {}).name || 'my town', () => { save({warnNow: false}); chime(false); }); $s('spWarnOff').textContent = ''; }
 let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk(); try { if (!ok && 'Notification' in window && Notification.permission !== 'denied') ok = await Notification.requestPermission() === 'granted'; } catch (e) { /* inside the app only */ }
         if (!ok) more = ' Messages show inside this app. To see them with another window in front, allow notifications for this app in the browser settings.'; }
-      save({[k]: b.checked}); chime(b.checked); if (k === 'weather') draw(); const c = get(), quiet = b.checked && !['on', 'pop', 'chime', 'quiet'].includes(k) && !c.on && !c.pop, t = !b.checked ? 'Off.' : quiet ? '✓ On. Also tick “Read things out loud” or “Show me a message” above, or both, so it can reach you.' : '✓ On.' + more;
+      save({[k]: b.checked}); chime(b.checked); if (k === 'weather') draw(); const c = get(), quiet = b.checked && !['on', 'pop', 'chime', 'quiet'].includes(k) && !c.on && !c.pop, t = !b.checked ? 'Off.' : k === 'wxt' && b.checked && !c.place && !towns(c, 'wx').length ? '✓ On. Now type your town below.' : k === 'wxt' && b.checked && !when(c, 'wxt').length ? '✓ On. Now pick a time under it.' : quiet ? '✓ On. Also tick “Read things out loud” or “Show me a message” above, or both, so it can reach you.' : '✓ On.' + more;
       if (/^alarm/.test(k)) { $s('spAlarmMsg').textContent = !b.checked ? 'Off.' : k === 'alarm' && !when(c, 'alarm').length ? '✓ On. Now pick a time below.' : '✓ On.'; msg(''); } else if (k === 'news') { $s('spNewsOnMsg').textContent = t + (b.checked && !c.place ? ' Type your town below for local warnings and local news. Without it, they are off.' : ''); msg(''); } else msg(t); }));
     box.querySelectorAll('[data-spapp]').forEach(b => b.addEventListener('change', () => { save({apps: Object.assign({}, get().apps, {[b.dataset.spapp]: b.checked})}); chime(b.checked); how(); }));
     const sample = () => { if (!say(TRY)) msg('This browser cannot read out loud.'); };
@@ -7135,6 +7352,8 @@ let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk
     box.addEventListener('click', e => { const x = e.target.closest('[data-whenx]'), a = e.target.closest('[data-whenadd]'); if (x) whenSet(x.dataset.whenx, x.value, false, true);
       if (a) { const i = $s('spT_' + a.dataset.whenadd); if (/^\d\d:\d\d$/.test(i.value)) { whenSet(a.dataset.whenadd, i.value, true); i.value = ''; } else i.focus(); } });
     [['news', 'spNewsOwn', 'spNewsAdd'], ['apps', 'spAppsOwn', 'spAppsAdd']].forEach(([k, i, b]) => { $s(b).addEventListener('click', () => ownAdd(k, $s(i))); $s(i).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ownAdd(k, $s(i)); } }); });
+    $s('spSrcAdd').addEventListener('click', srcAdd); ['spSrcName', 'spSrcUrl'].forEach(i => $s(i).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); srcAdd(); } }));
+    if ($s('spSaveAll')) { $s('spSaveAll').addEventListener('click', saveAll); $s('spUndo').addEventListener('click', undoAll); $s('spClose').addEventListener('click', () => { const t = document.querySelector('[role=tab][data-tab="today"]'); if (t) t.click(); }); }
     $s('spNewsN').addEventListener('change', () => { const n = Math.max(1, Math.floor(+$s('spNewsN').value) || 5); $s('spNewsN').value = n; save({newsN: n}); });
     $s('spNewsAll').addEventListener('change', () => { save({newsAll: $s('spNewsAll').checked}); draw(); });
     ['From', 'To'].forEach(k => $s('spQuiet' + k).addEventListener('change', e => { if (e.target.value) save({['quiet' + k]: e.target.value}); }));
@@ -7146,7 +7365,10 @@ let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk
     $s('spStFindGo').addEventListener('click', stFind); $s('spStFind').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); stFind(); } });
     $s('spStAdd').addEventListener('click', stAdd); $s('spStUrl').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); stAdd(); } });
     $s('spStTowns').addEventListener('toggle', e => { if (e.target.open && e.target.dataset.sttown) stShow(e.target, stTowns(get())[+e.target.dataset.sttown]); }, true);
-    $s('spFamList').addEventListener('change', e => { const b = e.target, l = (get().towns || []).map(t => Object.assign({}, t)); if (l[+b.dataset.fam]) { l[+b.dataset.fam][b.dataset.famk] = b.checked; save({towns: l}); chime(b.checked); } });
+    $s('spFamList').addEventListener('change', e => { const b = e.target, l = (get().towns || []).map(t => Object.assign({}, t)); const i = +b.dataset.fam, k = b.dataset.famk, put = on => { const n = (get().towns || []).map(t => Object.assign({}, t)), j = n.findIndex(t => famKey(t) === key); if (j < 0) return; n[j][k] = on; save({towns: n}); chime(on); }; if (!l[i]) return; const key = famKey(l[i]);
+      if (k === 'warn' && !b.checked) askOff($s('spFamMsg'), b, l[i].label ? `${l[i].label}'s town, ${l[i].place.name}` : l[i].place.name, () => put(false)); else { if (k === 'warn') $s('spFamMsg').textContent = ''; put(b.checked); } });
+    $s('spWx').addEventListener('change', e => { const b = e.target, on = wxOn(get()).filter(k => k !== b.dataset.wxi); if (b.checked) on.push(b.dataset.wxi); save({wxItems: on}); chime(b.checked); $s('spWxMsg').textContent = on.length ? '' : 'Nothing is ticked, so the weather is left out.'; });
+    $s('spWxHear').addEventListener('click', async () => { const m = $s('spWxMsg'), c = get(); if (!c.place) { m.textContent = 'Save your town first, under Daily news.'; return; } if (!wxOn(c).length) { m.textContent = 'Tick what you want to hear first.'; return; } m.textContent = 'Getting the weather…'; const w = await weatherLine(c); m.textContent = w || "Couldn't get the weather right now. Check the internet and try again."; if (w) say(w); });
     $s('spFamList').addEventListener('click', e => { const b = e.target.closest('[data-famx]'); if (e.target.closest('[data-famx],[data-fame]') && famTyped()) { $s('spEdMsg').textContent = 'Press Save or Cancel here first, so nothing you typed is lost.'; $s('spEdMsg').scrollIntoView({block: 'center'}); return; } if (b) { const t = (get().towns || [])[+b.dataset.famx]; famEdit = ''; famDrop = t ? famKey(t) : ''; draw(); return; }   // asks first: ✕ sits beside Edit
       if (e.target.closest('[data-famy]')) { const l = get().towns || [], i = l.findIndex(t => famKey(t) === famDrop); famDrop = ''; if (i >= 0) save({towns: l.filter((t, k) => k !== i)}); return draw(); }
       const hn = e.target.closest('[data-famn]'); if (hn) { const t = (get().towns || [])[+hn.dataset.famn]; if (t) townNow(t, x => { $s('spFamMsg').textContent = x; }); return; }
@@ -7162,14 +7384,14 @@ let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk
     draw(); }
   // Choices made before the two apps shared them: keep everything that was turned on or changed in either one.
   function adopt(old, now) { const add = {}; Object.keys(STD).forEach(k => { const same = v => v === undefined || JSON.stringify(v) === JSON.stringify(STD[k]); if (!same(old[k]) && same(now[k])) add[k] = old[k]; }); return add; }
-  async function start(cfg) { C = Object.assign(C, cfg);
+  async function start(cfg) { C = Object.assign(C, cfg); voices();
     if (C.from && C.from !== C.key && localStorage.getItem(C.from) && !localStorage.getItem(C.key + '_moved')) { const add = adopt(rd(C.from), rd(C.key)); if (Object.keys(add).length) wr(C.key, Object.assign(rd(C.key), add)); try { localStorage.setItem(C.key + '_moved', '1'); } catch (e) { /* full */ } }
-    at('alarm', alarmDue); setTimeout(watch, C.watchAfter || 90000); setInterval(watch, 300000); mount(C.box); document.querySelectorAll('[data-sptoday]').forEach(today);
+    at('alarm', alarmDue); at('wxt', weatherAt, 9000); setTimeout(watch, C.watchAfter || 90000); setInterval(watch, 300000); mount(C.box); document.querySelectorAll('[data-sptoday]').forEach(today);
     window.addEventListener('storage', e => { if (e.key === C.key) draw(); });
     if (C.server) { try { const s = C.key + '_joined'; if (!localStorage.getItem(s)) { const mine = rd(C.key); await call('/join', 'POST', {prefs: mine}); localStorage.setItem(s, '1'); } } catch (e) { /* on its own for now */ }
       await pull(); const look = () => { if (document.visibilityState === 'visible') pull(); }; window.addEventListener('focus', look); document.addEventListener('visibilitychange', look);
       setInterval(() => { if (box && box.offsetParent !== null) look(); }, 4000); } }
-  return {start, extra, read, quietNow: () => quietNow(get()), at, today, mount, show, stop, get, save, apply, say, short, alert, claim, draw, newsDaily, watch, day, adopt, STD};
+  return {findTowns, suggest, townText, warnings, start, extra, read, whenVoices, quietNow: () => quietNow(get()), at, today, mount, show, stop, get, save, apply, say, short, alert, claim, draw, voiceKind, voiceTag, goodVoices, likeIt, newsDaily, watch, day, adopt, STD};
 })();
 // ===== end of 🔊 speech and alerts =====
 // How this copy uses it. Paulina's own Health Monitor shares one set of choices with her Study Buddy (the page above this one);
@@ -7200,7 +7422,7 @@ function spTick(){ const c = spGet(); if (!(c.on || c.pop)) return; const now = 
     if (c.sugar && typeof gluLevel === 'function' && S.glucose && S.glucose.length) { const g = [...S.glucose].sort((a, b) => a.when < b.when ? 1 : -1)[0];
       if (g && Date.now() - tOf(g.when) < 30 * 60000) { const [lv, word] = gluLevel(+g.mg); if (lv !== 'good') sayAlert('sugar', 'Blood sugar ' + word.toLowerCase() + ', ' + g.mg + '.', 'glu:' + g.id); } }
     if (c.log) { const meals = (S.meals || []).filter(x => dstr(new Date(x.when)) === d).map(x => String(x.slot || '').toLowerCase());
-      [['breakfast', '10:00'], ['lunch', '14:00'], ['dinner', '20:00']].forEach(([slot, by]) => { if (hhmm >= by && hhmm < by.replace(/^(\d\d)/, (h) => hm(+h + 2)) && !meals.includes(slot)) sayAlert('log', 'No ' + slot + ' logged yet.', 'log:' + slot); });
+      [['breakfast', '10:00'], ['lunch', '14:00'], ['dinner', '20:00']].forEach(([slot, by]) => { if (hhmm >= by && hhmm < by.replace(/^(\d\d)/, (h) => hm(+h + 2)) && !meals.includes(slot) && !S.profile.mealRemOff && !mealSkipped(slot)) sayAlert('log', 'No ' + slot + ' logged yet.', 'log:' + slot); });
       if (hhmm >= '12:00' && hhmm < '14:00' && S.bp && !S.bp.some(x => dstr(new Date(x.when)) === d)) sayAlert('log', 'No blood pressure logged yet today.', 'log:bp'); }
     if (c.appt && S.appts) S.appts.forEach(a => { const t = tOf(a.when), mins = (t - Date.now()) / 60000; if (mins > 0 && mins <= 60 && String(a.when).length > 10)
       sayAlert('appt', (a.doc ? a.doc + ' visit' : 'Appointment') + ' at ' + new Date(t).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) + '.', 'appt:' + a.id); });
@@ -8271,6 +8493,25 @@ setTimeout(huCheck, 4000); setInterval(() => { if (!document.hidden) huCheck(); 
 })();
 </script>
 <!-- SPOKEN-HELPERS:END -->
+<!-- WEATHER-LINK:BEGIN (tools/patch_weather.py) -->
+<script>
+/* 🌤 Opens the weather screen (tools/weather/) from any button or link with data-wx. It opens beside the app, so the app's own
+   timers, alarm clock and glucose or medicine alerts keep running. data-wx="" finds the page itself; or give its address. */
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-wx]'); if (!b) return;
+  e.preventDefault();
+  let url = b.dataset.wx;
+  if (!url) {
+    const here = new URL(/^https?:$/.test(location.protocol) ? location.href : HOME_URL);   // a copy kept as a file uses the page online
+    url = here.origin + here.pathname.replace(/(demo\/)?(health\/)?(v\/)?[^/]*$/, '') + 'weather/' + (/\/demo\//.test(here.pathname) ? '?demo=1' : '');
+  }
+  const menu = document.getElementById('appMenu'), mb = document.getElementById('appMenuBtn');
+  if (menu && menu.contains(b)) { menu.classList.add('hidden'); if (mb) mb.setAttribute('aria-expanded', 'false'); }
+  const w = window.open(url, 'weatherScreen');
+  if (w) { try { w.focus(); } catch (err) { /* it is open */ } } else location.href = url;
+});
+</script>
+<!-- WEATHER-LINK:END -->
 <!-- VISIT-LINK:BEGIN (tools/patch_visit_link.py) -->
 <script>
 /* 🎥 Join my video visit (Eric 2026-12-22): one engine for every copy.
@@ -8291,7 +8532,7 @@ setTimeout(huCheck, 4000); setInterval(() => { if (!document.hidden) huCheck(); 
    Start: VisitLink.start({key, get, set}), then VisitLink.box(el, {id, link, save}) and VisitLink.settings(el). */
 window.VisitLink = (() => {
   // Public names of the app at Google and Microsoft (not secrets). Empty = that sign-in is not set up yet.
-  const IDS = {google: '', microsoft: ''};
+  const IDS = {google: '573468962478-5kepqsc1lg79glk8en2136gh2b3jolc6.apps.googleusercontent.com', microsoft: ''};
   const GMAIL = 'https://www.googleapis.com/auth/gmail.readonly', HOURS = 24, WAIT = 20000, SIGNIN_WAIT = 180000;
   const NAMES = {google: 'Gmail', microsoft: 'Outlook'};
   const PUBLIC_MAIL = /^(gmail|googlemail|outlook|hotmail|live|msn|yahoo|ymail|aol|icloud|me|mac|proton|protonmail)\.[a-z.]+$/i;

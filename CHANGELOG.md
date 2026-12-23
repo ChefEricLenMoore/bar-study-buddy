@@ -1,9 +1,59 @@
 # Changelog
 
-## Health Monitor 1.15.0 (2026-12-22)
+## Health Monitor 1.19.0 (2026-12-22)
 Join your video visit (Eric 2026-12-22). Same engine as every copy: gregs-study-buddy tools/visit_link/.
 - **Video visit** tick on a doctor visit, a box to paste the clinic's link in, and a big **Join my visit** button.
 - **✉ Find it in my email**: off until the person turns it on; reading only, the clinic's address only, the sign-in is never saved.
+
+## Study Buddy 1.22.0, Health Monitor 1.18.0 (2026-12-22)
+The weather starts with the own town (Eric 2026-12-22).
+- **Own town first** in the weather screen, the news and the updates: its warnings and its weather, and only then family and friends' towns, one after the other. Before, every warning came first, so a storm in a relative's town was the first thing heard.
+- **Weather screen**: after the own town it gives a short weather for each family town that is ticked. They start as Weather is ticked in Speech and alerts; a tick on this screen counts for this screen only. The own weather never waits for theirs.
+- **The weather by itself, at the times I pick** in Speech and alerts: off until ticked, any weather and not only warnings, with quiet hours kept.
+- **It starts when it is asked**: a word on the list counts when it is said by itself, asked for ("what's the weather") or spelled out letter by letter, not when people only talk about the weather. After it has spoken it waits a little longer, so it can't hear its own last words.
+- **Listening on and off** has a button right under the big circle. It is the same choice as the tick in Set up.
+- **✕ Close** at the top of the weather screen, and **← Back** at the top of its Set up.
+- **Every voice list says female or male** beside each name that is known. Browsers don't tell, so an unknown one gets no label.
+- **The dry computer voice is gone** (the normal voice of Windows). It is in no voice list and is never a stand-in; it only speaks on a device that has no other voice, so a warning is still heard. "A female voice" and "A male voice" are at the top of the list.
+- **The weather screen waits for the voices** when it has just been opened, so its first words come in the picked voice too.
+- **A warning for somebody else's town** that comes by itself first says that it is not for the person's own town.
+
+## Study Buddy 1.21.0, Health Monitor 1.17.0 (2026-12-22)
+Your own news outlets, Pause and a Save settings line in Speech and alerts (Eric 2026-12-22).
+- **📡 News sources**: everybody picks their own: **➕ Add a news source** takes the web address of any station or paper. Its newest headlines come from the same free Google News feeds, and only the story is read, not the station and show names after it.
+- **▶ Play live**: iHeart stations play in iHeart's own player (its Embed code) at the bottom of the screen, on every page, until ✕ Stop and close. An added radio station is looked up in the free Radio Browser list and gets the button too; one that is not on iHeart opens its own page.
+- **The voice you picked is always used** (Eric 2026-12-22: a warning came in a man's voice). A browser's list of voices is empty for a moment after a page opens, and an alert said in that moment came out in the device's own voice. Talking now waits for the list. If the picked voice can't be reached, a like one is used, a woman's for a woman's.
+- **💾 Save settings** at the bottom of the card, as in the Health Monitor, with Close and ↶ Undo my changes. Every change still saves by itself; the button checks that it did. Undo only puts back what was changed on that page.
+- **⏸ Pause** beside Stop and Repeat while the news is read, and **▶ Carry on**, which starts with the headline it was in. Alerts are still said while it is paused.
+- **Stability**: a medicine alert waiting behind a headline is no longer lost when the reading is stopped, paused or repeated; the news at a set time no longer cuts off a reading that is going on; the player stays under every alarm and question; one player at a time, and it can't take the app's page anywhere else; reading out loud stops when a player opens; a browser without room to save now says so; a source that brings no headlines says so.
+- Tests: tools/speech_test.mjs.
+
+## Health Monitor 1.16.0 (2026-12-22)
+Your doctors, with phone, email, address and notes (Eric 2026-12-22). One patch for every copy: tools/patch_doctors.py.
+- **➕ Add a new doctor** and **✏️ Edit** in Physicians › Care team: name, kind, phone, email, address and notes. Only the name is needed.
+- The doctors typed as text in My health card move over by themselves, once. The health card shows the same list, so there is one place to change them.
+- **Doctor visits** offers these doctors to pick from.
+- **Stability**: moving the old text over never changes the profile's time stamp, so a device that was off for a while can't undo newer changes; two devices that both move it make the same entries, not doubles; a deleted doctor stays deleted; the form closes when another person is shown, so nobody's doctor lands on someone else's list.
+- Test: tools/doctors_test.mjs.
+- **Not having this meal today** (Eric 2026-12-22): a tick box where a meal is added, or "I'm not having lunch today" in Say a reading. That meal's reminders stop for the day; it is never saved as a meal. **Meal reminders** can be turned off on their own; pills, blood pressure and blood sugar reminders are not touched. Patch: tools/patch_meal_skip.py (after patch_doctors.py). Test: tools/meal_skip_test.mjs.
+- **Stability**: "no lunch today" was saved as a meal called "today" before; now it never is. One person's skipped meal never quiets another person's reminders.
+
+## Study Buddy 1.20.0, Health Monitor 1.15.0 (2026-12-22)
+Say a word, hear the weather (Eric 2026-12-22). One page for every copy: tools/weather/, built with tools/weather/build.py; the way to it is put in with tools/patch_weather.py.
+- **🌤 Weather screen**: say one of your words ("weather", "AccuWeather", or your own), or touch one big button, and it tells you the weather out loud, always in the same order. Again and Stop. It has its own icon, so it can be opened without the rest of the app.
+- **You choose** the words, the town, what it tells you, and a woman's or a man's voice and its speed.
+- **⚠ Warnings on a slider**: not spoken, gentle words (at the start), read in full, firm (said twice, speaks up by itself), and an alarm that repeats until "I heard it" is touched. Turning them off first says what is given up. A warning always shows in writing.
+- **🚨 The phone's own emergency alerts**: the screen says to keep them on and why. It never touches them, and its alarm does not sound like them.
+- The weather comes from Open-Meteo.com; official warnings from the weather services. It listens only while the screen is open and lit.
+- **Stability**: it opens beside the app, so timers, the alarm clock and health alerts keep running. The microphone is off while it speaks, while the screen is hidden and in its settings. No internet, no microphone, a voice that never finishes and full storage are each handled. The offline copies of the app and of the weather screen can't take each other's place.
+- **Stability, the whole app**: opening it three times quickly with no internet could make the self-repair throw away the offline copy, so nothing opened until the internet was back. It now repairs itself only when the internet answers.
+- Tests: tools/weather_test.mjs, tools/weather_link_test.mjs.
+
+Fuller weather in Speech and alerts (Eric 2026-12-22). The sentences are tools/weather/forecast.js, the same as the weather screen.
+- **What the weather tells me**: a box to tick for each: temperature, sky, rain or snow, wind, humidity, tonight's low, air quality, tomorrow, the days after. At the start only temperature and sky are ticked, as before. The same boxes are used for family and friends' towns.
+- **▶ Hear my weather now** reads it just this once.
+- **Milder weather notices**, like a wind advisory: a switch of its own, off at the start. They come with the news updates and never interrupt.
+- **Turning warnings off** first says what is given up and that the phone's own emergency alerts must stay on; nothing changes until the person chooses.
 
 ## Study Buddy 1.19.1, Health Monitor 1.14.1 (2026-12-22)
 Towns in Speech and alerts (Eric 2026-12-22). One card for every copy: tools/speech/.
