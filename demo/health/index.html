@@ -3456,6 +3456,7 @@ var qrcode = function() {
 'use strict';
 // ===================== APP CHANGES (add new ones at the top) =====================
 const APP_NEWS = [
+  {v: '1.21.0', title: 'Play a station by voice', items: ['🎤 Say "play" and the name of one of your radio stations, and it starts. Its call letters, a nickname such as K-Rock, or the letters one by one work too.', 'Turn it on in Speech and alerts › Radio and TV stations › Play by voice. It starts off, and it needs at least one station of your own there.', 'It hears you only while this app is open on the screen, and not while a station is playing. If your Study Buddy and Health Monitor are both open, only one of them answers.']},
   {v: '1.19.0', title: 'A volume for the radio alone', items: ['🔉 While a station plays, a Radio volume slider shows at the bottom of the screen. It turns only the radio up or down. Everything else keeps its own sound.', 'It comes by itself, starts at half, and this device remembers it. If a station or a phone doesn\'t allow it, the slider isn\'t there.', '📻 More stations now play right in the app, not in a window of their own. If the internet drops, they start again by themselves.']},
   {v: '1.18.0', title: 'Your own town first', items: ['🌤 The Weather screen and your updates now start with your own town. Family and friends\' towns come after it.', '🌤 Weather screen › ⚙ Set up › Family and friends\' towns: tick whose weather you want to hear after yours. The towns come from Speech and alerts.', '🕗 Speech and alerts › Weather: tick The weather by itself, at the times I pick, and choose the times. You hear any weather, calm or stormy.', '👂 Weather screen: it starts when a word is said by itself, asked for or spelled out, not when people only talk about the weather.', '🎤 Turn listening on or off with the new button right under the big circle. ✕ Close is at the top.', '🔊 The voice lists now say female or male beside each name, where it is known. Pick A female voice or A male voice at the top. The dry computer voice of Windows is no longer used.', '⚠ A warning for somebody else\'s town now says first that it is not for your town.']},
   {v: '1.17.0', title: 'Your own news outlets, and Pause', items: ['📡 Speech and alerts › Daily news › ➕ Add a news source: type the web address of the station or paper you like, to hear its own newest headlines with your news.', '▶ Play live: a radio station you add gets this button when its live page is known.', '⏸ Pause the news while it is read, and ▶ Carry on with the same headline.', '🔊 Alerts always use the voice you picked. If it can\'t be reached, a like one is used.', '💾 A Save settings line at the bottom of Speech and alerts, with ↶ Undo my changes. Every change also saves by itself.']},
@@ -3488,7 +3489,7 @@ const APP_NEWS = [
   {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];
-const APP_VERSION = '1.19.0', BUILD_DATE = '2026-12-23';
+const APP_VERSION = '1.21.0', BUILD_DATE = '2026-12-23';
 const HOME_URL = 'https://paulinas-study-buddy.web.app/health/';
 const UPDATE_URL = HOME_URL + 'version.json';
 const HOSTED = /^https?:/.test(location.protocol);
@@ -6740,7 +6741,7 @@ const Forecast = (() => {
      from    an older localStorage name whose choices are taken over once                how   text for "Messages from other apps" */
 const SP = (() => {
   const STD = {on: false, voice: '', rate: .95, pitch: 1, daily: false, todo: false, timer: false, due: false, shared: false, meds: false, sugar: false, log: false, appt: false,
-    news: false, newsTopics: ['top'], newsOwn: '', newsMine: [], newsSrc: [], srcMine: [], newsN: 5, newsAll: false, dailyWhen: ['open'], dailyMine: [], newsWhen: ['open'], newsMineT: [], alarm: false, alarmWhen: [], alarmMine: [], alarmSound: 'chime', alarmTime: false, alarmNews: false, alarmText: '', weather: false, wxt: false, wxtWhen: [], wxtMine: [], wxItems: ['temp', 'sky'], mild: false, warnNow: false, town: '', place: null, towns: [], newsFrom: 'town', quiet: false, quietFrom: '22:00', quietTo: '07:00', chime: false, pop: false, apps: {}, appsMine: [], stations: []};
+    news: false, newsTopics: ['top'], newsOwn: '', newsMine: [], newsSrc: [], srcMine: [], newsN: 5, newsAll: false, dailyWhen: ['open'], dailyMine: [], newsWhen: ['open'], newsMineT: [], alarm: false, alarmWhen: [], alarmMine: [], alarmSound: 'chime', alarmTime: false, alarmNews: false, alarmText: '', weather: false, wxt: false, wxtWhen: [], wxtMine: [], wxItems: ['temp', 'sky'], mild: false, warnNow: false, town: '', place: null, towns: [], newsFrom: 'town', quiet: false, quietFrom: '22:00', quietTo: '07:00', chime: false, pop: false, apps: {}, appsMine: [], stations: [], ear: false};
   const DAILY = [['daily', 'Daily update: a short hello and what is on today'], ['todo', 'My to-dos due today']];
   const STUDY = [['due', 'Tell me when something is due tomorrow'], ['timer', 'Tell me when a study timer starts and stops'], ['shared', 'Tell me when someone sends me a list']];
   const HEALTH = [['meds', 'Tell me when a medicine is due'], ['appt', 'Tell me when an appointment is coming up'], ['sugar', 'Tell me when a blood sugar reading is low or high'],
@@ -6972,11 +6973,11 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   const IH = 'https://www.iheart.com', tellIt = (method, value, listener) => { try { pl.frame.contentWindow.postMessage(JSON.stringify({context: 'player.js', version: '0.0.11', method, value, listener}), IH); } catch (e) { /* closed */ } };
   function volSet() { if (!pl) return; if (pl.audio) pl.audio.volume = vol() / 100; else if (pl.ready) tellIt('setVolume', vol()); }
   window.addEventListener('message', e => { if (!pl || !pl.frame || e.source !== pl.frame.contentWindow || e.origin !== IH || typeof e.data !== 'string') return; let m; try { m = JSON.parse(e.data); } catch (er) { return; } if (!m || m.context !== 'player.js') return;
-    if (m.event === 'ready') { pl.ready = true; tellIt('addEventListener', 'play', 'sp'); volSet(); volShow(); }
+    if (m.event === 'ready') { pl.ready = true; tellIt('addEventListener', 'play', 'sp'); volSet(); volShow(); if (pl.now) { pl.now = false; tellIt('play'); } }
     if (m.event === 'play') { const o = pl; volSet(); o.late.forEach(clearTimeout); o.late = [300, 1200, 4000].map(t => setTimeout(() => { if (pl === o) volSet(); }, t)); } });   // it can go back to its own volume when it starts
-  function play(id, name) { if (!/^[\w-]+$/.test(id)) return;
-    const b = playBox(name, `<iframe sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms" allow="autoplay; encrypted-media" title="${esc2(name)}, live player"></iframe><p class="small">Press ▶ in the player to listen. It needs the internet.</p>`);
-    pl = {frame: b.querySelector('iframe'), late: []}; pl.frame.src = `${IH}/live/${id}/?embed=true`; }
+  function play(id, name, now) { if (!/^[\w-]+$/.test(id)) return;
+    const b = playBox(name, `<iframe sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms" allow="autoplay; encrypted-media" title="${esc2(name)}, live player"></iframe><p class="small">${now ? 'No sound? Press ▶ in the player.' : 'Press ▶ in the player to listen.'} It needs the internet.</p>`);
+    pl = {frame: b.querySelector('iframe'), late: [], now}; pl.frame.src = `${IH}/live/${id}/?embed=true`; }
   // A station that is not on iHeart: its own sound, with ▶ and ⏹. When the internet drops it comes back by itself; when it can't play, its own page is one touch away.
   function playStream(url, name, page) { page = webUrl(page); if (!okStream(url)) return page && stOpen(page);
     const b = playBox(name, `<div class="sp-play-b"><button type="button" id="spPlayGo"></button><span id="spPlayMsg" role="status"></span></div>${page ? `<p class="small"><a href="${esc2(page)}" target="_blank" rel="noopener noreferrer">Its own page ↗</a></p>` : ''}`), a = new Audio(), o = pl = {audio: a, on: false, tries: 0, at: 0, last: 0};
@@ -7195,8 +7196,21 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   const stMine = (c, x) => (c.stations || []).map((s, i) => [s, i]).filter(([s]) => x === undefined || (s.town || '') === x);
   // The kept ones, under their towns: on the card (with ✕) and in the menu on the Today page.
   function stKept(c, bare) { const names = [...new Set((c.stations || []).map(s => s.town || ''))].sort(); return names.map(n => `<p class="small sp-group"><b>${esc2(n || 'Anywhere')}</b></p><div class="sp-topics">` + stMine(c, n).map(([s, i]) => `<span class="sp-own">${stBtn(s)}${bare ? '' : `<button type="button" data-stx="${i}" aria-label="Remove ${esc2(s.name)}" title="Remove ${esc2(s.name)}">✕</button>`}</span>`).join('') + '</div>').join(''); }
+  // Every station of this person that can be played live: the ready ones, the added news sources and the kept stations (listen.js).
+  function stationList() { const c = get();
+    return [...srcAll(c).filter(x => x[2] || x[3] || x[4]).map(([site, name, live, page, stream]) => ({name, host: site, live, stream, url: page})), ...(c.stations || []).filter(x => x && x.name && (x.live || x.stream || x.url)).map(x => Object.assign({}, x, {host: host(x.url)}))]; }
+  /* Plays one of them without a click (asked for by voice). One without a known player is looked up first; else its own page opens. Browsers
+     may block a window that nobody clicked for: then the same page is one touch away. */
+  async function playStation(s) { let f = s; if (!f.live && !f.stream) { await Promise.race([seek({stations: [s]}), new Promise(r => setTimeout(r, 8000))]); f = Object.assign({}, s, found.get(host(s.url))); }
+    if (f.live) return play(f.live, s.name, true); if (f.stream) return playStream(f.stream, s.name, s.url); const u = webUrl(s.url); if (!u) return; stop();
+    let w = null; try { w = window.open(u, '_blank', 'popup,width=980,height=760'); if (w) w.opener = null; } catch (e) { /* blocked */ }
+    if (!w) playBox(s.name, `<p><a href="${esc2(u)}" target="_blank" rel="noopener noreferrer"><b>▶ Open its page to listen</b></a></p>`); }
+  const radioOn = () => !!$s('spPlay');
   const stHtml = () => `<h3>📻 Radio and TV stations</h3>
       <p class="small muted">Click a station and it opens in its own window, or its player opens at the bottom of the screen. Press ➕ to keep one: it is then also under 📰 News topics on the Today page.</p>
+      ${tick('ear', '<b>🎤 Play by voice:</b> say “play” and the name of one of your stations')}
+      <p class="small" data-ear role="status"></p>
+      <p class="small muted">It listens only while this app is open on the screen, and stops while a station plays. Your browser may send what the microphone hears to its maker (Google, Apple or Microsoft) to work out the words; this app keeps none of it. Some phones beep when listening starts, and an app like this can't turn that off.</p>
       <div id="spStKept"></div><div id="spStTowns"></div>
       <div class="sp-voice sp-add"><label for="spStFind"><b>🔎 Find radio by name</b></label><input type="text" id="spStFind" maxlength="80" placeholder="e.g. its call letters"><button type="button" id="spStFindGo">Find</button></div><div id="spStFound" role="status"></div>
       <div class="sp-voice sp-add"><label for="spStName"><b>➕ Add a station</b></label><input type="text" id="spStName" maxlength="80" placeholder="Its name"><input type="text" id="spStUrl" maxlength="500" inputmode="url" aria-label="Its web address" placeholder="Its web address, e.g. www.station.com"><select id="spStTown" aria-label="For which town"></select><button type="button" id="spStAdd">Add</button></div>
@@ -7356,6 +7370,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       was.forEach(([id, v, at]) => { const x = $s(id); if (!x) return; x.value = v; if (at !== false) { x.focus(); try { x.setSelectionRange(at, at); } catch (e) { /* no cursor */ } } }); } el.querySelectorAll('[data-fam]').forEach(b => { b.checked = !!(l[+b.dataset.fam] || {})[b.dataset.famk]; }); }
   function draw() { const c = get(), on = c.newsTopics || [], wx = wxOn(c); document.querySelectorAll('[data-wxi]').forEach(b => { b.checked = wx.includes(b.dataset.wxi); }); document.querySelectorAll('[data-news]').forEach(b => { b.checked = on.includes(b.dataset.news); }); ownDraw(c); srcDraw(c); if (menu || (box && box.isConnected && box.offsetParent)) seek(c);
     if (menu) menu.querySelectorAll('[data-grp]').forEach(b => { const n = b.nextElementSibling.querySelectorAll('input:checked').length; b.querySelector('[data-grpn]').textContent = n ? n + ' on' : ''; }); const sm = menu && menu.querySelector('[data-stmenu]'); if (sm) sm.innerHTML = stKept(c, true);
+    document.dispatchEvent(new Event('sp:draw'));   // listen.js
     if (!box || !box.isConnected) return; const put = (el, v) => { if (el && document.activeElement !== el) el.value = v; };
     box.querySelectorAll('[data-sp]').forEach(b => { b.checked = !!c[b.dataset.sp]; });
     box.querySelectorAll('[data-spapp]').forEach(b => { b.checked = !!(c.apps || {})[b.dataset.spapp]; });
@@ -7420,9 +7435,129 @@ let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk
     if (C.server) { try { const s = C.key + '_joined'; if (!localStorage.getItem(s)) { const mine = rd(C.key); await call('/join', 'POST', {prefs: mine}); localStorage.setItem(s, '1'); } } catch (e) { /* on its own for now */ }
       await pull(); const look = () => { if (document.visibilityState === 'visible') pull(); }; window.addEventListener('focus', look); document.addEventListener('visibilitychange', look);
       setInterval(() => { if (box && box.offsetParent !== null) look(); }, 4000); } }
-  return {findTowns, suggest, townText, warnings, start, extra, read, whenVoices, quietNow: () => quietNow(get()), at, today, mount, show, stop, get, save, apply, say, short, alert, claim, draw, voiceKind, voiceTag, goodVoices, likeIt, newsDaily, watch, day, adopt, STD};
+  return {findTowns, suggest, townText, warnings, start, extra, read, whenVoices, quietNow: () => quietNow(get()), at, today, mount, show, stop, get, save, apply, say, short, alert, claim, draw, stationList, playStation, radioOn, voiceKind, voiceTag, goodVoices, likeIt, newsDaily, watch, day, adopt, STD};
 })();
 // ===== end of 🔊 speech and alerts =====
+/* ===== 🎤 PLAY A STATION BY VOICE (Eric 2026-12-22): say "play" and a station's name, and its live player starts =====
+   Goes right after speech.js in every copy (tools/patch_speech.py, tools/copy_speech.py); the weather screen doesn't have it.
+   - Off until the person ticks "ear". It listens only while the app is open, on the screen, silent, and no station is playing.
+   - The stations are the person's own (SP.stationList): the ones they kept or added. No station is named in this file.
+   - It acts only when the request is all that was said ("play KFI", "can you play K-Rock please"), not inside other talk.
+   - One microphone, one listener: any other part of the app that starts the microphone comes first, and so does the weather
+     screen (the browser lock "sbMic"). Study Buddy and Health Monitor open together: SP.claim lets one of them answer. */
+const Ear = (() => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const squash = t => String(t || '').toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, '');
+  const words = t => String(t || '').toLowerCase().replace(/\bdouble[\s-]?(you|u)\b/g, 'w').split(/[\s\-–—_,;:!?/&+"“”()]+/).map(squash).filter(Boolean);
+
+  // ----- what was said -----
+  // What a speech recognizer writes when somebody says single letters.
+  const LETTER = {ay: 'a', hey: 'a', bee: 'b', be: 'b', see: 'c', sea: 'c', cee: 'c', dee: 'd', ee: 'e', ef: 'f', eff: 'f', gee: 'g', aitch: 'h', eye: 'i', aye: 'i', jay: 'j', kay: 'k', okay: 'k', ok: 'k', el: 'l', ell: 'l', em: 'm', en: 'n', oh: 'o', owe: 'o', pee: 'p', pea: 'p', cue: 'q', queue: 'q', are: 'r', ar: 'r', ess: 's', tea: 't', tee: 't', you: 'u', vee: 'v', ex: 'x', why: 'y', zee: 'z', zed: 'z'};
+  const ASK = new Set('the please hey hi hello ok okay um uh so now can could would will you i we want wanna like to go ahead and study buddy'.split(' '));
+  const REST = new Set('the a my please now for me us station radio live on am fm again some thanks thank you channel news'.split(' '));
+  const PLAIN = new Set('radio now news talk live station am fm the music sports online hd stream public local country classic rock hits oldies jazz pop'.split(' '));
+  const CALL = /\b([KWCX][A-Z]{2,3})(?=\b|[-\s]?(?:AM|FM)\b)/g;
+
+  // Every way a station may be asked for: its whole name, each part of it, its call letters, its nickname, its number.
+  function names(st) {
+    const out = new Set(), name = String(st.name || ''), add = (x, own) => { const s = squash(x); if (s.length > 2 && !(PLAIN.has(s) && !own) && !/^\d{1,2}$/.test(s)) out.add(s); };
+    add(name, true);
+    const parts = name.split(/\s+[-–—|]\s+|[,;|()/"“”:]+/).map(x => x.trim()).filter(Boolean);
+    parts.forEach(p => { add(p); const w = p.split(/\s+/).filter(x => !/^(am|fm|hd\d?|radio|the|live|online)$/i.test(x)), num = /^\d+([.,]\d+)?$/; add(w.join(' ')); const own = w.filter(x => !num.test(x)); add(own.join(' '));
+      const nick = own.filter(x => !new RegExp(CALL.source).test(x)); add(nick.join(' ')); while (nick.length > 1 && PLAIN.has(squash(nick[nick.length - 1]))) nick.pop(); add(nick.join(' ')); if (PLAIN.has(squash(nick.join(' ')))) add('the ' + nick.join(' '));
+      w.filter(x => /^\d{2,4}([.,]\d)?$/.test(x)).forEach(x => add(x)); });
+    for (const m of name.matchAll(CALL)) { add(m[1]); add(m[0]); }
+    const site = /^([kwcx][a-z]{2,3})(?=am|fm|\d|-|$)/.exec(st.host || ''); if (site) add(site[1]);
+    return [...out];
+  }
+  // Can all of these words be split into the station's names and small words, with at least one name in it?
+  function fits(w, set) {
+    const n = w.length, seen = new Map();
+    const go = i => { if (i === n) return 0; if (seen.has(i)) return seen.get(i); let best = REST.has(w[i]) ? go(i + 1) : -1, plain = '', spelled = '';
+      for (let k = i; k < n && k < i + 9; k++) { plain += w[k]; spelled += LETTER[w[k]] || w[k]; if (set.has(plain) || set.has(spelled)) { const r = go(k + 1); if (r >= 0) best = Math.max(best, r + k - i + 1); } }
+      seen.set(i, best); return best; };
+    return go(0); }
+  // The station that was asked for, or null.
+  function hears(text, list) {
+    const w = words(text); let i = 0;
+    while (i < w.length && ASK.has(w[i])) i++;
+    if (w[i] === 'play') i++; else if (/^(put|turn)$/.test(w[i] || '') && w[i + 1] === 'on') i += 2; else return null;
+    const rest = w.slice(i); if (!rest.length) return null;
+    let best = null, most = 0; for (const st of list) { const n = fits(rest, new Set(names(st))); if (n > most) { most = n; best = st; } }
+    return best; }
+
+  // ----- the microphone -----
+  const TICK = 1000, others = new Set(), streams = new Set();
+  let mic = null, micOn = false, state = 'off', asked = false, fails = 0, notBefore = 0, wait = 0, hold = null, granted = null;
+  const list = () => SP.stationList(), on = () => !!SP.get().ear;
+  const quiet = () => { try { return !(window.speechSynthesis && speechSynthesis.speaking); } catch (e) { return true; } };
+  function busy() { for (const s of streams) if (!s.getAudioTracks().some(t => t.readyState === 'live')) streams.delete(s); return others.size > 0 || streams.size > 0; }
+  const may = () => on() && !!SR && !document.hidden && granted !== 'denied' && list().length > 0 && !SP.radioOn() && quiet() && !busy();
+  const put = s => { if (s !== state) { state = s; draw(); } };
+
+  // Any other listening in this page comes first: ours stops before theirs starts, and waits until theirs has ended.
+  const start0 = SR && SR.prototype && SR.prototype.start;
+  if (start0) SR.prototype.start = function (...a) {
+    if (this === mic) return start0.apply(this, a);
+    others.add(this); off(); const done = () => { others.delete(this); this.removeEventListener('end', done); };
+    if (this.addEventListener) this.addEventListener('end', done); else setTimeout(done, 60000);
+    try { return start0.apply(this, a); } catch (e) { if (e.name !== 'InvalidStateError') done(); throw e; } };
+  const md = navigator.mediaDevices, gum = md && md.getUserMedia;
+  if (gum) try { md.getUserMedia = async function (c) { if (!c || !c.audio) return gum.call(md, c); const key = {}; others.add(key); off();
+    try { const s = await gum.call(md, c); streams.add(s); return s; } finally { others.delete(key); } }; } catch (e) { /* the browser doesn't let it be wrapped */ }
+
+  function off() { clearTimeout(wait); const r = mic; mic = null; micOn = false; if (r) try { r.abort(); } catch (e) { /* already off */ } if (hold) { hold.abort(); hold = null; } }
+  // Asks for the browser lock, and starts when it is ours. The weather screen takes it away when it needs the microphone.
+  function look() {
+    if (!may()) { if (mic || hold) off(); return put(!on() ? 'off' : !SR ? 'cannot' : granted === 'denied' ? 'denied' : !list().length ? 'none' : 'resting'); }
+    if (granted !== 'granted' && !asked) return put('touch');   // the first time after opening: wait for a touch, never ask out of the blue
+    if (hold || Date.now() < notBefore) return;
+    const h = hold = new AbortController();
+    const mine = () => new Promise(res => { h.signal.addEventListener('abort', res); if (hold === h) begin(h); else res(); });
+    if (navigator.locks) navigator.locks.request('sbMic', {signal: h.signal}, mine).catch(e => { if (hold !== h) return; off(); if (e.name !== 'AbortError') { notBefore = Date.now() + 5000; } put('resting'); });
+    else mine(); }
+  async function begin(h) {
+    const r = new SR(), began = Date.now(); mic = r; r.lang = /^en/i.test(navigator.language) ? navigator.language : 'en-US'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 3;
+    // where the browser can work out words on the device itself, nothing is sent out
+    try { if (SR.available && 'processLocally' in r && await SR.available({langs: [r.lang], processLocally: true}) === 'available') r.processLocally = true; } catch (e) { /* the usual way */ }
+    if (mic !== r || hold !== h) return;
+    let bad = ''; const at = [];
+    r.onstart = () => { if (mic === r) { micOn = true; granted = 'granted'; put('on'); } };
+    r.onresult = e => { if (mic !== r) return; fails = 0; clearTimeout(wait); const l = e.results, n = l.length - 1; if (n < 0) return; for (let i = e.resultIndex; i <= n; i++) at[i] = Date.now();
+      const said = i => String(l[i][0].transcript).trim().toLowerCase(), hit = i => { for (const x of Array.from(l[i])) { const s = hears(x.transcript, list()); if (s) return s; } return null; };
+      const st = hit(n); if (!st) return;
+      const talk = n > 0 && Date.now() - (at[n - 1] || 0) < 1500 && !hit(n - 1) && !said(n).startsWith(said(n - 1));   // said in the middle of talking: not a request
+      if (!talk) wait = setTimeout(() => { if (mic === r && may()) go(st); }, l[n].isFinal ? 600 : 1200); };
+    r.onerror = e => { bad = e.error; };
+    r.onend = () => { clearTimeout(old); if (mic !== r) return; const short = Date.now() - began < 1500; off();
+      if (bad === 'not-allowed' || bad === 'service-not-allowed' || bad === 'audio-capture') { granted = 'denied'; return look(); }
+      // "aborted", and not by us: another page has the microphone now. It keeps it; this one tries again in a minute, or when it is used.
+      fails = short || bad === 'network' ? fails + 1 : 0; notBefore = Date.now() + (bad === 'aborted' ? 60000 : fails ? Math.min(60000, 500 * 2 ** fails) : 250);
+      put(fails > 3 ? 'trouble' : 'resting'); if (!fails) setTimeout(look, 300); };
+    const old = setTimeout(() => { if (mic === r) try { r.stop(); } catch (e) { /* ending */ } }, 240000);   // a fresh start now and then: a very long session piles up words
+    try { r.start(); } catch (e) { clearTimeout(old); fails++; notBefore = Date.now() + Math.min(60000, 500 * 2 ** fails); off(); } }
+
+  async function go(st) { off(); notBefore = Date.now() + 3000; if (await SP.claim('ear:play:' + st.name, 6)) SP.playStation(st); look(); }
+  // From outside (the laptop's Voice Access opens the app with ?play=NAME): the same names count.
+  async function ask(text) { const st = hears('play ' + text, list()); if (st && await SP.claim('ear:play:' + st.name, 6)) SP.playStation(st); return st ? st.name : ''; }
+
+  // ----- what the person sees: a line under the switch, a 🎤 on the 🔊 button while it really listens -----
+  function draw() {
+    const first = list()[0], ex = first ? '“play ' + (names(first).filter(x => /^[kwcx][a-z]{2,3}$/.test(x))[0] || '').toUpperCase() + '”' : '', say = ex.length > 8 ? ex : first ? '“play ' + first.name.replace(/\s*\(.*/, '') + '”' : '';
+    const t = {off: '', cannot: "This browser can't listen. Chrome and Edge can.", denied: "🔇 The microphone is blocked for this app. Allow it in the browser's site settings (the icon beside the address), then open the app again.",
+      none: 'No stations yet. Add one here first, then say “play” and its name.', touch: '👆 Click or touch anywhere once, and it starts listening.', on: '🎤 Listening. Say ' + say + '.', resting: 'Not listening at this moment. It starts again by itself after the voice or another microphone is done, or when you close the station.', trouble: "🔇 It can't hear right now. It keeps trying. Listening needs the internet."}[state];
+    document.querySelectorAll('[data-ear]').forEach(el => { if (el.textContent !== t) el.textContent = t; });
+    document.documentElement.classList.toggle('sp-hearing', state === 'on'); }
+
+  const touch = () => { asked = true; };
+  document.addEventListener('pointerdown', touch, true); document.addEventListener('keydown', touch, true);
+  document.addEventListener('visibilitychange', look); window.addEventListener('focus', () => { notBefore = 0; look(); }); window.addEventListener('pagehide', off);
+  document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.sp === 'ear') { asked = true; fails = 0; notBefore = 0; if (granted === 'denied') granted = null; setTimeout(look, 0); } });
+  document.addEventListener('sp:draw', draw);
+  (async () => { try { const p = await navigator.permissions.query({name: 'microphone'}); granted = p.state; p.onchange = () => { granted = p.state; notBefore = 0; look(); }; } catch (e) { /* the first touch decides */ } setInterval(look, TICK); look(); })();
+  return {hears, names, ask, get state() { return state; }};
+})();
+// ===== end of 🎤 play a station by voice =====
 // How this copy uses it. Paulina's own Health Monitor shares one set of choices with her Study Buddy (the page above this one);
 // every other person's Health Monitor keeps its own.
 const SP_BOTH = HMP === 'paulina';

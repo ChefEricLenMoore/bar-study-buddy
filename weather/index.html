@@ -91,7 +91,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;touch-actio
      from    an older localStorage name whose choices are taken over once                how   text for "Messages from other apps" */
 const SP = (() => {
   const STD = {on: false, voice: '', rate: .95, pitch: 1, daily: false, todo: false, timer: false, due: false, shared: false, meds: false, sugar: false, log: false, appt: false,
-    news: false, newsTopics: ['top'], newsOwn: '', newsMine: [], newsSrc: [], srcMine: [], newsN: 5, newsAll: false, dailyWhen: ['open'], dailyMine: [], newsWhen: ['open'], newsMineT: [], alarm: false, alarmWhen: [], alarmMine: [], alarmSound: 'chime', alarmTime: false, alarmNews: false, alarmText: '', weather: false, wxt: false, wxtWhen: [], wxtMine: [], wxItems: ['temp', 'sky'], mild: false, warnNow: false, town: '', place: null, towns: [], newsFrom: 'town', quiet: false, quietFrom: '22:00', quietTo: '07:00', chime: false, pop: false, apps: {}, appsMine: [], stations: []};
+    news: false, newsTopics: ['top'], newsOwn: '', newsMine: [], newsSrc: [], srcMine: [], newsN: 5, newsAll: false, dailyWhen: ['open'], dailyMine: [], newsWhen: ['open'], newsMineT: [], alarm: false, alarmWhen: [], alarmMine: [], alarmSound: 'chime', alarmTime: false, alarmNews: false, alarmText: '', weather: false, wxt: false, wxtWhen: [], wxtMine: [], wxItems: ['temp', 'sky'], mild: false, warnNow: false, town: '', place: null, towns: [], newsFrom: 'town', quiet: false, quietFrom: '22:00', quietTo: '07:00', chime: false, pop: false, apps: {}, appsMine: [], stations: [], ear: false};
   const DAILY = [['daily', 'Daily update: a short hello and what is on today'], ['todo', 'My to-dos due today']];
   const STUDY = [['due', 'Tell me when something is due tomorrow'], ['timer', 'Tell me when a study timer starts and stops'], ['shared', 'Tell me when someone sends me a list']];
   const HEALTH = [['meds', 'Tell me when a medicine is due'], ['appt', 'Tell me when an appointment is coming up'], ['sugar', 'Tell me when a blood sugar reading is low or high'],
@@ -323,11 +323,11 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   const IH = 'https://www.iheart.com', tellIt = (method, value, listener) => { try { pl.frame.contentWindow.postMessage(JSON.stringify({context: 'player.js', version: '0.0.11', method, value, listener}), IH); } catch (e) { /* closed */ } };
   function volSet() { if (!pl) return; if (pl.audio) pl.audio.volume = vol() / 100; else if (pl.ready) tellIt('setVolume', vol()); }
   window.addEventListener('message', e => { if (!pl || !pl.frame || e.source !== pl.frame.contentWindow || e.origin !== IH || typeof e.data !== 'string') return; let m; try { m = JSON.parse(e.data); } catch (er) { return; } if (!m || m.context !== 'player.js') return;
-    if (m.event === 'ready') { pl.ready = true; tellIt('addEventListener', 'play', 'sp'); volSet(); volShow(); }
+    if (m.event === 'ready') { pl.ready = true; tellIt('addEventListener', 'play', 'sp'); volSet(); volShow(); if (pl.now) { pl.now = false; tellIt('play'); } }
     if (m.event === 'play') { const o = pl; volSet(); o.late.forEach(clearTimeout); o.late = [300, 1200, 4000].map(t => setTimeout(() => { if (pl === o) volSet(); }, t)); } });   // it can go back to its own volume when it starts
-  function play(id, name) { if (!/^[\w-]+$/.test(id)) return;
-    const b = playBox(name, `<iframe sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms" allow="autoplay; encrypted-media" title="${esc2(name)}, live player"></iframe><p class="small">Press ▶ in the player to listen. It needs the internet.</p>`);
-    pl = {frame: b.querySelector('iframe'), late: []}; pl.frame.src = `${IH}/live/${id}/?embed=true`; }
+  function play(id, name, now) { if (!/^[\w-]+$/.test(id)) return;
+    const b = playBox(name, `<iframe sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms" allow="autoplay; encrypted-media" title="${esc2(name)}, live player"></iframe><p class="small">${now ? 'No sound? Press ▶ in the player.' : 'Press ▶ in the player to listen.'} It needs the internet.</p>`);
+    pl = {frame: b.querySelector('iframe'), late: [], now}; pl.frame.src = `${IH}/live/${id}/?embed=true`; }
   // A station that is not on iHeart: its own sound, with ▶ and ⏹. When the internet drops it comes back by itself; when it can't play, its own page is one touch away.
   function playStream(url, name, page) { page = webUrl(page); if (!okStream(url)) return page && stOpen(page);
     const b = playBox(name, `<div class="sp-play-b"><button type="button" id="spPlayGo"></button><span id="spPlayMsg" role="status"></span></div>${page ? `<p class="small"><a href="${esc2(page)}" target="_blank" rel="noopener noreferrer">Its own page ↗</a></p>` : ''}`), a = new Audio(), o = pl = {audio: a, on: false, tries: 0, at: 0, last: 0};
@@ -546,8 +546,21 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   const stMine = (c, x) => (c.stations || []).map((s, i) => [s, i]).filter(([s]) => x === undefined || (s.town || '') === x);
   // The kept ones, under their towns: on the card (with ✕) and in the menu on the Today page.
   function stKept(c, bare) { const names = [...new Set((c.stations || []).map(s => s.town || ''))].sort(); return names.map(n => `<p class="small sp-group"><b>${esc2(n || 'Anywhere')}</b></p><div class="sp-topics">` + stMine(c, n).map(([s, i]) => `<span class="sp-own">${stBtn(s)}${bare ? '' : `<button type="button" data-stx="${i}" aria-label="Remove ${esc2(s.name)}" title="Remove ${esc2(s.name)}">✕</button>`}</span>`).join('') + '</div>').join(''); }
+  // Every station of this person that can be played live: the ready ones, the added news sources and the kept stations (listen.js).
+  function stationList() { const c = get();
+    return [...srcAll(c).filter(x => x[2] || x[3] || x[4]).map(([site, name, live, page, stream]) => ({name, host: site, live, stream, url: page})), ...(c.stations || []).filter(x => x && x.name && (x.live || x.stream || x.url)).map(x => Object.assign({}, x, {host: host(x.url)}))]; }
+  /* Plays one of them without a click (asked for by voice). One without a known player is looked up first; else its own page opens. Browsers
+     may block a window that nobody clicked for: then the same page is one touch away. */
+  async function playStation(s) { let f = s; if (!f.live && !f.stream) { await Promise.race([seek({stations: [s]}), new Promise(r => setTimeout(r, 8000))]); f = Object.assign({}, s, found.get(host(s.url))); }
+    if (f.live) return play(f.live, s.name, true); if (f.stream) return playStream(f.stream, s.name, s.url); const u = webUrl(s.url); if (!u) return; stop();
+    let w = null; try { w = window.open(u, '_blank', 'popup,width=980,height=760'); if (w) w.opener = null; } catch (e) { /* blocked */ }
+    if (!w) playBox(s.name, `<p><a href="${esc2(u)}" target="_blank" rel="noopener noreferrer"><b>▶ Open its page to listen</b></a></p>`); }
+  const radioOn = () => !!$s('spPlay');
   const stHtml = () => `<h3>📻 Radio and TV stations</h3>
       <p class="small muted">Click a station and it opens in its own window, or its player opens at the bottom of the screen. Press ➕ to keep one: it is then also under 📰 News topics on the Today page.</p>
+      ${tick('ear', '<b>🎤 Play by voice:</b> say “play” and the name of one of your stations')}
+      <p class="small" data-ear role="status"></p>
+      <p class="small muted">It listens only while this app is open on the screen, and stops while a station plays. Your browser may send what the microphone hears to its maker (Google, Apple or Microsoft) to work out the words; this app keeps none of it. Some phones beep when listening starts, and an app like this can't turn that off.</p>
       <div id="spStKept"></div><div id="spStTowns"></div>
       <div class="sp-voice sp-add"><label for="spStFind"><b>🔎 Find radio by name</b></label><input type="text" id="spStFind" maxlength="80" placeholder="e.g. its call letters"><button type="button" id="spStFindGo">Find</button></div><div id="spStFound" role="status"></div>
       <div class="sp-voice sp-add"><label for="spStName"><b>➕ Add a station</b></label><input type="text" id="spStName" maxlength="80" placeholder="Its name"><input type="text" id="spStUrl" maxlength="500" inputmode="url" aria-label="Its web address" placeholder="Its web address, e.g. www.station.com"><select id="spStTown" aria-label="For which town"></select><button type="button" id="spStAdd">Add</button></div>
@@ -707,6 +720,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       was.forEach(([id, v, at]) => { const x = $s(id); if (!x) return; x.value = v; if (at !== false) { x.focus(); try { x.setSelectionRange(at, at); } catch (e) { /* no cursor */ } } }); } el.querySelectorAll('[data-fam]').forEach(b => { b.checked = !!(l[+b.dataset.fam] || {})[b.dataset.famk]; }); }
   function draw() { const c = get(), on = c.newsTopics || [], wx = wxOn(c); document.querySelectorAll('[data-wxi]').forEach(b => { b.checked = wx.includes(b.dataset.wxi); }); document.querySelectorAll('[data-news]').forEach(b => { b.checked = on.includes(b.dataset.news); }); ownDraw(c); srcDraw(c); if (menu || (box && box.isConnected && box.offsetParent)) seek(c);
     if (menu) menu.querySelectorAll('[data-grp]').forEach(b => { const n = b.nextElementSibling.querySelectorAll('input:checked').length; b.querySelector('[data-grpn]').textContent = n ? n + ' on' : ''; }); const sm = menu && menu.querySelector('[data-stmenu]'); if (sm) sm.innerHTML = stKept(c, true);
+    document.dispatchEvent(new Event('sp:draw'));   // listen.js
     if (!box || !box.isConnected) return; const put = (el, v) => { if (el && document.activeElement !== el) el.value = v; };
     box.querySelectorAll('[data-sp]').forEach(b => { b.checked = !!c[b.dataset.sp]; });
     box.querySelectorAll('[data-spapp]').forEach(b => { b.checked = !!(c.apps || {})[b.dataset.spapp]; });
@@ -771,7 +785,7 @@ let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk
     if (C.server) { try { const s = C.key + '_joined'; if (!localStorage.getItem(s)) { const mine = rd(C.key); await call('/join', 'POST', {prefs: mine}); localStorage.setItem(s, '1'); } } catch (e) { /* on its own for now */ }
       await pull(); const look = () => { if (document.visibilityState === 'visible') pull(); }; window.addEventListener('focus', look); document.addEventListener('visibilitychange', look);
       setInterval(() => { if (box && box.offsetParent !== null) look(); }, 4000); } }
-  return {findTowns, suggest, townText, warnings, start, extra, read, whenVoices, quietNow: () => quietNow(get()), at, today, mount, show, stop, get, save, apply, say, short, alert, claim, draw, voiceKind, voiceTag, goodVoices, likeIt, newsDaily, watch, day, adopt, STD};
+  return {findTowns, suggest, townText, warnings, start, extra, read, whenVoices, quietNow: () => quietNow(get()), at, today, mount, show, stop, get, save, apply, say, short, alert, claim, draw, stationList, playStation, radioOn, voiceKind, voiceTag, goodVoices, likeIt, newsDaily, watch, day, adopt, STD};
 })();
 // ===== end of 🔊 speech and alerts =====
 /* 🌤 The weather as short, plain sentences (Eric 2026-12-22). One file for every copy; it never speaks and saves nothing.
@@ -952,7 +966,10 @@ if (/[?&]demo=1/.test(location.search)) { WX.key = 'demo:' + WX.key; WX.from = [
       fails = Date.now() - began < 1500 || bad === 'network' ? fails + 1 : 0; clearTimeout(micTimer); micTimer = setTimeout(start, fails ? Math.min(60000, 500 * 2 ** fails) : 250); state(); };
     const old = setTimeout(() => { if (mic === r) try { r.stop(); } catch (e) { /* ending */ } }, 240000);   // a fresh start now and then: a very long session piles up words
     try { r.start(); } catch (e) { clearTimeout(old); mic = null; fails++; micTimer = setTimeout(start, Math.min(60000, 500 * 2 ** fails)); } }
-  async function wake() { const want = may() || speaking; try { if (want && !lock && navigator.wakeLock && !document.hidden) { lock = 'asking'; const w = await navigator.wakeLock.request('screen'); lock = w; w.addEventListener('release', () => { if (lock === w) lock = null; }); if (!(may() || speaking)) w.release(); } else if (!want && lock && lock.release) lock.release(); } catch (e) { lock = null; } }
+  // One microphone, one listener: while this screen listens or speaks, the app beside it doesn't listen (tools/speech/listen.js waits for this browser lock).
+  let ours = null;
+  function own(want) { if (!navigator.locks) return; if (want && !ours) { const o = ours = {}; navigator.locks.request('sbMic', {steal: true}, () => new Promise(done => { o.free = done; if (ours !== o) done(); })).catch(() => { if (ours === o) ours = null; }); } else if (!want && ours) { const o = ours; ours = null; if (o.free) o.free(); } }
+  async function wake() { const want = may() || speaking; own(want); try { if (want && !lock && navigator.wakeLock && !document.hidden) { lock = 'asking'; const w = await navigator.wakeLock.request('screen'); lock = w; w.addEventListener('release', () => { if (lock === w) lock = null; }); if (!(may() || speaking)) w.release(); } else if (!want && lock && lock.release) lock.release(); } catch (e) { lock = null; } }
   // Listening on and off, right under the big circle (Eric 2026-12-22). It is the same choice as the tick in set up.
   function earDraw() { const b = $('ear'), t = S.listen ? '🎤 Listening is on' : '🔇 Listening is off'; b.hidden = !SR || !S.words.length; b.setAttribute('aria-checked', String(!!S.listen)); if (b.textContent !== t) b.textContent = t; }
   function state() { if (view !== 'home') return; earDraw(); const w = S.words[0], el = $('state'), put = (a, b) => { const h = a + '|' + b; if (el.dataset.h === h) return; el.dataset.h = h; el.textContent = a; const s = document.createElement('small'); s.textContent = b; el.append(s); };

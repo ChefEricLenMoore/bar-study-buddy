@@ -1,5 +1,13 @@
 # Changelog
 
+## Study Buddy 1.25.0, Health Monitor 1.21.0 (2026-12-22)
+Say "play" and the name of a station, and it starts (Eric 2026-12-22).
+- **🎤 Play by voice**: Speech and alerts > Radio and TV stations has a switch, off until the person ticks it. With it on and the app on the screen, "play" or "can you play" and a station the person added starts its live player. It knows the call letters said as one word or letter by letter, the name, and the nickname (K-Rock). Ordinary talk starts nothing.
+- **One at a time**: it never listens while a station plays, the weather screen and every other 🎤 come first, and with several windows open only one listens and one answers.
+- **Limits, said in the app**: it only hears while the app is open on the screen. A browser may hold back sound on a page nobody has touched yet; then one press of ▶ in the player starts it.
+- **Stability**: listening that keeps failing is tried less and less instead of in a loop; a blocked microphone is asked for once and then explained; the weather screen now holds the microphone by itself, so two listeners never fight over it.
+- Tests: tools/listen_test.mjs.
+
 ## Study Buddy 1.23.0, Health Monitor 1.19.0 (2026-12-22)
 A volume for the radio alone (Eric 2026-12-22).
 - **🔉 Radio volume**: a slider in the live player turns only the radio up or down (KFI was much louder than the study sound, and the computer's volume turns both down). It comes by itself when the station's player allows it, starts at half, and is kept on that device. iHeart's player takes it through the open player.js messages it offers; it is sent again when the station starts, because the player goes back to its own volume then.
