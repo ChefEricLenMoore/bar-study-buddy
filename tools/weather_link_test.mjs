@@ -20,7 +20,7 @@ try {
     const [w] = await Promise.all([c.waitForEvent('page'), app.evaluate(i => document.querySelectorAll('[data-wx]')[i].click(), n)]); await w.waitForSelector('#backRow', { state: 'attached', timeout: 20000 });
     ok(/\/weather\/(\?demo=1)?$/.test(w.url()) && await w.evaluate(() => !!window.WeatherScreen), name + ' opens the weather screen');
     ok(await app.evaluate(() => window.__alive === 1), 'the app keeps running beside it');
-    await Promise.all([w.waitForEvent('close'), w.evaluate(() => { document.querySelector('#backRow a').click(); })]); ok(w.isClosed(), 'Back closes it and the app is still there');
+    await Promise.all([w.waitForEvent('close'), w.evaluate(() => { document.getElementById('shut').click(); })]); ok(w.isClosed(), '✕ Close closes it and the app is still there');
   }
   const keys = await app.evaluate(() => Object.keys(localStorage).filter(k => /weather/.test(k))); ok(!/demo/.test(start) || keys.every(k => k.startsWith('demo:')), 'the preview copy keeps its choices apart');
   if (offline) {

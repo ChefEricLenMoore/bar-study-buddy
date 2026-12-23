@@ -16,3 +16,5 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;touch-actio
 .found{display:grid;gap:4px;margin-top:6px;max-height:15rem;overflow:auto}.found button{text-align:left;background:#fff;border:1px solid #7d95a3;border-radius:8px;min-height:44px;padding:.3rem .7rem}
 #setup ul{margin:.3rem 0;padding-left:1.3rem;font-size:1rem}.go{padding:.4rem 1.1rem;background:#1f5f7a;color:#fff;border:0;border-radius:14px;min-height:60px;font-size:1.25rem;font-weight:700}
 @media (max-height:520px) and (orientation:landscape){.view:not(#setup){gap:8px}.state{min-height:0}#pic{font-size:2.6rem}}
+.top{width:100%}#shut{display:block;margin:0 0 8px auto}
+.mid{display:flex;flex-direction:column;align-items:center;gap:1.2rem}

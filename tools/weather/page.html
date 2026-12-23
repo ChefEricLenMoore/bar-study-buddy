@@ -14,8 +14,9 @@
 </head>
 <body>
 <main class="view" id="home" hidden>
-  <p class="state" id="state" role="status"></p>
-  <button type="button" id="tell"><span aria-hidden="true">🌤️</span>Tell me<br>the weather</button>
+  <div class="top"><button type="button" class="plain" id="shut">✕ Close</button><p class="state" id="state" role="status"></p></div>
+  <div class="mid"><button type="button" id="tell"><span aria-hidden="true">🌤️</span>Tell me<br>the weather</button>
+  <button type="button" class="plain" id="ear" role="switch" aria-checked="true" aria-label="Listening"></button></div>
   <div class="foot"><div class="warn" id="warnNote" hidden></div>
     <p><button type="button" class="plain" id="openSetup">⚙ Set up</button></p>
     <p>Weather from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a></p></div>
@@ -26,16 +27,18 @@
   <div class="two"><button type="button" id="again">🔁 Again</button><button type="button" id="heard" hidden>✓ I heard it</button><button type="button" class="stop" id="stop">■ Stop</button></div>
 </main>
 <main class="view" id="setup" hidden>
+  <p><button type="button" class="plain" id="setBack">← Back</button></p>
   <h1>⚙ Set up the weather screen</h1>
   <p>Say a word, or touch the big circle, and this screen says the weather out loud. These choices stay on this device.</p>
   <fieldset><legend>Town</legend><p id="townNow"></p>
     <div class="row"><input type="text" id="town" aria-label="Town or zip code" placeholder="Town or zip code" autocomplete="off"><button type="button" class="plain" id="townFind">Find</button></div>
     <div class="found" id="townList"></div><p id="townMsg" role="status"></p></fieldset>
+  <fieldset><legend>Family and friends' towns</legend><div class="ticks" id="fams"></div><p id="famMsg"></p></fieldset>
   <fieldset><legend>Words it listens for</legend>
     <label class="tick"><input type="checkbox" id="listen"> Listen while this screen is open</label>
     <div class="row" id="words"></div>
     <div class="row" style="margin-top:8px"><input type="text" id="word" maxlength="40" aria-label="A new word to listen for" placeholder="Type a word" autocomplete="off"><button type="button" class="plain" id="wordAdd">➕ Add a word</button></div>
-    <p id="wordMsg" role="status"></p><p id="listenHelp"></p></fieldset>
+    <p id="wordMsg" role="status"></p><p>Say the word by itself, spell it out letter by letter, or ask, such as “What's the weather?”. It doesn't start when people only talk about the weather.</p><p id="listenHelp"></p></fieldset>
   <fieldset><legend>What it says</legend><div class="ticks" id="items"></div></fieldset>
   <fieldset><legend>Voice</legend><select id="voice" aria-label="Voice"></select>
     <div class="row"><label for="rate">Slower</label><input type="range" id="rate" min="0.5" max="1.2" step="0.05"><span>Faster</span><button type="button" class="plain" id="hear">▶ Hear it</button></div>
