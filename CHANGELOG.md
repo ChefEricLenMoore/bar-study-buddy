@@ -1,5 +1,13 @@
 # Changelog
 
+## Study Buddy 1.31.0 (2026-12-23)
+The tabs took too much room, and the top bar could not be made lower (Eric 2026-12-23).
+- **Smaller tabs on one line**: on a computer or tablet every tab fits on one line, in letters as big as the room allows.
+- **Stacked tabs**: To-dos and My to-dos, My classes and Plan, and MBE & MPRE and Essays stand one above the other. Every stack is as high as a whole tab.
+- **A top bar that moves**: drag its lower edge up for a lower bar (one line, or only the tabs) and down again for the whole bar. It stays that way on this device. A click on the folded edge, or a double-click, brings the whole bar back; the arrow keys work too. A phone keeps its own row and the whole bar.
+- **Stability**: names that don't fit even in small letters go on more lines instead of being cut off; a damaged saved height shows the whole bar; the open menus hang from the right tab.
+- Tests: tools/look_test.mjs (gregs-study-buddy).
+
 ## Study Buddy 1.30.0, Health Monitor 1.25.0 (2026-12-23)
 The top bar was one big block of color, and a click on a ready-made look seemed to do nothing (Eric 2026-12-23).
 - **Top bar in two halves**: the upper half (name and buttons) and the lower half (the stripe behind the tabs) each have their own color in the Theme drop-down. The stripe starts out black.
