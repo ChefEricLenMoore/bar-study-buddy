@@ -1,5 +1,12 @@
 # Changelog
 
+## Study Buddy 1.23.0, Health Monitor 1.19.0 (2026-12-22)
+A volume for the radio alone (Eric 2026-12-22).
+- **🔉 Radio volume**: a slider in the live player turns only the radio up or down (KFI was much louder than the study sound, and the computer's volume turns both down). It comes by itself when the station's player allows it, starts at half, and is kept on that device. iHeart's player takes it through the open player.js messages it offers; it is sent again when the station starts, because the player goes back to its own volume then.
+- **Stations that are not on iHeart** play right in the app when the free Radio Browser list has a secure (https) sound for them, with ▶, ⏹, the same slider and a link to their own page. The others still open their own page. Stations added before are looked up once they are on the screen; nothing saved is changed.
+- **Stability**: a sound that drops or hangs for 20 seconds is fetched again, up to 5 times, and when the internet is back; ⏹ and ✕ really end the download; messages are taken only from iHeart's own player. iPhones allow only their own volume buttons, so there is no slider there.
+- Tests: tools/speech_test.mjs.
+
 ## Study Buddy 1.22.0, Health Monitor 1.18.0 (2026-12-22)
 The weather starts with the own town (Eric 2026-12-22).
 - **Own town first** in the weather screen, the news and the updates: its warnings and its weather, and only then family and friends' towns, one after the other. Before, every warning came first, so a storm in a relative's town was the first thing heard.
