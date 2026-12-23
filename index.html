@@ -40,9 +40,9 @@ return Promise.all(w).then(go,go);}).catch(function(){});}catch(e){}})();
 <style>
 :root{--bg:#f6f4fa;--card:#fff;--text:#1f1b2d;--muted:#5f5a70;--line:#e2ddeb;--brand:#5b3a8c;--brand-dark:#47296f;--brand-soft:#efe8f8;
 --ok:#1e7a46;--ok-bg:#e5f4ea;--warn:#8a5a00;--warn-bg:#fff4dc;--bad:#b3261e;--bad-bg:#fde7e5;--radius:12px;--shadow:0 1px 3px rgba(40,20,70,.08);color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#15121c;--card:#1f1a28;--text:#ece8f3;--muted:#a59fb4;--line:#332c40;--brand:#b99cf0;--brand-dark:#cdb6f7;--brand-soft:#2a2238;
+@media (prefers-color-scheme:dark){:root{--bg:#15121c;--card:#1f1a28;--text:#ece8f3;--muted:#a59fb4;--line:#332c40;--on-brand:#1d2430;--ok-on:#1d2430;--brand:#b99cf0;--brand-dark:#cdb6f7;--brand-soft:#2a2238;
 --ok:#6fd39a;--ok-bg:#173324;--warn:#f0c36a;--warn-bg:#3a2e12;--bad:#ff8a80;--bad-bg:#3d1c1a;color-scheme:dark}}
-html.easy{--bg:#fff;--card:#fff;--text:#000;--muted:#222;--line:#9aa3b5;--brand:#4a2380;--brand-dark:#3a1a66;--brand-soft:#f1ebfa;color-scheme:light}
+html.easy{--on-brand:#fff;--ok-on:#fff;--bg:#fff;--card:#fff;--text:#000;--muted:#222;--line:#9aa3b5;--brand:#4a2380;--brand-dark:#3a1a66;--brand-soft:#f1ebfa;color-scheme:light}
 html.easy body{font-size:19px;line-height:1.65}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
@@ -298,6 +298,281 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
 #vmSet>*{margin:.55rem 0}#vmSet button{min-height:44px}
 /* 🎚 volume:end */
 </style>
+<!-- LOOK:BEGIN (tools/patch_look.py) -->
+<script>
+/* 🎨 The Theme menu, with the color swatches of Eric's Health Monitor in a fly-out (Eric 2026-12-23: "when you click on
+   Theme, it should first open up to a drop down of those items like the box background, middle behind the boxes, top bar
+   background, and then a fly out to the right would be the swatches").
+   Theme ▾ opens the list of parts. A click on a part opens its fly-out to the right: Default, Now, ↺ Reset to default, then
+   the swatches (White, Charcoal, Black, 🎨 Any color, and Light, Pastel and Dark of each color) or its choices (Small,
+   Medium, Large...). On a phone, where there is no room at the right, the fly-out opens right under the part.
+   A pick shows right away and the fly-out stays open, so the next color is one click. Esc closes one step.
+   Same file in every copy; source: gregs-study-buddy tools/color_fly/. Names, colors and look come from the Health
+   Monitor's client/src/colourStudio.jsx (ColourPicker, FlyChoice) and App.css.
+   Used as ColorFly.menu(box, {id, now, items, onPick}); call it again after every change. */
+(function () {
+  'use strict';
+  if (window.ColorFly) return;
+  const FAMILIES = [['Red', '#fee2e2', '#fca5a5', '#b91c1c'], ['Orange', '#ffedd5', '#fdba74', '#c2410c'], ['Yellow', '#fef9c3', '#fde047', '#b8860b'],
+    ['Cream', '#fdf8ec', '#f3e5c0', '#6b5a3a'], ['Green', '#dcfce7', '#86efac', '#15803d'], ['Teal', '#ccfbf1', '#5eead4', '#0f766e'],
+    ['Blue', '#dbeafe', '#93c5fd', '#1d4ed8'], ['Purple', '#ede9fe', '#c4b5fd', '#6d28d9'], ['Pink', '#fce7f3', '#f9a8d4', '#c2185b'],
+    ['Brown', '#efe3d3', '#d2b48c', '#7b3f00'], ['Gray', '#f1f5f9', '#cbd5e1', '#475569']];
+  const SHADES = ['Light', 'Pastel', 'Dark'], BASICS = [['#ffffff', 'White'], ['#262626', 'Charcoal'], ['#000000', 'Black']];
+  const NAMES = new Map(BASICS); FAMILIES.forEach(f => SHADES.forEach((s, i) => NAMES.set(f[i + 1], s + ' ' + f[0].toLowerCase())));
+  const same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
+  const isHex = v => /^#[0-9a-f]{6}$/i.test(v || '');
+
+  // ---- Colors that stay easy to read (4.5 to 1) ----
+  const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  const lum = c => { const [r, g, b] = rgb(c).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const mix = (a, b, t) => { const y = rgb(b); return '#' + rgb(a).map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+  const textOn = bg => ['#1d2430', '#ffffff', '#000000'].reduce((best, c) => contrast(best, bg) >= 4.5 && contrast(best, bg) >= contrast('#ffffff', bg) ? best : contrast(c, bg) > contrast(best, bg) ? c : best);
+  // The same color, moved toward black or white only as far as it needs to be readable on every background given.
+  function readable(c, ...bgs) { const to = contrast('#ffffff', bgs[0]) > contrast('#000000', bgs[0]) ? '#ffffff' : '#000000';
+    for (let t = 0; t <= 1; t += .05) { const m = mix(c, to, t); if (bgs.every(b => contrast(m, b) >= 4.5)) return m; } return to; }
+
+  // The colors of one area of a page as style variables, so its text, links, lines and marks always read on its background.
+  // base: the theme's own colors {bg, card, text, muted, line, brand, ok, warn, bad}. own: bg was picked by the person.
+  // text, accent, line: the person's own font, button and border color, if any. A font color that can't be read is left out.
+  function zone(base, { bg, own, text, accent, line }) {
+    const fits = isHex(text) && contrast(text, bg) >= 4.5, fg = fits ? text : own ? textOn(bg) : base.text, inset = own ? mix(bg, fg, .06) : base.bg;
+    const brand = readable(isHex(accent) ? accent : base.brand, bg, inset), soft = mix(bg, brand, .12);
+    const v = { text: fg, muted: fits ? fg : own ? readable(mix(fg, bg, .3), bg, inset) : base.muted, card: own ? bg : base.card, bg: inset, line: isHex(line) ? line : own ? mix(bg, fg, .22) : base.line,
+      brand, 'brand-dark': readable(brand, soft, bg), 'brand-soft': soft, 'on-brand': textOn(brand) };
+    ['ok', 'warn', 'bad'].forEach(k => { const back = own || !base[k + '-bg'] ? mix(bg, base[k], .14) : base[k + '-bg']; v[k] = readable(base[k], bg, back); v[k + '-bg'] = back; });
+    v['ok-on'] = textOn(v.ok);
+    return Object.entries(v).map(([k, c]) => `--${k}:${c}`).join(';');
+  }
+
+  // ---- The menu ----
+  const states = new Map(), WIDE = 600;   // states: id -> {open, item, wide}, so a redraw keeps what is open
+  function h(tag, cls, ...kids) { const e = document.createElement(tag); if (cls) e.className = cls; if (tag === 'button') e.type = 'button'; kids.forEach(k => k != null && e.append(k)); return e; }
+  function sample(bg, dot, big) {
+    const s = h('span', 'cf-sample' + (big ? ' big' : '')); s.setAttribute('aria-hidden', 'true');
+    s.style.background = bg || 'var(--card)'; s.style.borderStyle = bg ? 'solid' : 'dashed';
+    if (dot) { const d = h('span', 'cf-dot'); d.style.background = dot; s.append(d); }
+    return s;
+  }
+  // An item: {k, label, words, value, def, defName, names: {hex: name}, warn} for a color,
+  // with options [[value, name], ...] for choices, or options [[value, name, background, button color, group], ...] for ready-made themes.
+  function nameOf(o, v) {
+    if (o.options) { const c = o.options.find(x => same(x[0], v)); return c ? c[1] : o.other || String(v); }
+    if (!isHex(v)) return o.defName || 'Default';
+    const own = Object.entries(o.names || {}).find(([k]) => same(k, v));
+    return own ? own[1] : NAMES.get(v.toLowerCase()) || 'Your color ' + v;
+  }
+  const isDef = o => same(o.value, o.def);
+  const nowName = o => (isDef(o) && o.defName) || nameOf(o, o.value);
+  function look(o, v, big) {
+    if (!o.options) return sample(isHex(v) ? v : '', '', big);
+    const c = o.options.find(x => same(x[0], v)); return c && c[2] ? sample(c[2], c[3], big) : null;
+  }
+  function flyOut(o, pick) {
+    const def = isDef(o), fly = h('div', 'cf-fly', h('p', 'cf-title', o.label)); fly.setAttribute('role', 'group'); fly.setAttribute('aria-label', o.label);
+    if (o.words) fly.append(h('p', 'cf-words', o.words));
+    const reset = h('button', 'cf-reset', '↺ Reset to default'); reset.disabled = def; reset.dataset.f = 'reset'; reset.setAttribute('aria-label', `Reset ${o.label} to its default`); reset.onclick = () => pick('default');
+    fly.append(h('div', 'cf-row', h('span', 'cf-was', h('span', 'cf-tag', 'Default'), look(o, o.def, true), h('span', '', o.defName || nameOf(o, o.def))),
+      h('span', 'cf-was cf-is', h('span', 'cf-tag', 'Now'), look(o, o.value, true), h('span', '', nowName(o))), reset));
+    if (o.warn) { const w = h('p', 'cf-warn', '⚠ ' + o.warn); w.setAttribute('role', 'status'); fly.append(w); }
+    const chip = (v, text, on, smp, hide) => { const b = h('button', 'cf-chip' + (on ? ' on' : '') + (smp ? '' : ' cf-plain'), smp); if (hide) b.setAttribute('aria-label', text); else b.append(text);
+      b.title = text; b.dataset.f = 'v' + v; b.dataset.v = v; b.setAttribute('aria-pressed', String(!!on)); b.onclick = () => pick(v); return b; };
+    if (o.options) {
+      let group = null, line = null;
+      o.options.forEach(c => { const g = c[4] || ''; if (g !== group) { group = g; if (g) fly.append(h('p', 'cf-group', g)); fly.append(line = h('div', 'cf-basics')); }
+        line.append(chip(c[0], c[1] + (!c[2] && same(c[0], o.def) ? ' (default)' : ''), same(c[0], o.value), look(o, c[0]))); });
+      return fly;
+    }
+    const top = h('div', 'cf-basics', chip('default', `Default (${o.defName || nameOf(o, o.def)})`, def, look(o, o.def)));
+    BASICS.forEach(([c, t]) => top.append(chip(c, t, !def && same(o.value, c), sample(c))));
+    const any = h('input'); any.type = 'color'; any.dataset.f = 'any'; any.value = isHex(o.value) ? o.value : isHex(o.def) ? o.def : '#4f7cac'; any.setAttribute('aria-label', 'Pick any color for ' + o.label); any.onchange = () => pick(any.value);
+    top.append(h('label', 'cf-chip cf-any' + (!def && isHex(o.value) && nameOf(o, o.value).startsWith('Your color') ? ' on' : ''), any, '🎨 Any color'));
+    const body = h('tbody'), head = h('tr', '', h('td')); SHADES.forEach(s => { const th = h('th', '', s); th.scope = 'col'; head.append(th); });
+    FAMILIES.forEach(f => { const th = h('th', '', f[0]); th.scope = 'row'; body.append(h('tr', '', th, ...SHADES.map((s, i) => h('td', '', chip(f[i + 1], s + ' ' + f[0].toLowerCase(), !def && same(o.value, f[i + 1]), sample(f[i + 1]), true))))); });
+    fly.append(top, h('table', 'cf-grid', h('thead', '', head), body));
+    return fly;
+  }
+  function menu(box, o) {
+    const id = o.id || 'theme', st = states.get(id) || { open: false, item: null }; states.set(id, st); st.box = box; st.draw = () => menu(box, o);
+    const had = st.focus || (box.contains(document.activeElement) ? document.activeElement.dataset.f : ''); st.focus = '';
+    if (!box.firstChild && st.tall) box.style.minHeight = st.tall + 'px';   // a new box: keep its height, so the page doesn't jump
+    if (box.clientWidth) st.wide = box.clientWidth >= WIDE;   // 0: not on the screen now
+    const again = focus => { menu(box, o); if (focus) { const b = box.querySelector(`[data-f="${focus}"]`); if (b) b.focus({ preventScroll: true }); } };
+    const main = h('button', 'cf-main', o.now ? sample(o.now[0], o.now[1], true) : null, h('span', '', '🎨 Theme'), h('span', 'cf-arrow', st.open ? '▾' : '▸'));
+    main.dataset.f = 'main'; main.setAttribute('aria-expanded', String(st.open)); main.onclick = () => { st.open = !st.open; st.item = null; again('main'); };
+    const kids = [main]; let fly = null, at = null;
+    if (st.open) {
+      const list = h('ul', 'cf-list');
+      o.items.forEach(it => {
+        const on = st.item === it.k, b = h('button', 'cf-item' + (on ? ' on' : ''), look(it, it.value) || h('span', 'cf-none'), h('span', 'cf-name', it.label), h('span', 'cf-value', nowName(it)), h('span', 'cf-arrow', on && !st.wide ? '▾' : '▸'));
+        b.dataset.f = 'i-' + it.k; b.dataset.k = it.k; b.setAttribute('aria-expanded', String(on));
+        b.onclick = () => { st.item = on ? null : it.k; again('i-' + it.k); const f = box.querySelector('.cf-fly'); if (f) f.scrollIntoView({ block: 'nearest' }); };
+        const li = h('li', '', b); list.append(li);
+        if (on) { fly = flyOut(it, v => { st.focus = document.activeElement.dataset.f || ''; o.onPick(it.k, v); st.focus = ''; }); at = li; if (!st.wide) li.append(fly); }
+      });
+      kids.push(h('div', 'cf-drop' + (st.wide ? ' wide' : ''), list, st.wide ? fly : null));
+    }
+    box.classList.add('cf'); box.setAttribute('data-noexplain', ''); box.replaceChildren(...kids); box.style.minHeight = '';
+    // At the right, the fly-out starts level with its part, but never hangs below the list when it would fit beside it.
+    if (fly && st.wide) fly.style.marginTop = Math.max(0, Math.min(at.offsetTop - at.parentElement.offsetTop, at.parentElement.offsetHeight - fly.offsetHeight)) + 'px';
+    st.tall = box.offsetHeight;
+    if (had) { const b = box.querySelector(`[data-f="${had}"]:not(:disabled)`) || box.querySelector('.cf-fly button.on') || main; b.focus({ preventScroll: true }); }
+    box.onkeydown = e => {
+      if (e.key === 'Escape' && st.open) { e.preventDefault(); e.stopPropagation(); if (st.item) { const k = st.item; st.item = null; again('i-' + k); } else { st.open = false; again('main'); } return; }
+      const items = [...box.querySelectorAll('.cf-item')], i = items.indexOf(document.activeElement); if (i < 0) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus(); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); if (st.item !== items[i].dataset.k) items[i].click(); const f = box.querySelector('.cf-fly .on, .cf-fly .cf-chip'); if (f) f.focus(); }
+    };
+  }
+  window.addEventListener('resize', () => states.forEach(st => { if (st.open && st.box.isConnected && st.box.clientWidth && (st.box.clientWidth >= WIDE) !== st.wide) st.draw(); }));
+
+  const css = document.createElement('style');
+  css.textContent = `.cf{margin:.7rem 0}.cf button{min-height:0;margin:0;width:auto}
+.cf .cf-main{display:inline-flex;align-items:center;gap:.6rem;padding:.45rem .9rem .45rem .45rem;border:2px solid var(--brand);border-radius:8px;background:var(--card);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+.cf-drop{margin-top:.4rem;max-width:32rem}.cf-drop.wide{display:flex;align-items:flex-start;gap:.5rem;max-width:none}
+.cf-list{list-style:none;margin:0;padding:.3rem;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);box-shadow:0 10px 30px #0003}.cf-drop.wide .cf-list{flex:0 0 min(21rem,45%)}
+.cf-list li{margin:0;padding:0}
+.cf .cf-item{display:flex;align-items:center;gap:.5rem;width:100%;padding:.4rem .5rem;border:1px solid transparent;border-radius:8px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.cf .cf-item:hover,.cf .cf-item.on{border-color:var(--brand)}.cf .cf-item.on{font-weight:700;box-shadow:inset 3px 0 0 var(--brand)}
+.cf-name{flex:1 1 auto}.cf-value{flex:0 1 auto;font-size:.82rem;font-weight:400;color:var(--muted);text-align:right}.cf-none{width:20px;flex:none}.cf-arrow{color:var(--muted)}
+.cf-words{margin:0 0 .5rem;font-size:.88rem;color:var(--muted)}.cf-warn{margin:.4rem 0;font-weight:600}
+.cf-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-bottom:.6rem}
+.cf-was{display:inline-flex;align-items:center;gap:.45rem;padding:.3rem .7rem .3rem .3rem;border:1px dashed var(--line);border-radius:8px;font-size:.92rem}.cf-is{border-style:solid}
+.cf-tag{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding-left:.3rem}
+.cf-sample{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;border:2px solid var(--line);box-sizing:border-box;flex:none}.cf-sample.big{width:28px;height:28px}
+.cf-dot{width:60%;height:40%;border-radius:2px}
+.cf .cf-reset{padding:.35rem .7rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;font:inherit;cursor:pointer}.cf .cf-reset:disabled{opacity:.55;cursor:default}
+.cf-fly{flex:0 1 30rem;min-width:0;padding:.7rem .8rem;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);box-shadow:0 10px 30px #0006}.cf-fly,.cf-item{scroll-margin:calc(var(--top-h,0px) + .5rem) 0 .5rem}li>.cf-fly{margin:.3rem 0 .5rem}
+.cf-title{margin:0 0 .3rem;font-weight:700}.cf-group{margin:.5rem 0 .25rem;font-size:.85rem;font-weight:600}.cf-basics{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.5rem}
+.cf .cf-chip{display:inline-flex;align-items:center;gap:.35rem;padding:3px 8px 3px 3px;border:1px solid var(--line);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:.88rem;font-weight:400;cursor:pointer;margin:0}.cf .cf-plain{padding:.3rem .8rem}
+.cf .cf-chip.on{outline:3px solid var(--brand);outline-offset:1px;font-weight:700}
+.cf .cf-any input{width:26px;height:22px;min-height:0;padding:0;border:0;background:none;margin:0}
+.cf .cf-grid{border-collapse:collapse;width:auto;margin:0}.cf .cf-grid th,.cf .cf-grid td{border:0;background:none;color:inherit}.cf .cf-grid th{font-size:.85rem;font-weight:600;padding:2px 8px;text-align:left}.cf .cf-grid td{padding:2px 6px;text-align:center}
+.cf .cf-grid .cf-chip{padding:3px}.cf-grid .cf-sample{width:34px;height:22px}
+.cf button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+@media (pointer:coarse){.cf .cf-main,.cf .cf-item,.cf .cf-reset,.cf .cf-basics .cf-chip{min-height:44px}.cf .cf-grid .cf-chip{min-width:48px;min-height:36px;justify-content:center}}
+@media print{.cf-drop{display:none}}`;
+  document.head.append(css);
+  window.ColorFly = { menu, isHex, contrast, mix, textOn, readable, zone };
+})();
+</script>
+<script>
+/* 🎨 Look and feel for the web copies (Greg's, Jacen's, the standard one, Paulina's Study Buddy and Paulina's Health
+   Monitor): the parts in the Theme drop-down (color_fly.js) and the style rules they make.
+   The Study Buddy and the Health Monitor each keep their own choices: this file only turns one set of choices (L) into a
+   list and into rules for one part of the app (sc), and never saves anything (Eric 2026-12-23).
+   Source: gregs-study-buddy tools/color_fly/; put into a page by tools/patch_look.py. */
+(function () {
+  'use strict';
+  if (window.LookWeb || !window.ColorFly) return;
+  const { isHex, contrast, zone } = ColorFly;
+  const STD = { theme: 'system', accent: '', border: '', box: '', page: '', top: '', side: '', ink: '', boxSize: 'medium', boxBorder: 'thin', shadow: 'soft', corners: 'rounded', density: 'roomy', width: 'normal', textSize: 'normal', font: 'system' };
+  const CHOICES = {
+    theme: [['system', 'Match my device'], ['light', '☀ Light'], ['dark', '🌙 Dark (soft)'], ['darkDeep', '🌑 Dark (deep, near-black)'], ['highContrast', 'High contrast']],
+    boxSize: [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']],
+    boxBorder: [['none', 'None'], ['thin', 'Thin'], ['thick', 'Thick']],
+    shadow: [['none', 'Flat'], ['soft', 'Soft'], ['strong', 'Strong']],
+    corners: [['rounded', 'Rounded'], ['square', 'Square']],
+    density: [['roomy', 'Roomy'], ['compact', 'Compact']],
+    width: [['normal', 'Normal'], ['wide', 'Wide'], ['full', 'Full screen']],
+    textSize: [['small', 'A− Small'], ['normal', 'A Normal'], ['large', 'A+ Large'], ['xlarge', 'A++ Extra large']],
+    font: [['system', 'Standard'], ['readable', 'Easy to read'], ['serif', 'Book'], ['mono', 'Typewriter']],
+  };
+  const deviceDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
+  const isDark = L => L.theme === 'dark' || L.theme === 'darkDeep' || ((L.theme || 'system') === 'system' && deviceDark());
+
+  // '--bg:#fff;--card:...' as { bg: '#ffffff', card: ... }
+  function read(text) {
+    const out = {};
+    for (const [, k, v] of text.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6}|#[0-9a-f]{3})\b/gi)) out[k] = v.length === 4 ? '#' + [...v.slice(1)].map(c => c + c).join('') : v;
+    return out;
+  }
+  // The theme's own colors. o: {hm, themes: {light, dark, darkDeep, highContrast}, marks: the good and bad colors in use}
+  function base(L, o) {
+    const name = (L.theme || 'system') === 'system' ? (deviceDark() ? 'dark' : 'light') : L.theme;
+    return Object.assign(read(o.themes[name] || o.themes.light), read(o.marks || ''));
+  }
+
+  function items(L, o) {
+    const b = base(L, o), follows = 'Follows light or dark mode';
+    const color = (k, label, words, defName, more) => ({ k, label, words, defName, value: L[k] || '', def: '', ...more });
+    const choice = (k, label, words) => ({ k, label, words, options: CHOICES[k], value: L[k] || STD[k], def: STD[k] });
+    const hard = isHex(L.ink) && contrast(L.ink, isHex(L.box) ? L.box : b.card) < 4.5;
+    return [
+      choice('theme', 'Mode', 'Light or dark for everything at once. The colors you pick yourself below stay on top of it.'),
+      color('accent', 'Buttons and tabs', 'The main buttons, the links and the name of the open page. The text on buttons picks black or white by itself.', o.accentName, { names: o.accentNames }),
+      color('ink', 'Font color', 'The words in all the boxes and on the page.', follows, { warn: hard ? 'This is hard to read on your box background, so the boxes keep their easy-to-read words. Pick a lighter or darker one.' : '' }),
+      color('box', 'Box background', 'The inside of every box.', follows),
+      color('page', 'Middle (behind the boxes)', 'The page around and between the boxes.', follows),
+      color('top', 'Top bar background', o.hm ? 'The bar at the top, with the page names.' : 'The bar at the top, with the name and the tabs.', follows),
+      o.hm ? color('side', 'Side bar background', 'The menu at the left side.', follows) : null,
+      color('border', 'Border color', 'The lines around the boxes and buttons.', 'Follows the theme'),
+      choice('boxSize', 'Box size', 'How much room there is inside each box.'),
+      choice('boxBorder', 'Box border', 'The line around each box.'),
+      choice('shadow', 'Box shadow', 'Makes the boxes look flat, or lifted off the page.'),
+      choice('corners', 'Box corners', 'Round or square corners on boxes and buttons.'),
+      choice('density', 'Space between boxes', 'Compact fits more on the screen.'),
+      choice('width', 'Page width', 'How much of a wide screen the page uses.'),
+      choice('textSize', 'Text size', 'The size of all the words.'),
+      choice('font', 'Font', 'The style of the letters.'),
+    ].filter(Boolean);
+  }
+
+  // The rules for one set of choices. sc: the part of the app they are for, such as body.hm.
+  function css(L, sc, o) {
+    const hm = o.hm, b = base(L, o), R = 'html:not(.easy) ' + sc, H = sc + ' ';
+    const boxes = '.card,.tile,.item,.pcard,.hm-tile,.modal .card'.split(',').map(s => `${R} ${s}`).join(',');
+    let out = '';
+    if ((L.theme || 'system') !== 'system' && o.themes[L.theme]) out += `${R}{${o.themes[L.theme]}}`;
+    if (o.marks) out += `${R}{${o.marks}}`;
+    if (isHex(L.border)) { b.line = L.border; out += `${R}{--line:${L.border}}`; }
+    if (['accent', 'ink', 'box', 'page', 'top', 'side'].some(k => isHex(L[k]))) {
+      const area = (selector, bg, picked, text) => { out += `${selector}{${zone(b, { bg, own: picked, text, accent: L.accent, line: L.border })};color:var(--text)}`; };
+      area(R, isHex(L.page) ? L.page : b.bg, isHex(L.page), L.ink);
+      if (isHex(L.page)) out += `${R}{background:${L.page}}`;
+      area(boxes, isHex(L.box) ? L.box : b.card, isHex(L.box), L.ink);
+      if (isHex(L.box)) out += `${boxes}{background:${L.box}}`;
+      const bar = hm ? `${R} .hm-bar` : `${R} .top`;
+      area(bar, isHex(L.top) ? L.top : b.card, isHex(L.top));
+      if (isHex(L.top)) out += `${bar}{background:${L.top}}`;
+      if (hm) {
+        area(`${R} .hm-side`, isHex(L.side) ? L.side : b.card, isHex(L.side));
+        if (isHex(L.side)) out += `${R} .hm-side{background:${L.side}}`;
+      }
+    }
+    // Words on a button or mark in the picked color: black or white, whichever reads.
+    out += `${R} button.primary,${R} .btn.primary,${R} .logo,${R} .count,${R} .skip,${R} .sw-btn[aria-expanded=true],${R} .hm-bar button.active,${R} .hm-range button[aria-pressed=true]{color:var(--on-brand,#fff)}${R} button.ok,${R} .steps li.done .n{color:var(--ok-on,#fff)}`;
+    const hb = '.card,.tile,.item,.pcard,.hm-tile'.split(',').map(s => H + s).join(',');
+    if (L.boxBorder === 'none') out += `${hb}{border-width:0}`; else if (L.boxBorder === 'thick') out += `${hb},${H}.notice{border-width:2px}`;
+    out += L.shadow === 'none' ? `${sc}{--shadow:none}` : L.shadow === 'strong' ? `${sc}{--shadow:0 6px 18px rgba(0,0,0,.28)}` : '';
+    if (L.corners === 'square') out += ['.card', '.item', '.tile', '.pcard', '.hm-tile', 'button', 'input', 'select', 'textarea', '.notice', '.lookgrp', '.hm-bar', '.hm-side'].map(s => H + s).join(',') + '{border-radius:0!important}';
+    const pad = { small: 10, large: 24 }[L.boxSize];
+    if (pad) out += `${H}.card{padding:${pad}px}`;
+    if (L.density === 'compact') out += `${H}.stack{gap:.5rem}${H}.grid{gap:.5rem}${H}.card{padding:${Math.round((pad || 16) * .7)}px}${H}.parts{gap:.6rem}`;
+    if (hm) out += L.width === 'wide' ? '@media (min-width:801px){body.hm #tab-health{max-width:1500px;margin:0 auto}}' : L.width === 'full' ? '' : '@media (min-width:801px){body.hm #tab-health{max-width:1100px;margin:0 auto}}';
+    else out += L.width === 'wide' ? `${H}main{max-width:1600px}` : L.width === 'full' ? `${H}main{max-width:none}` : '';
+    out += { small: `${R}{font-size:14px}`, large: `${R}{font-size:18px}`, xlarge: `${R}{font-size:20px}` }[L.textSize] || '';
+    const F = [sc, H + 'button', H + 'input', H + 'select', H + 'textarea'].join(',');
+    out += { readable: F + '{font-family:Verdana,Tahoma,"Segoe UI",sans-serif;letter-spacing:.01em}', serif: F + '{font-family:Georgia,Cambria,"Times New Roman",serif}', mono: F + '{font-family:Consolas,"Cascadia Mono",Menlo,monospace}' }[L.font] || '';
+    return out;
+  }
+
+  // The Theme drop-down in box. set(k, v) saves one choice.
+  function menu(box, id, L, o, set) {
+    const b = base(L, o);
+    ColorFly.menu(box, { id, now: [isHex(L.page) ? L.page : b.bg, isHex(L.accent) ? L.accent : b.brand], items: items(L, o), onPick: (k, v) => set(k, v === 'default' ? STD[k] : v) });
+  }
+  // One box with a color of its own (each box of the Health Monitor): everything in it stays readable. No color: back to normal.
+  function paint(el, color, L, o) {
+    if (el.dataset.lookVars) { el.dataset.lookVars.split(' ').forEach(k => el.style.removeProperty(k)); delete el.dataset.lookVars; }
+    if (!isHex(color)) return;
+    const vars = zone(base(L, o), { bg: color, own: true, accent: L.accent, line: L.border }).split(';').map(x => x.split(':'));
+    vars.forEach(([k, v]) => el.style.setProperty(k, v)); el.dataset.lookVars = vars.map(x => x[0]).join(' ');
+  }
+  window.LookWeb = { paint, STD, KEYS: Object.keys(STD), isDark, css, menu };
+})();
+</script>
+<!-- LOOK:END -->
 </head>
 <body>
 <a class="skip" href="#main">Skip to the main part</a>
@@ -651,6 +926,13 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
       <h2>🔊 Speech and alerts</h2>
       <div class="wx-link"><button type="button" id="wxOpen" data-wx="">🌤 Weather screen</button></div>
   </div>
+  <div class="card stack" id="lookCard" style="margin-bottom:1rem">
+    <h2>🎨 Look and feel</h2>
+    <p class="small muted">Click <b>Theme</b>, then the part you want to change. Changes show right away and save by themselves on this device. This is only for Study Buddy. The Health Monitor has its own.</p>
+    <p class="small hidden" id="lookEasy" role="status">These colors are resting while <b>Easy to read</b> is ticked under About you.</p>
+    <div id="lookMenu"></div>
+    <div class="row"><button type="button" id="lookReset">↺ Put the whole look back to the standard</button><span class="msg" id="lookMsg" role="status"></span></div>
+  </div>
   <div class="card stack" id="crsCfgCard" style="margin-bottom:1rem">
     <h2>🎓 Program and courses</h2>
     <p class="small muted">Your program, its tools, the names on your start and stop buttons, and which course setup items you see. Saved for you and shared with your synced devices.</p>
@@ -798,8 +1080,6 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
       <div class="card stack" id="a11yCard">
       <h2>♿ Easier to see and use</h2>
       <label>Colour-blind friendly<br><select id="a11yCb"><option value="">Off</option><option value="rg">Red-green (most common)</option><option value="by">Blue-yellow</option><option value="mono">No colour</option></select></label>
-      <label>Text colour<br><select id="a11yInk"><option value="">Black (white in dark mode)</option><option value="#000000">Black</option><option value="#262626">Very dark grey</option><option value="#0b2545">Dark navy</option><option value="#3b2412">Dark brown</option><option value="#123d24">Dark green</option><option value="#ffffff">White</option></select></label>
-      <p class="small hidden" id="a11yInkWarn" style="color:var(--bad);font-weight:700" role="status">⚠ This text colour is hard to read on your boxes. Pick a darker one (or white in dark mode).</p>
       <label class="chk"><input type="checkbox" id="a11yCalm"> <span>Reduce motion (also follows your device's setting)</span></label>
       <label class="chk"><input type="checkbox" id="a11yLine"> <span>Underline links</span></label>
       <p class="small muted">Saved on this device. Works with a keyboard alone (Tab, Enter, Esc closes a window) and with screen readers. This app aims to meet WCAG 2.2 level AA.</p>
@@ -3330,7 +3610,7 @@ const LAW_UPDATES = [
 // ===================== APP CHANGES (add new ones at the top) =====================
 // Shown once in the same "What's new" box after an update (not law changes: those go in LAW_UPDATES).
 const APP_NEWS = [
-  {v: '1.28.0', title: 'One headline from each subject', items: ['📰 News: under How many headlines, pick One from each subject and news source I ticked. Every subject is heard, and the news stays short.', 'The other two choices are a number you type, and every headline there is. What you had picked before stays picked.', '💾 Speech and alerts says Auto saves, and ✓ Saved shows right beside what you changed.', 'A number or a text you are typing is kept, also when the page is refreshed before you click somewhere else.']},
+  {v: '1.28.0', title: 'Your own colors, and one headline from each subject', items: ['🎨 Theme: in Setup, under Look and feel, click Theme, then the part you want to change. Its colors open right beside it.', 'Every part has its own choice: buttons and tabs, font color, box background, the middle behind the boxes, the top bar, the borders, and the box size, border, shadow and corners.', 'The words pick a lighter or darker shade by themselves when a color would make them hard to read.', 'Study Buddy and the Health Monitor each keep their own colors. Changing one never changes the other.', '📰 News: under How many headlines, pick One from each subject and news source I ticked. Every subject is heard, and the news stays short.', 'The other two choices are a number you type, and every headline there is. What you had picked before stays picked.', '💾 Speech and alerts says Auto saves, and ✓ Saved shows right beside what you changed.', 'A number or a text you are typing is kept, also when the page is refreshed before you click somewhere else.']},
   {v: '1.27.1', title: 'A radio station comes back by itself', items: ['📻 When the internet drops out while a radio station plays, the station starts again by itself when the internet is back.', 'A station that you paused stays paused.']},
   {v: '1.27.0', title: 'The Windows volume mixer, in your Study Buddy', items: ['🎚 Volume mixer, beside Speech and alerts: the sound of each program on this computer, with the same sliders as Windows. Move one here and it moves there.', 'By voice: with the 🎤 of Speech and alerts on, say “lower Chrome”, “raise Chrome” or “mute Chrome”, with the name of any program in the list.', 'For Windows computers. It needs one small setup per computer, shown one step at a time.']},
   {v: '1.26.1', title: 'Play and pause in the small radio bar', items: ['⏯ The small radio bar has a small round button to play and pause the station.', 'It always shows what the radio does, also when you use the button in the big player.']},
@@ -5303,13 +5583,29 @@ function termsGet(){ try { return JSON.parse(ls.get('sb_terms') || 'null'); } ca
 function termsDraw(){ const a = termsGet(); $('termsWhen').textContent = a ? 'You agreed on ' + new Date(a.at).toLocaleDateString([], {year: 'numeric', month: 'long', day: 'numeric'}) + '.' : 'Not agreed yet.'; }
 $('termsTick').onchange = () => $('termsGo').disabled = !$('termsTick').checked;
 $('termsGo').onclick = () => { if (!$('termsTick').checked) return; const a = termsGet(); if (!(a && a.v >= TERMS_V)) ls.set('sb_terms', JSON.stringify({v: TERMS_V, at: new Date().toISOString()})); $('termsModal').classList.add('hidden'); termsDraw(); const n = $('newsModal'); if (n._wait) { n._wait = false; n.classList.remove('hidden'); } else wtsMaybe(); };
-// Text colour (Eric 2026-12-16): standard black (white in dark mode); a warning when it is under 4.5:1 on the boxes.
-function hexLum(h){ const c = h.replace('#', '').match(/../g).map(x => { const v = parseInt(x, 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
-function rgbHex(s){ const m = String(s).match(/\d+/g); return m ? '#' + m.slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join('') : '#ffffff'; }
-function inkApply(){ const a = a11yGet(), h = document.documentElement; if (/^#[0-9a-f]{6}$/i.test(a.ink || '')) h.style.setProperty('--text', a.ink); else h.style.removeProperty('--text');
-  if (!$('a11yInk')) return; $('a11yInk').value = a.ink || ''; const bg = rgbHex(getComputedStyle(document.querySelector('.card') || document.body).backgroundColor);
-  const L1 = hexLum(a.ink || '#000000'), L2 = hexLum(bg), ratio = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05); $('a11yInkWarn').classList.toggle('hidden', !a.ink || ratio >= 4.5); }
-$('a11yInk').onchange = () => { a11ySet('ink', $('a11yInk').value); inkApply(); }; inkApply(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', inkApply);
+// ===================== LOOK AND FEEL (Eric 2026-12-23) =====================
+// The Theme drop-down (tools/color_fly/): this device only, in sb_look. The Health Monitors keep their own choices.
+const SB_THEMES = {
+  light: '--bg:#f6f4fa;--card:#fff;--text:#1f1b2d;--muted:#5f5a70;--line:#e2ddeb;--brand:#5b3a8c;--brand-dark:#47296f;--brand-soft:#efe8f8;--on-brand:#fff;--ok-on:#fff;--ok:#1e7a46;--ok-bg:#e5f4ea;--warn:#8a5a00;--warn-bg:#fff4dc;--bad:#b3261e;--bad-bg:#fde7e5;color-scheme:light',
+  dark: '--bg:#15121c;--card:#1f1a28;--text:#ece8f3;--muted:#a59fb4;--line:#332c40;--brand:#b99cf0;--brand-dark:#cdb6f7;--brand-soft:#2a2238;--on-brand:#1d2430;--ok-on:#1d2430;--ok:#6fd39a;--ok-bg:#173324;--warn:#f0c36a;--warn-bg:#3a2e12;--bad:#ff8a80;--bad-bg:#3d1c1a;color-scheme:dark',
+  darkDeep: '--bg:#07050a;--card:#120e19;--text:#ece8f3;--muted:#a59fb4;--line:#332c40;--brand:#b99cf0;--brand-dark:#cdb6f7;--brand-soft:#2a2238;--on-brand:#1d2430;--ok-on:#1d2430;--ok:#6fd39a;--ok-bg:#10261a;--warn:#f0c36a;--warn-bg:#2c220c;--bad:#ff8a80;--bad-bg:#2e1412;color-scheme:dark',
+  highContrast: '--bg:#fff;--card:#fff;--text:#000;--muted:#000;--line:#000;--brand:#4a2380;--brand-dark:#2c1250;--brand-soft:#efe8f8;--on-brand:#fff;--ok-on:#fff;--ok:#005a2b;--ok-bg:#d9f2e3;--warn:#5c3b00;--warn-bg:#fff0c8;--bad:#8a0000;--bad-bg:#ffe0dd;color-scheme:light'};
+const SB_MARKS = {rg: ['--ok:#0b62b8;--ok-bg:#e3eefa;--bad:#b35900;--bad-bg:#fdeedd;--warn:#6b5b00;--warn-bg:#fbf5d6', '--ok:#7cb8f5;--ok-bg:#132a40;--bad:#ffad5c;--bad-bg:#3d2610;--warn:#f0c36a;--warn-bg:#3a2e12'],
+  by: ['--ok:#00796b;--ok-bg:#e0f2ef;--bad:#c2185b;--bad-bg:#fce4ec;--warn:#5d4037;--warn-bg:#efe7e3', '--ok:#5fd3c0;--ok-bg:#103530;--bad:#ff80ab;--bad-bg:#3d1424;--warn:#f0c36a;--warn-bg:#3a2e12'],
+  mono: ['--ok:#1a1a1a;--ok-bg:#ececec;--bad:#1a1a1a;--bad-bg:#d6d6d6;--warn:#1a1a1a;--warn-bg:#f4f4f4', '--ok:#eeeeee;--ok-bg:#333333;--bad:#eeeeee;--bad-bg:#444444;--warn:#eeeeee;--warn-bg:#333333']};
+const SB_LOOK = 'sb_look';
+function sbLookGet(){ let L = null; try { L = JSON.parse(ls.get(SB_LOOK) || 'null'); } catch(e) {}
+  return Object.assign({}, LookWeb.STD, L && typeof L === 'object' ? L : {ink: a11yGet().ink || ''}); }   // a text color picked before this version is kept
+function sbLookOpts(L){ const m = SB_MARKS[a11yGet().cb]; return {hm: false, themes: SB_THEMES, marks: m ? m[LookWeb.isDark(L) ? 1 : 0] : '', accentName: 'Purple (standard)', accentNames: {'#5b3a8c': 'Purple (standard)'}}; }
+function sbLookApply(){ const L = sbLookGet(), o = sbLookOpts(L); let el = $('lookCss'); if (!el) { el = document.createElement('style'); el.id = 'lookCss'; document.head.appendChild(el); }
+  el.textContent = LookWeb.css(L, 'body', o); $('lookEasy').classList.toggle('hidden', !document.documentElement.classList.contains('easy')); LookWeb.menu($('lookMenu'), 'sb', L, o, sbLookSet); }
+function sbLookSave(L){ const keep = {}; LookWeb.KEYS.forEach(k => { if (L[k] !== LookWeb.STD[k]) keep[k] = L[k]; });
+  const ok = ls.set(SB_LOOK, JSON.stringify(keep)); sbLookApply(); $('lookMsg').textContent = ok === false ? 'That could not be saved on this device.' : '✔ Saved on this device'; }
+function sbLookSet(k, v){ const L = sbLookGet(); L[k] = v; sbLookSave(L); }
+$('lookReset').onclick = () => sbLookSave(LookWeb.STD);
+window.addEventListener('storage', e => { if (e.key === SB_LOOK) sbLookApply(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sbLookApply); $('a11yCb').addEventListener('change', sbLookApply); $('setEasy').addEventListener('change', sbLookApply);
+sbLookApply();
 function termsShow(){ const a = termsGet(), ok = !!(a && a.v >= TERMS_V); $('termsTick').checked = ok; $('termsGo').disabled = !ok; $('termsGo').textContent = ok ? 'Close' : 'Continue';
   $('termsModal').classList.remove('hidden'); $('termsModal').querySelector('.terms-scroll').scrollTop = 0; $('termsH').setAttribute('tabindex', '-1'); $('termsH').focus(); }
 ABOUT_HOOKS.terms = () => termsShow();
@@ -8651,7 +8947,7 @@ window.EXPLAIN_WORDS = {
     clRules: 'Change, add or take out any line before you copy.', clCopy: 'Copies the rules, so you can paste them in your Claude settings.', clReset: 'Takes out your changes and puts the suggested rules back.', clNext1: '', clNext2: '', clBack2: '', clBack3: '', clDone: 'Finishes the setup. Nothing is sent.',
     // ----- settings -----
     tbOpen: 'Opens the steps. Nothing changes until you save.', sbReset: 'Puts colours, letters and spacing back the way they came. Your lists and courses stay.',
-    a11yCb: 'Changes the good and bad colours to ones that are easier to tell apart.', a11yInk: 'The colour of the letters in the whole app.', a11yCalm: 'Ticked: nothing slides or flashes.', a11yLine: 'Ticked: every link has a line under it, so it is easy to spot.',
+    a11yCb: 'Changes the good and bad colours to ones that are easier to tell apart.', lookReset: 'Every color, size and font goes back to how it came. Your work stays.', a11yCalm: 'Ticked: nothing slides or flashes.', a11yLine: 'Ticked: every link has a line under it, so it is easy to spot.',
     ideaText: 'Write it the way you would say it.', ideaMail: 'The email you use. Your message opens there, ready to send.', ideaSend: 'Opens your email with the message in it. You press Send there.', ideaCopy: 'Copies your message, so you can paste it in a text.',
     backupBtn: 'Saves a file with all your things. Keep it somewhere safe.', restoreBtn: 'Pick a backup file to bring your things back.', restoreFile: '', mergeRestore: 'Ticked: the backup is added to what is here. Not ticked: the backup takes the place of what is here.', resetBtn: 'Takes everything of yours off this device. It asks you to press again first. Make a backup before you do this.', moveSetupBtn: 'Brings over what you saved when the app was at its old web address.',
     fixApp: '', updBtn: 'Looks for a newer version and puts it in. Your things stay.', newsBtn: 'Shows what changed in the last versions.', lawBtn: 'Shows what changed in the app and in the law.',
@@ -8676,7 +8972,7 @@ window.EXPLAIN_WORDS = {
     'toolbox-welcome-add': 'Opens the list, so you can add programs to it.', 'toolbox-welcome-done': 'Keeps these tools and closes this question.', 'toolbox-add-name': 'The words you want on the button.', 'toolbox-add-path': 'Where the program is. In File Explorer, right-click it and pick Copy as path.', 'snip-where': 'The folder your screenshots go in.',
     // ----- Eric's own copy: setup -----
     'school-policy': "Your school's rules about using AI, copied from its handbook or web page.", 'school-file': 'Type part of the file name, then press Find.', 'school-file-find': 'Looks for that file in your bootcamp folder.', 'school-copy': 'Copies a message with those rules. Paste it in your Claude chat.', 'school-answer': "Paste everything Claude wrote back.", 'school-import': 'Shows the answer as a list. Nothing counts until you confirm it.',
-    'theme-select': 'Colours and letters for the whole app. You see it right away.', 'theme-accent': 'The colour of buttons and links.', 'theme-accent-def': 'Puts this one colour back the way it came.', 'theme-background': 'The colour behind the boxes.', 'theme-background-def': 'Puts this one colour back the way it came.', 'theme-round': 'Left is square, right is round.', 'theme-follow': 'Ticked: the app turns dark when Windows is dark.', 'theme-vision': 'Changes the good and bad colours to ones that are easier to tell apart.', 'theme-size': 'Left is smaller, right is bigger.', 'theme-motion': '', 'theme-underline': 'So a link is easy to spot.', 'theme-undo': 'Goes back to the look you saved last.', 'theme-reset': 'Brings back the look the app came with.', 'theme-save': 'Keeps the look you see now.',
+    'theme-follow': 'Ticked: the app turns dark when Windows is dark.', 'theme-vision': 'Changes the good and bad colours to ones that are easier to tell apart.', 'theme-motion': '', 'theme-underline': 'So a link is easy to spot.', 'theme-reset': 'Brings back the look the app came with.',
     'layout-idea': 'Say it in your own words.', 'layout-ai-copy': 'Copies your idea as a message for Claude. Paste it in your Claude chat.', 'layout-ai-answer': 'Paste everything Claude wrote back.', 'layout-ai-import': 'Makes the tab or list Claude described.', 'layout-reset': 'Brings back the tabs and boxes the app came with.',
     'needs-check': 'Looks again, after you installed something.', 'needs-install': 'Opens a window that asks you before each program.',
     'ai-warn-mode': 'How often the app stops to tell you what goes to the AI.', 'ai-warn-forced': 'Ticked: nobody can turn the warnings off without the PIN.', 'ai-warn-pin': '', 'ai-warn-save': 'Keeps these choices.',
