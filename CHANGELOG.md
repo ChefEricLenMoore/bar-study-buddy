@@ -1,5 +1,15 @@
 # Changelog
 
+## Study Buddy 1.30.0, Health Monitor 1.25.0 (2026-12-23)
+The top bar was one big block of color, and a click on a ready-made look seemed to do nothing (Eric 2026-12-23).
+- **Top bar in two halves**: the upper half (name and buttons) and the lower half (the stripe behind the tabs) each have their own color in the Theme drop-down. The stripe starts out black.
+- **Tabs as boxes**: every tab is a box of one size. Only the open one is filled, with its own color choice (**Open tab**); the others stay plain.
+- **Mode (light, dark, high contrast)**: a click shows it as a whole. Colors picked by hand used to stay on top and hide it; now they are kept aside, and **My own colors** in the same list brings them back.
+- **Stability**: a second click on another mode can't lose the colors picked before; a damaged backup can't put anything but colors there. Tab names stay readable on every color (some were gray on dark), and long names wrap instead of being cut off.
+- Tests: tools/look_test.mjs (gregs-study-buddy).
+
+The Health Monitor's own top bar is as it was; it gets the Mode change.
+
 ## Study Buddy 1.29.0, Health Monitor 1.24.0 (2026-12-23)
 A list of hours, each with its own radio volume, so the radio gets quieter at night and louder in the morning by itself (Eric 2026-12-23).
 - **📻 Radio volume times** in Setup, right after Speech and alerts: a drop-down with all 24 hours, a volume for each time, as many times as wanted. For any station that plays in the app.
