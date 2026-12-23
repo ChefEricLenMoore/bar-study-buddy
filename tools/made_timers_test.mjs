@@ -32,11 +32,14 @@ const shot = async (p, n) => { if (process.env.SHOTS) await (await p.$('#remoteV
 try {
   const code = 'ABCDEFGHJKMNPQRS', cfg = (d, name) => ({ [PFX + 'sync']: JSON.stringify({ code, device: d, name, last: null }) });
   const pc = await device('computer', { ...cfg('computer01', 'Computer'), [PFX + 'ctl']: '1' }, 1100), phone = await device('phone', cfg('phone00001', 'Phone'));
-  await pc.evaluate(() => syncRun('devices'));
+  // syncRun answers at once while the app's own sync at start is still running, so wait for that one first: otherwise the phone
+  // opens a remote for a computer it has not seen yet, and the app rightly closes it again (failed now and then on a slow computer).
+  const synced = p => p.evaluate(async () => { while (syncBusy) await sleep(50); await syncRun('devices'); });
+  await synced(pc); await synced(phone); await phone.waitForFunction(() => syncDevicesSeen.computer01, null, { timeout: 30000 });
   await phone.evaluate(async () => { const step = t => { const b = document.querySelector('.tabs button[data-tab="' + t + '"]'); return { sel: '.tabs button[data-tab="' + t + '"]', text: b.textContent.trim().replace(/\s+/g, ' ') }; };
     S.remotes.push(touch({ id: 'r1', device: 'computer01', name: 'My day', buttons: [{ id: 'b1', name: 'Setup page', color: '#0e7490', steps: [step('setup')] }, { id: 'b2', name: 'Today', color: '#c2410c', steps: [step('today')] }, { id: 'b3', name: 'Took my pills', color: '#7c3aed', steps: [step('today')] }] }));
     S.remotes.push(touch({ id: 'r2', device: 'computer01', name: 'Devices', buttons: [{ id: 'b4', name: 'My devices', color: '#16a34a', steps: [step('devices')] }] }));
-    save(); await syncRun('devices'); go('devices', 'remote'); rmShow('computer01', 'r1'); });
+    save(); while (syncBusy) await sleep(50); await syncRun('devices'); go('devices', 'remote'); rmShow('computer01', 'r1'); });
   const add = async (btn, time, days, mins) => { if (!await phone.isVisible('#mtAdd')) await phone.click('#mtOpen'); await phone.click('#mtAdd'); await phone.click(`[data-mtb="${btn}"]`); await phone.click('#mtGo'); await phone.fill('#mtTime', time); await phone.click('#mtGo');
     for (let d = 0; d < 7; d++) if (!days.includes(d)) await phone.click(`[data-mtd="${d}"]`); await phone.click('#mtGo'); await phone.click(`[data-mtl="${mins}"]`); await phone.click('#mtGo'); };
   // --- the form

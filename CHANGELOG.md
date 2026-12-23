@@ -1,5 +1,13 @@
 # Changelog
 
+## Study Buddy 1.26.0, Health Monitor 1.22.0 (2026-12-22)
+The radio player covered too much of the screen (Eric 2026-12-22).
+- **📻 Smaller player**: about a quarter narrower, with short buttons. It can be dragged by its top line anywhere on the screen, or moved with ✥ and the arrow keys.
+- **➖ Smaller / ⤢ Bigger**: a small bar with the name, the volume and ✕. The station keeps playing while it changes.
+- **🔉 Radio volume** moved to the top of the player, where it is seen at once.
+- **Stability**: the player can never end up outside the screen, also when the window or phone turns or gets smaller; size and place are kept on the device; making it small or moving it never starts the station again.
+- Tests: tools/speech_test.mjs.
+
 ## Study Buddy 1.25.0, Health Monitor 1.21.0 (2026-12-22)
 Say "play" and the name of a station, and it starts (Eric 2026-12-22).
 - **🎤 Play by voice**: Speech and alerts > Radio and TV stations has a switch, off until the person ticks it. With it on and the app on the screen, "play" or "can you play" and a station the person added starts its live player. It knows the call letters said as one word or letter by letter, the name, and the nickname (K-Rock). Ordinary talk starts nothing.

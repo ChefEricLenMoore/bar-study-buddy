@@ -234,8 +234,25 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   let pl = null;
   function playOff() { const o = pl; pl = null; if (o) { clearInterval(o.dog); clearTimeout(o.again); (o.late || []).forEach(clearTimeout); if (o.audio) { o.audio.pause(); o.audio.removeAttribute('src'); o.audio.load(); } } const b = $s('spPlay'); if (b) b.remove(); }
   function playBox(name, middle) { stop(); playOff(); const b = document.createElement('div'); b.id = 'spPlay'; b.className = 'sp-play'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', name + ', live');
-    b.innerHTML = `<div class="sp-play-h"><b>📻 ${esc2(name)}</b><button type="button" data-liveoff>✕ Stop and close</button></div>${middle}<div class="sp-vol" hidden><label for="spVol"><b>🔉 Radio volume</b></label><input type="range" id="spVol" min="0" max="100" step="1"><span id="spVolN" aria-hidden="true"></span><span class="small">Only the radio. Everything else keeps its own sound.</span></div>`; document.body.appendChild(b);
-    const v = $s('spVol'); v.value = vol(); volSay(); v.addEventListener('input', () => { wr(C.said + '_vol', {v: +v.value}); volSay(); volSet(); }); return b; }
+    b.innerHTML = `<div class="sp-play-h"><button type="button" class="sp-play-m" title="Drag to move it. Or press an arrow key." aria-label="Move the player: drag it, or press an arrow key">✥</button><b>📻 ${esc2(name)}</b><button type="button" class="sp-play-s"></button><button type="button" data-liveoff title="Stop and close" aria-label="Stop and close">✕</button></div><div class="sp-vol" hidden><label for="spVol" title="Only the radio. Everything else keeps its own sound."><b>🔉 Radio volume</b></label><input type="range" id="spVol" min="0" max="100" step="1"><span id="spVolN" aria-hidden="true"></span></div><div class="sp-play-in">${middle}</div>`; document.body.appendChild(b);
+    const v = $s('spVol'); v.value = vol(); volSay(); v.addEventListener('input', () => { wr(C.said + '_vol', {v: +v.value}); volSay(); volSet(); }); boxPlace(b); return b; }
+  /* The player can be dragged anywhere on the screen (by its top line, or ✥ and the arrow keys) and made into a small bar; the sound goes
+     on (Eric 2026-12-22: it covered too much). Both are kept on this device. It never ends up outside the screen. */
+  const boxAt = o => { const k = C.said + '_box'; if (o) wr(k, Object.assign(rd(k), o)); return rd(k); };
+  function boxFit() { const b = $s('spPlay'); if (!b) return; const {x, y} = boxAt(), set = (l, t, bo) => { b.style.left = l; b.style.top = t; b.style.bottom = bo; }; if (typeof x !== 'number' || typeof y !== 'number') return set('', '', '');
+    const w = innerWidth - b.offsetWidth, h = innerHeight - b.offsetHeight; set(Math.max(0, Math.min(w, x * w)) + 'px', Math.max(0, Math.min(h, y * h)) + 'px', 'auto'); }
+  // Where it is, as a part of the free room: 0 = left or top edge, 1 = right or bottom edge. So it stays in its corner when the window or the player changes size.
+  function boxMove(b, l, t) { const w = innerWidth - b.offsetWidth, h = innerHeight - b.offsetHeight, part = (v, room) => room > 0 ? Math.max(0, Math.min(1, v / room)) : 0; boxAt({x: part(l, w), y: part(t, h)}); boxFit(); }
+  function boxPlace(b) { const head = b.querySelector('.sp-play-h'), m = b.querySelector('.sp-play-m'), sz = b.querySelector('.sp-play-s');
+    const size = () => { const small = !!boxAt().small; b.classList.toggle('sp-small', small); sz.textContent = small ? '⤢ Bigger' : '➖ Smaller'; sz.setAttribute('aria-expanded', String(!small)); b.querySelector('.sp-play-in').inert = small; boxFit(); };
+    sz.addEventListener('click', () => { boxAt({small: !boxAt().small}); size(); });
+    let from = null; const end = () => { from = null; b.classList.remove('sp-drag'); };
+    head.addEventListener('pointerdown', e => { if (e.button || (e.target.closest('button') && !e.target.closest('.sp-play-m'))) return; const r = b.getBoundingClientRect(); from = {x: e.clientX - r.left, y: e.clientY - r.top}; head.setPointerCapture(e.pointerId); b.classList.add('sp-drag'); });
+    head.addEventListener('pointermove', e => { if (from) boxMove(b, e.clientX - from.x, e.clientY - from.y); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => head.addEventListener(t, end));
+    m.addEventListener('keydown', e => { const d = {ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24]}[e.key]; if (!d) return; e.preventDefault(); const r = b.getBoundingClientRect(); boxMove(b, r.left + d[0], r.top + d[1]); });
+    size(); if (window.ResizeObserver) new ResizeObserver(boxFit).observe(b); }
+  window.addEventListener('resize', boxFit);
   /* 🔉 The radio's own volume (Eric 2026-12-22: KFI came in much louder than the study sound, and the computer's volume turns both down).
      Kept on this device only, one for all stations. It starts at half. iHeart's player takes it through the open player.js messages that it
      offers to the page it is in; a station's own sound is played right here. iPhones let only their own buttons change the volume: no slider there. */
