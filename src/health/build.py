@@ -28,6 +28,7 @@ su.prepare(OUT, 'hm_')
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(t)
 import shutil   # the free on-device text reader for photos of lists (vendor/ocr, Tesseract), served as health/ocr/
 shutil.copytree(os.path.join(os.path.dirname(SRC), 'vendor', 'ocr'), os.path.join(OUT, 'ocr'), dirs_exist_ok=True)
+shutil.copy(os.path.join(os.path.dirname(SRC), 'tools', 'visit_link', 'visit-signin.html'), OUT)   # where Outlook's sign-in comes back to (Join my video visit)
 ver = re.search(r"APP_VERSION = '([^']+)'", t).group(1)
 open(os.path.join(OUT, 'sw.js'), 'w', encoding='utf-8').write(open(os.path.join(HERE, 'sw.template.js'), encoding='utf-8').read().replace('__VERSION__', ver + '-' + today))
 json.dump({'version': ver, 'date': today, 'notes': sys.argv[1] if len(sys.argv) > 1 else ''}, open(os.path.join(OUT, 'version.json'), 'w'))

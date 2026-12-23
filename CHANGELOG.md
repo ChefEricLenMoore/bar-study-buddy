@@ -8,6 +8,11 @@ Say "play" and the name of a station, and it starts (Eric 2026-12-22).
 - **Stability**: listening that keeps failing is tried less and less instead of in a loop; a blocked microphone is asked for once and then explained; the weather screen now holds the microphone by itself, so two listeners never fight over it.
 - Tests: tools/listen_test.mjs.
 
+## Health Monitor 1.20.0 (2026-12-22)
+Join your video visit (Eric 2026-12-22). Same engine as every copy: gregs-study-buddy tools/visit_link/.
+- **Video visit** tick on a doctor visit, a box to paste the clinic's link in, and a big **Join my visit** button.
+- **✉ Find it in my email**: off until the person turns it on; reading only, the clinic's address only, the sign-in is never saved.
+
 ## Study Buddy 1.23.0, Health Monitor 1.19.0 (2026-12-22)
 A volume for the radio alone (Eric 2026-12-22).
 - **🔉 Radio volume**: a slider in the live player turns only the radio up or down (KFI was much louder than the study sound, and the computer's volume turns both down). It comes by itself when the station's player allows it, starts at half, and is kept on that device. iHeart's player takes it through the open player.js messages it offers; it is sent again when the station starts, because the player goes back to its own volume then.
