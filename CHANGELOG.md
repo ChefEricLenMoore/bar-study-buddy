@@ -1,5 +1,13 @@
 # Changelog
 
+## Study Buddy 1.29.0, Health Monitor 1.24.0 (2026-12-23)
+A list of hours, each with its own radio volume, so the radio gets quieter at night and louder in the morning by itself (Eric 2026-12-23).
+- **📻 Radio volume times** in Setup, right after Speech and alerts: a drop-down with all 24 hours, a volume for each time, as many times as wanted. For any station that plays in the app.
+- The slider moved by hand (or a mute) stays until the next time in the list. A time never starts or stops a station, and never touches any other sound.
+- **Stability**: a time that passed while the device slept, or while the app was closed, counts as soon as it is back. A time doesn't count twice, also with two windows open, and not for an hour that had already passed when it was added. A window behind others, whose clock the browser slows down, looks at the time whenever the station reports. A wrong clock can't stop the list, and a full browser can't undo the volume.
+- iPhones and iPads let only their own buttons change the volume: the box says so there.
+- Tests: tools/radio_times_test.mjs.
+
 ## Study Buddy 1.28.0, Health Monitor 1.23.0 (2026-12-23)
 The spoken news took many minutes: "All of them" read as all subjects, but it meant all headlines (Eric 2026-12-23).
 - **📰 One from each subject**: How many headlines now has three choices in plain words: one from each ticked subject and news source, a number in all, or every headline there is. "One from each" takes the first headline of each that was not read yet, so no subject drops out.
