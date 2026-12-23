@@ -24,3 +24,4 @@
 @media (max-width:1000px){.sp-open .hdr-tx{display:none}}
 @media (pointer:coarse){.sp-tick{min-height:34px}.sp-tick input{width:24px;height:24px}.sp-own button{min-width:36px;min-height:32px}}
 .sp-ok{font-weight:700;color:var(--ok,var(--good,#1c6b34));white-space:nowrap}
+.sp-vp{display:inline-flex;align-items:center;gap:.5rem;min-width:0}.sp-vp label{min-width:0}.sp-vp select{flex:0 1 auto;width:auto;min-width:6.5rem}.sp-vr{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,8rem) 44px}.sp-vr select{width:100%;min-width:0}.sp-vt button{min-height:44px;padding:0 .9rem;border-radius:8px;font:inherit}.sp-vr button{min-width:0;padding:0}

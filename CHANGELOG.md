@@ -1,5 +1,13 @@
 # Changelog
 
+## Study Buddy 1.29.0, Health Monitor 1.24.0 (2026-12-23)
+A list of hours, each with its own radio volume, so the radio gets quieter at night and louder in the morning by itself (Eric 2026-12-23).
+- **📻 Radio volume times** in Setup, right after Speech and alerts: a drop-down with all 24 hours, a volume for each time, as many times as wanted. For any station that plays in the app.
+- The slider moved by hand (or a mute) stays until the next time in the list. A time never starts or stops a station, and never touches any other sound.
+- **Stability**: a time that passed while the device slept, or while the app was closed, counts as soon as it is back. A time doesn't count twice, also with two windows open, and not for an hour that had already passed when it was added. A window behind others, whose clock the browser slows down, looks at the time whenever the station reports. A wrong clock can't stop the list, and a full browser can't undo the volume.
+- iPhones and iPads let only their own buttons change the volume: the box says so there.
+- Tests: tools/radio_times_test.mjs.
+
 ## Study Buddy 1.28.0, Health Monitor 1.23.0 (2026-12-23)
 The spoken news took many minutes: "All of them" read as all subjects, but it meant all headlines (Eric 2026-12-23).
 - **🎨 Theme drop-down with color swatches (Eric 2026-12-23: just like the Health Monitor, in a fly-out)**: Look and feel has one Theme button. It opens a list of parts (buttons and tabs, font color, box background, middle, top bar, side bar, border color, box size, border, shadow, corners, space, page width, text size, font); a click on a part opens its swatches or choices to the right, or under it on a phone. Each part says what it changes, shows Default and Now, and has its own reset.

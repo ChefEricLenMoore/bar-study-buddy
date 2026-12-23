@@ -285,6 +285,7 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
 @media (max-width:1000px){.sp-open .hdr-tx{display:none}}
 @media (pointer:coarse){.sp-tick{min-height:34px}.sp-tick input{width:24px;height:24px}.sp-own button{min-width:36px;min-height:32px}}
 .sp-ok{font-weight:700;color:var(--ok,var(--good,#1c6b34));white-space:nowrap}
+.sp-vp{display:inline-flex;align-items:center;gap:.5rem;min-width:0}.sp-vp label{min-width:0}.sp-vp select{flex:0 1 auto;width:auto;min-width:6.5rem}.sp-vr{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,8rem) 44px}.sp-vr select{width:100%;min-width:0}.sp-vt button{min-height:44px;padding:0 .9rem;border-radius:8px;font:inherit}.sp-vr button{min-width:0;padding:0}
 /* 🔊 speech:end */
 /* 🎚 volume:begin */
 .vm{position:relative;flex:none}.vm[hidden],.vm-drop[hidden],.vm-msg[hidden],#vmSet[hidden]{display:none}
@@ -925,6 +926,9 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
   <div class="card stack" id="sbSpeechCard" style="margin-bottom:1rem">
       <h2>🔊 Speech and alerts</h2>
       <div class="wx-link"><button type="button" id="wxOpen" data-wx="">🌤 Weather screen</button></div>
+  </div>
+  <div class="card stack" id="radioTimes" style="margin-bottom:1rem">
+    <h2>📻 Radio volume times</h2>
   </div>
   <div class="card stack" id="lookCard" style="margin-bottom:1rem">
     <h2>🎨 Look and feel</h2>
@@ -3610,6 +3614,7 @@ const LAW_UPDATES = [
 // ===================== APP CHANGES (add new ones at the top) =====================
 // Shown once in the same "What's new" box after an update (not law changes: those go in LAW_UPDATES).
 const APP_NEWS = [
+  {v: '1.29.0', title: 'Radio volume times', items: ['📻 New in Setup: Radio volume times. Pick an hour of the day and a volume, and the radio changes to it by itself every day.', 'Add as many times as you like. It works for every station you play in this app.', 'Move the volume by hand whenever you want: that stays until the next time in your list.', 'If this device sleeps through a time, the radio starts at the right volume afterwards.']},
   {v: '1.28.0', title: 'Your own colors, and one headline from each subject', items: ['🎨 Theme: in Setup, under Look and feel, click Theme, then the part you want to change. Its colors open right beside it.', 'Every part has its own choice: buttons and tabs, font color, box background, the middle behind the boxes, the top bar, the borders, and the box size, border, shadow and corners.', 'The words pick a lighter or darker shade by themselves when a color would make them hard to read.', 'Study Buddy and the Health Monitor each keep their own colors. Changing one never changes the other.', '📰 News: under How many headlines, pick One from each subject and news source I ticked. Every subject is heard, and the news stays short.', 'The other two choices are a number you type, and every headline there is. What you had picked before stays picked.', '💾 Speech and alerts says Auto saves, and ✓ Saved shows right beside what you changed.', 'A number or a text you are typing is kept, also when the page is refreshed before you click somewhere else.']},
   {v: '1.27.1', title: 'A radio station comes back by itself', items: ['📻 When the internet drops out while a radio station plays, the station starts again by itself when the internet is back.', 'A station that you paused stays paused.']},
   {v: '1.27.0', title: 'The Windows volume mixer, in your Study Buddy', items: ['🎚 Volume mixer, beside Speech and alerts: the sound of each program on this computer, with the same sliders as Windows. Move one here and it moves there.', 'By voice: with the 🎤 of Speech and alerts on, say “lower Chrome”, “raise Chrome” or “mute Chrome”, with the name of any program in the list.', 'For Windows computers. It needs one small setup per computer, shown one step at a time.']},
@@ -3670,7 +3675,7 @@ const JURIS = {
     glance: 'Day 1: five 1-hour essays + one 90-minute Performance Test. Day 2: 200 MBE questions. Written and MBE count 50% each. Passing: 1390 of 2000. Graders score each essay 40–100 in 5-point steps.',
     essaySubjects: ['Business Associations','Civil Procedure','Community Property','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Professional Responsibility','Real Property','Remedies','Torts','Trusts','Wills & Succession']}
 };
-const APP_VERSION = '1.28.0', CONTENT_DATE = '2026-12-14';
+const APP_VERSION = '1.29.0', CONTENT_DATE = '2026-12-14';
 const HOME_URL = 'https://paulinas-study-buddy.web.app/';
 const UPDATE_URL = HOME_URL + 'version.json';   // {version, date, notes}
 const HOSTED = /^https?:/.test(location.protocol);
@@ -6142,7 +6147,7 @@ const Forecast = (() => {
      from    an older localStorage name whose choices are taken over once                how   text for "Messages from other apps" */
 const SP = (() => {
   const STD = {on: false, voice: '', rate: .95, pitch: 1, daily: false, todo: false, timer: false, due: false, shared: false, meds: false, sugar: false, log: false, appt: false,
-    news: false, newsTopics: ['top'], newsOwn: '', newsMine: [], newsSrc: [], srcMine: [], newsN: 5, newsAll: false, newsEach: false, dailyWhen: ['open'], dailyMine: [], newsWhen: ['open'], newsMineT: [], alarm: false, alarmWhen: [], alarmMine: [], alarmSound: 'chime', alarmTime: false, alarmNews: false, alarmText: '', weather: false, wxt: false, wxtWhen: [], wxtMine: [], wxItems: ['temp', 'sky'], mild: false, warnNow: false, town: '', place: null, towns: [], newsFrom: 'town', quiet: false, quietFrom: '22:00', quietTo: '07:00', chime: false, pop: false, apps: {}, appsMine: [], stations: [], ear: false};
+    news: false, newsTopics: ['top'], newsOwn: '', newsMine: [], newsSrc: [], srcMine: [], newsN: 5, newsAll: false, newsEach: false, dailyWhen: ['open'], dailyMine: [], newsWhen: ['open'], newsMineT: [], alarm: false, alarmWhen: [], alarmMine: [], alarmSound: 'chime', alarmTime: false, alarmNews: false, alarmText: '', weather: false, wxt: false, wxtWhen: [], wxtMine: [], wxItems: ['temp', 'sky'], mild: false, warnNow: false, town: '', place: null, towns: [], newsFrom: 'town', quiet: false, quietFrom: '22:00', quietTo: '07:00', chime: false, pop: false, apps: {}, appsMine: [], stations: [], ear: false, volTimes: []};
   const DAILY = [['daily', 'Daily update: a short hello and what is on today'], ['todo', 'My to-dos due today']];
   const STUDY = [['due', 'Tell me when something is due tomorrow'], ['timer', 'Tell me when a study timer starts and stops'], ['shared', 'Tell me when someone sends me a list']];
   const HEALTH = [['meds', 'Tell me when a medicine is due'], ['appt', 'Tell me when an appointment is coming up'], ['sugar', 'Tell me when a blood sugar reading is low or high'],
@@ -6168,7 +6173,7 @@ const SP = (() => {
 
   /* "✓ Saved" right beside what was changed (Eric 2026-12-23: "if it auto saves, it should say auto saves"). It is said only when it is true. */
   let touched = null, typed = null, okTimer = 0;
-  function savedNote(el, kept) { const row = el && box && box.contains(el) && el.closest('label,.sp-voice'); if (!row || !box.contains(row)) return; let s = $s('spOk'); if (!s) { s = document.createElement('span'); s.id = 'spOk'; s.className = 'small sp-ok'; s.setAttribute('role', 'status'); }
+  function savedNote(el, kept) { const home = [box, vtBox].find(b => b && el && b.contains(el)), row = home && el.closest('label,.sp-voice'); if (!row || !home.contains(row)) return; let s = $s('spOk'); if (!s) { s = document.createElement('span'); s.id = 'spOk'; s.className = 'small sp-ok'; s.setAttribute('role', 'status'); }
     s.textContent = !kept ? 'Not saved: this browser has no room left' : pending ? 'Kept here. Saves as soon as the app answers' : '✓ Saved'; row.appendChild(s); clearTimeout(okTimer); okTimer = setTimeout(() => s.remove(), 5000); }
   const touch = el => { touched = el; setTimeout(() => { if (touched === el) touched = null; }); };
   // Something typed counts when the box is left. A page that is refreshed or closed before that keeps it too.
@@ -6373,9 +6378,9 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
      screen on every page of the app until ✕ is pressed. One at a time, and reading out loud stops first. */
   let pl = null;
   function playOff() { const o = pl; pl = null; if (o) { clearInterval(o.dog); clearTimeout(o.again); clearTimeout(o.wait); (o.late || []).forEach(clearTimeout); if (o.audio) { o.audio.pause(); o.audio.removeAttribute('src'); o.audio.load(); } } const b = $s('spPlay'); if (b) b.remove(); }
-  function playBox(name, middle) { stop(); playOff(); const b = document.createElement('div'); b.id = 'spPlay'; b.className = 'sp-play'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', name + ', live');
+  function playBox(name, middle) { stop(); playOff(); vtTick(); const b = document.createElement('div'); b.id = 'spPlay'; b.className = 'sp-play'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', name + ', live');
     b.innerHTML = `<div class="sp-play-h"><button type="button" class="sp-play-m" title="Drag to move it. Or press an arrow key." aria-label="Move the player: drag it, or press an arrow key">✥</button><b>📻 ${esc2(name)}</b><button type="button" class="sp-play-s"></button><button type="button" data-liveoff title="Stop and close" aria-label="Stop and close">✕</button></div><div class="sp-row"><button type="button" class="sp-play-r"></button><div class="sp-vol" hidden><label for="spVol" title="Only the radio. Everything else keeps its own sound."><b>🔉 Radio<span class="sp-w"> volume</span></b></label><input type="range" id="spVol" min="0" max="100" step="1"><span id="spVolN" aria-hidden="true"></span></div></div><div class="sp-play-in">${middle}</div>`; document.body.appendChild(b);
-    const v = $s('spVol'); v.value = vol(); volSay(); v.addEventListener('input', () => { wr(C.said + '_vol', {v: +v.value}); volSay(); volSet(); }); b.querySelector('.sp-play-r').addEventListener('click', () => { if (pl && pl.flip) pl.flip(); }); round(false); boxPlace(b); return b; }
+    const v = $s('spVol'); v.value = vol(); volSay(); v.addEventListener('input', () => { volPut(+v.value, Date.now()); volSay(); volSet(); }); b.querySelector('.sp-play-r').addEventListener('click', () => { if (pl && pl.flip) pl.flip(); }); round(false); boxPlace(b); return b; }
   // ▶ / ⏸ as a small round button in the small bar, where the player's own button can't be seen (Eric 2026-12-22). It shows what the player says it does.
   function round(on) { const r = document.querySelector('#spPlay .sp-play-r'); if (!r) return; r.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="${on ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4l14 8-14 8z'}"/></svg>`; r.title = on ? 'Pause' : 'Play'; r.setAttribute('aria-label', on ? 'Pause the radio' : 'Play the radio'); }
   /* The player can be dragged anywhere on the screen (by its top line, or ✥ and the arrow keys) and made into a small bar; the sound goes
@@ -6398,13 +6403,15 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   /* 🔉 The radio's own volume (Eric 2026-12-22: KFI came in much louder than the study sound, and the computer's volume turns both down).
      Kept on this device only, one for all stations. It starts at half. iHeart's player takes it through the open player.js messages that it
      offers to the page it is in; a station's own sound is played right here. iPhones let only their own buttons change the volume: no slider there. */
-  const vol = () => { const v = rd(C.said + '_vol').v; return typeof v === 'number' && v >= 0 && v <= 100 ? v : 50; }, volSay = () => { const v = $s('spVol'); $s('spVolN').textContent = v.value + '%'; v.setAttribute('aria-valuetext', v.value + ' percent'); };
+  let volMem = null;   // only when the browser has no room left: then it counts until the page closes
+  const volRd = () => volMem || rd(C.said + '_vol'), volPut = (v, at) => { volMem = wr(C.said + '_vol', {v, at}) ? null : {v, at}; };
+  const vol = () => { const v = volRd().v; return typeof v === 'number' && v >= 0 && v <= 100 ? v : 50; }, volSay = () => { const v = $s('spVol'); $s('spVolN').textContent = v.value + '%'; v.setAttribute('aria-valuetext', v.value + ' percent'); };
   const canVol = () => { try { const a = new Audio(); a.volume = .3; return Math.abs(a.volume - .3) < .01; } catch (e) { return false; } }, volShow = () => { const b = document.querySelector('#spPlay .sp-vol'); if (b) b.hidden = !canVol(); };
   const IH = 'https://www.iheart.com', tellIt = (method, value, listener) => { try { pl.frame.contentWindow.postMessage(JSON.stringify({context: 'player.js', version: '0.0.11', method, value, listener}), IH); } catch (e) { /* closed */ } };
   function volSet() { if (!pl) return; if (pl.audio) pl.audio.volume = vol() / 100; else if (pl.ready) tellIt('setVolume', vol()); }
   window.addEventListener('message', e => { if (!pl || !pl.frame || e.source !== pl.frame.contentWindow || e.origin !== IH || typeof e.data !== 'string') return; let m; try { m = JSON.parse(e.data); } catch (er) { return; } if (!m || m.context !== 'player.js') return;
     if (m.event === 'ready') { pl.ready = true; ['play', 'pause', 'ended', 'timeupdate'].forEach(t => tellIt('addEventListener', t, 'sp')); volSet(); volShow(); if (pl.now) { pl.now = false; tellIt('play'); } }
-    if (m.event === 'timeupdate') { pl.moved = Date.now(); return; }
+    if (m.event === 'timeupdate') { pl.moved = Date.now(); vtSoon(); return; }
     if (['play', 'pause', 'ended'].includes(m.event)) { clearTimeout(pl.wait); round(pl.on = m.event === 'play'); }
     if (m.event === 'ended' && pl.back) { pl.on = true; pl.back(); }   // live radio has no end: the internet dropped
     if (m.event === 'play') { const o = pl; volSet(); o.late.forEach(clearTimeout); o.late = [300, 1200, 4000].map(t => setTimeout(() => { if (pl === o) volSet(); }, t)); } });   // it can go back to its own volume when it starts
@@ -6429,11 +6436,50 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
     const start = () => { if (pl !== o || !o.on) return; clearTimeout(o.again); o.again = 0; o.at = Date.now(); o.last = 0; a.src = url; volSet(); const p = a.play(); if (p) p.catch(e => { if (pl === o && o.on && e.name === 'NotAllowedError') off('Press ▶ to listen.'); }); };
     const lost = () => { if (pl !== o || !o.on || o.again) return; if (navigator.onLine === false) { quiet(); return say2('No internet. It starts again when the internet is back.'); } if (++o.tries > 5) return off("It won't play right now." + (page ? ' Try its own page.' : '')); say2('Trying to get it…'); o.again = setTimeout(start, Math.min(15000, 1000 * 2 ** (o.tries - 1))); };
     a.preload = 'none'; a.addEventListener('playing', () => { if (pl === o && o.on) say2('Playing live.'); }); a.addEventListener('error', () => { if (a.getAttribute('src')) lost(); }); a.addEventListener('ended', lost);
-    a.addEventListener('timeupdate', () => { if (a.currentTime > o.last) { o.at = Date.now(); if (a.currentTime > 20) o.tries = 0; o.last = a.currentTime; } });
+    a.addEventListener('timeupdate', () => { vtSoon(); if (a.currentTime > o.last) { o.at = Date.now(); if (a.currentTime > 20) o.tries = 0; o.last = a.currentTime; } });
     o.back = () => { if (o.on) { o.tries = 0; start(); } }; o.dog = setInterval(() => { if (o.on && !o.again && Date.now() - o.at > 20000) { o.at = Date.now(); lost(); } }, 5000);   // no sound for 20 seconds: get it again
     go.addEventListener('click', () => { if (o.on) return off('Stopped.'); o.on = true; o.tries = 0; face(); say2('Starting…'); start(); });
     o.flip = () => go.click(); volSet(); volShow(); go.click(); }
   window.addEventListener('online', () => { if (pl && pl.back) pl.back(); });
+
+  /* ----- 📻 Radio volume times (Eric 2026-12-23): a list in Setup of hours of the day, each with its own volume, for whatever station plays.
+     - Each time counts once a day. The slider moved by hand after it (or from ELM, or by voice) stays until the next time in the list.
+     - volTimes = [{t: '22:00', v: 10, s: when it was added}]: a time never counts for an hour that had already passed when it was added.
+     - Asleep, or closed at that hour: the latest time that passed counts as soon as the app is back, before a station makes a sound.
+     - It only moves the radio's own volume. It never starts or stops a station. ----- */
+  let vtBox = null, vtAt = 0;
+  const vtList = c => { const seen = new Set(); return (Array.isArray(c.volTimes) ? c.volTimes : []).filter(x => x && /^([01]\d|2[0-3]):[0-5]\d$/.test(x.t) && typeof x.v === 'number' && x.v >= 0 && x.v <= 100 && !seen.has(x.t) && seen.add(x.t)).sort((a, b) => a.t < b.t ? -1 : 1); };
+  const vtWhen = (t, now, days) => { const d = new Date(now); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + days, +t.slice(0, 2), +t.slice(3)).getTime(); };
+  // A moment in the future (the device's clock was wrong) counts as none, so the list can't get stuck.
+  const vtPast = (x, now) => typeof x === 'number' && x <= now + 60000 ? x : 0;
+  function vtLast(l, now) { let best = null; l.forEach(x => [0, -1].forEach(d => { const at = vtWhen(x.t, now, d); if (at <= now && at > vtPast(x.s, now) && (!best || at > best.at)) best = {at, v: x.v, t: x.t}; })); return best; }
+  function vtTick() { vtAt = Date.now(); const last = vtLast(vtList(get()), vtAt); if (last && last.at > vtPast(volRd().at, vtAt)) volPut(last.v, last.at);
+    const v = $s('spVol'); if (v && +v.value !== vol()) { v.value = vol(); volSay(); volSet(); } vtNote(); }   // also when another window of the app moved it
+  // A window behind others has a slow clock; the playing station still reports, so the time is looked at then too.
+  const vtSoon = () => { if (Date.now() - vtAt > 5000) vtTick(); };
+  const vtHour = t => clock(t) + (t === '00:00' ? ' (midnight)' : t === '12:00' ? ' (noon)' : ''), vtPct = v => v + '%' + (v ? '' : ' (silent)');
+  const vtHours = (off, mine) => [...new Set([...QUICK, ...(mine ? [mine] : [])])].sort().map(t => `<option value="${t}"${off.includes(t) && t !== mine ? ' disabled' : ''}>${vtHour(t)}</option>`).join('');
+  const vtVols = mine => [...new Set([...Array.from({length: 21}, (_, i) => i * 5), ...(mine === undefined ? [] : [mine])])].sort((a, b) => a - b).map(v => `<option value="${v}">${vtPct(v)}</option>`).join('');
+  function vtMount(el) { if (!el || (vtBox && vtBox.isConnected)) return; const no = !canVol();
+    el.insertAdjacentHTML('beforeend', `<p class="small muted">Pick a time and a volume. Every day at that time the radio changes to that volume by itself, whichever station you play in this app. Add as many times as you like.</p>
+      ${no ? '<p class="small"><b>This device lets only its own buttons change the volume, so this list can\'t work here.</b> It works on a computer and on Android phones and tablets.</p>' : ''}
+      <div class="sp-voice sp-vt"><span class="sp-vp"><label for="spVtH"><b>Time</b></label><select id="spVtH">${vtHours([])}</select></span><span class="sp-vp"><label for="spVtV"><b>Volume</b></label><select id="spVtV">${vtVols()}</select></span><button type="button" id="spVtAdd">➕ Add this time</button></div>
+      <p class="small" id="spVtMsg" role="status"></p><p class="small sp-group"><b>My times</b></p><div id="spVtList" data-noexplain></div><p class="small" id="spVtNow"></p>
+      <p class="small muted"><b>Auto saves:</b> every change is saved by itself. You can still move the radio's volume by hand: that stays until the next time in this list. The app has to be open for the radio to change. A time never starts or stops a station, and everything else on this device keeps its own sound.</p>`);
+    vtBox = el; $s('spVtH').value = '22:00'; $s('spVtV').value = '10'; if (no) el.querySelectorAll('select,button').forEach(x => { x.disabled = true; });
+    const put = (l, m) => { save({volTimes: l}); $s('spVtMsg').textContent = m; draw(); vtNote(); };
+    $s('spVtAdd').addEventListener('click', () => { const t = $s('spVtH').value, v = +$s('spVtV').value, l = vtList(get()), had = l.find(x => x.t === t); put(had ? l.map(x => x === had ? Object.assign({}, x, {v}) : x) : [...l, {t, v, s: Date.now()}], `✓ ${vtHour(t)}: ${vtPct(v)}.` + (had ? ' That time was in your list, so its volume is changed.' : '')); });
+    el.addEventListener('input', e => touch(e.target), true); el.addEventListener('change', e => touch(e.target), true);
+    $s('spVtList').addEventListener('change', e => { const b = e.target, k = b.dataset.vth || b.dataset.vtv, l = vtList(get()); if (!l.some(x => x.t === k)) return draw();   // taken away in the other window meanwhile
+      if (b.dataset.vtv) return put(l.map(x => x.t === k ? Object.assign({}, x, {v: +b.value}) : x), `✓ ${vtHour(k)}: ${vtPct(+b.value)}.`);
+      const t = b.value; if (l.some(x => x.t === t)) return draw(); put(l.map(x => x.t === k ? {t, v: x.v, s: Date.now()} : x), `✓ Moved from ${vtHour(k)} to ${vtHour(t)}.`); const n = el.querySelector(`[data-vth="${t}"]`); if (n) n.focus(); });
+    $s('spVtList').addEventListener('click', e => { const b = e.target.closest('[data-vtx]'); if (!b) return; const k = b.dataset.vtx; put(vtList(get()).filter(x => x.t !== k), `${vtHour(k)} is taken off the list.`); (el.querySelector('[data-vtx]') || $s('spVtH')).focus(); });
+    vtDraw(get()); vtNote(); }
+  function vtDraw(c) { const el = vtBox && vtBox.isConnected && $s('spVtList'); if (!el) return; const l = vtList(c), ts = l.map(x => x.t), no = !canVol() ? ' disabled' : '';
+    const h = l.map(x => `<div class="sp-voice sp-vt sp-vr"><select data-vth="${x.t}" aria-label="Time"${no}>${vtHours(ts, x.t)}</select><select data-vtv="${x.t}" aria-label="Volume at ${clock(x.t)}"${no}>${vtVols(x.v)}</select><button type="button" data-vtx="${x.t}" aria-label="Remove ${clock(x.t)}" title="Remove ${clock(x.t)}">✕</button></div>`).join('') || '<p class="small">No times yet. The radio keeps the volume you give it.</p>';
+    if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; } l.forEach(x => { el.querySelector(`[data-vth="${x.t}"]`).value = x.t; const v = el.querySelector(`[data-vtv="${x.t}"]`); if (document.activeElement !== v || +v.value !== x.v) v.value = String(x.v); }); }
+  function vtNote() { const el = vtBox && vtBox.isConnected && $s('spVtNow'); if (!el) return; const l = vtList(get()), now = Date.now(), next = l.map(x => ({x, at: vtWhen(x.t, now, 0) > now ? vtWhen(x.t, now, 0) : vtWhen(x.t, now, 1)})).sort((a, b) => a.at - b.at)[0];
+    const t = !l.length || !canVol() ? '' : `The radio's volume is ${vol()}% now. Next change: ${vtPct(next.x.v)} at ${vtHour(next.x.t)}${new Date(next.at).getDate() === new Date(now).getDate() ? '' : ' tomorrow'}.`; if (el.textContent !== t) el.textContent = t; }
   // ➕ Lists a person can add to (Eric 2026-12-22): own subjects and own apps are tick boxes like the ready-made ones, with ✕ to take one away.
   const ownSubjects = c => String(c.newsOwn || '').split(',').map(x => x.trim()).filter(Boolean);   // the ticked ones
   const mineNews = c => [...new Set([...(c.newsMine || []), ...ownSubjects(c)])], mineApps = c => c.appsMine || [];
@@ -6655,6 +6701,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       ${tick('ear', '<b>🎤 Play by voice:</b> say “play” and the name of one of your stations')}
       <p class="small" data-ear role="status"></p>
       <p class="small muted">It listens only while this app is open on the screen, and stops while a station plays. Your browser may send what the microphone hears to its maker (Google, Apple or Microsoft) to work out the words; this app keeps none of it. Some phones beep when listening starts, and an app like this can't turn that off.</p>
+      <p class="small muted">The radio can change its volume by itself at the times you pick: see <b>📻 Radio volume times</b>, listed right after Speech and alerts.</p>
       <div id="spStKept"></div><div id="spStTowns"></div>
       <div class="sp-voice sp-add"><label for="spStFind"><b>🔎 Find radio by name</b></label><input type="text" id="spStFind" maxlength="80" placeholder="e.g. its call letters"><button type="button" id="spStFindGo">Find</button></div><div id="spStFound" role="status"></div>
       <div class="sp-voice sp-add"><label for="spStName"><b>➕ Add a station</b></label><input type="text" id="spStName" maxlength="80" placeholder="Its name"><input type="text" id="spStUrl" maxlength="500" inputmode="url" aria-label="Its web address" placeholder="Its web address, e.g. www.station.com"><select id="spStTown" aria-label="For which town"></select><button type="button" id="spStAdd">Add</button></div>
@@ -6819,7 +6866,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   function draw() { const c = get(), on = c.newsTopics || [], wx = wxOn(c); document.querySelectorAll('[data-wxi]').forEach(b => { b.checked = wx.includes(b.dataset.wxi); }); document.querySelectorAll('[data-news]').forEach(b => { b.checked = on.includes(b.dataset.news); }); ownDraw(c); srcDraw(c); if (menu || (box && box.isConnected && box.offsetParent)) seek(c);
     if (menu) menu.querySelectorAll('[data-grp]').forEach(b => { const n = b.nextElementSibling.querySelectorAll('input:checked').length; b.querySelector('[data-grpn]').textContent = n ? n + ' on' : ''; }); const sm = menu && menu.querySelector('[data-stmenu]'); if (sm) sm.innerHTML = stKept(c, true);
     document.dispatchEvent(new Event('sp:draw'));   // listen.js
-    if (!box || !box.isConnected) return; const put = (el, v) => { if (el && document.activeElement !== el) el.value = v; };
+    vtDraw(c); if (!box || !box.isConnected) return; const put = (el, v) => { if (el && document.activeElement !== el) el.value = v; };
     box.querySelectorAll('[data-sp]').forEach(b => { b.checked = !!c[b.dataset.sp]; });
     box.querySelectorAll('[data-spapp]').forEach(b => { b.checked = !!(c.apps || {})[b.dataset.spapp]; });
     put($s('spRate'), c.rate); put($s('spPitch'), c.pitch); whenDraw(c); put($s('spQuietFrom'), c.quietFrom); put($s('spQuietTo'), c.quietTo); put($s('spTown'), townText(c.place) || c.town); put($s('spNewsFrom'), c.newsFrom); famDraw(c); stDraw(c); zipDraw(c); townNote(c.place ? '✓ Weather for ' + (townText(c.place) || 'your location') + '.' : 'No town saved: local warnings, local news and the weather line are off.'); put($s('spAlarmSound'), c.alarmSound); put($s('spAlarmText'), c.alarmText); put($s('spNewsN'), String(c.newsN || 5)); $s(c.newsAll ? 'spNewsAll' : c.newsEach ? 'spNewsEach' : 'spNewsSome').checked = true; fillVoices(); how(); }
@@ -6882,12 +6929,12 @@ let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk
   async function start(cfg) { C = Object.assign(C, cfg); voices(); if (C.server) { const p = rd(C.key + '_pend'); if (Object.keys(p).length) pending = Object.assign(p, pending || {}); }
     window.addEventListener('pagehide', keepTyped); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') keepTyped(); });
     if (C.from && C.from !== C.key && localStorage.getItem(C.from) && !localStorage.getItem(C.key + '_moved')) { const add = adopt(rd(C.from), rd(C.key)); if (Object.keys(add).length) wr(C.key, Object.assign(rd(C.key), add)); try { localStorage.setItem(C.key + '_moved', '1'); } catch (e) { /* full */ } }
-    at('alarm', alarmDue); at('wxt', weatherAt, 9000); setTimeout(watch, C.watchAfter || 90000); setInterval(watch, 300000); mount(C.box); document.querySelectorAll('[data-sptoday]').forEach(today);
-    window.addEventListener('storage', e => { if (e.key === C.key) draw(); });
+    at('alarm', alarmDue); at('wxt', weatherAt, 9000); setTimeout(watch, C.watchAfter || 90000); setInterval(watch, 300000); mount(C.box); vtMount(C.volBox); vtTick(); setInterval(vtTick, 10000); document.addEventListener('visibilitychange', () => { if (!document.hidden) vtTick(); }); document.querySelectorAll('[data-sptoday]').forEach(today);
+    window.addEventListener('storage', e => { if (e.key === C.key) draw(); if (e.key === C.said + '_vol') vtTick(); });
     if (C.server) { try { const s = C.key + '_joined'; if (!localStorage.getItem(s)) { const mine = rd(C.key); await call('/join', 'POST', {prefs: mine}); localStorage.setItem(s, '1'); } } catch (e) { /* on its own for now */ }
       await pull(); const look = () => { if (document.visibilityState === 'visible') pull(); }; window.addEventListener('focus', look); document.addEventListener('visibilitychange', look);
       setInterval(() => { if (box && box.offsetParent !== null) look(); }, 4000); } }
-  return {findTowns, suggest, townText, warnings, start, extra, read, whenVoices, quietNow: () => quietNow(get()), at, today, mount, show, stop, get, save, apply, say, short, alert, claim, draw, stationList, playStation, playState, radioBack, radioQuit, radioOn, voiceKind, voiceTag, goodVoices, likeIt, newsDaily, watch, day, adopt, STD};
+  return {findTowns, suggest, townText, warnings, start, extra, read, whenVoices, quietNow: () => quietNow(get()), at, today, mount, vtMount, show, stop, get, save, apply, say, short, alert, claim, draw, stationList, playStation, playState, radioBack, radioQuit, radioOn, voiceKind, voiceTag, goodVoices, likeIt, newsDaily, watch, day, adopt, STD};
 })();
 // ===== end of 🔊 speech and alerts =====
 /* ===== 🎤 PLAY A STATION BY VOICE (Eric 2026-12-22): say "play" and a station's name, and its live player starts =====
@@ -7119,7 +7166,7 @@ document.addEventListener('DOMContentLoaded', () => {   // after every part of t
 });
 // ===== end of 🎚 volume mixer, web copies =====
 // How this copy uses it: Paulina's Health Monitor (health/?who=paulina) has the same address, so both use sb_speech.
-SP.start({key: 'sb_speech', said: 'sb_spSaid', box: document.getElementById('sbSpeechCard'), row: 'chk', apps: 'both', from: 'hm_speech', healthNote: 'Study alerts are said by the Study Buddy and the Health Monitor, health alerts by the Health Monitor, while they are open.'});
+SP.start({key: 'sb_speech', said: 'sb_spSaid', box: document.getElementById('sbSpeechCard'), volBox: document.getElementById('radioTimes'), row: 'chk', apps: 'both', from: 'hm_speech', healthNote: 'Study alerts are said by the Study Buddy and the Health Monitor, health alerts by the Health Monitor, while they are open.'});
 window.sbSayAlert = SP.alert;
 document.getElementById('spOpen').onclick = () => spOpenCard();
 function spOpenCard(){ showTab('setup'); const c = document.getElementById('sbSpeechCard'), h = c.querySelector('.fold-h.folded'); if (h) h.click(); SP.show(); }
@@ -8959,6 +9006,7 @@ window.EXPLAIN_WORDS = {
     spSrcName: '', spSrcUrl: 'The web address of a station or paper you like. Its newest headlines are read with your news.', spSrcAdd: '', spSaveAll: '', spClose: '', spUndo: '',
     spEar: '',
     spStFind: 'Type part of the name of a radio station.', spStFindGo: 'Looks for stations with that name.', spStName: 'Your own station: its name, its web address and its town.', spStUrl: '', spStTown: '', spStAdd: '',
+    spVtH: 'The hour of the day when the volume changes. Every hour is in the list.', spVtV: 'How loud the radio is from that hour on. Only the radio, nothing else.', spVtAdd: 'Puts this time in your list below.',
     spAlarm: 'Ticked: it rings at the times below while the app is open.', spAlarmSound: 'The sound you wake up to.', spAlarmTry: 'Plays that sound now.', spAlarmTime: 'After the ring, the voice tells you the time.', spAlarmNews: 'After the ring, the voice reads the headlines.', spAlarmText: 'After the ring, the voice says these words.', spAppsOwn: 'An app that is not on the list above.', spAppsAdd: '', spT_daily: 'A time of your own, for example 7:15.', spT_news: 'A time of your own, for example 7:15.', spT_alarm: 'A time of your own, for example 7:15.',
     // ----- bar exam copy -----
     restDay: 'Your plan gives you nothing to do on this day.', ptDay: 'The day your plan puts a Performance Test on.', schedOn: 'Not ticked: your schedule stays, but it does not remind you.', schedWhat: 'What you want to study at that time.', schedTime: 'When the reminder comes.', schedSave: 'Puts this time on your schedule.', schedCancel: '', schedDel: 'Takes this time away.',
