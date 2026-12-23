@@ -19,6 +19,8 @@ function Send($link, $wait = 12) {
   for ($i = 0; $i -lt $wait * 4; $i++) { Start-Sleep -Milliseconds 250; foreach ($n in 'opened.txt', 'said.txt', 'refused.txt') { $f = Join-Path $dir $n; if (Test-Path -LiteralPath $f) { Start-Sleep -Milliseconds 200; return @($n) + @(Get-Content -LiteralPath $f -Encoding UTF8) } } }
   return @('nothing', '')
 }
+# Runs the setup file like a double-click. Not with -Wait: that also waits for the volume mixer part, which stays running.
+function Setup { $p = Start-Process -FilePath $cmd -PassThru -WindowStyle Hidden; [void]$p.Handle; if (-not $p.WaitForExit(90000)) { $p.Kill(); throw 'the setup did not end in 90 seconds' }; return $p }
 function Link($id, $d, $f, $p = 'word') { 'studybuddy-open-test:v1/open?id=' + $id + '&p=' + $p + '&d=' + [Uri]::EscapeDataString($d) + '&f=' + [Uri]::EscapeDataString($f) }
 try {
   $env:SBH_TEST = $box; $home1 = Join-Path $box 'Documents\Study Buddy'; $rel = "English (Spring 2027)/Writing/Tom's 50% & more.docx"
@@ -26,7 +28,7 @@ try {
   # downloaded names can have spaces, brackets and apostrophes
   $cmd = Join-Path $box "Greg's Study Buddy Helper (1).cmd"; $src = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'word_files\opener.cmd')).Replace('/*__SOUND__*/', [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'volume\sound.cs')).TrimEnd()) -replace "`r?`n", "`r`n"
   [IO.File]::WriteAllText($cmd, $src, [Text.Encoding]::ASCII)
-  $p = Start-Process -FilePath $cmd -Wait -PassThru -WindowStyle Hidden
+  $p = Setup
   Check ($p.ExitCode -eq 0 -and (Test-Path -LiteralPath $key) -and (Test-Path -LiteralPath (Join-Path $dir 'open.ps1'))) 'the setup file runs and registers the link for this person only'
   $run = (Get-ItemProperty -LiteralPath "$key\shell\open\command").'(default)'; Check ($run -match 'open\.ps1" "%1"$' -and -not (Test-Path -LiteralPath (Join-Path $dir 'quiet.txt'))) "the link starts it: $run"
   Check ((Send 'studybuddy-open-test:v1/test')[0] -eq 'said.txt') 'Try it: it says it works'
@@ -73,8 +75,11 @@ try {
     $now = @((ConvertFrom-Json (Ask 'look')[1]).apps); $same = -not (Compare-Object ($apps | ForEach-Object { "$($_.id) $($_.volume) $($_.mute)" }) ($now | ForEach-Object { "$($_.id) $($_.volume) $($_.mute)" })); Check $same 'put back, and no other slider changed' }
   $sw = [Diagnostics.Stopwatch]::StartNew(); $bad20 = 0; for ($i = 0; $i -lt 20; $i++) { if ((Ask 'look')[0] -ne '200') { $bad20++ } }; Check (-not $bad20) ('20 looks in a row, {0:n0} ms each' -f ($sw.ElapsedMilliseconds / 20))
   $p = Get-Process -Name 'Study Buddy Sound' | Where-Object { $_.Path -eq $exe }; Check (@($p).Count -eq 1) ('one running, {0:n0} MB' -f ($p.WorkingSet64 / 1MB))
+  # left open for a long time: memory and handles must not keep growing
+  $use = @(foreach ($round in 1..3) { for ($i = 0; $i -lt 100; $i++) { [void](Ask 'look') }; $p.Refresh(); ,@([math]::Round($p.WorkingSet64 / 1MB), $p.HandleCount) })
+  Check ($use[2][0] -lt $use[0][0] + 15 -and $use[2][1] -lt $use[0][1] + 150) "300 more looks: $(($use | ForEach-Object { "$($_[0]) MB, $($_[1]) handles" }) -join ' > ')"
   $p.Kill(); [void]$p.WaitForExit(5000); Start-Process 'studybuddy-open-test:v1/sound'; for ($i = 0; $i -lt 60 -and (Ask 'look')[0] -eq 'none'; $i++) { Start-Sleep -Milliseconds 250 }; Check ((Ask 'look')[0] -eq '200') 'stopped: the link starts it again'
-  $p = Start-Process -FilePath $cmd -Wait -PassThru -WindowStyle Hidden; for ($i = 0; $i -lt 40 -and (Ask 'look')[0] -eq 'none'; $i++) { Start-Sleep -Milliseconds 250 }; Check ($p.ExitCode -eq 0 -and (Ask 'look')[0] -eq '200') 'set up a second time, while it runs'
+  $p = Setup; for ($i = 0; $i -lt 40 -and (Ask 'look')[0] -eq 'none'; $i++) { Start-Sleep -Milliseconds 250 }; Check ($p.ExitCode -eq 0 -and (Ask 'look')[0] -eq '200') 'set up a second time, while it runs'
 } finally {
   $env:SBH_TEST = $null
   Get-Process -Name 'Study Buddy Sound' -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq (Join-Path $dir 'Study Buddy Sound.exe') } | ForEach-Object { $_.Kill(); [void]$_.WaitForExit(5000) }
