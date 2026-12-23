@@ -19,13 +19,16 @@
   const MEN = 'andrew,brian,christopher,eric,evan,nathan,aaron,tom,guy,steffan,roger,alex,david,mark,davis,jason,tony,brandon,jacob,fred,ralph,daniel,oliver,arthur,gordon,james,george,ryan,thomas,william,liam,rishi,lee,google uk english male'.split(',');
   const nameHas = (v, n) => new RegExp('(^|[^a-z])' + n + '($|[^a-z])').test(v.name.toLowerCase()), rank = (v, l) => { const i = l.findIndex(n => nameHas(v, n)); return i < 0 ? 999 : i; };
   const kind = v => ({female: 'woman', male: 'man'})[SP.voiceKind(v.name)] || '';   // the same names as in Speech and alerts
-  const voices = () => { try { return synth ? synth.getVoices() : []; } catch (e) { return []; } }, tag = v => String(v.lang || '').replace('_', '-').toLowerCase();
+  const voices = () => { try { return synth ? SP.goodVoices() : []; } catch (e) { return []; } }, tag = v => String(v.lang || '').replace('_', '-').toLowerCase();
   const human = v => /natural|online|neural|enhanced|premium|google/i.test(v.name) ? 0 : 1;
-  function pickVoice() { const all = voices(), own = all.find(v => v.voiceURI === S.voice); if (own) return own; const want = S.voice === 'man' ? 'man' : 'woman', l = want === 'man' ? MEN : WOMEN;
+  function pickVoice() { const all = voices(), own = all.find(v => v.voiceURI === S.voice); if (own) return own; const want = S.voice === 'man' || SP.voiceKind(S.voice) === 'male' ? 'man' : 'woman', l = want === 'man' ? MEN : WOMEN;
     const score = v => (tag(v) === 'en-us' ? 0 : 5000) + rank(v, l) * 2 + human(v), good = all.filter(v => tag(v).startsWith('en') && kind(v) === want).sort((a, b) => score(a) - score(b)); return good[0] || all.find(v => tag(v) === 'en-us' && v.default) || all.find(v => tag(v) === 'en-us') || null; }
   // Says one thing, then calls next(true), or next(false) when no sound came out. A guard goes on when the browser never says it has finished.
-  function say(t, next) { if (!synth) return next(false); let over = false, started = false; const u = new SpeechSynthesisUtterance(t), v = pickVoice(), go = ok => { if (over) return; over = true; clearTimeout(guard); next(ok); };
-    u.rate = +S.rate || .85; u.lang = v ? v.lang : 'en-US'; if (v) u.voice = v; say.now = u;   // kept: Chrome can drop an utterance nobody holds, and then never says it ended
+  // The list of voices is empty for a moment after the page opens. Something said then comes out in the device's own voice, so the first words wait for it, 3 seconds at most.
+  let noList = false; voices();
+  function say(t, next) { if (!synth) return next(false); const me = run, from = Date.now(), ready = () => { if (me !== run) return; if (!voices().length && !noList) { if (Date.now() - from < 3000) return void setTimeout(ready, 50); noList = true; } speak(t, next); }; ready(); }
+  function speak(t, next) { let over = false, started = false; const u = new SpeechSynthesisUtterance(t), v = pickVoice(), go = ok => { if (over) return; over = true; clearTimeout(guard); next(ok); };
+    u.rate = +S.rate || .85; u.lang = v ? v.lang : 'en-US'; if (v) u.voice = v; speak.now = u;   // kept: Chrome can drop an utterance nobody holds, and then never says it ended
     const guard = setTimeout(() => { try { synth.cancel(); } catch (e) { /* none */ } go(started); }, 5000 + t.length * 170 / u.rate); u.onstart = () => { started = true; }; u.onend = () => go(true); u.onerror = () => go(false);
     try { synth.resume(); synth.speak(u); } catch (e) { go(false); } }
   const hush = () => { run++; try { if (synth) synth.cancel(); } catch (e) { /* none */ } };
@@ -145,7 +148,7 @@
   function voiceDraw() { const sel = $('voice'), vs = voices().filter(v => tag(v).startsWith('en')), by = (a, b) => (tag(a) === 'en-us' ? 0 : 1) - (tag(b) === 'en-us' ? 0 : 1) || human(a) - human(b) || a.name.localeCompare(b.name);
     const opt = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; }, grp = (n, l) => { if (!l.length) return; const g = document.createElement('optgroup'); g.label = n; l.sort(by).forEach(v => g.append(opt(v.voiceURI, v.name.replace(/^Microsoft /, '') + (v.name.includes(v.lang) ? '' : ' (' + v.lang + ')') + SP.voiceTag(v.name)))); sel.append(g); };
     sel.textContent = ''; sel.append(opt('woman', 'A calm American woman'), opt('man', 'A calm American man')); grp("Women's voices", vs.filter(v => kind(v) === 'woman')); grp("Men's voices", vs.filter(v => kind(v) === 'man')); grp('Other voices on this device', vs.filter(v => !kind(v)));
-    sel.value = S.voice; if (sel.selectedIndex < 0) sel.value = 'woman';
+    sel.value = S.voice; if (sel.selectedIndex < 0) sel.value = SP.voiceKind(S.voice) === 'male' ? 'man' : 'woman';
     const v = pickVoice(), auto = S.voice === 'woman' || S.voice === 'man'; $('voiceMsg').textContent = !synth ? "This browser can't speak. The words still show on the screen." : !voices().length ? '' : auto && (!v || kind(v) !== S.voice || tag(v) !== 'en-us') ? "This device doesn't have a voice marked that way, so it uses " + (v ? '“' + v.name + '”' : 'its normal voice') + ". You can add or change voices in the device's own speech settings." : ''; }
   const hear = () => { hush(); say('Here is the weather. It is sunny, with a light wind.', () => {}); };
   function warnSays() { const [n, t] = LEVELS[+$('warn').value]; $('warnSays').innerHTML = '<b></b> '; $('warnSays').firstChild.textContent = n + '.'; $('warnSays').append(t); $('warn').setAttribute('aria-valuetext', n); $('warnHear').hidden = +$('warn').value === 0; }

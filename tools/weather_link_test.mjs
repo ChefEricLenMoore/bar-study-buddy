@@ -15,6 +15,7 @@ const c = await b.newContext(), errs = []; await c.route(u => !u.href.startsWith
 c.on('page', p => p.on('pageerror', e => errs.push(e.message)));
 try {
   const app = await c.newPage(); await app.goto(base + start); await app.waitForFunction(() => document.querySelectorAll('[data-wx]').length > 1, null, { timeout: 30000 });
+  { const have = fs.readFileSync(path.join(root, 'weather/index.html'), 'utf8'); for (const f of ['speech/speech.js', 'weather/forecast.js']) ok(have.includes(fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8').trim()), 'the weather screen holds the current ' + f); }
   await app.evaluate(() => { window.__alive = 1; });
   for (const [n, name] of [[0, 'the ▾ menu'], [1, 'the Speech and alerts card']]) {
     const [w] = await Promise.all([c.waitForEvent('page'), app.evaluate(i => document.querySelectorAll('[data-wx]')[i].click(), n)]); await w.waitForSelector('#backRow', { state: 'attached', timeout: 20000 });

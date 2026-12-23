@@ -9,6 +9,8 @@ The weather starts with the own town (Eric 2026-12-22).
 - **Listening on and off** has a button right under the big circle. It is the same choice as the tick in Set up.
 - **✕ Close** at the top of the weather screen, and **← Back** at the top of its Set up.
 - **Every voice list says female or male** beside each name that is known. Browsers don't tell, so an unknown one gets no label.
+- **The dry computer voice is gone** (the normal voice of Windows). It is in no voice list and is never a stand-in; it only speaks on a device that has no other voice, so a warning is still heard. "A female voice" and "A male voice" are at the top of the list.
+- **The weather screen waits for the voices** when it has just been opened, so its first words come in the picked voice too.
 - **A warning for somebody else's town** that comes by itself first says that it is not for the person's own town.
 
 ## Study Buddy 1.21.0, Health Monitor 1.17.0 (2026-12-22)
