@@ -9,7 +9,7 @@ const browser = await chromium.launch(), shots = process.env.SHOTS;
 try {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block', deviceScaleFactor: shots ? 2 : 1 });
   await ctx.addInitScript(() => {
-    window.SAID = []; const ss = { cancel() {}, getVoices: () => [], addEventListener() {}, speak(u) { SAID.push(u.text); setTimeout(() => u.onend && u.onend({}), 50); } };
+    window.SAID = []; const ss = { cancel() {}, getVoices: () => [{ name: 'Test voice', voiceURI: 'test', lang: 'en-US', localService: true, default: true }], addEventListener() {}, speak(u) { SAID.push(u.text); setTimeout(() => u.onend && u.onend({}), 50); } };
     Object.defineProperty(window, 'speechSynthesis', { value: ss, configurable: true }); window.SpeechSynthesisUtterance = function (t) { this.text = t; };
     window.HEAR = []; window.MICS = 0; window.SpeechRecognition = window.webkitSpeechRecognition = function () { this.start = () => { MICS++; const w = HEAR.shift(); this.t = w && setTimeout(() => this.onresult({ resultIndex: 0, results: [Object.assign([{ transcript: w }], { isFinal: true })] }), 100); }; this.stop = this.abort = () => { clearTimeout(this.t); if (this.on !== 0) { this.on = 0; MICS--; setTimeout(() => this.onend && this.onend(), 5); } }; }; });
   const page = await ctx.newPage(); page.on('pageerror', e => bad.push('page error: ' + e.message)); await page.route(u => !u.href.startsWith('http://127.0.0.1'), r => r.abort());

@@ -10,6 +10,10 @@ A list of hours, each with its own radio volume, so the radio gets quieter at ni
 
 ## Study Buddy 1.28.0, Health Monitor 1.23.0 (2026-12-23)
 The spoken news took many minutes: "All of them" read as all subjects, but it meant all headlines (Eric 2026-12-23).
+- **🎨 Theme drop-down with color swatches (Eric 2026-12-23: just like the Health Monitor, in a fly-out)**: Look and feel has one Theme button. It opens a list of parts (buttons and tabs, font color, box background, middle, top bar, side bar, border color, box size, border, shadow, corners, space, page width, text size, font); a click on a part opens its swatches or choices to the right, or under it on a phone. Each part says what it changes, shows Default and Now, and has its own reset.
+- The Study Buddy and the Health Monitor each keep their own choices; one never changes the other.
+- **Stability**: words, links and marks stay readable (4.5 to 1) on every color; before, a light button color made links unreadable, and gray words could vanish on a box with its own color. Paulina's Study Buddy had only a text color: a color picked there is kept. White words on its light purple buttons in dark mode are dark now.
+- Tests: tools/look_test.mjs (gregs-study-buddy), every part and color at computer and phone size.
 - **📰 One from each subject**: How many headlines now has three choices in plain words: one from each ticked subject and news source, a number in all, or every headline there is. "One from each" takes the first headline of each that was not read yet, so no subject drops out.
 - What a person had picked before stays picked. Typing a number picks the number.
 - **💾 Auto saves**: the page says so, and ✓ Saved shows beside each change. A number jumped back when the page was refreshed before the box was left; now it is saved while it is typed, and other typed text is kept when the page closes.
