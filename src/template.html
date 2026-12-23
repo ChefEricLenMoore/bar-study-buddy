@@ -1032,6 +1032,7 @@ const LAW_UPDATES = [
 // ===================== APP CHANGES (add new ones at the top) =====================
 // Shown once in the same "What's new" box after an update (not law changes: those go in LAW_UPDATES).
 const APP_NEWS = [
+  {v: '1.27.1', title: 'A radio station comes back by itself', items: ['📻 When the internet drops out while a radio station plays, the station starts again by itself when the internet is back.', 'A station that you paused stays paused.']},
   {v: '1.27.0', title: 'The Windows volume mixer, in your Study Buddy', items: ['🎚 Volume mixer, beside Speech and alerts: the sound of each program on this computer, with the same sliders as Windows. Move one here and it moves there.', 'By voice: with the 🎤 of Speech and alerts on, say “lower Chrome”, “raise Chrome” or “mute Chrome”, with the name of any program in the list.', 'For Windows computers. It needs one small setup per computer, shown one step at a time.']},
   {v: '1.26.1', title: 'Play and pause in the small radio bar', items: ['⏯ The small radio bar has a small round button to play and pause the station.', 'It always shows what the radio does, also when you use the button in the big player.']},
   {v: '1.26.0', title: 'A smaller radio player you can move', items: ['📻 The radio player is smaller. Drag it by its top line to anywhere on the screen, or use ✥ and the arrow keys.', '➖ Smaller makes it a small bar. The station keeps playing, and the volume slider stays. ⤢ Bigger brings it back.', '🔉 Radio volume is now at the top of the player. This device remembers the size and the place.']},
@@ -1090,7 +1091,7 @@ const JURIS = {
     glance: 'Day 1: five 1-hour essays + one 90-minute Performance Test. Day 2: 200 MBE questions. Written and MBE count 50% each. Passing: 1390 of 2000. Graders score each essay 40–100 in 5-point steps.',
     essaySubjects: ['Business Associations','Civil Procedure','Community Property','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Professional Responsibility','Real Property','Remedies','Torts','Trusts','Wills & Succession']}
 };
-const APP_VERSION = '1.27.0', CONTENT_DATE = '/*__BUILD_DATE__*/';
+const APP_VERSION = '1.27.1', CONTENT_DATE = '/*__BUILD_DATE__*/';
 const HOME_URL = 'https://paulinas-study-buddy.web.app/';
 const UPDATE_URL = HOME_URL + 'version.json';   // {version, date, notes}
 const HOSTED = /^https?:/.test(location.protocol);
@@ -3800,12 +3801,18 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
     if (m.event === 'ready') { pl.ready = true; ['play', 'pause', 'ended', 'timeupdate'].forEach(t => tellIt('addEventListener', t, 'sp')); volSet(); volShow(); if (pl.now) { pl.now = false; tellIt('play'); } }
     if (m.event === 'timeupdate') { pl.moved = Date.now(); return; }
     if (['play', 'pause', 'ended'].includes(m.event)) { clearTimeout(pl.wait); round(pl.on = m.event === 'play'); }
+    if (m.event === 'ended' && pl.back) { pl.on = true; pl.back(); }   // live radio has no end: the internet dropped
     if (m.event === 'play') { const o = pl; volSet(); o.late.forEach(clearTimeout); o.late = [300, 1200, 4000].map(t => setTimeout(() => { if (pl === o) volSet(); }, t)); } });   // it can go back to its own volume when it starts
   function play(id, name, now) { if (!/^[\w-]+$/.test(id)) return;
     const b = playBox(name, `<iframe sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms" allow="autoplay; encrypted-media" title="${esc2(name)}, live player"></iframe><p class="small">${now ? 'No sound? Press ▶ in the player.' : 'Press ▶ in the player to listen.'} It needs the internet.</p>`);
     pl = {frame: b.querySelector('iframe'), late: [], now}; const o = pl, load = () => { o.ready = false; o.frame.src = `${IH}/live/${id}/?embed=true`; }; load();
     // No answer from the player: a pause loads it again, which stops the sound; a play makes the player big, so its own ▶ can be pressed.
-    o.flip = () => { clearTimeout(o.wait); const on = o.on; if (o.ready) tellIt(on ? 'pause' : 'play'); else o.now = !on; o.wait = setTimeout(() => { if (pl !== o || o.on !== on) return; if (on) { o.on = o.now = false; round(false); load(); } else if (boxAt().small) b.querySelector('.sp-play-s').click(); }, on ? 2500 : 9000); }; }
+    o.flip = () => { clearTimeout(o.wait); const on = o.on; if (o.ready) tellIt(on ? 'pause' : 'play'); else o.now = !on; o.wait = setTimeout(() => { if (pl !== o || o.on !== on) return; if (on) { o.on = o.now = false; round(false); load(); } else if (boxAt().small) b.querySelector('.sp-play-s').click(); }, on ? 2500 : 9000); };
+    // The internet dropped while it played: the player doesn't always come back by itself, so it is loaded again. Never after a pause.
+    o.back = () => { if (pl !== o || !o.on || navigator.onLine === false || Date.now() - (o.got || 0) < 15000) return false; o.got = Date.now(); clearTimeout(o.wait); o.now = true; load(); return true; };
+    o.quit = () => { o.on = o.now = false; round(false); }; }
+  // For an app that can hear whether the station really sounds (the laptop's Study Buddy): start it again, or give up and show ▶.
+  const radioBack = () => !!(pl && pl.back && pl.back() !== false), radioQuit = () => { if (pl && pl.quit) pl.quit(); };
   // Does the station really play? A browser can hold back the sound of a page that nobody has clicked since it loaded. on = what the player says, moving = its clock runs.
   const playState = () => pl ? {on: !!pl.on, moving: pl.audio ? !pl.audio.paused && pl.audio.currentTime > 0 : Date.now() - (pl.moved || 0) < 5000} : {on: false, moving: false};
   // A station that is not on iHeart: its own sound, with ▶ and ⏹. When the internet drops it comes back by itself; when it can't play, its own page is one touch away.
@@ -4265,7 +4272,7 @@ let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk
     if (C.server) { try { const s = C.key + '_joined'; if (!localStorage.getItem(s)) { const mine = rd(C.key); await call('/join', 'POST', {prefs: mine}); localStorage.setItem(s, '1'); } } catch (e) { /* on its own for now */ }
       await pull(); const look = () => { if (document.visibilityState === 'visible') pull(); }; window.addEventListener('focus', look); document.addEventListener('visibilitychange', look);
       setInterval(() => { if (box && box.offsetParent !== null) look(); }, 4000); } }
-  return {findTowns, suggest, townText, warnings, start, extra, read, whenVoices, quietNow: () => quietNow(get()), at, today, mount, show, stop, get, save, apply, say, short, alert, claim, draw, stationList, playStation, playState, radioOn, voiceKind, voiceTag, goodVoices, likeIt, newsDaily, watch, day, adopt, STD};
+  return {findTowns, suggest, townText, warnings, start, extra, read, whenVoices, quietNow: () => quietNow(get()), at, today, mount, show, stop, get, save, apply, say, short, alert, claim, draw, stationList, playStation, playState, radioBack, radioQuit, radioOn, voiceKind, voiceTag, goodVoices, likeIt, newsDaily, watch, day, adopt, STD};
 })();
 // ===== end of 🔊 speech and alerts =====
 /* ===== 🎤 PLAY A STATION BY VOICE (Eric 2026-12-22): say "play" and a station's name, and its live player starts =====

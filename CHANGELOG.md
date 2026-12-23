@@ -1,5 +1,10 @@
 # Changelog
 
+## Study Buddy 1.27.1, Health Monitor 1.22.2 (2026-12-23)
+The internet was gone for half a minute and the radio stayed silent for the rest of the night (Eric 2026-12-23).
+- **📻 The station comes back by itself** when the browser says that the internet is back, or when its player says that the stream ended. Never after a pause, and not more than once in 15 seconds.
+- Tests: tools/speech_test.mjs.
+
 ## Study Buddy 1.27.0 (2026-12-22)
 The sliders of the Windows volume mixer, right of Speech and alerts (Eric 2026-12-22, every copy).
 - **🎚 Volume mixer**: one slider for each program and one for the whole computer, linked both ways with Windows. 🔊 mutes and unmutes. Windows computers only; not shown on a phone, tablet or Mac.
