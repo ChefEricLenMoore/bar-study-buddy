@@ -1,5 +1,13 @@
 # Changelog
 
+## Study Buddy 1.28.0, Health Monitor 1.23.0 (2026-12-23)
+The spoken news took many minutes: "All of them" read as all subjects, but it meant all headlines (Eric 2026-12-23).
+- **📰 One from each subject**: How many headlines now has three choices in plain words: one from each ticked subject and news source, a number in all, or every headline there is. "One from each" takes the first headline of each that was not read yet, so no subject drops out.
+- What a person had picked before stays picked. Typing a number picks the number.
+- **💾 Auto saves**: the page says so, and ✓ Saved shows beside each change. A number jumped back when the page was refreshed before the box was left; now it is saved while it is typed, and other typed text is kept when the page closes.
+- **Stability**: saves go to the computer one after the other, so a slow older one never lands on top of a newer one; one that was not sent yet is kept over a refresh and sent later.
+- Tests: tools/speech_test.mjs.
+
 ## Study Buddy 1.27.1, Health Monitor 1.22.2 (2026-12-23)
 The internet was gone for half a minute and the radio stayed silent for the rest of the night (Eric 2026-12-23).
 - **📻 The station comes back by itself** when the browser says that the internet is back, or when its player says that the stream ended. Never after a pause, and not more than once in 15 seconds.
