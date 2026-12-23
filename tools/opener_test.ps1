@@ -19,14 +19,16 @@ function Send($link, $wait = 12) {
   for ($i = 0; $i -lt $wait * 4; $i++) { Start-Sleep -Milliseconds 250; foreach ($n in 'opened.txt', 'said.txt', 'refused.txt') { $f = Join-Path $dir $n; if (Test-Path -LiteralPath $f) { Start-Sleep -Milliseconds 200; return @($n) + @(Get-Content -LiteralPath $f -Encoding UTF8) } } }
   return @('nothing', '')
 }
+# Runs the setup file like a double-click. Not with -Wait: that also waits for the volume mixer part, which stays running.
+function Setup { $p = Start-Process -FilePath $cmd -PassThru -WindowStyle Hidden; [void]$p.Handle; if (-not $p.WaitForExit(90000)) { $p.Kill(); throw 'the setup did not end in 90 seconds' }; return $p }
 function Link($id, $d, $f, $p = 'word') { 'studybuddy-open-test:v1/open?id=' + $id + '&p=' + $p + '&d=' + [Uri]::EscapeDataString($d) + '&f=' + [Uri]::EscapeDataString($f) }
 try {
   $env:SBH_TEST = $box; $home1 = Join-Path $box 'Documents\Study Buddy'; $rel = "English (Spring 2027)/Writing/Tom's 50% & more.docx"
   New-Docx (Join-Path $home1 $rel.Replace('/', '\')) 'essay_1'
   # downloaded names can have spaces, brackets and apostrophes
-  $cmd = Join-Path $box "Greg's Study Buddy Helper (1).cmd"; $src = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'word_files\opener.cmd')) -replace "`r?`n", "`r`n"
+  $cmd = Join-Path $box "Greg's Study Buddy Helper (1).cmd"; $src = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'word_files\opener.cmd')).Replace('/*__SOUND__*/', [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'volume\sound.cs')).TrimEnd()) -replace "`r?`n", "`r`n"
   [IO.File]::WriteAllText($cmd, $src, [Text.Encoding]::ASCII)
-  $p = Start-Process -FilePath $cmd -Wait -PassThru -WindowStyle Hidden
+  $p = Setup
   Check ($p.ExitCode -eq 0 -and (Test-Path -LiteralPath $key) -and (Test-Path -LiteralPath (Join-Path $dir 'open.ps1'))) 'the setup file runs and registers the link for this person only'
   $run = (Get-ItemProperty -LiteralPath "$key\shell\open\command").'(default)'; Check ($run -match 'open\.ps1" "%1"$' -and -not (Test-Path -LiteralPath (Join-Path $dir 'quiet.txt'))) "the link starts it: $run"
   Check ((Send 'studybuddy-open-test:v1/test')[0] -eq 'said.txt') 'Try it: it says it works'
@@ -51,8 +53,36 @@ try {
   Check ((Send (Link 'x' '..' 'secret.docx') 12)[0] -eq 'refused.txt') 'refused: never a made-up folder'
   Check ((Send (Link 'essay_1' 'Study Buddy' 'Writing/plain.docx') 15)[0] -eq 'said.txt') 'refused: never a file without the asked mark'
   Check ((Send ('studybuddy-open-test:v1/open?id=essay_1" -Command calc "&p=word&d=a&f=b.docx') 6)[0] -ne 'opened.txt') 'extra commands in a link do nothing'
+  # the volume mixer part: answers a Study Buddy only, tells the same sliders as Windows, moves one and puts it back
+  $exe = Join-Path $dir 'Study Buddy Sound.exe'; Check (Test-Path -LiteralPath $exe) 'the volume mixer part is made'
+  function Ask($path, $method = 'GET', $origin = 'https://gregs-study-buddy.web.app', $at = '127.0.0.1:47711') {
+    $c = New-Object Net.Sockets.TcpClient; try {
+      $c.Connect('127.0.0.1', 47711); $c.ReceiveTimeout = 12000; $s = $c.GetStream()
+      $b = [Text.Encoding]::ASCII.GetBytes("$method /v1/$path HTTP/1.1`r`nHost: $at`r`n" + $(if ($origin) { "Origin: $origin`r`n" }) + "Content-Length: 0`r`n`r`n"); $s.Write($b, 0, $b.Length)
+      $t = (New-Object IO.StreamReader($s, [Text.Encoding]::UTF8)).ReadToEnd(); $i = $t.IndexOf("`r`n`r`n"); return @($t.Split(' ')[1], $t.Substring($i + 4), $t.Substring(0, $i))
+    } catch { return @('none', '', '') } finally { $c.Close() } }
+  for ($i = 0; $i -lt 40 -and (Ask 'look')[0] -eq 'none'; $i++) { Start-Sleep -Milliseconds 250 }
+  $r = Ask 'look'; Check ($r[0] -eq '200') "it answers the Study Buddy: $($r[0])"; $apps = @((ConvertFrom-Json $r[1]).apps); Write-Host "      $($apps.Count) sliders: $(($apps | ForEach-Object { $_.name + ' ' + $_.volume + $(if ($_.mute) { ' (mute)' }) }) -join ', ')"
+  Check ((Ask 'look' 'GET' 'https://example.com')[0] -eq '403' -and (Ask 'look' 'GET' '')[0] -eq '403' -and (Ask 'look' 'GET' 'null')[0] -eq '403') 'refused: any other page, and no page at all'
+  Check ((Ask 'look' 'GET' 'https://gregs-study-buddy.web.app' 'evil.example:47711')[0] -eq '403') 'refused: another name for this address'
+  Check ((Ask 'move?id=master&volume=5' 'GET')[0] -eq '404' -and (Ask 'move?id=x;calc&volume=5' 'POST')[0] -eq '404') 'refused: anything but the two things it does'
+  Check (-not (Get-NetTCPConnection -State Listen -LocalPort 47711 -ErrorAction SilentlyContinue | Where-Object { $_.LocalAddress -ne '127.0.0.1' })) 'it listens on this computer only, not on the network'
+  $me = $apps | Where-Object { -not $_.whole -and $_.name -eq 'System sounds' } | Select-Object -First 1
+  if ($me) { $to = if ($me.volume -gt 0) { $me.volume - 1 } else { 1 }
+    try { [void](Ask "move?id=$($me.id)&volume=$to&mute=$([int](-not $me.mute))" 'POST'); $now = @((ConvertFrom-Json (Ask 'look')[1]).apps); $x = $now | Where-Object { $_.id -eq $me.id } }
+    finally { [void](Ask "move?id=$($me.id)&volume=$($me.volume)&mute=$([int]$me.mute)" 'POST') }
+    Check ($x.volume -eq $to -and $x.mute -ne $me.mute) "System sounds moved $($me.volume) to $($x.volume), mute $($me.mute) to $($x.mute)"
+    $now = @((ConvertFrom-Json (Ask 'look')[1]).apps); $same = -not (Compare-Object ($apps | ForEach-Object { "$($_.id) $($_.volume) $($_.mute)" }) ($now | ForEach-Object { "$($_.id) $($_.volume) $($_.mute)" })); Check $same 'put back, and no other slider changed' }
+  $sw = [Diagnostics.Stopwatch]::StartNew(); $bad20 = 0; for ($i = 0; $i -lt 20; $i++) { if ((Ask 'look')[0] -ne '200') { $bad20++ } }; Check (-not $bad20) ('20 looks in a row, {0:n0} ms each' -f ($sw.ElapsedMilliseconds / 20))
+  $p = Get-Process -Name 'Study Buddy Sound' | Where-Object { $_.Path -eq $exe }; Check (@($p).Count -eq 1) ('one running, {0:n0} MB' -f ($p.WorkingSet64 / 1MB))
+  # left open for a long time: memory and handles must not keep growing
+  $use = @(foreach ($round in 1..3) { for ($i = 0; $i -lt 100; $i++) { [void](Ask 'look') }; $p.Refresh(); ,@([math]::Round($p.WorkingSet64 / 1MB), $p.HandleCount) })
+  Check ($use[2][0] -lt $use[0][0] + 15 -and $use[2][1] -lt $use[0][1] + 150) "300 more looks: $(($use | ForEach-Object { "$($_[0]) MB, $($_[1]) handles" }) -join ' > ')"
+  $p.Kill(); [void]$p.WaitForExit(5000); Start-Process 'studybuddy-open-test:v1/sound'; for ($i = 0; $i -lt 60 -and (Ask 'look')[0] -eq 'none'; $i++) { Start-Sleep -Milliseconds 250 }; Check ((Ask 'look')[0] -eq '200') 'stopped: the link starts it again'
+  $p = Setup; for ($i = 0; $i -lt 40 -and (Ask 'look')[0] -eq 'none'; $i++) { Start-Sleep -Milliseconds 250 }; Check ($p.ExitCode -eq 0 -and (Ask 'look')[0] -eq '200') 'set up a second time, while it runs'
 } finally {
   $env:SBH_TEST = $null
+  Get-Process -Name 'Study Buddy Sound' -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq (Join-Path $dir 'Study Buddy Sound.exe') } | ForEach-Object { $_.Kill(); [void]$_.WaitForExit(5000) }
   Remove-Item -LiteralPath $key -Recurse -Force -ErrorAction SilentlyContinue; Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue; Remove-Item -LiteralPath $box -Recurse -Force -ErrorAction SilentlyContinue
 }
 if ($bad) { Write-Host "$bad problem(s)"; exit 1 } else { Write-Host 'Helper test passed.'; exit 0 }

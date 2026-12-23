@@ -1,0 +1,9 @@
+.vm{position:relative;flex:none}.vm[hidden],.vm-drop[hidden],.vm-msg[hidden],#vmSet[hidden]{display:none}
+.vm-drop{position:absolute;z-index:62;top:calc(100% + 6px);left:0;width:min(31rem,94vw);max-height:75vh;overflow:auto;background:var(--card,#fff);color:var(--text,inherit);border:1px solid var(--line,#ccc);border-radius:12px;box-shadow:0 12px 34px rgba(0,0,0,.25);padding:.7rem .9rem;text-align:left}
+.vm-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.4rem}.vm-msg{margin:.3rem 0}
+.vm-row{display:grid;grid-template-columns:1.6rem minmax(0,1fr) 2.6rem 10rem 2.3rem;gap:.45rem;align-items:center;padding:.34rem 0;border-top:1px solid var(--line,#ccc)}
+.vm-row.all{font-weight:700;background:rgba(37,99,235,.08);border:0;border-radius:8px;padding:.5rem .3rem}.vm-name{overflow-wrap:anywhere;font-size:.93rem}
+.vm-row input{width:100%;min-width:0;padding:0;margin:0;accent-color:var(--brand,#1f5f7a)}.vm-row output{text-align:right;font-weight:700}.vm-mute{padding:.1rem .3rem;min-width:0}
+.vm-row.off .vm-name,.vm-row.off output,.vm-row.off input{opacity:.55}
+@media (max-width:560px){.vm-row{grid-template-columns:1.4rem minmax(0,1fr) 2.4rem 6rem 2.1rem}}
+#vmSet>*{margin:.55rem 0}#vmSet button{min-height:44px}
