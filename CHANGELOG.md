@@ -1,5 +1,15 @@
 # Changelog
 
+## Study Buddy 1.21.0, Health Monitor 1.17.0 (2026-12-22)
+Your own news outlets, Pause and a Save settings line in Speech and alerts (Eric 2026-12-22).
+- **📡 News sources**: everybody picks their own: **➕ Add a news source** takes the web address of any station or paper. Its newest headlines come from the same free Google News feeds, and only the story is read, not the station and show names after it.
+- **▶ Play live**: iHeart stations play in iHeart's own player (its Embed code) at the bottom of the screen, on every page, until ✕ Stop and close. An added radio station is looked up in the free Radio Browser list and gets the button too; one that is not on iHeart opens its own page.
+- **The voice you picked is always used** (Eric 2026-12-22: a warning came in a man's voice). A browser's list of voices is empty for a moment after a page opens, and an alert said in that moment came out in the device's own voice. Talking now waits for the list. If the picked voice can't be reached, a like one is used, a woman's for a woman's.
+- **💾 Save settings** at the bottom of the card, as in the Health Monitor, with Close and ↶ Undo my changes. Every change still saves by itself; the button checks that it did. Undo only puts back what was changed on that page.
+- **⏸ Pause** beside Stop and Repeat while the news is read, and **▶ Carry on**, which starts with the headline it was in. Alerts are still said while it is paused.
+- **Stability**: a medicine alert waiting behind a headline is no longer lost when the reading is stopped, paused or repeated; the news at a set time no longer cuts off a reading that is going on; the player stays under every alarm and question; one player at a time, and it can't take the app's page anywhere else; reading out loud stops when a player opens; a browser without room to save now says so; a source that brings no headlines says so.
+- Tests: tools/speech_test.mjs.
+
 ## Health Monitor 1.16.0 (2026-12-22)
 Your doctors, with phone, email, address and notes (Eric 2026-12-22). One patch for every copy: tools/patch_doctors.py.
 - **➕ Add a new doctor** and **✏️ Edit** in Physicians › Care team: name, kind, phone, email, address and notes. Only the name is needed.

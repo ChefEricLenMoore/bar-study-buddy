@@ -1,5 +1,5 @@
 // Paulina's Study Buddy service worker: makes the app work offline and pick up new versions.
-const CACHE = 'study-buddy-1.20.0-2026-12-22';
+const CACHE = 'study-buddy-1.21.0-2026-12-22';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'weather/', 'weather/manifest.webmanifest', 'weather/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 // The word maker for lecture sound (asr/, about 15 MB) is kept in its own cache the first time it is used, so it works
