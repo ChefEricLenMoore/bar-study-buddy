@@ -266,12 +266,18 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
     if (m.event === 'ready') { pl.ready = true; ['play', 'pause', 'ended', 'timeupdate'].forEach(t => tellIt('addEventListener', t, 'sp')); volSet(); volShow(); if (pl.now) { pl.now = false; tellIt('play'); } }
     if (m.event === 'timeupdate') { pl.moved = Date.now(); return; }
     if (['play', 'pause', 'ended'].includes(m.event)) { clearTimeout(pl.wait); round(pl.on = m.event === 'play'); }
+    if (m.event === 'ended' && pl.back) { pl.on = true; pl.back(); }   // live radio has no end: the internet dropped
     if (m.event === 'play') { const o = pl; volSet(); o.late.forEach(clearTimeout); o.late = [300, 1200, 4000].map(t => setTimeout(() => { if (pl === o) volSet(); }, t)); } });   // it can go back to its own volume when it starts
   function play(id, name, now) { if (!/^[\w-]+$/.test(id)) return;
     const b = playBox(name, `<iframe sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms" allow="autoplay; encrypted-media" title="${esc2(name)}, live player"></iframe><p class="small">${now ? 'No sound? Press ▶ in the player.' : 'Press ▶ in the player to listen.'} It needs the internet.</p>`);
     pl = {frame: b.querySelector('iframe'), late: [], now}; const o = pl, load = () => { o.ready = false; o.frame.src = `${IH}/live/${id}/?embed=true`; }; load();
     // No answer from the player: a pause loads it again, which stops the sound; a play makes the player big, so its own ▶ can be pressed.
-    o.flip = () => { clearTimeout(o.wait); const on = o.on; if (o.ready) tellIt(on ? 'pause' : 'play'); else o.now = !on; o.wait = setTimeout(() => { if (pl !== o || o.on !== on) return; if (on) { o.on = o.now = false; round(false); load(); } else if (boxAt().small) b.querySelector('.sp-play-s').click(); }, on ? 2500 : 9000); }; }
+    o.flip = () => { clearTimeout(o.wait); const on = o.on; if (o.ready) tellIt(on ? 'pause' : 'play'); else o.now = !on; o.wait = setTimeout(() => { if (pl !== o || o.on !== on) return; if (on) { o.on = o.now = false; round(false); load(); } else if (boxAt().small) b.querySelector('.sp-play-s').click(); }, on ? 2500 : 9000); };
+    // The internet dropped while it played: the player doesn't always come back by itself, so it is loaded again. Never after a pause.
+    o.back = () => { if (pl !== o || !o.on || navigator.onLine === false || Date.now() - (o.got || 0) < 15000) return false; o.got = Date.now(); clearTimeout(o.wait); o.now = true; load(); return true; };
+    o.quit = () => { o.on = o.now = false; round(false); }; }
+  // For an app that can hear whether the station really sounds (the laptop's Study Buddy): start it again, or give up and show ▶.
+  const radioBack = () => !!(pl && pl.back && pl.back() !== false), radioQuit = () => { if (pl && pl.quit) pl.quit(); };
   // Does the station really play? A browser can hold back the sound of a page that nobody has clicked since it loaded. on = what the player says, moving = its clock runs.
   const playState = () => pl ? {on: !!pl.on, moving: pl.audio ? !pl.audio.paused && pl.audio.currentTime > 0 : Date.now() - (pl.moved || 0) < 5000} : {on: false, moving: false};
   // A station that is not on iHeart: its own sound, with ▶ and ⏹. When the internet drops it comes back by itself; when it can't play, its own page is one touch away.
@@ -731,6 +737,6 @@ let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk
     if (C.server) { try { const s = C.key + '_joined'; if (!localStorage.getItem(s)) { const mine = rd(C.key); await call('/join', 'POST', {prefs: mine}); localStorage.setItem(s, '1'); } } catch (e) { /* on its own for now */ }
       await pull(); const look = () => { if (document.visibilityState === 'visible') pull(); }; window.addEventListener('focus', look); document.addEventListener('visibilitychange', look);
       setInterval(() => { if (box && box.offsetParent !== null) look(); }, 4000); } }
-  return {findTowns, suggest, townText, warnings, start, extra, read, whenVoices, quietNow: () => quietNow(get()), at, today, mount, show, stop, get, save, apply, say, short, alert, claim, draw, stationList, playStation, playState, radioOn, voiceKind, voiceTag, goodVoices, likeIt, newsDaily, watch, day, adopt, STD};
+  return {findTowns, suggest, townText, warnings, start, extra, read, whenVoices, quietNow: () => quietNow(get()), at, today, mount, show, stop, get, save, apply, say, short, alert, claim, draw, stationList, playStation, playState, radioBack, radioQuit, radioOn, voiceKind, voiceTag, goodVoices, likeIt, newsDaily, watch, day, adopt, STD};
 })();
 // ===== end of 🔊 speech and alerts =====
