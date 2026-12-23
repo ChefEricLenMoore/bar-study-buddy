@@ -1,5 +1,18 @@
 # Changelog
 
+## Study Buddy 1.22.0, Health Monitor 1.18.0 (2026-12-22)
+The weather starts with the own town (Eric 2026-12-22).
+- **Own town first** in the weather screen, the news and the updates: its warnings and its weather, and only then family and friends' towns, one after the other. Before, every warning came first, so a storm in a relative's town was the first thing heard.
+- **Weather screen**: after the own town it gives a short weather for each family town that is ticked. They start as Weather is ticked in Speech and alerts; a tick on this screen counts for this screen only. The own weather never waits for theirs.
+- **The weather by itself, at the times I pick** in Speech and alerts: off until ticked, any weather and not only warnings, with quiet hours kept.
+- **It starts when it is asked**: a word on the list counts when it is said by itself, asked for ("what's the weather") or spelled out letter by letter, not when people only talk about the weather. After it has spoken it waits a little longer, so it can't hear its own last words.
+- **Listening on and off** has a button right under the big circle. It is the same choice as the tick in Set up.
+- **✕ Close** at the top of the weather screen, and **← Back** at the top of its Set up.
+- **Every voice list says female or male** beside each name that is known. Browsers don't tell, so an unknown one gets no label.
+- **The dry computer voice is gone** (the normal voice of Windows). It is in no voice list and is never a stand-in; it only speaks on a device that has no other voice, so a warning is still heard. "A female voice" and "A male voice" are at the top of the list.
+- **The weather screen waits for the voices** when it has just been opened, so its first words come in the picked voice too.
+- **A warning for somebody else's town** that comes by itself first says that it is not for the person's own town.
+
 ## Study Buddy 1.21.0, Health Monitor 1.17.0 (2026-12-22)
 Your own news outlets, Pause and a Save settings line in Speech and alerts (Eric 2026-12-22).
 - **📡 News sources**: everybody picks their own: **➕ Add a news source** takes the web address of any station or paper. Its newest headlines come from the same free Google News feeds, and only the story is read, not the station and show names after it.

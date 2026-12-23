@@ -15,12 +15,13 @@ const c = await b.newContext(), errs = []; await c.route(u => !u.href.startsWith
 c.on('page', p => p.on('pageerror', e => errs.push(e.message)));
 try {
   const app = await c.newPage(); await app.goto(base + start); await app.waitForFunction(() => document.querySelectorAll('[data-wx]').length > 1, null, { timeout: 30000 });
+  { const have = fs.readFileSync(path.join(root, 'weather/index.html'), 'utf8'); for (const f of ['speech/speech.js', 'weather/forecast.js']) ok(have.includes(fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8').trim()), 'the weather screen holds the current ' + f); }
   await app.evaluate(() => { window.__alive = 1; });
   for (const [n, name] of [[0, 'the ▾ menu'], [1, 'the Speech and alerts card']]) {
     const [w] = await Promise.all([c.waitForEvent('page'), app.evaluate(i => document.querySelectorAll('[data-wx]')[i].click(), n)]); await w.waitForSelector('#backRow', { state: 'attached', timeout: 20000 });
     ok(/\/weather\/(\?demo=1)?$/.test(w.url()) && await w.evaluate(() => !!window.WeatherScreen), name + ' opens the weather screen');
     ok(await app.evaluate(() => window.__alive === 1), 'the app keeps running beside it');
-    await Promise.all([w.waitForEvent('close'), w.evaluate(() => { document.querySelector('#backRow a').click(); })]); ok(w.isClosed(), 'Back closes it and the app is still there');
+    await Promise.all([w.waitForEvent('close'), w.evaluate(() => { document.getElementById('shut').click(); })]); ok(w.isClosed(), '✕ Close closes it and the app is still there');
   }
   const keys = await app.evaluate(() => Object.keys(localStorage).filter(k => /weather/.test(k))); ok(!/demo/.test(start) || keys.every(k => k.startsWith('demo:')), 'the preview copy keeps its choices apart');
   if (offline) {

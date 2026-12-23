@@ -12,7 +12,7 @@
      from    an older localStorage name whose choices are taken over once                how   text for "Messages from other apps" */
 const SP = (() => {
   const STD = {on: false, voice: '', rate: .95, pitch: 1, daily: false, todo: false, timer: false, due: false, shared: false, meds: false, sugar: false, log: false, appt: false,
-    news: false, newsTopics: ['top'], newsOwn: '', newsMine: [], newsN: 5, newsAll: false, dailyWhen: ['open'], dailyMine: [], newsWhen: ['open'], newsMineT: [], alarm: false, alarmWhen: [], alarmMine: [], alarmSound: 'chime', alarmTime: false, alarmNews: false, alarmText: '', weather: false, wxItems: ['temp', 'sky'], mild: false, warnNow: false, town: '', place: null, towns: [], newsFrom: 'town', quiet: false, quietFrom: '22:00', quietTo: '07:00', chime: false, pop: false, apps: {}, appsMine: [], stations: []};
+    news: false, newsTopics: ['top'], newsOwn: '', newsMine: [], newsSrc: [], srcMine: [], newsN: 5, newsAll: false, dailyWhen: ['open'], dailyMine: [], newsWhen: ['open'], newsMineT: [], alarm: false, alarmWhen: [], alarmMine: [], alarmSound: 'chime', alarmTime: false, alarmNews: false, alarmText: '', weather: false, wxt: false, wxtWhen: [], wxtMine: [], wxItems: ['temp', 'sky'], mild: false, warnNow: false, town: '', place: null, towns: [], newsFrom: 'town', quiet: false, quietFrom: '22:00', quietTo: '07:00', chime: false, pop: false, apps: {}, appsMine: [], stations: []};
   const DAILY = [['daily', 'Daily update: a short hello and what is on today'], ['todo', 'My to-dos due today']];
   const STUDY = [['due', 'Tell me when something is due tomorrow'], ['timer', 'Tell me when a study timer starts and stops'], ['shared', 'Tell me when someone sends me a list']];
   const HEALTH = [['meds', 'Tell me when a medicine is due'], ['appt', 'Tell me when an appointment is coming up'], ['sugar', 'Tell me when a blood sugar reading is low or high'],
@@ -32,7 +32,9 @@ const SP = (() => {
   const rd = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
   const wr = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) { /* full */ } };
   const get = () => Object.assign({}, STD, rd(C.key));
-  function save(patch) { edits++; wr(C.key, Object.assign(rd(C.key), patch)); if (C.server) { pending = Object.assign(pending || {}, patch); push(); } }
+  // ↶ Undo my changes puts back what was there when the page was opened: only what was changed here, never the other app's changes.
+  let olds = {};
+  function save(patch) { const c = get(); Object.keys(patch).forEach(k => { if (!(k in olds)) olds[k] = c[k] === undefined ? null : c[k]; }); edits++; wr(C.key, Object.assign(rd(C.key), patch)); if (C.server) { pending = Object.assign(pending || {}, patch); push(); } undoDraw(); if ($s('spSaveMsg')) $s('spSaveMsg').textContent = ''; }
 
   // ----- the two apps at two addresses on one computer: the choices are kept by the computer (see /api/speech) -----
   const call = async (path, method, body) => { const r = await fetch(C.server + path, {method, headers: Object.assign(body ? {'Content-Type': 'application/json'} : {}, C.headers ? C.headers() : {}), body: body ? JSON.stringify(body) : undefined, cache: 'no-store'});
@@ -55,12 +57,36 @@ const SP = (() => {
 
   // ----- the voice -----
   const voices = () => { try { return speechSynthesis.getVoices(); } catch (e) { return []; } };
-  function apply(u, lang) { const c = get(), two = l => String(l || '').slice(0, 2).toLowerCase(); u.rate = +c.rate || .95; u.pitch = +c.pitch || 1; let v = c.voice && voices().find(x => x.voiceURI === c.voice || x.name === c.voice);
-    if (lang && two(lang) !== two(v ? v.lang : navigator.language)) { v = voices().find(x => x.lang === lang) || voices().find(x => two(x.lang) === two(lang)); u.lang = lang; }   // a headline in another language gets a voice for it, when the device has one
+  /* The browser's list of voices is empty at first and arrives a moment after it is first asked for. Something said in that moment came
+     out in the device's own voice, a man's on Windows (Eric 2026-12-22). So the list is asked for at the start, and talking waits for it. */
+  let voicesLate = false, waiting = [];
+  const listIn = () => voicesLate || voices().length > 0;
+  function whenVoices(fn) { if (listIn() && !waiting.length) return fn(); waiting.push(fn); if (waiting.length > 1) return; const t0 = Date.now(), tick = setInterval(() => { if (Date.now() - t0 > 3000) voicesLate = true; if (!listIn()) return; clearInterval(tick); const l = waiting; waiting = []; l.forEach(f => f()); }, 50); }
+  // The picked voice is not on this device, or needs the internet: another one of the same kind (a woman's for a woman's), in the same language.
+  const MAN = /\b(male|david|mark|guy|andrew|brian|christopher|eric|roger|steffan|davis|jason|tony|alex|fred|ralph|daniel|oliver|arthur|gordon|james|george|ryan|thomas|william|rishi|aaron|evan|nathan|tom|lee|brandon|jacob|liam|aman|ravi|prabhat|connor|mitchell|wayne|luke|eddy|reed|rocko|grandpa|junior)\b/i;
+  const WOMAN = /\b(female|zira|aria|jenny|michelle|emma|ava|ana|samantha|allison|susan|joelle|zoe|nicky|noelle|sara|jane|nancy|karen|moira|tessa|victoria|fiona|serena|kate|martha|catherine|hazel|sonia|libby|maisie|natasha|clara|heather|linda|google us english|amber|ashley|cora|elizabeth|monica|kathy|vicki|neerja|emily|molly|luna|leah|heera|veena|tara|isha|flo|sandy|shelley|grandma)\b/i;
+  /* Female or male, shown beside each name in every voice list (Eric 2026-12-22: "it doesn't say male or female"). A browser doesn't tell, so it goes
+     by the names that are known, and says nothing about the others. */
+  const voiceKind = n => { n = String(n || ''); return /\bfemale\b/i.test(n) ? 'female' : /\bmale\b/i.test(n) ? 'male' : WOMAN.test(n) ? 'female' : MAN.test(n) ? 'male' : ''; };
+  const voiceTag = n => { const k = voiceKind(n); return k && !new RegExp('\\b' + k + '\\b', 'i').test(n) ? ', ' + k : ''; };
+  /* The dry computer voice (Eric 2026-12-22: "one thing I want to disclude"). It is the normal voice of Windows, so it also spoke whenever no voice
+     was picked. It is in no list and never a stand-in; it only speaks on a device that has no other voice for the language, so a warning is still heard. */
+  const DRY = /\bmicrosoft david\b/i, goodVoices = () => { const l = voices(), g = l.filter(x => !DRY.test(x.name)); return g.length ? g : l; };
+  const human = v => /natural|online|neural|enhanced|premium|google/i.test(v.name);
+  function likeIt(name, here) { const want = voiceKind(name) === 'male' ? 'male' : 'female', me = (navigator.language || 'en').slice(0, 2).toLowerCase(), rank = x => (x.lang === navigator.language ? 0 : 2) + (human(x) ? 0 : 1);
+    return goodVoices().filter(x => String(x.lang).slice(0, 2).toLowerCase() === me && (!here || x.localService) && voiceKind(x.name) === want).sort((a, b) => rank(a) - rank(b))[0]; }
+  function normal() { const l = voices(), d = l.find(x => x.default) || l.find(x => DRY.test(x.name)), two = x => String(x.lang).slice(0, 2).toLowerCase(); return d && DRY.test(d.name) ? likeIt('female') || goodVoices().find(x => two(x) === two(d)) : null; }   // null: the device's own voice is fine
+  function apply(u, lang) { const c = get(), two = l => String(l || '').slice(0, 2).toLowerCase(), l = goodVoices(); u.rate = +c.rate || .95; u.pitch = +c.pitch || 1; let v = (c.voice && (l.find(x => x.voiceURI === c.voice || x.name === c.voice) || likeIt(c.voice))) || normal();
+    if (lang && two(lang) !== two(v ? v.lang : navigator.language)) { v = l.find(x => x.lang === lang) || l.find(x => two(x.lang) === two(lang)); u.lang = lang; }   // a headline in another language gets a voice for it, when the device has one
     if (v) { u.voice = v; u.lang = v.lang; } return u; }
   // Some browsers stay silent until the page is touched once: then it is said at the first press or key.
   const onTouch = fn => { const go = () => { ['pointerdown', 'keydown'].forEach(e => removeEventListener(e, go, true)); setTimeout(fn, 50); }; ['pointerdown', 'keydown'].forEach(e => addEventListener(e, go, true)); };
-  function say(t, wait) { try { if (!wait) speechSynthesis.cancel(); const u = apply(new SpeechSynthesisUtterance(t), langOf.get(t)); u.onerror = e => { if (e.error === 'not-allowed') onTouch(() => say(t, true)); }; speechSynthesis.speak(u); return true; } catch (e) { return false; } }
+  // Alerts waiting for their turn behind a headline (a medicine): when the headline is cut off, they are still said.
+  const queued = []; const unqueue = t => { const i = queued.indexOf(t); if (i >= 0) queued.splice(i, 1); };
+  function cutOff() { const left = queued.splice(0); try { speechSynthesis.cancel(); } catch (e) { /* none */ } left.forEach(t => say(t, true)); }
+  // A voice from the internet that can't be reached: said again, once, with a like one that is on the device.
+  const NET = /network|synthesis|unavailable/; function backup(t) { const u = apply(new SpeechSynthesisUtterance(t), langOf.get(t)), v = u.voice && !u.voice.localService && likeIt(u.voice.name, true); if (!v) return null; u.voice = v; u.lang = v.lang; return u; }
+  function say(t, wait) { if (!listIn() || waiting.length) { whenVoices(() => say(t, wait)); return true; } try { if (!wait) { queued.length = 0; speechSynthesis.cancel(); } const u = apply(new SpeechSynthesisUtterance(t), langOf.get(t)); if (wait) { queued.push(t); u.onstart = u.onend = () => unqueue(t); } u.onerror = e => { if (e.error !== 'canceled') unqueue(t); if (e.error === 'not-allowed') onTouch(() => say(t, true)); const b = NET.test(e.error || '') && backup(t); if (b) speechSynthesis.speak(b); }; speechSynthesis.speak(u); return true; } catch (e) { return false; } }
   function chime(up) { if (!get().chime) return; try { const A = window.AudioContext || window.webkitAudioContext, a = new A(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = up ? 880 : 440; g.gain.setValueAtTime(.12, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .25); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .26); } catch (e) { /* no sound */ } }
   /* Spoken alerts stay short (Eric 2026-12-21): one sentence, one detail, never a folder, file path or web address. */
   function short(t) { t = String(t || '').replace(/https?:\/\/\S+/g, ' ').replace(/[A-Za-z]:\\\S*/g, ' ').replace(/(^|\s)\/(?:[\w.-]+\/)+[\w.-]*/g, ' ').replace(/\S+\.(?:docx?|xlsx?|pdf|txt|html?|jpe?g|png|md)\b/gi, ' ').replace(/\s+/g, ' ').trim();
@@ -148,8 +174,19 @@ const SP = (() => {
     try { const l = (await Forecast.lines(p, on)).map(x => x.text); return l.length ? `${t ? who(t) + ' weather' : 'Weather' + (p.name ? ' for ' + p.name : '')}: ${l.join(' ')}` : ''; } catch (e) { return ''; } }
 const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name;   // family and friends: whose town it is comes first
   const towns = (c, k) => (c.towns || []).filter(t => t.place && t[k]);
-  const weatherAll = async c => (await Promise.all([c.weather ? weatherLine(c) : '', ...towns(c, 'wx').map(t => weatherLine(c, t))])).filter(Boolean);
-  async function weatherOnce(c) { if (!((c.weather && c.place) || towns(c, 'wx').length) || doneHere('weather')) return []; const w = await weatherAll(c); return w.length && await claim('weather') ? w : []; }
+  const at4 = p => p ? p.lat + ',' + p.lon : '', whose = (l, of) => Object.assign(l, {of});   // of: which town each line is about
+  const weatherAll = async c => { const all = [...(c.weather && c.place ? [null] : []), ...towns(c, 'wx')], l = (await Promise.all(all.map(t => weatherLine(c, t)))).map((x, i) => [x, at4((all[i] || c).place)]).filter(x => x[0]); return whose(l.map(x => x[0]), l.map(x => x[1])); };
+  /* The person's own town first, its warnings and its weather, and only then family and friends' towns, one after the other
+     (Eric 2026-12-22: "I think it should start with the weather currently here"). mark: what is written in front of a warning. */
+  function homeFirst(c, near, w, mark) { const l = [...near.lines.map((x, i) => [(mark || '') + x, near.of[i]]), ...w.map((x, i) => [x, (w.of || [])[i]])], order = [...new Set([at4(c.place), ...l.map(x => x[1])])];
+    return order.flatMap(p => l.filter(x => x[1] === p).map(x => x[0])); }
+  async function weatherOnce(c) { if (!((c.weather && c.place) || towns(c, 'wx').length) || doneHere('weather')) return []; const w = await weatherAll(c); if (!w.length || !await claim('weather')) return []; wxTold = Date.now(); return w; }
+  /* 🌤 The everyday weather by itself, at the times the person picks (Eric 2026-12-22: "I want to hear the actual weather, whether it's calm or freezing"):
+     my own town first, then the family towns with Weather ticked. Not again when an update told it a moment ago. */
+  let wxTold = 0;
+  async function weatherAt(slot) { const id = 'wxt:' + slot; let c = get(); if (!c.wxt || !(c.on || c.pop) || doneHere(id) || !(c.place || towns(c, 'wx').length) || !wxOn(c).length) return true; if (midNews()) return false;
+    const w = await weatherAll(Object.assign({}, c, {weather: true})); if (!w.length) return false; c = get(); if (!c.wxt) return true; if (midNews()) return false; if (!await claim(id) || Date.now() - wxTold < 600000) return true;
+    await claim('weather'); wxTold = Date.now(); if (c.pop) pop('Weather', w); if (c.on && !quietNow(c)) w.forEach(x => say(x, true)); return true; }
 
   /* ----- 📰 daily news (Eric 2026-12-21): each person ticks a mix of subjects and adds their own. Free Google News feeds, no AI, no cost. ----- */
   const EDITIONS = {en: 'au bw ca et gh in ie ke my na nz ng pk ph sg za tz ug gb us zw', de: 'de at ch', 'es-419': 'ar cl co cu mx pe ve', es: 'es', fr: 'be fr ma sn', it: 'it', nl: 'nl', no: 'no', pl: 'pl', 'pt-BR': 'br', 'pt-PT': 'pt', ro: 'ro', sv: 'se', cs: 'cz', sk: 'sk', sl: 'si', hu: 'hu', lt: 'lt', lv: 'lv', el: 'gr', bg: 'bg', ru: 'ru', sr: 'rs', uk: 'ua', tr: 'tr', he: 'il', ar: 'ae sa lb eg', th: 'th', vi: 'vn', id: 'id', ja: 'jp', ko: 'kr', bn: 'bd', 'zh-CN': 'cn', 'zh-TW': 'tw', 'zh-HK': 'hk'};
@@ -164,7 +201,32 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       const t = [...new DOMParser().parseFromString(await r.text(), 'text/xml').querySelectorAll('item > title')].map(x => x.textContent); if (t.length) return t; } catch (e2) { /* the next way */ } }
     return []; }
   const clean = t => String(t || '').replace(/\s+-\s+[^-]{2,40}$/, '').replace(/\s+/g, ' ').trim();   // drop " - Source name"
-  const topicsOn = c => Array.isArray(c.newsTopics) && (c.newsTopics.length || String(c.newsOwn || '').trim()) ? c.newsTopics : ['top'];
+  const topicsOn = c => Array.isArray(c.newsTopics) && (c.newsTopics.length || String(c.newsOwn || '').trim() || srcOn(c).length) ? c.newsTopics : ['top'];
+  /* 📡 News sources (Eric 2026-12-22): the newest headlines of one station or paper, found by its web address in the same free
+     Google News feeds. Everybody picks their own outlet: only Eric's two apps start with one by name (sources: in SP.start, as
+     [web address, name, number of its live player at iHeart]). Added ones are in srcMine, ticked ones in newsSrc. */
+  const ready = () => C.sources || [], isReady = site => ready().some(s => s[0] === site);
+  const srcAll = c => [...ready(), ...(c.srcMine || []).filter(x => x && x.site && !isReady(x.site)).map(x => [x.site, x.name || x.site, x.live, x.page])];
+  const srcOn = c => srcAll(c).map(x => x[0]).filter(x => (c.newsSrc || []).includes(x)), srcCode = site => '?site:' + site, isSrc = code => code.startsWith('?site:');
+  const srcClean = (cd, h) => isSrc(cd) ? h.split(' | ')[0].trim() : h;   // "Story | Station | Show": only the story is read
+  function srcDraw(c) { const on = srcOn(c), h = srcAll(c).map(([site, name, live, page]) => `<span class="sp-own"><label class="${C.row} sp-tick"><input type="checkbox" data-src="${esc2(site)}"> ${esc2(name)}</label>${live ? `<button type="button" data-live="${esc2(live)}" data-livename="${esc2(name)}">▶ Play live</button>` : page ? `<button type="button" data-stopen="${esc2(page)}" title="Opens its page in its own window">▶ Play live</button>` : ''}${isReady(site) ? '' : `<button type="button" data-srcx="${esc2(site)}" aria-label="Remove ${esc2(name)}" title="Remove ${esc2(name)}">✕</button>`}</span>`).join('');
+    document.querySelectorAll('[data-srclist]').forEach(el => { if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; } el.querySelectorAll('[data-src]').forEach(b => { b.checked = on.includes(b.dataset.src); }); }); }
+  async function srcAdd() { const n = $s('spSrcName'), u = $s('spSrcUrl'), m = $s('spSrcMsg'), url = webUrl(u.value); if (!url) { m.textContent = 'Type its web address, like www.paper.com.'; return u.focus(); }
+    const site = new URL(url).hostname.replace(/^www\./, ''), name = n.value.trim() || site, c = get(), first = [...(c.newsSrc || []).filter(x => x !== site), site];
+    save(isReady(site) ? {newsSrc: first} : {newsSrc: first, srcMine: [...(c.srcMine || []).filter(x => x.site !== site), {name, site}]}); n.value = u.value = ''; draw(); m.textContent = '✓ Added ' + name + '. Looking for its headlines…';
+    const [l] = await Promise.all([feed(newsUrl(srcCode(site), edition(c.place))).catch(() => []), isReady(site) ? null : srcLive(site, name)]); m.textContent = '✓ Added ' + name + '. ' + (l.length ? 'Its headlines come through.' : "No headlines from it were found just now. Check its web address if that doesn't change."); }
+  // A radio station (looked up in the free list, by its web address) also gets ▶ Play live: iHeart's own player, or its own page.
+  async function srcLive(site, name) { const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+    try { const hit = radioRows(await radio('name=' + encodeURIComponent(name === site ? site.split('.')[0] : name)), '').filter(x => !x.find && host(x.url) === site).sort((a, b) => !!b.live - !!a.live)[0]; if (!hit) return;
+      const l = get().srcMine || []; if (l.some(x => x.site === site)) { save({srcMine: l.map(x => x.site === site ? Object.assign({}, x, hit.live ? {live: hit.live} : {page: hit.url}) : x)}); draw(); } } catch (e) { /* no list right now: the headlines still work */ } }
+  document.addEventListener('change', e => { const b = e.target, site = b.dataset && b.dataset.src; if (!site) return; const l = (get().newsSrc || []).filter(x => x !== site); if (b.checked) l.push(site); save({newsSrc: l}); chime(b.checked); draw(); });
+  document.addEventListener('click', e => { const q = x => e.target.closest && e.target.closest(x), x = q('[data-srcx]'), l = q('[data-live]'); if (l) return play(l.dataset.live, l.dataset.livename);
+    if (x) { const c = get(), site = x.dataset.srcx; save({newsSrc: (c.newsSrc || []).filter(y => y !== site), srcMine: (c.srcMine || []).filter(y => y.site !== site)}); draw(); } if (q('[data-liveoff]')) playOff(); });
+  /* ▶ The station's own player: the one iHeart gives to put on other pages (its Embed button). It stays at the bottom of the
+     screen on every page of the app until ✕ is pressed. One at a time, and reading out loud stops first. */
+  function playOff() { const b = $s('spPlay'); if (b) b.remove(); }
+  function play(id, name) { if (!/^[\w-]+$/.test(id)) return; stop(); playOff(); const b = document.createElement('div'); b.id = 'spPlay'; b.className = 'sp-play'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', name + ', live');
+    b.innerHTML = `<div class="sp-play-h"><b>📻 ${esc2(name)}</b><button type="button" data-liveoff>✕ Stop and close</button></div><iframe sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms" src="https://www.iheart.com/live/${id}/?embed=true" allow="autoplay; encrypted-media" title="${esc2(name)}, live player"></iframe><p class="small">Press ▶ in the player to listen. It needs the internet.</p>`; document.body.appendChild(b); }
   // ➕ Lists a person can add to (Eric 2026-12-22): own subjects and own apps are tick boxes like the ready-made ones, with ✕ to take one away.
   const ownSubjects = c => String(c.newsOwn || '').split(',').map(x => x.trim()).filter(Boolean);   // the ticked ones
   const mineNews = c => [...new Set([...(c.newsMine || []), ...ownSubjects(c)])], mineApps = c => c.appsMine || [];
@@ -211,27 +273,29 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
     return (j.features || []).map(f => ({id: 'quake:' + f.id, m: f.properties.mag, t: f.properties.time, far: miles(p.lat, p.lon, f.geometry.coordinates[1], f.geometry.coordinates[0])})).filter(q => (q.far <= 50 || (q.m >= 5 && q.far <= 150) || q.m >= 6.5) && !told.has(q.id)).slice(0, 2)
       .map(q => { ids.push(q.id); const mi = p.us !== false || p.cc === 'gb'; return `magnitude ${q.m.toFixed(1)}, ${Math.max(1, Math.round(mi ? q.far : q.far * 1.609))} ${mi ? 'miles' : 'kilometers'} from ${here}, at ${hour(q.t)}${new Date(q.t).toDateString() === new Date().toDateString() ? '' : ' yesterday'}.`; }); }
   // The person's own town first, then family and friends' towns.
-  async function nearby(c, fresh) { const out = {lines: [], ids: [], keys: [], bad: false, none: []}, all = [...(c.place ? [{place: c.place}] : []), ...towns(c, 'warn')]; if (!all.length) return out; const told = fresh ? await heads() : new Set();
+  async function nearby(c, fresh) { const out = {lines: [], ids: [], keys: [], of: [], bad: false, none: []}, all = [...(c.place ? [{place: c.place}] : []), ...towns(c, 'warn')]; if (!all.length) return out; const told = fresh ? await heads() : new Set();
     const got = await Promise.all(all.map(async t => { const p = t.place, own = p === c.place, here = p.name || 'your area', pre = own ? '' : who(t) + ': ', ids = [];
       const [w, q] = await Promise.all([warnings(p, c.mild), quakes(p, here, told, ids)].map(x => x.catch(() => { out.bad = true; return []; }))); if (w === null && !out.none.includes(p.country || here)) out.none.push(p.country || here);
-      const top = byWorst(w || []).slice(0, own ? 5 : 2); return {ids, k: [...top.map(a => 'warn:' + (p.full || here) + ':' + a.event + until(a.end)), ...q.map((x, i) => ids[i] + ':' + (p.full || here))], l: [...top.map(a => own ? `${a.event} for ${here}${until(a.end)}.` : `${pre}${a.event}${until(a.end)}.`), ...q.map(x => pre + (pre ? 'earthquake report, ' : 'Earthquake report: ') + x)]}; }));
-    const seen = new Set(); got.forEach(g => { out.ids.push(...g.ids); g.l.forEach((x, i) => { if (!seen.has(x)) { seen.add(x); out.lines.push(x); out.keys.push(g.k[i]); } }); }); return out; }
+      const top = byWorst(w || []).slice(0, own ? 5 : 2); return {ids, p: at4(p), k: [...top.map(a => 'warn:' + (p.full || here) + ':' + a.event + until(a.end)), ...q.map((x, i) => ids[i] + ':' + (p.full || here))], l: [...top.map(a => own ? `${a.event} for ${here}${until(a.end)}.` : `${pre}${a.event}${until(a.end)}.`), ...q.map(x => pre + (pre ? 'earthquake report, ' : 'Earthquake report: ') + x)]}; }));
+    const seen = new Set(); got.forEach(g => { out.ids.push(...g.ids); g.l.forEach((x, i) => { if (!seen.has(x)) { seen.add(x); out.lines.push(x); out.keys.push(g.k[i]); out.of.push(g.p); } }); }); return out; }
   /* ⚠ Warnings as they happen (Eric 2026-12-22: "if something severe was happening, like a tornado, I would hear about those warnings"):
      while the app is open it looks every 5 minutes (15 for a town outside the U.S., whose list is a big file) for each family town with Warnings
      ticked, and for the person's own town when warnNow is on. Each warning is told once. In quiet hours it is only written; it is said when they end, if it still lasts. */
   let looks = 0, looking = false;
   async function watch() { if (looking) return; looking = true; try { if (C.server) await pull(); const c = get(), far = looks++ % 3 !== 0, now = p => p && !(far && p.us === false), loud = c.on && !quietNow(c); if (!loud && !c.pop) return;
       const near = await nearby({place: c.warnNow && now(c.place) ? c.place : null, towns: (c.towns || []).filter(t => now(t.place))}, true), l = [];
-      for (let i = 0; i < near.lines.length; i++) if (await claim(near.keys[i] + (loud ? '' : ':written'))) l.push(near.lines[i]); if (!l.length) return;
-      if (near.ids.length) heads(near.ids); if (c.pop) pop('⚠ Warning', l); if (loud) l.forEach(x => say(x, true)); } catch (e) { /* the next look */ } finally { looking = false; } }
+      for (let i = 0; i < near.lines.length; i++) if (await claim(near.keys[i] + (loud ? '' : ':written'))) l.push([near.lines[i], near.of[i]]); if (!l.length) return;
+      if (near.ids.length) heads(near.ids); if (c.pop) pop('⚠ Warning', l.map(x => x[0]));
+      // It comes out of the blue, so a warning for somebody else's town first says that it isn't for here (Eric 2026-12-22 took one for his own weather).
+      if (loud) { let far1 = false; l.forEach(([x, p]) => { if (c.place && p !== at4(c.place) && !far1) { far1 = true; say(`This is not for ${c.place.name || 'your town'}.`, true); } say(x, true); }); } } catch (e) { /* the next look */ } finally { looking = false; } }
   const checks = near => (near.bad ? " Couldn't check for some warnings right now." : '') + (near.none.length ? ' Official warnings are not available here for ' + near.none.join(', ') + '.' : '');
   const localCode = p => p && p.full ? 'geo:' + p.full.split(', ').slice(0, p.us ? 2 : 3).join(', ') : '';
   const howMany = c => c.newsAll ? Infinity : Math.max(1, Math.floor(+c.newsN) || 5);
   async function headlines(fresh) { const c = get(), want = topicsOn(c), n = howMany(c), codes = TOPICS.filter(t => want.includes(t[0])).map(t => t[2]);
-    String(c.newsOwn || '').split(',').map(x => x.trim()).filter(Boolean).forEach(x => codes.push('?' + x));
+    String(c.newsOwn || '').split(',').map(x => x.trim()).filter(Boolean).forEach(x => codes.push('?' + x)); srcOn(c).forEach(x => codes.push(srcCode(x)));
     // Subjects looked up by English words stay with an English edition; the rest follow the town's country (or the U.S. when picked).
-    const ed = c.newsFrom === 'us' ? HOME : edition(c.place), edOf = cd => cd[0] === '?' && !/^en/.test(ed.lang) ? HOME : ed, mark = (h, l) => { langOf.set(h, l); return h; }, fam = towns(c, 'news');
-    const lists = await Promise.all(codes.map(async cd => { const e = edOf(cd); return (await feed(newsUrl(cd, e), n > 10 * codes.length)).map(x => mark(clean(x), e.lang)); }));
+    const ed = c.newsFrom === 'us' ? HOME : edition(c.place), edOf = cd => isSrc(cd) ? (ready().some(x => srcCode(x[0]) === cd) ? HOME : ed) : cd[0] === '?' && !/^en/.test(ed.lang) ? HOME : ed, mark = (h, l) => { langOf.set(h, l); return h; }, fam = towns(c, 'news');
+    const lists = await Promise.all(codes.map(async cd => { const e = edOf(cd); return (await feed(newsUrl(cd, e), n > 10 * codes.length)).map(x => mark(srcClean(cd, clean(x)), e.lang)); }));
     const near = await Promise.all([c.place, ...fam.map(t => t.place)].map(async p => { const e = edition(p); return localCode(p) ? (await feed(newsUrl(localCode(p), e))).map(x => [clean(x), e.lang]) : []; }));
     const out = [], seen = new Set(), old = fresh ? await heads() : seen; let any = 0;
     // The two top local stories, then one from each family or friend's town.
@@ -240,13 +304,19 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
     const all = [...local, ...out]; all.any = any; all.short = out.length < n; return all; }
   // Reads one headline after the other, with a ⏹ Stop button on the screen the whole time. One at a time, so an alert (a medicine) is heard between two headlines and not after the last one.
   let reading = null;
-  function stopButton(on) { let b = $s('spBar'); if (!b && on) { b = document.createElement('div'); b.id = 'spBar'; b.className = 'sp-bar'; b.innerHTML = '<button type="button" id="spStop" data-newsstop>⏹ Stop reading</button><button type="button" data-newsrepeat>🔁 Repeat that</button>'; document.body.appendChild(b); } if (b) { b.hidden = !on; $s('spStop').hidden = !on; } }
-  function stop() { if (reading) reading.heard(); reading = null; stopButton(false); try { speechSynthesis.cancel(); } catch (e) { /* none */ } }
+  function stopButton(on) { let b = $s('spBar'); if (!b && on) { b = document.createElement('div'); b.id = 'spBar'; b.className = 'sp-bar'; b.innerHTML = '<button type="button" id="spStop" data-newsstop>⏹ Stop reading</button><button type="button" data-newspause>⏸ Pause</button><button type="button" data-newsrepeat>🔁 Repeat that</button>'; document.body.appendChild(b); } if (b) { b.hidden = !on; $s('spStop').hidden = !on; } pauseDraw(); }
+  /* ⏸ Pause and ▶ Carry on (Eric 2026-12-22). The voice's own pause is not used: many voices ignore it or never start again, and
+     it would hold back an alert. The reading is cut off, and Carry on starts with the headline it was in. */
+  function pauseDraw() { document.querySelectorAll('[data-newspause]').forEach(b => { b.disabled = !reading; b.textContent = reading && reading.paused ? '▶ Carry on' : '⏸ Pause'; }); }
+  function pause() { if (!reading || !reading.u) return; if (reading.paused) reading.go(); else reading.hold(); pauseDraw(); }
+  function stop(keep) { if (reading) reading.heard(); reading = null; stopButton(false); if (keep !== true) queued.length = 0; cutOff(); }   // keep: ⏹ ends the news, not a medicine alert waiting behind it
   function sayNews(hs, wait, last, first) { first = first || []; const lead = first.length + 1;
     sayList([...first, 'Here is your news.', ...hs.map(h => { const t = short(h.replace(/[.!?]*$/, '.')); langOf.set(t, langOf.get(h)); return t; }), ...(last ? [last] : [])], wait, n => { const h = lower(hs.slice(0, Math.max(0, n - lead))); if (h.length) heads(h); }); }
-  function sayList(list, wait, heard) { if (!wait || reading) stop(); let i = 0; const me = reading = {heard: () => { if (heard) heard(i); }, again: () => { me.u.onend = me.u.onerror = null; speechSynthesis.cancel(); i = Math.max(0, i - 1); setTimeout(next, 60); }}; stopButton(true);
-    const next = () => { if (reading !== me) return; if (i >= list.length) { me.heard(); reading = null; stopButton(false); return; }
-      try { lastSaid = list[i]; const u = me.u = apply(new SpeechSynthesisUtterance(list[i]), langOf.get(list[i++])); u.onend = next; u.onerror = e => { if (reading !== me) return; if (e.error === 'not-allowed') { i--; onTouch(next); } else if (/cancel|interrupt/.test(e.error || '')) { reading = null; stopButton(false); } else next(); }; speechSynthesis.speak(u); } catch (e) { reading = null; stopButton(false); } };
+  function sayList(list, wait, heard) { if (!wait || reading) stop(); let i = 0; const me = reading = {heard: () => { if (heard) heard(i); }, paused: false,
+      hold: () => { me.paused = Date.now(); me.u.onend = me.u.onerror = null; i = Math.max(0, i - 1); cutOff(); }, go: () => { me.paused = false; setTimeout(next, 60); },
+      again: () => { if (me.paused) { me.go(); return pauseDraw(); } me.u.onend = me.u.onerror = null; i = Math.max(0, i - 1); cutOff(); setTimeout(next, 60); }}; stopButton(true);
+    const next = () => { if (reading !== me || me.paused) return; if (!listIn()) return whenVoices(next); if (i >= list.length) { me.heard(); reading = null; stopButton(false); return; }
+      try { lastSaid = list[i]; const u = me.u = apply(new SpeechSynthesisUtterance(list[i]), langOf.get(list[i++])); u.onend = next; u.onerror = e => { if (reading !== me) return; if (e.error === 'not-allowed') { i--; onTouch(next); } else if (/cancel|interrupt/.test(e.error || '')) { reading = null; stopButton(false); } else { const b = NET.test(e.error || '') && backup(list[i - 1]); if (!b) return next(); me.u = b; b.onend = next; b.onerror = next; speechSynthesis.speak(b); } }; speechSynthesis.speak(u); } catch (e) { reading = null; stopButton(false); } };
     next(); }
   // 🔁 Repeat that: the headline being read again and then on with the rest; afterwards, the last thing that was said.
   function repeat() { if (reading && reading.u) return reading.again(); if (lastSaid) say(lastSaid); else document.querySelectorAll('[data-newsmsg]').forEach(m => { m.textContent = 'Nothing has been read yet.'; }); }
@@ -258,7 +328,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   async function newsNow() { const say1 = t => document.querySelectorAll('[data-newsmsg]').forEach(m => { m.textContent = t; }); say1('Getting the news…'); const c = get(), [hs, near, w] = await Promise.all([headlines(), nearby(c), weatherAll(c)]);
     if (!hs.length && !near.lines.length) { say1("Couldn't get the news right now. Check the internet and try again."); return; }
     say1('✓ ' + count(hs.length) + ' ' + (noSubject(c) ? 'No subject is ticked, so these are the top stories. ' : '') + allThere(hs, c) + checks(near) + noTown(c)); if (near.ids.length) heads(near.ids);
-    if (c.pop) { heads(lower(hs)); pop("Today's news", [...near.lines.map(x => '⚠ ' + x), ...hs]); } sayNews(hs, false, allThere(hs, c), [...near.lines, ...w]); }
+    if (c.pop) { heads(lower(hs)); pop("Today's news", [...homeFirst(c, near, w, '⚠ '), ...hs]); } sayNews(hs, false, allThere(hs, c), homeFirst(c, near, w)); }
   // ▶ Hear it now, beside each person: their town just this once, whatever is ticked (Eric 2026-12-22: they are not in his morning updates unless he asks).
   async function townNow(t, say1) { say1('Getting the news for ' + t.place.name + '…'); const c = get(), p = t.place, e = edition(p);
     const [near, w, l] = await Promise.all([nearby({mild: c.mild, towns: [Object.assign({}, t, {warn: true})]}), weatherLine(c, t), localCode(p) ? feed(newsUrl(localCode(p), e)) : []]);
@@ -267,15 +337,17 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
     say1('✓ ' + p.name + ': ' + [w ? 'the weather' : '', hs.length ? count(hs.length).replace('.', '') : ''].filter(Boolean).join(' and ') + (near.lines.length ? ', and warnings' : near.bad || near.none.length ? '' : ', no warnings') + '.' + checks(near)); if (c.pop) pop('News for ' + p.name, all); sayList(all); }
   // At each time the person picked. It counts as given only when there are headlines, so a time without internet is tried again.
   const doneHere = id => { const o = rd(C.said); return o.d === day() && (o.ids || []).includes(id); };
-  async function newsDaily(slot) { slot = slot || 'open'; let c = get(); if (!c.news || !(c.on || c.pop) || doneHere('news:' + slot)) return true;
-    const [hs, near] = await Promise.all([headlines(true), nearby(c, true)]); if (!hs.any && !near.lines.length) return false; c = get(); if (!c.news || !await claim('news:' + slot)) return true;
-    const w = await weatherOnce(c), first = [...near.lines, ...w], loud = c.on && !quietNow(c); if (near.ids.length) heads(near.ids);
-    if (c.pop) { heads(lower(hs)); pop("Today's news", [...near.lines.map(x => '⚠ ' + x), ...w, ...(checks(near) ? [checks(near).trim()] : []), ...(hs.length ? hs : ['No new headlines since the last time.'])]); }
+  // The news at a set time waits (ten minutes, then looks again) for a reading that is going on or was paused a moment ago.
+  const midNews = () => !!reading && (!reading.paused || Date.now() - reading.paused < 600000);
+  async function newsDaily(slot) { slot = slot || 'open'; let c = get(); if (!c.news || !(c.on || c.pop) || doneHere('news:' + slot)) return true; if (midNews()) return false;
+    const [hs, near] = await Promise.all([headlines(true), nearby(c, true)]); if (!hs.any && !near.lines.length) return false; c = get(); if (!c.news) return true; if (midNews()) return false; if (!await claim('news:' + slot)) return true;
+    const w = await weatherOnce(c), first = homeFirst(c, near, w), loud = c.on && !quietNow(c); if (near.ids.length) heads(near.ids);
+    if (c.pop) { heads(lower(hs)); pop("Today's news", [...homeFirst(c, near, w, '⚠ '), ...(checks(near) ? [checks(near).trim()] : []), ...(hs.length ? hs : ['No new headlines since the last time.'])]); }
     if (loud) { if (hs.length) sayNews(hs, true, allThere(hs, c), first); else [...first, 'No new headlines since the last time.'].forEach(t => say(t, true)); } return true; }
 
   /* ----- 🕗 when (Eric 2026-12-22): the daily update and the news each have a list of times, as many as the person wants.
      'open' = when the app first opens that day. Closed through several times: only the latest one is given at the next opening. ----- */
-  const QUICK = Array.from({length: 24}, (_, h) => String(h).padStart(2, '0') + ':00'), WHEN = {daily: 'dailyMine', news: 'newsMineT', alarm: 'alarmMine'}, jobs = [];
+  const QUICK = Array.from({length: 24}, (_, h) => String(h).padStart(2, '0') + ':00'), WHEN = {daily: 'dailyMine', news: 'newsMineT', alarm: 'alarmMine', wxt: 'wxtMine'}, jobs = [];
   const clock = t => { const [h, m] = t.split(':'); return new Date(2000, 0, 1, +h, +m).toLocaleTimeString([], m === '00' ? {hour: 'numeric'} : {hour: 'numeric', minute: '2-digit'}); };
   const when = (c, k) => Array.isArray(c[k + 'When']) ? c[k + 'When'] : STD[k + 'When'];
   const nowT = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
@@ -290,7 +362,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       if (slot) { const q = get(), ok = j.k !== 'alarm' && !q.pop && quietNow(q) ? false : await j.fn(slot); if (ok === false) { j.slot = slot; j.day = d; j.again = Date.now() + 600000; } else { j.slot = ''; const c = get(); if (first && slot !== 'open' && list.includes('open') && c[j.k] && (c.on || c.pop)) await claim(j.k + ':open'); } }
     } catch (e) { /* the next look */ } j.busy = false; } }
   const whenRow = (k, t, mine) => `<span class="sp-own"><label class="${C.row} sp-tick"><input type="checkbox" data-when="${k}" value="${t}"> ${t === 'open' ? 'When the app first opens each day' : clock(t)}</label>${mine ? `<button type="button" data-whenx="${k}" value="${t}" aria-label="Remove ${clock(t)}" title="Remove ${clock(t)}">✕</button>` : ''}</span>`;
-  const whenHtml = (k, title) => `<details class="sp-when"><summary>🕗 <b>${title}:</b> <span data-whensum="${k}"></span></summary>${k === 'alarm' || EXTRA.some(x => x.k === k) ? '' : `<div data-whenopen="${k}"></div>`}<div data-whenlist="${k}" class="sp-hours"></div>
+  const whenHtml = (k, title) => `<details class="sp-when"><summary>🕗 <b>${title}:</b> <span data-whensum="${k}"></span></summary>${k === 'alarm' || k === 'wxt' || EXTRA.some(x => x.k === k) ? '' : `<div data-whenopen="${k}"></div>`}<div data-whenlist="${k}" class="sp-hours"></div>
       <div class="sp-voice sp-add"><label for="spT_${k}"><b>➕ Add a time</b></label><input type="time" id="spT_${k}"><button type="button" data-whenadd="${k}">Add</button></div>
       <p class="small muted">${k === 'alarm' ? 'Tick as many as you like.' : 'Tick as many as you like. The app has to be open at that time. If it is closed, you get the latest one when you next open it that day.'}</p></details>`;
   function whenDraw(c) { Object.keys(WHEN).forEach(k => { const el = box.querySelector(`[data-whenlist="${k}"]`); if (!el) return; const on = when(c, k), mine = [...new Set([...(c[WHEN[k]] || []), ...on])].filter(t => /^\d\d:\d\d$/.test(t) && !QUICK.includes(t));
@@ -324,7 +396,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       <p class="small muted">It rings only while this app is open and the device is awake. For anything you can't miss, use your phone's own alarm too.</p>`;
 
   /* ----- 📻 radio and TV stations (Eric 2026-12-22): for the person's own town and each family town. A click opens the station's
-     own page in a separate window; nothing is played inside this app. Radio: Radio Browser, a free public list anyone may use.
+     own page in a separate window, or the player iHeart gives for other pages (play). Radio: Radio Browser, a free public list anyone may use.
      TV: the iptv-org database (public domain): only its station names, towns and official websites are used.
      iHeart's terms don't let other apps copy its station list or link past its front page, so there is just a link to that page. ----- */
   const RADIO = ['all', 'de1', 'de2', 'fi1', 'at1'], NETS = 'ABC NBC CBS Fox PBS TheCW Univision Telemundo UniMas AztecaUS EstrellaTV'.split(' ');
@@ -333,7 +405,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   async function radio(q) { for (const h of RADIO) { try { const c = new AbortController(), t = setTimeout(() => c.abort(), 8000), res = await fetch(`https://${h}.api.radio-browser.info/json/stations/search?hidebroken=true&order=clickcount&reverse=true&limit=200&${q}`, {signal: c.signal}); clearTimeout(t); if (res.ok) return await res.json(); } catch (e) { /* the next copy of the list */ } } throw new Error('radio'); }
   // News and talk stations first, then the most listened to. Each one once.
   function radioRows(l, town) { const seen = new Set(), talk = x => /news|talk|public radio|npr|information/i.test(x.tags + ' ' + x.name);
-    return l.map(x => ({name: String(x.name || '').replace(/\s+/g, ' ').trim().slice(0, 70), url: webUrl(x.homepage), talk: talk(x)})).filter(x => { const k = x.name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''), u = x.url && 'u:' + x.url; if (!k || seen.has(k) || (u && seen.has(u))) return false; seen.add(k); if (u) seen.add(u); return true; })
+    return l.map(x => ({name: String(x.name || '').replace(/\s+/g, ' ').trim().slice(0, 70), url: webUrl(x.homepage), talk: talk(x), live: (/^https?:\/\/stream\.revma\.ihrhls\.com\/zc(\d+)/.exec(x.url_resolved || x.url || '') || [])[1]})).filter(x => { const k = x.name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''), u = x.url && 'u:' + x.url; if (!k || seen.has(k) || (u && seen.has(u))) return false; seen.add(k); if (u) seen.add(u); return true; })
       .map(x => Object.assign(x, x.url ? {} : {url: lookUp(x.name + ' radio ' + town + ' listen live'), find: true})).sort((a, b) => b.talk - a.talk).slice(0, 40); }
   async function radioNear(p) { let l = await radio(`geo_lat=${p.lat}&geo_long=${p.lon}&geo_distance=80000`), wide = ''; const area = (p.full || '').split(', ');
     if (l.length < 3 && p.cc) { const more = await radio(`countrycode=${p.cc.toUpperCase()}&tag=news` + (area.length > 2 ? '&state=' + encodeURIComponent(area[1]) : '')); l = l.concat(more); wide = area.length > 2 ? area[1] : p.country; } return {rows: radioRows(l, p.name), wide}; }
@@ -352,13 +424,13 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   const stKey = x => (x.town || '') + '|' + x.url, stTowns = c => [c.place && c.place.name ? {t: c.place.name, p: c.place, label: 'Mine, ' + c.place.name} : null, ...(c.towns || []).filter(t => t.place).map(t => ({t: t.place.name, p: t.place, label: who(t)}))].filter(Boolean);
   // Opened from a click only, so the browser allows it. Reading out loud stops, so the two don't talk over each other.
   function stOpen(url) { url = webUrl(url); if (!url) return; stop(); window.open(url, '_blank', 'noopener,popup,width=980,height=760'); }
-  function stKeep(x, on) { const l = (get().stations || []).filter(y => stKey(y) !== stKey(x)); if (on) l.push({name: x.name, url: x.url, town: x.town || ''}); save({stations: l}); draw(); }
-  const stBtn = x => `<button type="button" class="sp-st" data-stopen="${esc2(x.url)}" title="Opens in its own window">▶ ${esc2(x.name)}${x.find ? ' <span class="small">(finds its page)</span>' : ''}</button>`;
+  function stKeep(x, on) { const l = (get().stations || []).filter(y => stKey(y) !== stKey(x)); if (on) l.push(Object.assign({name: x.name, url: x.url, town: x.town || ''}, x.live ? {live: x.live} : {})); save({stations: l}); draw(); }
+  const stBtn = x => `<button type="button" class="sp-st" ${x.live ? `data-live="${esc2(x.live)}" data-livename="${esc2(x.name)}" title="Opens its player at the bottom of the screen"` : `data-stopen="${esc2(x.url)}" title="Opens in its own window"`}>▶ ${esc2(x.name)}${x.find ? ' <span class="small">(finds its page)</span>' : ''}</button>`;
   const stMine = (c, x) => (c.stations || []).map((s, i) => [s, i]).filter(([s]) => x === undefined || (s.town || '') === x);
   // The kept ones, under their towns: on the card (with ✕) and in the menu on the Today page.
   function stKept(c, bare) { const names = [...new Set((c.stations || []).map(s => s.town || ''))].sort(); return names.map(n => `<p class="small sp-group"><b>${esc2(n || 'Anywhere')}</b></p><div class="sp-topics">` + stMine(c, n).map(([s, i]) => `<span class="sp-own">${stBtn(s)}${bare ? '' : `<button type="button" data-stx="${i}" aria-label="Remove ${esc2(s.name)}" title="Remove ${esc2(s.name)}">✕</button>`}</span>`).join('') + '</div>').join(''); }
   const stHtml = () => `<h3>📻 Radio and TV stations</h3>
-      <p class="small muted">Click a station and it opens in its own window. Press ➕ to keep one: it is then also under 📰 News topics on the Today page.</p>
+      <p class="small muted">Click a station and it opens in its own window, or its player opens at the bottom of the screen. Press ➕ to keep one: it is then also under 📰 News topics on the Today page.</p>
       <div id="spStKept"></div><div id="spStTowns"></div>
       <div class="sp-voice sp-add"><label for="spStFind"><b>🔎 Find radio by name</b></label><input type="text" id="spStFind" maxlength="80" placeholder="e.g. its call letters"><button type="button" id="spStFindGo">Find</button></div><div id="spStFound" role="status"></div>
       <div class="sp-voice sp-add"><label for="spStName"><b>➕ Add a station</b></label><input type="text" id="spStName" maxlength="80" placeholder="Its name"><input type="text" id="spStUrl" maxlength="500" inputmode="url" aria-label="Its web address" placeholder="Its web address, e.g. www.station.com"><select id="spStTown" aria-label="For which town"></select><button type="button" id="spStAdd">Add</button></div>
@@ -381,8 +453,8 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   function stAdd() { const n = $s('spStName'), u = $s('spStUrl'), m = $s('spStMsg'), url = webUrl(u.value), name = n.value.trim(); if (!name) { m.textContent = 'Type its name first.'; return n.focus(); } if (!url) { m.textContent = "Type its web address, like www.station.com."; return u.focus(); }
     stKeep({name, url, town: $s('spStTown').value}, true); n.value = u.value = ''; m.textContent = '✓ Added ' + name + '.'; }
   document.addEventListener('click', e => { const q = x => e.target.closest && e.target.closest(x), o = q('[data-stopen]'), k = q('[data-stkeep]'), x = q('[data-stx]'); if (o) return stOpen(o.dataset.stopen);
-    if (k) { const st = k.closest('details').querySelector('div')._st, [kind, i] = k.dataset.stkeep.split(':'), s = st.f[kind].rows[+i]; stKeep({name: s.name, url: s.url, town: st.x.t}, true); const m = $s('spStMsg'); if (m) m.textContent = '✓ Kept ' + s.name + '.'; }
-    const kf = q('[data-stkeepf]'); if (kf) { const s = $s('spStFound')._st[+kf.dataset.stkeepf]; stKeep({name: s.name, url: s.url, town: $s('spStTown').value}, true); $s('spStMsg').textContent = '✓ Kept ' + s.name + '.'; }
+    if (k) { const st = k.closest('details').querySelector('div')._st, [kind, i] = k.dataset.stkeep.split(':'), s = st.f[kind].rows[+i]; stKeep({name: s.name, url: s.url, live: s.live, town: st.x.t}, true); const m = $s('spStMsg'); if (m) m.textContent = '✓ Kept ' + s.name + '.'; }
+    const kf = q('[data-stkeepf]'); if (kf) { const s = $s('spStFound')._st[+kf.dataset.stkeepf]; stKeep({name: s.name, url: s.url, live: s.live, town: $s('spStTown').value}, true); $s('spStMsg').textContent = '✓ Kept ' + s.name + '.'; }
     if (x) save({stations: (get().stations || []).filter((y, i) => i !== +x.dataset.stx)}), draw();
     if (q('[data-stgo]')) { menuClose(); const b = $s('spOpen'); if (b) b.click(); setTimeout(() => { const h = $s('spStKept'); if (h) { const t = h.previousElementSibling.previousElementSibling; t.style.scrollMarginTop = (box.style.scrollMarginTop || '120px'); t.scrollIntoView({block: 'start'}); } }, 900); } });
 
@@ -393,16 +465,16 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   const topicRow = id => `<label class="${C.row} sp-tick"><input type="checkbox" data-news="${id}"> ${TOPICS.find(t => t[0] === id)[1]}</label>`;
   function topicSet(id, on) { const l = (get().newsTopics || []).filter(x => x !== id); if (on) l.push(id); save({newsTopics: l}); draw(); }
   function today(el) { if (!el || el.dataset.sp) return; el.dataset.sp = '1'; el.classList.add('sp-today');
-    el.innerHTML = '<button type="button" data-newsnow>▶ Read the news now</button><button type="button" data-newsstop>⏹ Stop</button><button type="button" data-newsrepeat>🔁 Repeat that</button><button type="button" data-newsmenu aria-expanded="false">📰 News topics ▾</button><span class="small" data-newsmsg role="status"></span>'; }
+    el.innerHTML = '<button type="button" data-newsnow>▶ Read the news now</button><button type="button" data-newsstop>⏹ Stop</button><button type="button" data-newspause disabled>⏸ Pause</button><button type="button" data-newsrepeat>🔁 Repeat that</button><button type="button" data-newsmenu aria-expanded="false">📰 News topics ▾</button><span class="small" data-newsmsg role="status"></span>'; }
   function menuClose(back) { if (!menu) return; menu.remove(); menu = null; opener.setAttribute('aria-expanded', 'false'); if (back) opener.focus(); }
   function groupOpen(g, on) { menu.querySelectorAll('[data-grp]').forEach(b => { const me = b === g && on, f = b.nextElementSibling; b.setAttribute('aria-expanded', String(me)); f.hidden = !me; f.classList.remove('sp-left'); f.style.top = '';
       if (me && getComputedStyle(f).position === 'absolute') { if (f.getBoundingClientRect().right > document.documentElement.clientWidth - 4) f.classList.add('sp-left'); const low = f.getBoundingClientRect().bottom - innerHeight + 8; if (low > 0) f.style.top = -low + 'px'; } }); }
   function menuOpen(b) { menuClose(); opener = b; b.setAttribute('aria-expanded', 'true'); menu = document.createElement('div'); menu.className = 'sp-menu'; menu.id = 'spMenu'; menu.setAttribute('role', 'group'); menu.setAttribute('aria-label', 'News topics');
-    menu.innerHTML = [...GROUPS.map(([t, ids]) => [t, ids.map(topicRow).join('')]), ['My own subjects', '<div data-ownlist="news"></div><label class="small" for="spMenuOwn"><b>➕ Add my own subject</b></label><div class="sp-voice sp-add"><input type="text" id="spMenuOwn" maxlength="200" placeholder="e.g. Dodgers"><button type="button" data-ownadd="spMenuOwn">Add</button></div>'], ['📻 Radio and TV', '<div data-stmenu></div><button type="button" data-stgo>🔎 Find or add stations</button>']]
+    menu.innerHTML = [...GROUPS.map(([t, ids]) => [t, ids.map(topicRow).join('')]), ['My own subjects', '<div data-ownlist="news"></div><label class="small" for="spMenuOwn"><b>➕ Add my own subject</b></label><div class="sp-voice sp-add"><input type="text" id="spMenuOwn" maxlength="200" placeholder="e.g. Dodgers"><button type="button" data-ownadd="spMenuOwn">Add</button></div>'], ['News sources', '<div data-srclist></div>'], ['📻 Radio and TV', '<div data-stmenu></div><button type="button" data-stgo>🔎 Find or add stations</button>']]
       .map(([t, h], i) => `<div class="sp-grp"><button type="button" data-grp="${i}" aria-expanded="false" aria-controls="spFly${i}"><span>${t}</span> <span class="small" data-grpn></span> <span aria-hidden="true">▸</span></button><div class="sp-fly" id="spFly${i}" role="group" aria-label="${t}" hidden>${h}</div></div>`).join('') + '<button type="button" data-menudone>✓ Done</button>';
     document.body.appendChild(menu); const r = b.getBoundingClientRect(), w = menu.offsetWidth; menu.style.left = Math.max(8, Math.min(r.left, document.documentElement.clientWidth - w - 8)) + scrollX + 'px'; menu.style.top = r.bottom + 4 + scrollY + 'px'; draw(); menu.querySelector('[data-grp]').focus(); }
   document.addEventListener('click', e => { const t = e.target.closest ? e.target : null; if (!t) return; const q = x => t.closest(x);
-    if (q('[data-newsnow]')) return void newsNow(); if (q('[data-newsrepeat]')) return void repeat(); if (q('[data-newsstop]')) { stop(); return void document.querySelectorAll('[data-newsmsg]').forEach(m => { m.textContent = ''; }); }
+    if (q('[data-newsnow]')) return void newsNow(); if (q('[data-newsrepeat]')) return void repeat(); if (q('[data-newspause]')) return void pause(); if (q('[data-newsstop]')) { stop(true); return void document.querySelectorAll('[data-newsmsg]').forEach(m => { m.textContent = ''; }); }
     const m = q('[data-newsmenu]'); if (m) return void (menu && opener === m ? menuClose(true) : menuOpen(m)); if (!menu) return;
     const g = q('[data-grp]'); if (g) return groupOpen(g, g.getAttribute('aria-expanded') !== 'true'); if (q('[data-menudone]')) return menuClose(true); if (t.isConnected && !menu.contains(t)) menuClose(); });
   document.addEventListener('focusin', e => { if (menu && !menu.contains(e.target) && e.target !== opener) menuClose(); });
@@ -422,7 +494,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
     return `<p class="small muted">${C.apps === 'both' ? 'Everything here starts off. Turn on only what you want. <b>Your Study Buddy and your Health Monitor share these choices</b> on this device: change one here and it changes there too, and nothing is read twice.' : 'Everything here starts off. Turn on only what you want. Saved on this device only.'}</p>
       <h3>🗣 Pick a voice</h3>
       <div class="sp-voice"><label for="spVoice"><b>Voice</b></label><select id="spVoice"></select><button type="button" id="spTest">▶ Try this voice</button></div>
-      <div class="sp-voice"><button type="button" id="spNewsNow" data-newsnow>▶ Read the news now</button><button type="button" id="spNewsStop" data-newsstop>⏹ Stop</button><button type="button" data-newsrepeat>🔁 Repeat that</button><span class="small" id="spNewsMsg" data-newsmsg role="status"></span></div>
+      <div class="sp-voice"><button type="button" id="spNewsNow" data-newsnow>▶ Read the news now</button><button type="button" id="spNewsStop" data-newsstop>⏹ Stop</button><button type="button" data-newspause disabled>⏸ Pause</button><button type="button" data-newsrepeat>🔁 Repeat that</button><span class="small" id="spNewsMsg" data-newsmsg role="status"></span></div>
       <p class="small muted">Pick a voice from the list and you hear it right away. The ones at the top of the list sound the most like a person.</p>
       <div class="sp-voice"><label for="spRate">Speed</label><input type="range" id="spRate" min="0.6" max="1.4" step="0.05"></div>
       <div class="sp-voice"><label for="spPitch">Pitch</label><input type="range" id="spPitch" min="0.6" max="1.4" step="0.05"></div>
@@ -433,7 +505,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       <p class="small muted">Then tick what you want to know about.</p>
       ${group('Every day', keep(DAILY))}${whenHtml('daily', 'When to give me these')}${group('To-dos and study', keep(STUDY))}${group('Health', keep(HEALTH))}${C.healthNote ? `<p class="small muted">${C.healthNote}</p>` : ''}
       ${[...new Set(EXTRA.map(x => x.group))].map(g => `<p class="small sp-group"><b>${g}</b></p>` + EXTRA.filter(x => x.group === g).map(x => tick(x.k, x.label) + (x.times ? whenHtml(x.k, x.title) : '')).join('')).join('')}
-      <p class="small sp-group"><b>Weather</b></p>${tick('weather', 'The weather in my town, once a day, with the first daily update or news')}
+      <p class="small sp-group"><b>Weather</b></p>${tick('weather', 'The weather in my town, once a day, with the first daily update or news')}${tick('wxt', 'The weather by itself, at the times I pick: my town first, then family and friends with Weather ticked')}${whenHtml('wxt', 'When to tell me the weather')}
       <p class="small">What the weather tells me, for my town and for family and friends:</p><div class="sp-main" id="spWx">${Forecast.ITEMS.map(([k, n]) => `<label class="${C.row} sp-tick"><input type="checkbox" data-wxi="${k}"> ${n}</label>`).join('')}</div>
       <p><button type="button" id="spWxHear">▶ Hear my weather now</button></p><p class="msg small" id="spWxMsg" role="status"></p>
       ${tick('mild', 'Milder weather notices too, like a wind advisory, in my news updates')}${tick('warnNow', 'Tell me right away about a severe weather warning or an earthquake near my town')}<div class="small" id="spWarnOff" role="alert"></div>
@@ -463,6 +535,11 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       <div id="spNewsTopics" class="sp-topics">${TOPICS.map(([id, label]) => `<label class="${C.row} sp-tick"><input type="checkbox" data-news="${id}"> ${label}</label>`).join('')}</div>
       <div data-ownlist="news" class="sp-topics"></div>
       <div class="sp-voice sp-add"><label for="spNewsOwn"><b>➕ Add my own subject</b></label><input type="text" id="spNewsOwn" maxlength="200" placeholder="e.g. Dodgers, Ceylon cinnamon"><button type="button" id="spNewsAdd">Add</button></div>
+      <p class="small sp-group"><b>News sources</b></p>
+      <p class="small muted">Pick your own station or paper: add it by its web address, and tick it to hear its own newest headlines with your news. A radio station also gets ▶ Play live when its live page is known.</p>
+      <div data-srclist class="sp-topics"></div>
+      <div class="sp-voice sp-add"><label for="spSrcUrl"><b>➕ Add a news source</b></label><input type="text" id="spSrcName" maxlength="60" aria-label="Its name" placeholder="Its name"><input type="text" id="spSrcUrl" maxlength="200" inputmode="url" placeholder="Its web address, e.g. www.paper.com"><button type="button" id="spSrcAdd">Add</button></div>
+      <p class="small" id="spSrcMsg" role="status"></p>
       <div class="sp-voice sp-many"><label for="spNewsN">How many headlines</label><input type="number" id="spNewsN" min="1" step="1" inputmode="numeric"><label class="${C.row} sp-tick"><input type="checkbox" id="spNewsAll"> All of them</label></div>
       <p class="small muted">Headlines come from Google News's free public feeds. Only your subjects are sent, to look them up.</p>
       ${stHtml()}
@@ -472,14 +549,19 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       <div id="spApps" class="sp-topics">${OTHER.map(([id, label]) => `<label class="${C.row} sp-tick"><input type="checkbox" data-spapp="${id}"> ${label}</label>`).join('')}</div>
       <div data-ownlist="apps" class="sp-topics"></div>
       <div class="sp-voice sp-add"><label for="spAppsOwn"><b>➕ Add another app</b></label><input type="text" id="spAppsOwn" maxlength="200" placeholder="e.g. Discord"><button type="button" id="spAppsAdd">Add</button></div>
-      <div class="notice small hidden" id="spHow" hidden></div>`; }
+      <div class="notice small hidden" id="spHow" hidden></div>
+      ${C.bar === false ? '' : `<div class="sp-save"><button type="button" id="spSaveAll">💾 Save settings</button><span class="small muted">Every change also saves by itself.</span><button type="button" id="spClose">Close</button><button type="button" id="spUndo" disabled>↶ Undo my changes (nothing yet)</button><span class="small" id="spSaveMsg" role="status"></span></div>`}`; }
+  /* 💾 The same line as in the Health Monitor's Settings (Eric 2026-12-22). Every tick is saved at once; the button checks that it really was. */
+  async function saveAll() { const m = $s('spSaveMsg'); m.textContent = 'Saving…'; if (pending) await push(); let ok = true; try { const k = C.key + '_try'; localStorage.setItem(k, '1'); localStorage.removeItem(k); } catch (e) { ok = false; } m.textContent = !ok ? 'Not saved: this browser has no room left for the app.' : pending ? "Kept on this page. It saves by itself as soon as the app answers again." : '✓ Saved'; }
+  function undoAll() { const back = olds; olds = {}; if (Object.keys(back).length) save(back); olds = {}; draw(); undoDraw(); $s('spSaveMsg').textContent = '✓ Your changes are undone.'; }
+  function undoDraw() { const b = $s('spUndo'); if (!b) return; const c = get(), some = Object.keys(olds).some(k => JSON.stringify(olds[k]) !== JSON.stringify(c[k] === undefined ? null : c[k])); b.disabled = !some; b.textContent = '↶ Undo my changes' + (some ? '' : ' (nothing yet)'); }
   function show() { if (box) setTimeout(() => { const top = [...document.querySelectorAll('header,nav')].filter(x => /sticky|fixed/.test(getComputedStyle(x).position)).reduce((m, x) => { const r = x.getBoundingClientRect(); return (parseFloat(getComputedStyle(x).top) || 0) <= 5 && r.width > innerWidth / 2 && r.height < innerHeight / 2 ? Math.max(m, r.height) : m; }, 0); box.style.scrollMarginTop = top + 8 + 'px'; box.scrollIntoView({block: 'start'}); }, 80); }   // after 🔊 at the top: straight to the card
-  function fillVoices() { const sel = $s('spVoice'); if (!sel) return; const c = get(), vs = voices(), me = (navigator.language || 'en').slice(0, 2).toLowerCase();
-    const mine = v => String(v.lang || '').toLowerCase().startsWith(me), human = v => /natural|online|neural|enhanced|premium|google/i.test(v.name);
-    const opt = v => `<option value="${esc2(v.voiceURI)}">${esc2(v.name)} (${esc2(v.lang)})</option>`, grp = (t, l) => l.length ? `<optgroup label="${t}">${l.map(opt).join('')}</optgroup>` : '';
-    const h = `<option value="">The device's normal voice</option>` + grp('Sound the most like a person', vs.filter(v => mine(v) && human(v))) + grp('More voices', vs.filter(v => mine(v) && !human(v))) + grp('Other languages', vs.filter(v => !mine(v)))
-      + (c.voice && !vs.some(v => v.voiceURI === c.voice) ? `<option value="${esc2(c.voice)}">${esc2(c.voice.split(':').pop())} (not in this browser)</option>` : '');
-    if (sel.dataset.h !== h) { sel.innerHTML = h; sel.dataset.h = h; } sel.value = c.voice || ''; }
+  function fillVoices() { const sel = $s('spVoice'); if (!sel) return; const c = get(), vs = goodVoices(), me = (navigator.language || 'en').slice(0, 2).toLowerCase();
+    const mine = v => String(v.lang || '').toLowerCase().startsWith(me), saved = DRY.test(c.voice) ? 'male' : c.voice || '', short = ['female', 'male'];   // Eric 2026-12-22: "Let's just choose between male and female"
+    const opt = v => `<option value="${esc2(v.voiceURI)}">${esc2(v.name)} (${esc2(v.lang)})${voiceTag(v.name)}</option>`, grp = (t, l) => l.length ? `<optgroup label="${t}">${l.map(opt).join('')}</optgroup>` : '';
+    const h = `<option value="female">A female voice</option><option value="male">A male voice</option><option value="">The device's normal voice</option>` + grp('Sound the most like a person', vs.filter(v => mine(v) && human(v))) + grp('More voices', vs.filter(v => mine(v) && !human(v))) + grp('Other languages', vs.filter(v => !mine(v)))
+      + (saved && !short.includes(saved) && !vs.some(v => v.voiceURI === saved) ? `<option value="${esc2(saved)}">${esc2(saved.split(':').pop())} (not in this browser)</option>` : '');
+    if (sel.dataset.h !== h) { sel.innerHTML = h; sel.dataset.h = h; } sel.value = saved; }
   function how() { const b = $s('spHow'), c = get(), a = c.apps || {}, on = OTHER.filter(([id]) => a[id]).map(x => x[1]).concat(mineApps(c).filter(x => a['own:' + x])), ua = navigator.userAgent; b.hidden = !on.length; b.classList.toggle('hidden', !on.length); if (!on.length) return;
     b.innerHTML = '<b>To hear ' + esc2(on.join(', ')) + ':</b> ' + esc2(C.how || (/iPhone|iPad/.test(ua) ? 'On this iPhone or iPad: Settings › Notifications › Announce Notifications › turn it on, then pick each app (it reads them through AirPods or CarPlay).'
       : /Android/.test(ua) ? "On this Android phone: Settings › Accessibility › TalkBack (reads everything), or install Google's Voice Access. Samsung: Settings › Accessibility › Hearing enhancements › Speak notifications if your phone has it."
@@ -506,7 +588,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
     const o = known(c).map((p, i) => `<option value="${i}">${esc2(townText(p))}</option>`).join(''), pick = $s('spFamPick'), all = '<option value="">Pick a town you already have…</option>' + o; if (pick.dataset.h !== all && document.activeElement !== pick) { pick.innerHTML = all; pick.dataset.h = all; } $s('spFamPickRow').hidden = !o; $s('spFamTownOf').textContent = o ? 'Or type a new town or zip code' : 'Their town or zip code';
     const el = $s('spFamList'); if (el.dataset.h !== h) { const same = el.dataset.k === famEdit, f = document.activeElement, was = same && famEdit ? [...el.querySelectorAll('.sp-fam-f input,.sp-fam-f textarea')].map(x => [x.id, x.value, x === f && x.selectionStart]) : []; el.innerHTML = h; el.dataset.h = h; el.dataset.k = famEdit;
       was.forEach(([id, v, at]) => { const x = $s(id); if (!x) return; x.value = v; if (at !== false) { x.focus(); try { x.setSelectionRange(at, at); } catch (e) { /* no cursor */ } } }); } el.querySelectorAll('[data-fam]').forEach(b => { b.checked = !!(l[+b.dataset.fam] || {})[b.dataset.famk]; }); }
-  function draw() { const c = get(), on = c.newsTopics || [], wx = wxOn(c); document.querySelectorAll('[data-wxi]').forEach(b => { b.checked = wx.includes(b.dataset.wxi); }); document.querySelectorAll('[data-news]').forEach(b => { b.checked = on.includes(b.dataset.news); }); ownDraw(c);
+  function draw() { const c = get(), on = c.newsTopics || [], wx = wxOn(c); document.querySelectorAll('[data-wxi]').forEach(b => { b.checked = wx.includes(b.dataset.wxi); }); document.querySelectorAll('[data-news]').forEach(b => { b.checked = on.includes(b.dataset.news); }); ownDraw(c); srcDraw(c);
     if (menu) menu.querySelectorAll('[data-grp]').forEach(b => { const n = b.nextElementSibling.querySelectorAll('input:checked').length; b.querySelector('[data-grpn]').textContent = n ? n + ' on' : ''; }); const sm = menu && menu.querySelector('[data-stmenu]'); if (sm) sm.innerHTML = stKept(c, true);
     if (!box || !box.isConnected) return; const put = (el, v) => { if (el && document.activeElement !== el) el.value = v; };
     box.querySelectorAll('[data-sp]').forEach(b => { b.checked = !!c[b.dataset.sp]; });
@@ -523,7 +605,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
     box.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('change', async () => { const k = b.dataset.sp; if (k === 'warnNow') { if (!b.checked) return askOff($s('spWarnOff'), b, (get().place || {}).name || 'my town', () => { save({warnNow: false}); chime(false); }); $s('spWarnOff').textContent = ''; }
 let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk(); try { if (!ok && 'Notification' in window && Notification.permission !== 'denied') ok = await Notification.requestPermission() === 'granted'; } catch (e) { /* inside the app only */ }
         if (!ok) more = ' Messages show inside this app. To see them with another window in front, allow notifications for this app in the browser settings.'; }
-      save({[k]: b.checked}); chime(b.checked); if (k === 'weather') draw(); const c = get(), quiet = b.checked && !['on', 'pop', 'chime', 'quiet'].includes(k) && !c.on && !c.pop, t = !b.checked ? 'Off.' : quiet ? '✓ On. Also tick “Read things out loud” or “Show me a message” above, or both, so it can reach you.' : '✓ On.' + more;
+      save({[k]: b.checked}); chime(b.checked); if (k === 'weather') draw(); const c = get(), quiet = b.checked && !['on', 'pop', 'chime', 'quiet'].includes(k) && !c.on && !c.pop, t = !b.checked ? 'Off.' : k === 'wxt' && b.checked && !c.place && !towns(c, 'wx').length ? '✓ On. Now type your town below.' : k === 'wxt' && b.checked && !when(c, 'wxt').length ? '✓ On. Now pick a time under it.' : quiet ? '✓ On. Also tick “Read things out loud” or “Show me a message” above, or both, so it can reach you.' : '✓ On.' + more;
       if (/^alarm/.test(k)) { $s('spAlarmMsg').textContent = !b.checked ? 'Off.' : k === 'alarm' && !when(c, 'alarm').length ? '✓ On. Now pick a time below.' : '✓ On.'; msg(''); } else if (k === 'news') { $s('spNewsOnMsg').textContent = t + (b.checked && !c.place ? ' Type your town below for local warnings and local news. Without it, they are off.' : ''); msg(''); } else msg(t); }));
     box.querySelectorAll('[data-spapp]').forEach(b => b.addEventListener('change', () => { save({apps: Object.assign({}, get().apps, {[b.dataset.spapp]: b.checked})}); chime(b.checked); how(); }));
     const sample = () => { if (!say(TRY)) msg('This browser cannot read out loud.'); };
@@ -533,6 +615,8 @@ let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk
     box.addEventListener('click', e => { const x = e.target.closest('[data-whenx]'), a = e.target.closest('[data-whenadd]'); if (x) whenSet(x.dataset.whenx, x.value, false, true);
       if (a) { const i = $s('spT_' + a.dataset.whenadd); if (/^\d\d:\d\d$/.test(i.value)) { whenSet(a.dataset.whenadd, i.value, true); i.value = ''; } else i.focus(); } });
     [['news', 'spNewsOwn', 'spNewsAdd'], ['apps', 'spAppsOwn', 'spAppsAdd']].forEach(([k, i, b]) => { $s(b).addEventListener('click', () => ownAdd(k, $s(i))); $s(i).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ownAdd(k, $s(i)); } }); });
+    $s('spSrcAdd').addEventListener('click', srcAdd); ['spSrcName', 'spSrcUrl'].forEach(i => $s(i).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); srcAdd(); } }));
+    if ($s('spSaveAll')) { $s('spSaveAll').addEventListener('click', saveAll); $s('spUndo').addEventListener('click', undoAll); $s('spClose').addEventListener('click', () => { const t = document.querySelector('[role=tab][data-tab="today"]'); if (t) t.click(); }); }
     $s('spNewsN').addEventListener('change', () => { const n = Math.max(1, Math.floor(+$s('spNewsN').value) || 5); $s('spNewsN').value = n; save({newsN: n}); });
     $s('spNewsAll').addEventListener('change', () => { save({newsAll: $s('spNewsAll').checked}); draw(); });
     ['From', 'To'].forEach(k => $s('spQuiet' + k).addEventListener('change', e => { if (e.target.value) save({['quiet' + k]: e.target.value}); }));
@@ -563,13 +647,13 @@ let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk
     draw(); }
   // Choices made before the two apps shared them: keep everything that was turned on or changed in either one.
   function adopt(old, now) { const add = {}; Object.keys(STD).forEach(k => { const same = v => v === undefined || JSON.stringify(v) === JSON.stringify(STD[k]); if (!same(old[k]) && same(now[k])) add[k] = old[k]; }); return add; }
-  async function start(cfg) { C = Object.assign(C, cfg);
+  async function start(cfg) { C = Object.assign(C, cfg); voices();
     if (C.from && C.from !== C.key && localStorage.getItem(C.from) && !localStorage.getItem(C.key + '_moved')) { const add = adopt(rd(C.from), rd(C.key)); if (Object.keys(add).length) wr(C.key, Object.assign(rd(C.key), add)); try { localStorage.setItem(C.key + '_moved', '1'); } catch (e) { /* full */ } }
-    at('alarm', alarmDue); setTimeout(watch, C.watchAfter || 90000); setInterval(watch, 300000); mount(C.box); document.querySelectorAll('[data-sptoday]').forEach(today);
+    at('alarm', alarmDue); at('wxt', weatherAt, 9000); setTimeout(watch, C.watchAfter || 90000); setInterval(watch, 300000); mount(C.box); document.querySelectorAll('[data-sptoday]').forEach(today);
     window.addEventListener('storage', e => { if (e.key === C.key) draw(); });
     if (C.server) { try { const s = C.key + '_joined'; if (!localStorage.getItem(s)) { const mine = rd(C.key); await call('/join', 'POST', {prefs: mine}); localStorage.setItem(s, '1'); } } catch (e) { /* on its own for now */ }
       await pull(); const look = () => { if (document.visibilityState === 'visible') pull(); }; window.addEventListener('focus', look); document.addEventListener('visibilitychange', look);
       setInterval(() => { if (box && box.offsetParent !== null) look(); }, 4000); } }
-  return {findTowns, suggest, townText, warnings, start, extra, read, quietNow: () => quietNow(get()), at, today, mount, show, stop, get, save, apply, say, short, alert, claim, draw, newsDaily, watch, day, adopt, STD};
+  return {findTowns, suggest, townText, warnings, start, extra, read, whenVoices, quietNow: () => quietNow(get()), at, today, mount, show, stop, get, save, apply, say, short, alert, claim, draw, voiceKind, voiceTag, goodVoices, likeIt, newsDaily, watch, day, adopt, STD};
 })();
 // ===== end of 🔊 speech and alerts =====
