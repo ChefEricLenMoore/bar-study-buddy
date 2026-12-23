@@ -91,7 +91,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;touch-actio
      from    an older localStorage name whose choices are taken over once                how   text for "Messages from other apps" */
 const SP = (() => {
   const STD = {on: false, voice: '', rate: .95, pitch: 1, daily: false, todo: false, timer: false, due: false, shared: false, meds: false, sugar: false, log: false, appt: false,
-    news: false, newsTopics: ['top'], newsOwn: '', newsMine: [], newsSrc: [], srcMine: [], newsN: 5, newsAll: false, dailyWhen: ['open'], dailyMine: [], newsWhen: ['open'], newsMineT: [], alarm: false, alarmWhen: [], alarmMine: [], alarmSound: 'chime', alarmTime: false, alarmNews: false, alarmText: '', weather: false, wxt: false, wxtWhen: [], wxtMine: [], wxItems: ['temp', 'sky'], mild: false, warnNow: false, town: '', place: null, towns: [], newsFrom: 'town', quiet: false, quietFrom: '22:00', quietTo: '07:00', chime: false, pop: false, apps: {}, appsMine: [], stations: [], ear: false};
+    news: false, newsTopics: ['top'], newsOwn: '', newsMine: [], newsSrc: [], srcMine: [], newsN: 5, newsAll: false, newsEach: false, dailyWhen: ['open'], dailyMine: [], newsWhen: ['open'], newsMineT: [], alarm: false, alarmWhen: [], alarmMine: [], alarmSound: 'chime', alarmTime: false, alarmNews: false, alarmText: '', weather: false, wxt: false, wxtWhen: [], wxtMine: [], wxItems: ['temp', 'sky'], mild: false, warnNow: false, town: '', place: null, towns: [], newsFrom: 'town', quiet: false, quietFrom: '22:00', quietTo: '07:00', chime: false, pop: false, apps: {}, appsMine: [], stations: [], ear: false};
   const DAILY = [['daily', 'Daily update: a short hello and what is on today'], ['todo', 'My to-dos due today']];
   const STUDY = [['due', 'Tell me when something is due tomorrow'], ['timer', 'Tell me when a study timer starts and stops'], ['shared', 'Tell me when someone sends me a list']];
   const HEALTH = [['meds', 'Tell me when a medicine is due'], ['appt', 'Tell me when an appointment is coming up'], ['sugar', 'Tell me when a blood sugar reading is low or high'],
@@ -109,16 +109,26 @@ const SP = (() => {
   const $s = id => document.getElementById(id), KINDS = () => ['on', ...[...DAILY, ...STUDY, ...HEALTH].map(x => x[0]), 'news', 'chime', 'pop'];
   const esc2 = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const rd = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
-  const wr = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) { /* full */ } };
+  const wr = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); return true; } catch (e) { return false; /* full */ } };
   const get = () => Object.assign({}, STD, rd(C.key));
   // ↶ Undo my changes puts back what was there when the page was opened: only what was changed here, never the other app's changes.
   let olds = {};
-  function save(patch) { const c = get(); Object.keys(patch).forEach(k => { if (!(k in olds)) olds[k] = c[k] === undefined ? null : c[k]; }); edits++; wr(C.key, Object.assign(rd(C.key), patch)); if (C.server) { pending = Object.assign(pending || {}, patch); push(); } undoDraw(); if ($s('spSaveMsg')) $s('spSaveMsg').textContent = ''; }
+  function save(patch) { const c = get(); Object.keys(patch).forEach(k => { if (!(k in olds)) olds[k] = c[k] === undefined ? null : c[k]; }); edits++; const el = touched, kept = wr(C.key, Object.assign(rd(C.key), patch)); if (C.server) { pending = Object.assign(pending || {}, patch); wr(C.key + '_pend', pending); push().then(() => savedNote(el, kept || !pending)); } else savedNote(el, kept); undoDraw(); if ($s('spSaveMsg')) $s('spSaveMsg').textContent = ''; }
+
+  /* "✓ Saved" right beside what was changed (Eric 2026-12-23: "if it auto saves, it should say auto saves"). It is said only when it is true. */
+  let touched = null, typed = null, okTimer = 0;
+  function savedNote(el, kept) { const row = el && box && box.contains(el) && el.closest('label,.sp-voice'); if (!row || !box.contains(row)) return; let s = $s('spOk'); if (!s) { s = document.createElement('span'); s.id = 'spOk'; s.className = 'small sp-ok'; s.setAttribute('role', 'status'); }
+    s.textContent = !kept ? 'Not saved: this browser has no room left' : pending ? 'Kept here. Saves as soon as the app answers' : '✓ Saved'; row.appendChild(s); clearTimeout(okTimer); okTimer = setTimeout(() => s.remove(), 5000); }
+  const touch = el => { touched = el; setTimeout(() => { if (touched === el) touched = null; }); };
+  // Something typed counts when the box is left. A page that is refreshed or closed before that keeps it too.
+  const keepTyped = () => { const el = typed; typed = null; if (el && el.isConnected) el.dispatchEvent(new Event('change', {bubbles: true})); };
 
   // ----- the two apps at two addresses on one computer: the choices are kept by the computer (see /api/speech) -----
-  const call = async (path, method, body) => { const r = await fetch(C.server + path, {method, headers: Object.assign(body ? {'Content-Type': 'application/json'} : {}, C.headers ? C.headers() : {}), body: body ? JSON.stringify(body) : undefined, cache: 'no-store'});
+  const call = async (path, method, body) => { const r = await fetch(C.server + path, {method, headers: Object.assign(body ? {'Content-Type': 'application/json'} : {}, C.headers ? C.headers() : {}), body: body ? JSON.stringify(body) : undefined, cache: 'no-store', keepalive: !!body && JSON.stringify(body).length < 20000});   // keepalive: a save still arrives when the page closes
     if (!r.ok) throw new Error(String(r.status)); return r.json(); };
-  async function push() { const p = pending; if (!p) return; try { await call('', 'POST', {patch: p}); serverOn = true; if (pending === p) pending = null; } catch (e) { /* kept here, sent with the next look */ } }
+  // One save after the other: an older one that is slow never lands on top of a newer one. What was not sent yet is kept over a refresh.
+  let line = Promise.resolve(); const push = () => (line = line.then(pushOne));
+  async function pushOne() { const p = pending && Object.assign({}, pending), at = edits; if (!p) return; try { await call('', 'POST', {patch: p}); serverOn = true; if (at === edits) { pending = null; localStorage.removeItem(C.key + '_pend'); } } catch (e) { /* kept here, sent with the next look */ } }
   async function pull() { if (!C.server) return; if (pending) await push(); const was = edits;
     try { const j = await call('', 'GET'); serverOn = true; if (was !== edits || pending) return; const now = JSON.stringify(rd(C.key)); if (JSON.stringify(j.prefs || {}) !== now) { wr(C.key, j.prefs || {}); draw(); } } catch (e) { serverOn = false; } }
 
@@ -385,7 +395,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
     draw(); }
   function ownAdd(kind, i) { const was = kind === 'news' ? mineNews(get()) : mineApps(get());
     i.value.split(',').map(x => x.replace(/\s+/g, ' ').trim().slice(0, 60)).filter(Boolean).forEach(x => ownSet(kind, was.find(y => y.toLowerCase() === x.toLowerCase()) || x, true)); i.value = ''; i.focus(); }
-  // How many headlines: any number the person types, or all of them (Eric 2026-12-22: no upper limit).
+  // How many headlines: one from each ticked subject and source (Eric 2026-12-23), any number the person types, or every one there is (Eric 2026-12-22: no upper limit).
   // Headlines already given today, so a later reading brings only new ones (the news changes all day).
   async function heads(add) { let o = rd(C.said + '_news'); if (o.d !== day()) o = {d: day(), h: []}; if (add) { o.h = [...new Set([...o.h, ...add])].slice(-2000); wr(C.said + '_news', o); }
     if (C.server) try { const j = await call('/heads', 'POST', {day: day(), add: add || []}); return new Set([...o.h, ...(j.heads || [])]); } catch (e) { /* this page's own list */ } return new Set(o.h); }
@@ -436,18 +446,20 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       if (loud) { let far1 = false; l.forEach(([x, p]) => { if (c.place && p !== at4(c.place) && !far1) { far1 = true; say(`This is not for ${c.place.name || 'your town'}.`, true); } say(x, true); }); } } catch (e) { /* the next look */ } finally { looking = false; } }
   const checks = near => (near.bad ? " Couldn't check for some warnings right now." : '') + (near.none.length ? ' Official warnings are not available here for ' + near.none.join(', ') + '.' : '');
   const localCode = p => p && p.full ? 'geo:' + p.full.split(', ').slice(0, p.us ? 2 : 3).join(', ') : '';
-  const howMany = c => c.newsAll ? Infinity : Math.max(1, Math.floor(+c.newsN) || 5);
+  const howMany = c => c.newsAll || c.newsEach ? Infinity : Math.max(1, Math.floor(+c.newsN) || 5);
   async function headlines(fresh) { const c = get(), want = topicsOn(c), n = howMany(c), codes = TOPICS.filter(t => want.includes(t[0])).map(t => t[2]);
     String(c.newsOwn || '').split(',').map(x => x.trim()).filter(Boolean).forEach(x => codes.push('?' + x)); srcOn(c).forEach(x => codes.push(srcCode(x)));
     // Subjects looked up by English words stay with an English edition; the rest follow the town's country (or the U.S. when picked).
     const ed = c.newsFrom === 'us' ? HOME : edition(c.place), edOf = cd => isSrc(cd) ? (ready().some(x => srcCode(x[0]) === cd) ? HOME : ed) : cd[0] === '?' && !/^en/.test(ed.lang) ? HOME : ed, mark = (h, l) => { langOf.set(h, l); return h; }, fam = towns(c, 'news');
-    const lists = await Promise.all(codes.map(async cd => { const e = edOf(cd); return (await feed(newsUrl(cd, e), n > 10 * codes.length)).map(x => mark(srcClean(cd, clean(x)), e.lang)); }));
+    const lists = await Promise.all(codes.map(async cd => { const e = edOf(cd); return (await feed(newsUrl(cd, e), !c.newsEach && n > 10 * codes.length)).map(x => mark(srcClean(cd, clean(x)), e.lang)); }));
     const near = await Promise.all([c.place, ...fam.map(t => t.place)].map(async p => { const e = edition(p); return localCode(p) ? (await feed(newsUrl(localCode(p), e))).map(x => [clean(x), e.lang]) : []; }));
     const out = [], seen = new Set(), old = fresh ? await heads() : seen; let any = 0;
     // The two top local stories, then one from each family or friend's town.
     const local = []; near.forEach((l, k) => { let left = k ? 1 : 2; any += l.length; l.forEach(([h, lang]) => { const pre = k ? who(fam[k - 1]) + ': ' : '', id = h.toLowerCase(); if (h && left && !seen.has(id) && !(fresh && old.has((pre + h).toLowerCase()))) { left--; seen.add(id); local.push(mark(pre + h, lang)); } }); });
-    for (let i = 0; out.length < n && lists.some(l => i < l.length); i++) lists.forEach(l => { const h = l[i], id = h && h.toLowerCase(); if (!h) return; any++; if (out.length < n && !seen.has(id) && !(fresh && old.has(id))) { seen.add(id); out.push(h); } });
-    const all = [...local, ...out]; all.any = any; all.short = out.length < n; return all; }
+    // One from each: the first headline of every list that was not given yet, so a subject never drops out because its top story was heard before.
+    if (c.newsEach) lists.forEach(l => { any += l.length; const h = l.find(x => x && !seen.has(x.toLowerCase()) && !(fresh && old.has(x.toLowerCase()))); if (h) { seen.add(h.toLowerCase()); out.push(h); } });
+    else for (let i = 0; out.length < n && lists.some(l => i < l.length); i++) lists.forEach(l => { const h = l[i], id = h && h.toLowerCase(); if (!h) return; any++; if (out.length < n && !seen.has(id) && !(fresh && old.has(id))) { seen.add(id); out.push(h); } });
+    const all = [...local, ...out]; all.any = any; all.short = !c.newsEach && out.length < n; return all; }
   // Reads one headline after the other, with a ⏹ Stop button on the screen the whole time. One at a time, so an alert (a medicine) is heard between two headlines and not after the last one.
   let reading = null;
   function stopButton(on) { let b = $s('spBar'); if (!b && on) { b = document.createElement('div'); b.id = 'spBar'; b.className = 'sp-bar'; b.innerHTML = '<button type="button" id="spStop" data-newsstop>⏹ Stop reading</button><button type="button" data-newspause>⏸ Pause</button><button type="button" data-newsrepeat>🔁 Repeat that</button>'; document.body.appendChild(b); } if (b) { b.hidden = !on; $s('spStop').hidden = !on; } pauseDraw(); }
@@ -701,7 +713,11 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       <div data-srclist class="sp-topics"></div>
       <div class="sp-voice sp-add"><label for="spSrcUrl"><b>➕ Add a news source</b></label><input type="text" id="spSrcName" maxlength="60" aria-label="Its name" placeholder="Its name"><input type="text" id="spSrcUrl" maxlength="200" inputmode="url" placeholder="Its web address, e.g. www.paper.com"><button type="button" id="spSrcAdd">Add</button></div>
       <p class="small" id="spSrcMsg" role="status"></p>
-      <div class="sp-voice sp-many"><label for="spNewsN">How many headlines</label><input type="number" id="spNewsN" min="1" step="1" inputmode="numeric"><label class="${C.row} sp-tick"><input type="checkbox" id="spNewsAll"> All of them</label></div>
+      <div class="sp-many" role="radiogroup" aria-labelledby="spNewsHow"><p class="small sp-group" id="spNewsHow"><b>How many headlines</b></p>
+        <label class="${C.row} sp-tick"><input type="radio" name="spNewsHow" id="spNewsEach"> One from each subject and news source I ticked</label>
+        <div class="sp-voice"><label class="${C.row} sp-tick"><input type="radio" name="spNewsHow" id="spNewsSome"> This many in all:</label><input type="number" id="spNewsN" min="1" step="1" inputmode="numeric" aria-label="How many headlines in all"></div>
+        <label class="${C.row} sp-tick"><input type="radio" name="spNewsHow" id="spNewsAll"> Every headline there is (this can take many minutes)</label>
+        <p class="small muted">Warnings, weather and local stories are read as well, before these.</p></div>
       <p class="small muted">Headlines come from Google News's free public feeds. Only your subjects are sent, to look them up.</p>
       ${stHtml()}
       ${alarmHtml()}
@@ -711,7 +727,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       <div data-ownlist="apps" class="sp-topics"></div>
       <div class="sp-voice sp-add"><label for="spAppsOwn"><b>➕ Add another app</b></label><input type="text" id="spAppsOwn" maxlength="200" placeholder="e.g. Discord"><button type="button" id="spAppsAdd">Add</button></div>
       <div class="notice small hidden" id="spHow" hidden></div>
-      ${C.bar === false ? '' : `<div class="sp-save"><button type="button" id="spSaveAll">💾 Save settings</button><span class="small muted">Every change also saves by itself.</span><button type="button" id="spClose">Close</button><button type="button" id="spUndo" disabled>↶ Undo my changes (nothing yet)</button><span class="small" id="spSaveMsg" role="status"></span></div>`}`; }
+      ${C.bar === false ? '' : `<div class="sp-save"><button type="button" id="spSaveAll">💾 Save settings</button><span class="small"><b>Auto saves:</b> every change is saved by itself.</span><button type="button" id="spClose">Close</button><button type="button" id="spUndo" disabled>↶ Undo my changes (nothing yet)</button><span class="small" id="spSaveMsg" role="status"></span></div>`}`; }
   /* 💾 The same line as in the Health Monitor's Settings (Eric 2026-12-22). Every tick is saved at once; the button checks that it really was. */
   async function saveAll() { const m = $s('spSaveMsg'); m.textContent = 'Saving…'; if (pending) await push(); let ok = true; try { const k = C.key + '_try'; localStorage.setItem(k, '1'); localStorage.removeItem(k); } catch (e) { ok = false; } m.textContent = !ok ? 'Not saved: this browser has no room left for the app.' : pending ? "Kept on this page. It saves by itself as soon as the app answers again." : '✓ Saved'; }
   function undoAll() { const back = olds; olds = {}; if (Object.keys(back).length) save(back); olds = {}; draw(); undoDraw(); $s('spSaveMsg').textContent = '✓ Your changes are undone.'; }
@@ -755,7 +771,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
     if (!box || !box.isConnected) return; const put = (el, v) => { if (el && document.activeElement !== el) el.value = v; };
     box.querySelectorAll('[data-sp]').forEach(b => { b.checked = !!c[b.dataset.sp]; });
     box.querySelectorAll('[data-spapp]').forEach(b => { b.checked = !!(c.apps || {})[b.dataset.spapp]; });
-    put($s('spRate'), c.rate); put($s('spPitch'), c.pitch); whenDraw(c); put($s('spQuietFrom'), c.quietFrom); put($s('spQuietTo'), c.quietTo); put($s('spTown'), townText(c.place) || c.town); put($s('spNewsFrom'), c.newsFrom); famDraw(c); stDraw(c); zipDraw(c); townNote(c.place ? '✓ Weather for ' + (townText(c.place) || 'your location') + '.' : 'No town saved: local warnings, local news and the weather line are off.'); put($s('spAlarmSound'), c.alarmSound); put($s('spAlarmText'), c.alarmText); put($s('spNewsN'), String(c.newsN || 5)); $s('spNewsN').disabled = !!c.newsAll; $s('spNewsAll').checked = !!c.newsAll; fillVoices(); how(); }
+    put($s('spRate'), c.rate); put($s('spPitch'), c.pitch); whenDraw(c); put($s('spQuietFrom'), c.quietFrom); put($s('spQuietTo'), c.quietTo); put($s('spTown'), townText(c.place) || c.town); put($s('spNewsFrom'), c.newsFrom); famDraw(c); stDraw(c); zipDraw(c); townNote(c.place ? '✓ Weather for ' + (townText(c.place) || 'your location') + '.' : 'No town saved: local warnings, local news and the weather line are off.'); put($s('spAlarmSound'), c.alarmSound); put($s('spAlarmText'), c.alarmText); put($s('spNewsN'), String(c.newsN || 5)); $s(c.newsAll ? 'spNewsAll' : c.newsEach ? 'spNewsEach' : 'spNewsSome').checked = true; fillVoices(); how(); }
   // Only when the town itself changed: a redraw (the other app ticked something) must not take away the question or the zip codes on the screen.
   const townNote = t => { const m = $s('spTownMsg'); if (m.dataset.t !== t) { m.dataset.t = t; m.textContent = t; } };
   const msg = t => { const m = $s('spMsg'); if (m) m.textContent = t; };
@@ -779,8 +795,9 @@ let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk
     [['news', 'spNewsOwn', 'spNewsAdd'], ['apps', 'spAppsOwn', 'spAppsAdd']].forEach(([k, i, b]) => { $s(b).addEventListener('click', () => ownAdd(k, $s(i))); $s(i).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ownAdd(k, $s(i)); } }); });
     $s('spSrcAdd').addEventListener('click', srcAdd); ['spSrcName', 'spSrcUrl'].forEach(i => $s(i).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); srcAdd(); } }));
     if ($s('spSaveAll')) { $s('spSaveAll').addEventListener('click', saveAll); $s('spUndo').addEventListener('click', undoAll); $s('spClose').addEventListener('click', () => { const t = document.querySelector('[role=tab][data-tab="today"]'); if (t) t.click(); }); }
-    $s('spNewsN').addEventListener('change', () => { const n = Math.max(1, Math.floor(+$s('spNewsN').value) || 5); $s('spNewsN').value = n; save({newsN: n}); });
-    $s('spNewsAll').addEventListener('change', () => { save({newsAll: $s('spNewsAll').checked}); draw(); });
+    $s('spNewsN').addEventListener('change', () => { const n = Math.floor(+$s('spNewsN').value) >= 1 ? Math.floor(+$s('spNewsN').value) : get().newsN || 5; $s('spNewsN').value = n; save({newsN: n, newsAll: false, newsEach: false}); draw(); });   // typing a number picks it
+    $s('spNewsN').addEventListener('input', () => { const n = Math.floor(+$s('spNewsN').value); if (n >= 1) { save({newsN: n, newsAll: false, newsEach: false}); draw(); } });   // saved while it is typed
+    ['spNewsEach', 'spNewsSome', 'spNewsAll'].forEach(i => $s(i).addEventListener('change', () => { save({newsAll: i === 'spNewsAll', newsEach: i === 'spNewsEach'}); draw(); }));
     ['From', 'To'].forEach(k => $s('spQuiet' + k).addEventListener('change', e => { if (e.target.value) save({['quiet' + k]: e.target.value}); }));
     const town = () => { const t = $s('spTown').value.trim(), m = $s('spTownMsg'); if (!t) { save({town: '', place: null}); return draw(); }
       return pickTown(t, m, async p => { save({town: townText(p), place: p}); draw(); $s('spTown').value = townText(p); const w = await weatherLine(get()), n = await warnings(p).catch(() => []); m.textContent = '✓ ' + townText(p) + ' is saved. ' + w + (n === null ? ' Official weather warnings are not available here for ' + (p.country || p.name) + '. Everything else works.' : ''); }); };
@@ -806,10 +823,13 @@ let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk
         const w = await weatherLine(get()); m.textContent = (near ? '✓ Found you near ' + near.town + '. Not right? Type your town or zip code. ' : '✓ Your location is saved. ') + w; }, no, {timeout: 15000}); });
     $s('spAlarmSound').addEventListener('change', () => { save({alarmSound: $s('spAlarmSound').value}); tone($s('spAlarmSound').value); }); $s('spAlarmText').addEventListener('change', () => save({alarmText: $s('spAlarmText').value})); $s('spAlarmTry').addEventListener('click', () => ring('This is how the alarm sounds'));
     try { speechSynthesis.addEventListener('voiceschanged', fillVoices); } catch (e) { /* no voices here */ }
+    box.addEventListener('input', e => { touch(e.target); typed = /^(text|number|time)$/.test(e.target.type) && !e.target.closest('.sp-fam-f') ? e.target : null; }, true);
+    box.addEventListener('change', e => { touch(e.target); if (typed === e.target) typed = null; }, true);
     draw(); }
   // Choices made before the two apps shared them: keep everything that was turned on or changed in either one.
   function adopt(old, now) { const add = {}; Object.keys(STD).forEach(k => { const same = v => v === undefined || JSON.stringify(v) === JSON.stringify(STD[k]); if (!same(old[k]) && same(now[k])) add[k] = old[k]; }); return add; }
-  async function start(cfg) { C = Object.assign(C, cfg); voices();
+  async function start(cfg) { C = Object.assign(C, cfg); voices(); if (C.server) { const p = rd(C.key + '_pend'); if (Object.keys(p).length) pending = Object.assign(p, pending || {}); }
+    window.addEventListener('pagehide', keepTyped); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') keepTyped(); });
     if (C.from && C.from !== C.key && localStorage.getItem(C.from) && !localStorage.getItem(C.key + '_moved')) { const add = adopt(rd(C.from), rd(C.key)); if (Object.keys(add).length) wr(C.key, Object.assign(rd(C.key), add)); try { localStorage.setItem(C.key + '_moved', '1'); } catch (e) { /* full */ } }
     at('alarm', alarmDue); at('wxt', weatherAt, 9000); setTimeout(watch, C.watchAfter || 90000); setInterval(watch, 300000); mount(C.box); document.querySelectorAll('[data-sptoday]').forEach(today);
     window.addEventListener('storage', e => { if (e.key === C.key) draw(); });

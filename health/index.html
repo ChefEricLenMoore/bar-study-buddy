@@ -316,8 +316,284 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 .sp-play.sp-small{width:min(19rem,calc(100vw - 24px))}.sp-small .sp-play-in{height:1px;overflow:hidden;opacity:0}.sp-small .sp-play-h{margin-bottom:0}.sp-small .sp-vol{margin:.2rem 0 0}.sp-small .sp-vol .small,.sp-small .sp-w{display:none}.sp-play-r{display:none}.sp-small .sp-row{display:flex;align-items:center;gap:.6rem;margin-top:.3rem}.sp-small .sp-row .sp-vol{flex:1 1 auto;min-width:0;margin:0;flex-wrap:nowrap}.sp-play .sp-play-r{flex:none;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:50%;background:#1f5f7a;color:#fff;place-items:center;cursor:pointer}.sp-play.sp-small .sp-play-r{display:grid}.sp-drag iframe{pointer-events:none}
 @media (max-width:1000px){.sp-open .hdr-tx{display:none}}
 @media (pointer:coarse){.sp-tick{min-height:34px}.sp-tick input{width:24px;height:24px}.sp-own button{min-width:36px;min-height:32px}}
+.sp-ok{font-weight:700;color:var(--ok,var(--good,#1c6b34));white-space:nowrap}
 /* 🔊 speech:end */
 </style>
+<!-- LOOK:BEGIN (tools/patch_look.py) -->
+<script>
+/* 🎨 The Theme menu, with the color swatches of Eric's Health Monitor in a fly-out (Eric 2026-12-23: "when you click on
+   Theme, it should first open up to a drop down of those items like the box background, middle behind the boxes, top bar
+   background, and then a fly out to the right would be the swatches").
+   Theme ▾ opens the list of parts. A click on a part opens its fly-out to the right: Default, Now, ↺ Reset to default, then
+   the swatches (White, Charcoal, Black, 🎨 Any color, and Light, Pastel and Dark of each color) or its choices (Small,
+   Medium, Large...). On a phone, where there is no room at the right, the fly-out opens right under the part.
+   A pick shows right away and the fly-out stays open, so the next color is one click. Esc closes one step.
+   Same file in every copy; source: gregs-study-buddy tools/color_fly/. Names, colors and look come from the Health
+   Monitor's client/src/colourStudio.jsx (ColourPicker, FlyChoice) and App.css.
+   Used as ColorFly.menu(box, {id, now, items, onPick}); call it again after every change. */
+(function () {
+  'use strict';
+  if (window.ColorFly) return;
+  const FAMILIES = [['Red', '#fee2e2', '#fca5a5', '#b91c1c'], ['Orange', '#ffedd5', '#fdba74', '#c2410c'], ['Yellow', '#fef9c3', '#fde047', '#b8860b'],
+    ['Cream', '#fdf8ec', '#f3e5c0', '#6b5a3a'], ['Green', '#dcfce7', '#86efac', '#15803d'], ['Teal', '#ccfbf1', '#5eead4', '#0f766e'],
+    ['Blue', '#dbeafe', '#93c5fd', '#1d4ed8'], ['Purple', '#ede9fe', '#c4b5fd', '#6d28d9'], ['Pink', '#fce7f3', '#f9a8d4', '#c2185b'],
+    ['Brown', '#efe3d3', '#d2b48c', '#7b3f00'], ['Gray', '#f1f5f9', '#cbd5e1', '#475569']];
+  const SHADES = ['Light', 'Pastel', 'Dark'], BASICS = [['#ffffff', 'White'], ['#262626', 'Charcoal'], ['#000000', 'Black']];
+  const NAMES = new Map(BASICS); FAMILIES.forEach(f => SHADES.forEach((s, i) => NAMES.set(f[i + 1], s + ' ' + f[0].toLowerCase())));
+  const same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
+  const isHex = v => /^#[0-9a-f]{6}$/i.test(v || '');
+
+  // ---- Colors that stay easy to read (4.5 to 1) ----
+  const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  const lum = c => { const [r, g, b] = rgb(c).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const mix = (a, b, t) => { const y = rgb(b); return '#' + rgb(a).map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+  const textOn = bg => ['#1d2430', '#ffffff', '#000000'].reduce((best, c) => contrast(best, bg) >= 4.5 && contrast(best, bg) >= contrast('#ffffff', bg) ? best : contrast(c, bg) > contrast(best, bg) ? c : best);
+  // The same color, moved toward black or white only as far as it needs to be readable on every background given.
+  function readable(c, ...bgs) { const to = contrast('#ffffff', bgs[0]) > contrast('#000000', bgs[0]) ? '#ffffff' : '#000000';
+    for (let t = 0; t <= 1; t += .05) { const m = mix(c, to, t); if (bgs.every(b => contrast(m, b) >= 4.5)) return m; } return to; }
+
+  // The colors of one area of a page as style variables, so its text, links, lines and marks always read on its background.
+  // base: the theme's own colors {bg, card, text, muted, line, brand, ok, warn, bad}. own: bg was picked by the person.
+  // text, accent, line: the person's own font, button and border color, if any. A font color that can't be read is left out.
+  function zone(base, { bg, own, text, accent, line }) {
+    const fits = isHex(text) && contrast(text, bg) >= 4.5, fg = fits ? text : own ? textOn(bg) : base.text, inset = own ? mix(bg, fg, .06) : base.bg;
+    const brand = readable(isHex(accent) ? accent : base.brand, bg, inset), soft = mix(bg, brand, .12);
+    const v = { text: fg, muted: fits ? fg : own ? readable(mix(fg, bg, .3), bg, inset) : base.muted, card: own ? bg : base.card, bg: inset, line: isHex(line) ? line : own ? mix(bg, fg, .22) : base.line,
+      brand, 'brand-dark': readable(brand, soft, bg), 'brand-soft': soft, 'on-brand': textOn(brand) };
+    ['ok', 'warn', 'bad'].forEach(k => { const back = own || !base[k + '-bg'] ? mix(bg, base[k], .14) : base[k + '-bg']; v[k] = readable(base[k], bg, back); v[k + '-bg'] = back; });
+    v['ok-on'] = textOn(v.ok);
+    return Object.entries(v).map(([k, c]) => `--${k}:${c}`).join(';');
+  }
+
+  // ---- The menu ----
+  const states = new Map(), WIDE = 600;   // states: id -> {open, item, wide}, so a redraw keeps what is open
+  function h(tag, cls, ...kids) { const e = document.createElement(tag); if (cls) e.className = cls; if (tag === 'button') e.type = 'button'; kids.forEach(k => k != null && e.append(k)); return e; }
+  function sample(bg, dot, big) {
+    const s = h('span', 'cf-sample' + (big ? ' big' : '')); s.setAttribute('aria-hidden', 'true');
+    s.style.background = bg || 'var(--card)'; s.style.borderStyle = bg ? 'solid' : 'dashed';
+    if (dot) { const d = h('span', 'cf-dot'); d.style.background = dot; s.append(d); }
+    return s;
+  }
+  // An item: {k, label, words, value, def, defName, names: {hex: name}, warn} for a color,
+  // with options [[value, name], ...] for choices, or options [[value, name, background, button color, group], ...] for ready-made themes.
+  function nameOf(o, v) {
+    if (o.options) { const c = o.options.find(x => same(x[0], v)); return c ? c[1] : o.other || String(v); }
+    if (!isHex(v)) return o.defName || 'Default';
+    const own = Object.entries(o.names || {}).find(([k]) => same(k, v));
+    return own ? own[1] : NAMES.get(v.toLowerCase()) || 'Your color ' + v;
+  }
+  const isDef = o => same(o.value, o.def);
+  const nowName = o => (isDef(o) && o.defName) || nameOf(o, o.value);
+  function look(o, v, big) {
+    if (!o.options) return sample(isHex(v) ? v : '', '', big);
+    const c = o.options.find(x => same(x[0], v)); return c && c[2] ? sample(c[2], c[3], big) : null;
+  }
+  function flyOut(o, pick) {
+    const def = isDef(o), fly = h('div', 'cf-fly', h('p', 'cf-title', o.label)); fly.setAttribute('role', 'group'); fly.setAttribute('aria-label', o.label);
+    if (o.words) fly.append(h('p', 'cf-words', o.words));
+    const reset = h('button', 'cf-reset', '↺ Reset to default'); reset.disabled = def; reset.dataset.f = 'reset'; reset.setAttribute('aria-label', `Reset ${o.label} to its default`); reset.onclick = () => pick('default');
+    fly.append(h('div', 'cf-row', h('span', 'cf-was', h('span', 'cf-tag', 'Default'), look(o, o.def, true), h('span', '', o.defName || nameOf(o, o.def))),
+      h('span', 'cf-was cf-is', h('span', 'cf-tag', 'Now'), look(o, o.value, true), h('span', '', nowName(o))), reset));
+    if (o.warn) { const w = h('p', 'cf-warn', '⚠ ' + o.warn); w.setAttribute('role', 'status'); fly.append(w); }
+    const chip = (v, text, on, smp, hide) => { const b = h('button', 'cf-chip' + (on ? ' on' : '') + (smp ? '' : ' cf-plain'), smp); if (hide) b.setAttribute('aria-label', text); else b.append(text);
+      b.title = text; b.dataset.f = 'v' + v; b.dataset.v = v; b.setAttribute('aria-pressed', String(!!on)); b.onclick = () => pick(v); return b; };
+    if (o.options) {
+      let group = null, line = null;
+      o.options.forEach(c => { const g = c[4] || ''; if (g !== group) { group = g; if (g) fly.append(h('p', 'cf-group', g)); fly.append(line = h('div', 'cf-basics')); }
+        line.append(chip(c[0], c[1] + (!c[2] && same(c[0], o.def) ? ' (default)' : ''), same(c[0], o.value), look(o, c[0]))); });
+      return fly;
+    }
+    const top = h('div', 'cf-basics', chip('default', `Default (${o.defName || nameOf(o, o.def)})`, def, look(o, o.def)));
+    BASICS.forEach(([c, t]) => top.append(chip(c, t, !def && same(o.value, c), sample(c))));
+    const any = h('input'); any.type = 'color'; any.dataset.f = 'any'; any.value = isHex(o.value) ? o.value : isHex(o.def) ? o.def : '#4f7cac'; any.setAttribute('aria-label', 'Pick any color for ' + o.label); any.onchange = () => pick(any.value);
+    top.append(h('label', 'cf-chip cf-any' + (!def && isHex(o.value) && nameOf(o, o.value).startsWith('Your color') ? ' on' : ''), any, '🎨 Any color'));
+    const body = h('tbody'), head = h('tr', '', h('td')); SHADES.forEach(s => { const th = h('th', '', s); th.scope = 'col'; head.append(th); });
+    FAMILIES.forEach(f => { const th = h('th', '', f[0]); th.scope = 'row'; body.append(h('tr', '', th, ...SHADES.map((s, i) => h('td', '', chip(f[i + 1], s + ' ' + f[0].toLowerCase(), !def && same(o.value, f[i + 1]), sample(f[i + 1]), true))))); });
+    fly.append(top, h('table', 'cf-grid', h('thead', '', head), body));
+    return fly;
+  }
+  function menu(box, o) {
+    const id = o.id || 'theme', st = states.get(id) || { open: false, item: null }; states.set(id, st); st.box = box; st.draw = () => menu(box, o);
+    const had = st.focus || (box.contains(document.activeElement) ? document.activeElement.dataset.f : ''); st.focus = '';
+    if (!box.firstChild && st.tall) box.style.minHeight = st.tall + 'px';   // a new box: keep its height, so the page doesn't jump
+    if (box.clientWidth) st.wide = box.clientWidth >= WIDE;   // 0: not on the screen now
+    const again = focus => { menu(box, o); if (focus) { const b = box.querySelector(`[data-f="${focus}"]`); if (b) b.focus({ preventScroll: true }); } };
+    const main = h('button', 'cf-main', o.now ? sample(o.now[0], o.now[1], true) : null, h('span', '', '🎨 Theme'), h('span', 'cf-arrow', st.open ? '▾' : '▸'));
+    main.dataset.f = 'main'; main.setAttribute('aria-expanded', String(st.open)); main.onclick = () => { st.open = !st.open; st.item = null; again('main'); };
+    const kids = [main]; let fly = null, at = null;
+    if (st.open) {
+      const list = h('ul', 'cf-list');
+      o.items.forEach(it => {
+        const on = st.item === it.k, b = h('button', 'cf-item' + (on ? ' on' : ''), look(it, it.value) || h('span', 'cf-none'), h('span', 'cf-name', it.label), h('span', 'cf-value', nowName(it)), h('span', 'cf-arrow', on && !st.wide ? '▾' : '▸'));
+        b.dataset.f = 'i-' + it.k; b.dataset.k = it.k; b.setAttribute('aria-expanded', String(on));
+        b.onclick = () => { st.item = on ? null : it.k; again('i-' + it.k); const f = box.querySelector('.cf-fly'); if (f) f.scrollIntoView({ block: 'nearest' }); };
+        const li = h('li', '', b); list.append(li);
+        if (on) { fly = flyOut(it, v => { st.focus = document.activeElement.dataset.f || ''; o.onPick(it.k, v); st.focus = ''; }); at = li; if (!st.wide) li.append(fly); }
+      });
+      kids.push(h('div', 'cf-drop' + (st.wide ? ' wide' : ''), list, st.wide ? fly : null));
+    }
+    box.classList.add('cf'); box.setAttribute('data-noexplain', ''); box.replaceChildren(...kids); box.style.minHeight = '';
+    // At the right, the fly-out starts level with its part, but never hangs below the list when it would fit beside it.
+    if (fly && st.wide) fly.style.marginTop = Math.max(0, Math.min(at.offsetTop - at.parentElement.offsetTop, at.parentElement.offsetHeight - fly.offsetHeight)) + 'px';
+    st.tall = box.offsetHeight;
+    if (had) { const b = box.querySelector(`[data-f="${had}"]:not(:disabled)`) || box.querySelector('.cf-fly button.on') || main; b.focus({ preventScroll: true }); }
+    box.onkeydown = e => {
+      if (e.key === 'Escape' && st.open) { e.preventDefault(); e.stopPropagation(); if (st.item) { const k = st.item; st.item = null; again('i-' + k); } else { st.open = false; again('main'); } return; }
+      const items = [...box.querySelectorAll('.cf-item')], i = items.indexOf(document.activeElement); if (i < 0) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus(); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); if (st.item !== items[i].dataset.k) items[i].click(); const f = box.querySelector('.cf-fly .on, .cf-fly .cf-chip'); if (f) f.focus(); }
+    };
+  }
+  window.addEventListener('resize', () => states.forEach(st => { if (st.open && st.box.isConnected && st.box.clientWidth && (st.box.clientWidth >= WIDE) !== st.wide) st.draw(); }));
+
+  const css = document.createElement('style');
+  css.textContent = `.cf{margin:.7rem 0}.cf button{min-height:0;margin:0;width:auto}
+.cf .cf-main{display:inline-flex;align-items:center;gap:.6rem;padding:.45rem .9rem .45rem .45rem;border:2px solid var(--brand);border-radius:8px;background:var(--card);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+.cf-drop{margin-top:.4rem;max-width:32rem}.cf-drop.wide{display:flex;align-items:flex-start;gap:.5rem;max-width:none}
+.cf-list{list-style:none;margin:0;padding:.3rem;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);box-shadow:0 10px 30px #0003}.cf-drop.wide .cf-list{flex:0 0 min(21rem,45%)}
+.cf-list li{margin:0;padding:0}
+.cf .cf-item{display:flex;align-items:center;gap:.5rem;width:100%;padding:.4rem .5rem;border:1px solid transparent;border-radius:8px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.cf .cf-item:hover,.cf .cf-item.on{border-color:var(--brand)}.cf .cf-item.on{font-weight:700;box-shadow:inset 3px 0 0 var(--brand)}
+.cf-name{flex:1 1 auto}.cf-value{flex:0 1 auto;font-size:.82rem;font-weight:400;color:var(--muted);text-align:right}.cf-none{width:20px;flex:none}.cf-arrow{color:var(--muted)}
+.cf-words{margin:0 0 .5rem;font-size:.88rem;color:var(--muted)}.cf-warn{margin:.4rem 0;font-weight:600}
+.cf-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-bottom:.6rem}
+.cf-was{display:inline-flex;align-items:center;gap:.45rem;padding:.3rem .7rem .3rem .3rem;border:1px dashed var(--line);border-radius:8px;font-size:.92rem}.cf-is{border-style:solid}
+.cf-tag{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding-left:.3rem}
+.cf-sample{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;border:2px solid var(--line);box-sizing:border-box;flex:none}.cf-sample.big{width:28px;height:28px}
+.cf-dot{width:60%;height:40%;border-radius:2px}
+.cf .cf-reset{padding:.35rem .7rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;font:inherit;cursor:pointer}.cf .cf-reset:disabled{opacity:.55;cursor:default}
+.cf-fly{flex:0 1 30rem;min-width:0;padding:.7rem .8rem;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);box-shadow:0 10px 30px #0006}.cf-fly,.cf-item{scroll-margin:calc(var(--top-h,0px) + .5rem) 0 .5rem}li>.cf-fly{margin:.3rem 0 .5rem}
+.cf-title{margin:0 0 .3rem;font-weight:700}.cf-group{margin:.5rem 0 .25rem;font-size:.85rem;font-weight:600}.cf-basics{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.5rem}
+.cf .cf-chip{display:inline-flex;align-items:center;gap:.35rem;padding:3px 8px 3px 3px;border:1px solid var(--line);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:.88rem;font-weight:400;cursor:pointer;margin:0}.cf .cf-plain{padding:.3rem .8rem}
+.cf .cf-chip.on{outline:3px solid var(--brand);outline-offset:1px;font-weight:700}
+.cf .cf-any input{width:26px;height:22px;min-height:0;padding:0;border:0;background:none;margin:0}
+.cf .cf-grid{border-collapse:collapse;width:auto;margin:0}.cf .cf-grid th,.cf .cf-grid td{border:0;background:none;color:inherit}.cf .cf-grid th{font-size:.85rem;font-weight:600;padding:2px 8px;text-align:left}.cf .cf-grid td{padding:2px 6px;text-align:center}
+.cf .cf-grid .cf-chip{padding:3px}.cf-grid .cf-sample{width:34px;height:22px}
+.cf button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+@media (pointer:coarse){.cf .cf-main,.cf .cf-item,.cf .cf-reset,.cf .cf-basics .cf-chip{min-height:44px}.cf .cf-grid .cf-chip{min-width:48px;min-height:36px;justify-content:center}}
+@media print{.cf-drop{display:none}}`;
+  document.head.append(css);
+  window.ColorFly = { menu, isHex, contrast, mix, textOn, readable, zone };
+})();
+</script>
+<script>
+/* 🎨 Look and feel for the web copies (Greg's, Jacen's, the standard one, Paulina's Study Buddy and Paulina's Health
+   Monitor): the parts in the Theme drop-down (color_fly.js) and the style rules they make.
+   The Study Buddy and the Health Monitor each keep their own choices: this file only turns one set of choices (L) into a
+   list and into rules for one part of the app (sc), and never saves anything (Eric 2026-12-23).
+   Source: gregs-study-buddy tools/color_fly/; put into a page by tools/patch_look.py. */
+(function () {
+  'use strict';
+  if (window.LookWeb || !window.ColorFly) return;
+  const { isHex, contrast, zone } = ColorFly;
+  const STD = { theme: 'system', accent: '', border: '', box: '', page: '', top: '', side: '', ink: '', boxSize: 'medium', boxBorder: 'thin', shadow: 'soft', corners: 'rounded', density: 'roomy', width: 'normal', textSize: 'normal', font: 'system' };
+  const CHOICES = {
+    theme: [['system', 'Match my device'], ['light', '☀ Light'], ['dark', '🌙 Dark (soft)'], ['darkDeep', '🌑 Dark (deep, near-black)'], ['highContrast', 'High contrast']],
+    boxSize: [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']],
+    boxBorder: [['none', 'None'], ['thin', 'Thin'], ['thick', 'Thick']],
+    shadow: [['none', 'Flat'], ['soft', 'Soft'], ['strong', 'Strong']],
+    corners: [['rounded', 'Rounded'], ['square', 'Square']],
+    density: [['roomy', 'Roomy'], ['compact', 'Compact']],
+    width: [['normal', 'Normal'], ['wide', 'Wide'], ['full', 'Full screen']],
+    textSize: [['small', 'A− Small'], ['normal', 'A Normal'], ['large', 'A+ Large'], ['xlarge', 'A++ Extra large']],
+    font: [['system', 'Standard'], ['readable', 'Easy to read'], ['serif', 'Book'], ['mono', 'Typewriter']],
+  };
+  const deviceDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
+  const isDark = L => L.theme === 'dark' || L.theme === 'darkDeep' || ((L.theme || 'system') === 'system' && deviceDark());
+
+  // '--bg:#fff;--card:...' as { bg: '#ffffff', card: ... }
+  function read(text) {
+    const out = {};
+    for (const [, k, v] of text.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6}|#[0-9a-f]{3})\b/gi)) out[k] = v.length === 4 ? '#' + [...v.slice(1)].map(c => c + c).join('') : v;
+    return out;
+  }
+  // The theme's own colors. o: {hm, themes: {light, dark, darkDeep, highContrast}, marks: the good and bad colors in use}
+  function base(L, o) {
+    const name = (L.theme || 'system') === 'system' ? (deviceDark() ? 'dark' : 'light') : L.theme;
+    return Object.assign(read(o.themes[name] || o.themes.light), read(o.marks || ''));
+  }
+
+  function items(L, o) {
+    const b = base(L, o), follows = 'Follows light or dark mode';
+    const color = (k, label, words, defName, more) => ({ k, label, words, defName, value: L[k] || '', def: '', ...more });
+    const choice = (k, label, words) => ({ k, label, words, options: CHOICES[k], value: L[k] || STD[k], def: STD[k] });
+    const hard = isHex(L.ink) && contrast(L.ink, isHex(L.box) ? L.box : b.card) < 4.5;
+    return [
+      choice('theme', 'Mode', 'Light or dark for everything at once. The colors you pick yourself below stay on top of it.'),
+      color('accent', 'Buttons and tabs', 'The main buttons, the links and the name of the open page. The text on buttons picks black or white by itself.', o.accentName, { names: o.accentNames }),
+      color('ink', 'Font color', 'The words in all the boxes and on the page.', follows, { warn: hard ? 'This is hard to read on your box background, so the boxes keep their easy-to-read words. Pick a lighter or darker one.' : '' }),
+      color('box', 'Box background', 'The inside of every box.', follows),
+      color('page', 'Middle (behind the boxes)', 'The page around and between the boxes.', follows),
+      color('top', 'Top bar background', o.hm ? 'The bar at the top, with the page names.' : 'The bar at the top, with the name and the tabs.', follows),
+      o.hm ? color('side', 'Side bar background', 'The menu at the left side.', follows) : null,
+      color('border', 'Border color', 'The lines around the boxes and buttons.', 'Follows the theme'),
+      choice('boxSize', 'Box size', 'How much room there is inside each box.'),
+      choice('boxBorder', 'Box border', 'The line around each box.'),
+      choice('shadow', 'Box shadow', 'Makes the boxes look flat, or lifted off the page.'),
+      choice('corners', 'Box corners', 'Round or square corners on boxes and buttons.'),
+      choice('density', 'Space between boxes', 'Compact fits more on the screen.'),
+      choice('width', 'Page width', 'How much of a wide screen the page uses.'),
+      choice('textSize', 'Text size', 'The size of all the words.'),
+      choice('font', 'Font', 'The style of the letters.'),
+    ].filter(Boolean);
+  }
+
+  // The rules for one set of choices. sc: the part of the app they are for, such as body.hm.
+  function css(L, sc, o) {
+    const hm = o.hm, b = base(L, o), R = 'html:not(.easy) ' + sc, H = sc + ' ';
+    const boxes = '.card,.tile,.item,.pcard,.hm-tile,.modal .card'.split(',').map(s => `${R} ${s}`).join(',');
+    let out = '';
+    if ((L.theme || 'system') !== 'system' && o.themes[L.theme]) out += `${R}{${o.themes[L.theme]}}`;
+    if (o.marks) out += `${R}{${o.marks}}`;
+    if (isHex(L.border)) { b.line = L.border; out += `${R}{--line:${L.border}}`; }
+    if (['accent', 'ink', 'box', 'page', 'top', 'side'].some(k => isHex(L[k]))) {
+      const area = (selector, bg, picked, text) => { out += `${selector}{${zone(b, { bg, own: picked, text, accent: L.accent, line: L.border })};color:var(--text)}`; };
+      area(R, isHex(L.page) ? L.page : b.bg, isHex(L.page), L.ink);
+      if (isHex(L.page)) out += `${R}{background:${L.page}}`;
+      area(boxes, isHex(L.box) ? L.box : b.card, isHex(L.box), L.ink);
+      if (isHex(L.box)) out += `${boxes}{background:${L.box}}`;
+      const bar = hm ? `${R} .hm-bar` : `${R} .top`;
+      area(bar, isHex(L.top) ? L.top : b.card, isHex(L.top));
+      if (isHex(L.top)) out += `${bar}{background:${L.top}}`;
+      if (hm) {
+        area(`${R} .hm-side`, isHex(L.side) ? L.side : b.card, isHex(L.side));
+        if (isHex(L.side)) out += `${R} .hm-side{background:${L.side}}`;
+      }
+    }
+    // Words on a button or mark in the picked color: black or white, whichever reads.
+    out += `${R} button.primary,${R} .btn.primary,${R} .logo,${R} .count,${R} .skip,${R} .sw-btn[aria-expanded=true],${R} .hm-bar button.active,${R} .hm-range button[aria-pressed=true]{color:var(--on-brand,#fff)}${R} button.ok,${R} .steps li.done .n{color:var(--ok-on,#fff)}`;
+    const hb = '.card,.tile,.item,.pcard,.hm-tile'.split(',').map(s => H + s).join(',');
+    if (L.boxBorder === 'none') out += `${hb}{border-width:0}`; else if (L.boxBorder === 'thick') out += `${hb},${H}.notice{border-width:2px}`;
+    out += L.shadow === 'none' ? `${sc}{--shadow:none}` : L.shadow === 'strong' ? `${sc}{--shadow:0 6px 18px rgba(0,0,0,.28)}` : '';
+    if (L.corners === 'square') out += ['.card', '.item', '.tile', '.pcard', '.hm-tile', 'button', 'input', 'select', 'textarea', '.notice', '.lookgrp', '.hm-bar', '.hm-side'].map(s => H + s).join(',') + '{border-radius:0!important}';
+    const pad = { small: 10, large: 24 }[L.boxSize];
+    if (pad) out += `${H}.card{padding:${pad}px}`;
+    if (L.density === 'compact') out += `${H}.stack{gap:.5rem}${H}.grid{gap:.5rem}${H}.card{padding:${Math.round((pad || 16) * .7)}px}${H}.parts{gap:.6rem}`;
+    if (hm) out += L.width === 'wide' ? '@media (min-width:801px){body.hm #tab-health{max-width:1500px;margin:0 auto}}' : L.width === 'full' ? '' : '@media (min-width:801px){body.hm #tab-health{max-width:1100px;margin:0 auto}}';
+    else out += L.width === 'wide' ? `${H}main{max-width:1600px}` : L.width === 'full' ? `${H}main{max-width:none}` : '';
+    out += { small: `${R}{font-size:14px}`, large: `${R}{font-size:18px}`, xlarge: `${R}{font-size:20px}` }[L.textSize] || '';
+    const F = [sc, H + 'button', H + 'input', H + 'select', H + 'textarea'].join(',');
+    out += { readable: F + '{font-family:Verdana,Tahoma,"Segoe UI",sans-serif;letter-spacing:.01em}', serif: F + '{font-family:Georgia,Cambria,"Times New Roman",serif}', mono: F + '{font-family:Consolas,"Cascadia Mono",Menlo,monospace}' }[L.font] || '';
+    return out;
+  }
+
+  // The Theme drop-down in box. set(k, v) saves one choice.
+  function menu(box, id, L, o, set) {
+    const b = base(L, o);
+    ColorFly.menu(box, { id, now: [isHex(L.page) ? L.page : b.bg, isHex(L.accent) ? L.accent : b.brand], items: items(L, o), onPick: (k, v) => set(k, v === 'default' ? STD[k] : v) });
+  }
+  // One box with a color of its own (each box of the Health Monitor): everything in it stays readable. No color: back to normal.
+  function paint(el, color, L, o) {
+    if (el.dataset.lookVars) { el.dataset.lookVars.split(' ').forEach(k => el.style.removeProperty(k)); delete el.dataset.lookVars; }
+    if (!isHex(color)) return;
+    const vars = zone(base(L, o), { bg: color, own: true, accent: L.accent, line: L.border }).split(';').map(x => x.split(':'));
+    vars.forEach(([k, v]) => el.style.setProperty(k, v)); el.dataset.lookVars = vars.map(x => x[0]).join(' ');
+  }
+  window.LookWeb = { paint, STD, KEYS: Object.keys(STD), isDark, css, menu };
+})();
+</script>
+<!-- LOOK:END -->
 </head>
 <body>
 <a class="skip" href="#main">Skip to the main part</a>
@@ -3438,6 +3714,7 @@ var qrcode = function() {
 'use strict';
 // ===================== APP CHANGES (add new ones at the top) =====================
 const APP_NEWS = [
+  {v: '1.23.0', title: 'Your own colors, and one headline from each subject', items: ['🎨 Theme: in Settings, under Look and feel, click Theme, then the part you want to change. Its colors open right beside it.', 'Every part has its own choice: buttons and tabs, font color, box background, the middle behind the boxes, the top bar, the borders, and the box size, border, shadow and corners.', 'The words pick a lighter or darker shade by themselves when a color would make them hard to read.', 'Study Buddy and the Health Monitor each keep their own colors. Changing one never changes the other.', '📰 News: under How many headlines, pick One from each subject and news source I ticked. Every subject is heard, and the news stays short.', 'The other two choices are a number you type, and every headline there is. What you had picked before stays picked.', '💾 Speech and alerts says Auto saves, and ✓ Saved shows right beside what you changed.', 'A number or a text you are typing is kept, also when the page is refreshed before you click somewhere else.']},
   {v: '1.22.2', title: 'A radio station comes back by itself', items: ['📻 When the internet drops out while a radio station plays, the station starts again by itself when the internet is back.', 'A station that you paused stays paused.']},
   {v: '1.22.1', title: 'Play and pause in the small radio bar', items: ['⏯ The small radio bar has a small round button to play and pause the station.', 'It always shows what the radio does, also when you use the button in the big player.']},
   {v: '1.22.0', title: 'A smaller radio player you can move', items: ['📻 The radio player is smaller. Drag it by its top line to anywhere on the screen, or use ✥ and the arrow keys.', '➖ Smaller makes it a small bar. The station keeps playing, and the volume slider stays. ⤢ Bigger brings it back.', '🔉 Radio volume is now at the top of the player. This device remembers the size and the place.']},
@@ -3475,7 +3752,7 @@ const APP_NEWS = [
   {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];
-const APP_VERSION = '1.22.2', BUILD_DATE = '2026-12-23';
+const APP_VERSION = '1.23.0', BUILD_DATE = '2026-12-23';
 const HOME_URL = 'https://paulinas-study-buddy.web.app/health/';
 const UPDATE_URL = HOME_URL + 'version.json';
 const HOSTED = /^https?:/.test(location.protocol);
@@ -3556,20 +3833,10 @@ function mergeState(a, b){ a = fill(a); b = fill(b); const out = fill(JSON.parse
 // box style, page width, text size, font, colour-blind friendly, plus time format, start page and alert levels.
 // Saved in hm_<who>_look on this device only (never synced). Blue is the standard look for every fresh install.
 let LOOK_KEY = PFX + 'look'; // PFX + 'look:<id>' while someone else is shown in the Health Monitor
-const LOOK_STD = {theme: 'system', accent: '', border: '', box: '', page: '', top: '', ink: '', boxBorder: 'thin', shadow: 'soft', corners: 'rounded', density: 'roomy',
+const LOOK_STD = {theme: 'system', accent: '', border: '', box: '', page: '', top: '', ink: '', boxSize: 'medium', boxBorder: 'thin', shadow: 'soft', corners: 'rounded', density: 'roomy',
   side: '', width: 'normal', textSize: 'normal', font: 'system', cb: false, time: '12h', start: 'last', gluLow: 70, gluHigh: 180, bpSys: 140, bpDia: 90,
   range: 30, hmStart: 'main', cgm: 'none', cuff: 'none', nsUrl: '', nsToken: ''};
 const ACCENTS = [['#1d5f7a', 'Study Buddy blue (standard)'], ['#2563eb', 'Bright blue'], ['#047857', 'Green'], ['#6d28d9', 'Purple'], ['#c2410c', 'Orange'], ['#be185d', 'Pink'], ['#0f766e', 'Teal'], ['#b91c1c', 'Red'], ['#475569', 'Gray']];
-// Text colour (Eric 2026-12-16): "Standard" is black in light mode and white in dark mode. Any other choice is used for all box text.
-const TEXT_COLOURS = [['#000000', 'Black'], ['#262626', 'Very dark grey'], ['#0b2545', 'Dark navy'], ['#3b2412', 'Dark brown'], ['#123d24', 'Dark green'], ['#ffffff', 'White']];
-function inkBg(L){ const dark = L.theme === 'dark' || L.theme === 'darkDeep' || (L.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches); return isHex(L.box) ? L.box : dark ? '#18232a' : '#ffffff'; }
-function inkWarn(L){ return isHex(L.ink) && contrastOf(L.ink, inkBg(L)) < 4.5; }
-// The same colour families as Health Monitor: Light, Pastel and Dark of each.
-const FAMILIES = [['Red', '#fee2e2', '#fca5a5', '#b91c1c'], ['Orange', '#ffedd5', '#fdba74', '#c2410c'], ['Yellow', '#fef9c3', '#fde047', '#b8860b'], ['Cream', '#fdf8ec', '#f3e5c0', '#6b5a3a'],
-  ['Green', '#dcfce7', '#86efac', '#15803d'], ['Teal', '#ccfbf1', '#5eead4', '#0f766e'], ['Blue', '#dbeafe', '#93c5fd', '#1d4ed8'], ['Purple', '#ede9fe', '#c4b5fd', '#6d28d9'],
-  ['Pink', '#fce7f3', '#f9a8d4', '#c2185b'], ['Brown', '#efe3d3', '#d2b48c', '#7b3f00'], ['Gray', '#f1f5f9', '#cbd5e1', '#475569']];
-const BG_COLOURS = [['#ffffff', 'White'], ...FAMILIES.flatMap(([n, l, p, d]) => [[l, 'Light ' + n.toLowerCase()], [p, 'Pastel ' + n.toLowerCase()], [d, 'Dark ' + n.toLowerCase()]]), ['#262626', 'Charcoal'], ['#000000', 'Black']];
-const BORDER_COLOURS = [['#b9d3e1', 'Soft blue'], ['#1d5f7a', 'Study Buddy blue'], ['#2563eb', 'Bright blue'], ['#93c5fd', 'Pastel blue'], ...FAMILIES.filter(f => f[0] !== 'Blue').map(([n, , p, d]) => [d, n]), ['#000000', 'Black']];
 let LOOK = (() => { try { return Object.assign({}, LOOK_STD, JSON.parse(ls.get(LOOK_KEY) || '{}')); } catch(e) { return Object.assign({}, LOOK_STD); } })();
 // ===================== PEOPLE IN THE HEALTH MONITOR (Eric 2026-12-16: "maybe an add a user") =====================
 // The Health Monitor can keep health logs for more than one person (a brother, a parent...). Each person has their own
@@ -3652,42 +3919,18 @@ const isHex = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
 const lumOf = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
 const contrastOf = (a, b) => { const [x, y] = [lumOf(a), lumOf(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
 const textOn = bg => contrastOf('#14232b', bg) >= contrastOf('#e6eff3', bg) ? {fg: '#14232b', muted: '#3d4c55', dark: false} : {fg: '#e6eff3', muted: '#c2d0d8', dark: true};
-const mixHex = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 const THEMES = {
   light: '--bg:#f3f7f9;--card:#fff;--text:#14232b;--muted:#53646d;--line:#b9d3e1;--brand:#1d5f7a;--brand-dark:#134a60;--brand-soft:#e3f0f5;--ok:#1e7a46;--ok-bg:#e5f4ea;--warn:#8a5a00;--warn-bg:#fff4dc;--bad:#b3261e;--bad-bg:#fde7e5;color-scheme:light',
   dark: '--on-brand:#0b1a20;--ok-on:#0b1a20;--bg:#10171b;--card:#18232a;--text:#e6eff3;--muted:#9fb1ba;--line:#2f5f7c;--brand:#7cc3e0;--brand-dark:#a6d8ec;--brand-soft:#1c3140;--ok:#6fd39a;--ok-bg:#173324;--warn:#f0c36a;--warn-bg:#3a2e12;--bad:#ff8a80;--bad-bg:#3d1c1a;color-scheme:dark',
   darkDeep: '--on-brand:#0b1a20;--ok-on:#0b1a20;--bg:#05080a;--card:#0e1418;--text:#e6eff3;--muted:#a3b3bb;--line:#24506b;--brand:#7cc3e0;--brand-dark:#a6d8ec;--brand-soft:#132532;--ok:#6fd39a;--ok-bg:#10261a;--warn:#f0c36a;--warn-bg:#2c220c;--bad:#ff8a80;--bad-bg:#2e1412;color-scheme:dark',
   highContrast: '--bg:#fff;--card:#fff;--text:#000;--muted:#000;--line:#000;--brand:#003a70;--brand-dark:#002448;--brand-soft:#dce9f5;--ok:#005a2b;--ok-bg:#d9f2e3;--warn:#5c3b00;--warn-bg:#fff0c8;--bad:#8a0000;--bad-bg:#ffe0dd;color-scheme:light'};
-function lookIsDark(){ return LOOK.theme === 'dark' || LOOK.theme === 'darkDeep' || (LOOK.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches); }
 // Two sets of look settings, each for its own part of the app and this device only (Eric 2026-12-15/16):
 // LOOK is the Health Monitor's (body.hm), SBLOOK is the rest of Study Buddy (Today, Study, My projects, ...).
-function lookCss(L, sc){ const hm = sc === 'body.hm', dark = L.theme === 'dark' || L.theme === 'darkDeep' || (L.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-  const R = 'html:not(.easy) ' + sc, H = sc + ' ', box = '.card,.tile,.item,.pcard,.hm-tile'; let css = '';
-  if (THEMES[L.theme]) css += `${R}{${THEMES[L.theme]}}${R} button.primary{color:${dark ? '#0b1a20' : '#fff'}}`;
-  if (isHex(L.accent)) { const a = dark ? mixHex(L.accent, '#ffffff', .45) : L.accent, on = textOn(a).fg;
-    css += `${R}{--brand:${a};--brand-dark:${dark ? mixHex(a, '#ffffff', .3) : mixHex(a, '#000000', .25)};--brand-soft:${dark ? mixHex(L.accent, '#000000', .7) : mixHex(L.accent, '#ffffff', .88)}}${R} button.primary,${R} .hm-bar button.active,${R} .hm-range button[aria-pressed=true],${R} .logo{color:${on}}`; }
-  if (isHex(L.border)) css += `${R}{--line:${L.border}}`;
-  if (isHex(L.page)) css += `${R}{--bg:${L.page};background:${L.page}}${R} .hm-head,${R} footer{color:${textOn(L.page).fg}}${R} .hm-head .muted{color:${textOn(L.page).muted}}`;
-  if (isHex(L.box)) { const t = textOn(L.box); css += `${R} ${box.split(',').join(`,${R} `)},${R} .modal .card{--card:${L.box};--text:${t.fg};--muted:${t.muted};background:${L.box};color:${t.fg}}`; }
-  if (isHex(L.top)) { const t = textOn(L.top); css += hm ? `${R} .hm-bar{background:${L.top};color:${t.fg}}${R} .hm-bar > .hm-tabs button:not(.active),${R} .hm-bar > .hm-right button:not(.active){background:${L.top};color:${t.fg};border-color:${t.muted}}`
-      : `${R} .top{background:${L.top};color:${t.fg};--muted:${t.muted};--card:${L.top}}${R} .top .tabs button{color:${t.muted}}${R} .top .tabs button[aria-selected=true]{color:${t.fg};border-bottom-color:${t.fg}}${R} #appTitle,${R} .winbar b{color:${t.fg}}`; }
-  if (hm && isHex(L.side)) { const t = textOn(L.side); css += `${R} .hm-side{background:${L.side};color:${t.fg}}${R} .hm-side a,${R} .hm-side h2{color:${t.fg}}${R} .hm-side small{color:${t.muted}}`; }
-  const hb = box.split(',').map(s => H + s).join(',');
-  if (L.boxBorder === 'none') css += `${hb}{border-width:0}`; else if (L.boxBorder === 'thick') css += `${hb},${H}.notice{border-width:2px}`;
-  css += L.shadow === 'none' ? `${sc}{--shadow:none}` : L.shadow === 'strong' ? `${sc}{--shadow:0 6px 18px rgba(0,0,0,.28)}` : '';
-  if (L.corners === 'square') css += ['.card', '.item', '.tile', '.pcard', '.hm-tile', 'button', 'input', 'select', 'textarea', '.notice', '.lookgrp', '.hm-bar', '.hm-side'].map(s => H + s).join(',') + '{border-radius:0!important}';
-  if (L.density === 'compact') css += `${H}.stack{gap:.5rem}${H}.card{padding:.65rem .75rem}${H}.parts{gap:.6rem}`;
-  if (hm) css += L.width === 'normal' ? '@media (min-width:801px){body.hm #tab-health{max-width:1100px;margin:0 auto}}' : L.width === 'wide' ? '@media (min-width:801px){body.hm #tab-health{max-width:1500px;margin:0 auto}}' : '';
-  else css += L.width === 'wide' ? `${H}main{max-width:1500px}` : L.width === 'full' ? `${H}main{max-width:none}` : '';
-  css += {small: `${R}{font-size:14px}`, large: `${R}{font-size:18px}`, xlarge: `${R}{font-size:20px}`}[L.textSize] || '';
-  const F = [sc, H + 'button', H + 'input', H + 'select', H + 'textarea'].join(',');
-  css += {readable: F + '{font-family:Verdana,Tahoma,"Segoe UI",sans-serif;letter-spacing:.01em}', serif: F + '{font-family:Georgia,Cambria,"Times New Roman",serif}', mono: F + '{font-family:Consolas,"Cascadia Mono",Menlo,monospace}'}[L.font] || '';
-  if (isHex(L.ink)) { const ref = inkBg(L), mu = mixHex(L.ink, ref, .3);
-    css += `${R}{--text:${L.ink};--muted:${mu};color:${L.ink}}${R} ${box.split(',').join(`,${R} `)},${R} .modal .card,${R} .notice{--text:${L.ink};--muted:${mu};color:${L.ink}}`; }
-  const cb = cbMode(L); if (cb) css += `${sc}{${CB_PAL[cb][dark ? 1 : 0]}}`;
-  return css; }
+// The colors and rules come from tools/color_fly/look_web.js, the same in every copy.
+function lookOpts(L, hm){ const cb = cbMode(L); return {hm, themes: THEMES, marks: cb ? CB_PAL[cb][LookWeb.isDark(L) ? 1 : 0] : '', accentName: ACCENTS[0][1], accentNames: Object.fromEntries(ACCENTS)}; }
+function lookCss(L, sc){ return LookWeb.css(L, sc, lookOpts(L, sc === 'body.hm')); }
 const SB_KEY = PFX + 'sblook';
-const SB_STD = {theme: 'system', accent: '', border: '', box: '', page: '', top: '', ink: '', boxBorder: 'thin', shadow: 'soft', corners: 'rounded', density: 'roomy', width: 'normal', textSize: 'normal', font: 'system', cb: false,
+const SB_STD = {theme: 'system', accent: '', border: '', box: '', page: '', top: '', ink: '', boxSize: 'medium', boxBorder: 'thin', shadow: 'soft', corners: 'rounded', density: 'roomy', width: 'normal', textSize: 'normal', font: 'system', cb: false,
   dueSoon: 3, dueAlert: true, todoGroup: 'due', remSound: true, remEvery: 60};
 let SBLOOK = (() => { try { return Object.assign({}, SB_STD, JSON.parse(ls.get(SB_KEY) || '{}')); } catch(e) { return Object.assign({}, SB_STD); } })();
 // Colour-blind modes: good / borderline / bad colours each person can tell apart. Symbols (✓ ! ⚠) are always shown too.
@@ -3702,47 +3945,29 @@ function applyLook(){ let el = document.getElementById('lookCss'); if (!el) { el
   document.documentElement.classList.toggle('calm', !!(LOOK.calm || SBLOOK.calm)); document.documentElement.classList.toggle('underline', !!(LOOK.underline || SBLOOK.underline)); }
 applyLook(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyLook);
 function lookSet(k, v){ LOOK[k] = v; const keep = {}; for (const [kk, vv] of Object.entries(LOOK)) if (vv !== LOOK_STD[kk]) keep[kk] = vv; ls.set(LOOK_KEY, JSON.stringify(keep)); applyLook(); renderLook(); flashMsg('lookMsg', '✔ Saved on this device'); if (['time', 'gluLow', 'gluHigh', 'bpSys', 'bpDia', 'range', 'cuff', 'cb'].includes(k)) render(current); else if (current === 'health') hmRender(); }
-function lookKit(L){ const same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
+function lookKit(L){
   const seg = (k, opts) => `<div class="seg" role="group">${opts.map(([v, n]) => `<button type="button" data-lk="${k}" data-v="${esc(v)}" aria-pressed="${String(L[k]) === String(v)}">${n}</button>`).join('')}</div>`;
   const grp = (title, inner) => `<div class="lookgrp"><b>${title}</b>${inner}</div>`;
-  const picker = (k, label, list, defName) => `<div class="lookgrp"><b>${label}: <span class="muted">${esc(isHex(L[k]) ? (list.find(c => same(c[0], L[k])) || [0, 'My own colour'])[1] : defName)}</span>${isHex(L[k]) ? `<span class="looknow" style="background:${L[k]}"></span>` : ''}</b>
-    <div class="swatches"><button type="button" class="def" data-lk="${k}" data-v="" aria-pressed="${!isHex(L[k])}">${esc(defName)}</button>${list.map(([c, n]) => `<button type="button" data-lk="${k}" data-v="${c}" style="background:${c}" title="${esc(n)}" aria-label="${esc(n)}" aria-pressed="${same(c, L[k])}"></button>`).join('')}
-    <label class="small">Any colour: <input type="color" data-lkc="${k}" value="${isHex(L[k]) ? L[k] : '#1d5f7a'}" aria-label="${esc(label)}: any colour"></label>
-    <button type="button" class="lookdef" data-lk="${k}" data-v="" ${isHex(L[k]) ? '' : 'disabled'} aria-label="${esc(label)}: back to default">↺ Back to default</button></div></div>`;
   const num = (k, label, unit) => `<label>${label} <input type="number" data-lkn="${k}" value="${L[k]}" style="width:6.5em"> ${unit}</label>`;
-  return {seg, grp, picker, num}; }
+  return {seg, grp, num}; }
 // The look and feel controls, the same for the Health Monitor and for the rest of Study Buddy.
-function lookFeel(L, hm){ const {seg, grp, picker} = lookKit(L);
-  return `${grp('Mode', seg('theme', [['system', 'Match my device'], ['light', '☀ Light'], ['dark', '🌙 Dark (soft)'], ['darkDeep', '🌑 Dark (deep)'], ['highContrast', 'High contrast']]))}
-       ${picker('accent', hm ? 'Buttons, tabs and frames' : 'Buttons and tabs', ACCENTS, 'Study Buddy blue (standard)')}
-       ${picker('border', 'Borders', BORDER_COLOURS, 'Blue (standard)')}
-       ${picker('box', 'Box background', BG_COLOURS, 'Follows light or dark mode')}
-       ${picker('page', hm ? 'Middle (behind the boxes)' : 'Page (behind the boxes)', BG_COLOURS, 'Follows light or dark mode')}
-       ${picker('top', hm ? 'Top bar background' : 'Top bar (name and tabs)', BG_COLOURS, 'Follows light or dark mode')}
-       ${hm ? picker('side', 'Side bar background', BG_COLOURS, 'Follows light or dark mode') : ''}
-       ${picker('ink', 'Text colour', TEXT_COLOURS, 'Black (white in dark mode)')}
-       ${inkWarn(L) ? '<p class="notice small" role="alert">⚠ This text colour is hard to read on your box background. Pick a darker text colour, or <button type="button" class="link" data-lk="ink" data-v="">go back to standard</button>.</p>' : ''}
-       <p class="small muted">The top bar and side bar pick black or white text by themselves, so they stay easy to read on any colour.</p>
-       ${grp('Box border', seg('boxBorder', [['none', 'None'], ['thin', 'Thin'], ['thick', 'Thick']]))}
-       ${grp('Box shadow', seg('shadow', [['none', 'Flat'], ['soft', 'Soft'], ['strong', 'Strong']]))}
-       ${grp('Box corners', seg('corners', [['rounded', 'Rounded'], ['square', 'Square']]))}
-       ${grp('Space between boxes', seg('density', [['roomy', 'Roomy'], ['compact', 'Compact']]))}
-       ${grp('Page width', seg('width', [['normal', 'Normal'], ['wide', 'Wide'], ['full', 'Full screen']]))}
-       ${grp('Text size', seg('textSize', [['small', 'A− Small'], ['normal', 'A Normal'], ['large', 'A+ Large'], ['xlarge', 'A++ Extra large']]))}
-       ${grp('Font', seg('font', [['system', 'Standard'], ['readable', 'Easy to read'], ['serif', 'Book'], ['mono', 'Typewriter']]))}
+function lookFeel(L, hm){ const {seg, grp} = lookKit(L);
+  return `<p class="small muted">Click <b>Theme</b>, then the part you want to change. ${hm ? 'This is only for the Health Monitor. Study Buddy has its own.' : 'This is only for Study Buddy. The Health Monitor has its own.'}</p>
+       <div class="lookmenu" data-look="${hm ? 'hm' : 'sb'}"></div>
        ${grp('Colour-blind friendly', seg('cb', [['off', 'Off'], ['rg', 'Red-green (most common)'], ['by', 'Blue-yellow'], ['mono', 'No colour (grey)']]) + '<span class="small muted">Changes the good, borderline and bad colours and the chart lines. Every number also shows ✓, ! or ⚠ and its word, so colour is never the only clue.</span>')}
        ${grp('Easier to use', `<label class="chk"><input type="checkbox" data-lkb="calm" ${L.calm ? 'checked' : ''}> <span>Reduce motion (no sliding or moving parts)</span></label><label class="chk"><input type="checkbox" data-lkb="underline" ${L.underline ? 'checked' : ''}> <span>Underline links and link buttons</span></label>`)}`; }
 function bindLook(box, set){ const NUM = /^(range|gluLow|gluHigh|bpSys|bpDia|dueSoon|remEvery)$/;
+  box.querySelectorAll('[data-look]').forEach(m => { const hm = m.dataset.look === 'hm', L = hm ? LOOK : SBLOOK; LookWeb.menu(m, m.dataset.look, L, lookOpts(L, hm), set); });
   box.querySelectorAll('[data-lk]').forEach(b => b.onclick = () => set(b.dataset.lk, NUM.test(b.dataset.lk) ? +b.dataset.v : b.dataset.v));
   box.querySelectorAll('[data-lkc]').forEach(i => i.onchange = () => set(i.dataset.lkc, i.value));
   box.querySelectorAll('[data-lkb]').forEach(i => i.onchange = () => set(i.dataset.lkb, i.checked));
   box.querySelectorAll('[data-lks]').forEach(i => i.onchange = () => set(i.dataset.lks, i.value.trim()));
   box.querySelectorAll('[data-lkn]').forEach(i => i.onchange = () => { const v = Math.round(+i.value); if (v > 0 && v < 700) set(i.dataset.lkn, v); else i.value = i.defaultValue; }); }
-const LOOK_ONLY = ['theme', 'accent', 'border', 'box', 'ink', 'page', 'top', 'side', 'boxBorder', 'shadow', 'corners', 'density', 'width', 'textSize', 'font', 'cb', 'calm', 'underline'];
+const LOOK_ONLY = ['theme', 'accent', 'border', 'box', 'ink', 'page', 'top', 'side', 'boxSize', 'boxBorder', 'shadow', 'corners', 'density', 'width', 'textSize', 'font', 'cb', 'calm', 'underline'];
 function renderLook(){ const box = $('lookBox'); if (!box) return; const L = LOOK, same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
   const openF = (() => { try { return JSON.parse(ls.get(PFX + 'hmfold') || '{}'); } catch(e) { return {}; } })();
   const fold = (id, title, inner) => `<details class="hm-fold" data-fold="${id}" ${openF[id] === false ? '' : 'open'}><summary>${title}</summary><div class="stack">${inner}</div></details>`;
-  const {seg, grp, picker, num} = lookKit(L);
+  const {seg, grp, num} = lookKit(L);
   const p = S.profile;
   box.innerHTML = fold('topics', '🗂 What to track for ' + esc(p.name || HMP_NAME),
       `<p class="small muted">Tick what this person uses. Anything unticked is hidden from the menus, Today, trends and the doctor report. Nothing saved is deleted, so you can turn it back on any time.</p>
@@ -6650,9 +6875,9 @@ function bxcSet(kind, id, v){ const k = kind === 'side' ? 'sideCol' : 'boxCol'; 
 function bxcTarget(id){ if (id === 'appointments') return document.querySelector('#tab-health .card[data-part="appts"]');
   return document.querySelector('#tab-health .card[data-part="' + id + '"]') || document.getElementById(id); }
 function bxcApply(){ const {box, side} = bxcGet();
-  document.querySelectorAll('[data-bxc]').forEach(el => { el.style.background = ''; el.style.color = ''; el.style.padding = ''; el.style.borderRadius = ''; delete el.dataset.bxc; });
+  document.querySelectorAll('[data-bxc]').forEach(el => { el.style.background = ''; el.style.color = ''; el.style.padding = ''; el.style.borderRadius = ''; delete el.dataset.bxc; LookWeb.paint(el, ''); });
   bxcItems().forEach(({id}) => { const c = box[id]; if (!isHex(c)) return; const el = bxcTarget(id); if (!el) return; const t = textOn(c);
-    el.dataset.bxc = '1'; el.style.background = c; el.style.color = t.fg; if (!el.classList.contains('card')) { el.style.padding = '4px 8px'; el.style.borderRadius = '8px'; } });
+    el.dataset.bxc = '1'; el.style.background = c; el.style.color = t.fg; LookWeb.paint(el, c, LOOK, lookOpts(LOOK, true)); if (!el.classList.contains('card')) { el.style.padding = '4px 8px'; el.style.borderRadius = '8px'; } });
   document.querySelectorAll('#hmSide [data-hmk]').forEach(a => { const k = a.dataset.hmk, id = k.split(':')[1] || k.split(':')[0]; const c = isHex(side[id]) ? side[id] : box[id]; if (!isHex(c)) return;
     const t = textOn(c); a.dataset.bxc = '1'; a.style.background = c; a.style.color = t.fg; a.querySelectorAll('b, small').forEach(n => { n.dataset.bxc = '1'; n.style.color = t.fg; }); }); }
 function bxcCard(){ const {box, side} = bxcGet();
@@ -6735,7 +6960,7 @@ const Forecast = (() => {
      from    an older localStorage name whose choices are taken over once                how   text for "Messages from other apps" */
 const SP = (() => {
   const STD = {on: false, voice: '', rate: .95, pitch: 1, daily: false, todo: false, timer: false, due: false, shared: false, meds: false, sugar: false, log: false, appt: false,
-    news: false, newsTopics: ['top'], newsOwn: '', newsMine: [], newsSrc: [], srcMine: [], newsN: 5, newsAll: false, dailyWhen: ['open'], dailyMine: [], newsWhen: ['open'], newsMineT: [], alarm: false, alarmWhen: [], alarmMine: [], alarmSound: 'chime', alarmTime: false, alarmNews: false, alarmText: '', weather: false, wxt: false, wxtWhen: [], wxtMine: [], wxItems: ['temp', 'sky'], mild: false, warnNow: false, town: '', place: null, towns: [], newsFrom: 'town', quiet: false, quietFrom: '22:00', quietTo: '07:00', chime: false, pop: false, apps: {}, appsMine: [], stations: [], ear: false};
+    news: false, newsTopics: ['top'], newsOwn: '', newsMine: [], newsSrc: [], srcMine: [], newsN: 5, newsAll: false, newsEach: false, dailyWhen: ['open'], dailyMine: [], newsWhen: ['open'], newsMineT: [], alarm: false, alarmWhen: [], alarmMine: [], alarmSound: 'chime', alarmTime: false, alarmNews: false, alarmText: '', weather: false, wxt: false, wxtWhen: [], wxtMine: [], wxItems: ['temp', 'sky'], mild: false, warnNow: false, town: '', place: null, towns: [], newsFrom: 'town', quiet: false, quietFrom: '22:00', quietTo: '07:00', chime: false, pop: false, apps: {}, appsMine: [], stations: [], ear: false};
   const DAILY = [['daily', 'Daily update: a short hello and what is on today'], ['todo', 'My to-dos due today']];
   const STUDY = [['due', 'Tell me when something is due tomorrow'], ['timer', 'Tell me when a study timer starts and stops'], ['shared', 'Tell me when someone sends me a list']];
   const HEALTH = [['meds', 'Tell me when a medicine is due'], ['appt', 'Tell me when an appointment is coming up'], ['sugar', 'Tell me when a blood sugar reading is low or high'],
@@ -6753,16 +6978,26 @@ const SP = (() => {
   const $s = id => document.getElementById(id), KINDS = () => ['on', ...[...DAILY, ...STUDY, ...HEALTH].map(x => x[0]), 'news', 'chime', 'pop'];
   const esc2 = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const rd = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
-  const wr = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) { /* full */ } };
+  const wr = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); return true; } catch (e) { return false; /* full */ } };
   const get = () => Object.assign({}, STD, rd(C.key));
   // ↶ Undo my changes puts back what was there when the page was opened: only what was changed here, never the other app's changes.
   let olds = {};
-  function save(patch) { const c = get(); Object.keys(patch).forEach(k => { if (!(k in olds)) olds[k] = c[k] === undefined ? null : c[k]; }); edits++; wr(C.key, Object.assign(rd(C.key), patch)); if (C.server) { pending = Object.assign(pending || {}, patch); push(); } undoDraw(); if ($s('spSaveMsg')) $s('spSaveMsg').textContent = ''; }
+  function save(patch) { const c = get(); Object.keys(patch).forEach(k => { if (!(k in olds)) olds[k] = c[k] === undefined ? null : c[k]; }); edits++; const el = touched, kept = wr(C.key, Object.assign(rd(C.key), patch)); if (C.server) { pending = Object.assign(pending || {}, patch); wr(C.key + '_pend', pending); push().then(() => savedNote(el, kept || !pending)); } else savedNote(el, kept); undoDraw(); if ($s('spSaveMsg')) $s('spSaveMsg').textContent = ''; }
+
+  /* "✓ Saved" right beside what was changed (Eric 2026-12-23: "if it auto saves, it should say auto saves"). It is said only when it is true. */
+  let touched = null, typed = null, okTimer = 0;
+  function savedNote(el, kept) { const row = el && box && box.contains(el) && el.closest('label,.sp-voice'); if (!row || !box.contains(row)) return; let s = $s('spOk'); if (!s) { s = document.createElement('span'); s.id = 'spOk'; s.className = 'small sp-ok'; s.setAttribute('role', 'status'); }
+    s.textContent = !kept ? 'Not saved: this browser has no room left' : pending ? 'Kept here. Saves as soon as the app answers' : '✓ Saved'; row.appendChild(s); clearTimeout(okTimer); okTimer = setTimeout(() => s.remove(), 5000); }
+  const touch = el => { touched = el; setTimeout(() => { if (touched === el) touched = null; }); };
+  // Something typed counts when the box is left. A page that is refreshed or closed before that keeps it too.
+  const keepTyped = () => { const el = typed; typed = null; if (el && el.isConnected) el.dispatchEvent(new Event('change', {bubbles: true})); };
 
   // ----- the two apps at two addresses on one computer: the choices are kept by the computer (see /api/speech) -----
-  const call = async (path, method, body) => { const r = await fetch(C.server + path, {method, headers: Object.assign(body ? {'Content-Type': 'application/json'} : {}, C.headers ? C.headers() : {}), body: body ? JSON.stringify(body) : undefined, cache: 'no-store'});
+  const call = async (path, method, body) => { const r = await fetch(C.server + path, {method, headers: Object.assign(body ? {'Content-Type': 'application/json'} : {}, C.headers ? C.headers() : {}), body: body ? JSON.stringify(body) : undefined, cache: 'no-store', keepalive: !!body && JSON.stringify(body).length < 20000});   // keepalive: a save still arrives when the page closes
     if (!r.ok) throw new Error(String(r.status)); return r.json(); };
-  async function push() { const p = pending; if (!p) return; try { await call('', 'POST', {patch: p}); serverOn = true; if (pending === p) pending = null; } catch (e) { /* kept here, sent with the next look */ } }
+  // One save after the other: an older one that is slow never lands on top of a newer one. What was not sent yet is kept over a refresh.
+  let line = Promise.resolve(); const push = () => (line = line.then(pushOne));
+  async function pushOne() { const p = pending && Object.assign({}, pending), at = edits; if (!p) return; try { await call('', 'POST', {patch: p}); serverOn = true; if (at === edits) { pending = null; localStorage.removeItem(C.key + '_pend'); } } catch (e) { /* kept here, sent with the next look */ } }
   async function pull() { if (!C.server) return; if (pending) await push(); const was = edits;
     try { const j = await call('', 'GET'); serverOn = true; if (was !== edits || pending) return; const now = JSON.stringify(rd(C.key)); if (JSON.stringify(j.prefs || {}) !== now) { wr(C.key, j.prefs || {}); draw(); } } catch (e) { serverOn = false; } }
 
@@ -7029,7 +7264,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
     draw(); }
   function ownAdd(kind, i) { const was = kind === 'news' ? mineNews(get()) : mineApps(get());
     i.value.split(',').map(x => x.replace(/\s+/g, ' ').trim().slice(0, 60)).filter(Boolean).forEach(x => ownSet(kind, was.find(y => y.toLowerCase() === x.toLowerCase()) || x, true)); i.value = ''; i.focus(); }
-  // How many headlines: any number the person types, or all of them (Eric 2026-12-22: no upper limit).
+  // How many headlines: one from each ticked subject and source (Eric 2026-12-23), any number the person types, or every one there is (Eric 2026-12-22: no upper limit).
   // Headlines already given today, so a later reading brings only new ones (the news changes all day).
   async function heads(add) { let o = rd(C.said + '_news'); if (o.d !== day()) o = {d: day(), h: []}; if (add) { o.h = [...new Set([...o.h, ...add])].slice(-2000); wr(C.said + '_news', o); }
     if (C.server) try { const j = await call('/heads', 'POST', {day: day(), add: add || []}); return new Set([...o.h, ...(j.heads || [])]); } catch (e) { /* this page's own list */ } return new Set(o.h); }
@@ -7080,18 +7315,20 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       if (loud) { let far1 = false; l.forEach(([x, p]) => { if (c.place && p !== at4(c.place) && !far1) { far1 = true; say(`This is not for ${c.place.name || 'your town'}.`, true); } say(x, true); }); } } catch (e) { /* the next look */ } finally { looking = false; } }
   const checks = near => (near.bad ? " Couldn't check for some warnings right now." : '') + (near.none.length ? ' Official warnings are not available here for ' + near.none.join(', ') + '.' : '');
   const localCode = p => p && p.full ? 'geo:' + p.full.split(', ').slice(0, p.us ? 2 : 3).join(', ') : '';
-  const howMany = c => c.newsAll ? Infinity : Math.max(1, Math.floor(+c.newsN) || 5);
+  const howMany = c => c.newsAll || c.newsEach ? Infinity : Math.max(1, Math.floor(+c.newsN) || 5);
   async function headlines(fresh) { const c = get(), want = topicsOn(c), n = howMany(c), codes = TOPICS.filter(t => want.includes(t[0])).map(t => t[2]);
     String(c.newsOwn || '').split(',').map(x => x.trim()).filter(Boolean).forEach(x => codes.push('?' + x)); srcOn(c).forEach(x => codes.push(srcCode(x)));
     // Subjects looked up by English words stay with an English edition; the rest follow the town's country (or the U.S. when picked).
     const ed = c.newsFrom === 'us' ? HOME : edition(c.place), edOf = cd => isSrc(cd) ? (ready().some(x => srcCode(x[0]) === cd) ? HOME : ed) : cd[0] === '?' && !/^en/.test(ed.lang) ? HOME : ed, mark = (h, l) => { langOf.set(h, l); return h; }, fam = towns(c, 'news');
-    const lists = await Promise.all(codes.map(async cd => { const e = edOf(cd); return (await feed(newsUrl(cd, e), n > 10 * codes.length)).map(x => mark(srcClean(cd, clean(x)), e.lang)); }));
+    const lists = await Promise.all(codes.map(async cd => { const e = edOf(cd); return (await feed(newsUrl(cd, e), !c.newsEach && n > 10 * codes.length)).map(x => mark(srcClean(cd, clean(x)), e.lang)); }));
     const near = await Promise.all([c.place, ...fam.map(t => t.place)].map(async p => { const e = edition(p); return localCode(p) ? (await feed(newsUrl(localCode(p), e))).map(x => [clean(x), e.lang]) : []; }));
     const out = [], seen = new Set(), old = fresh ? await heads() : seen; let any = 0;
     // The two top local stories, then one from each family or friend's town.
     const local = []; near.forEach((l, k) => { let left = k ? 1 : 2; any += l.length; l.forEach(([h, lang]) => { const pre = k ? who(fam[k - 1]) + ': ' : '', id = h.toLowerCase(); if (h && left && !seen.has(id) && !(fresh && old.has((pre + h).toLowerCase()))) { left--; seen.add(id); local.push(mark(pre + h, lang)); } }); });
-    for (let i = 0; out.length < n && lists.some(l => i < l.length); i++) lists.forEach(l => { const h = l[i], id = h && h.toLowerCase(); if (!h) return; any++; if (out.length < n && !seen.has(id) && !(fresh && old.has(id))) { seen.add(id); out.push(h); } });
-    const all = [...local, ...out]; all.any = any; all.short = out.length < n; return all; }
+    // One from each: the first headline of every list that was not given yet, so a subject never drops out because its top story was heard before.
+    if (c.newsEach) lists.forEach(l => { any += l.length; const h = l.find(x => x && !seen.has(x.toLowerCase()) && !(fresh && old.has(x.toLowerCase()))); if (h) { seen.add(h.toLowerCase()); out.push(h); } });
+    else for (let i = 0; out.length < n && lists.some(l => i < l.length); i++) lists.forEach(l => { const h = l[i], id = h && h.toLowerCase(); if (!h) return; any++; if (out.length < n && !seen.has(id) && !(fresh && old.has(id))) { seen.add(id); out.push(h); } });
+    const all = [...local, ...out]; all.any = any; all.short = !c.newsEach && out.length < n; return all; }
   // Reads one headline after the other, with a ⏹ Stop button on the screen the whole time. One at a time, so an alert (a medicine) is heard between two headlines and not after the last one.
   let reading = null;
   function stopButton(on) { let b = $s('spBar'); if (!b && on) { b = document.createElement('div'); b.id = 'spBar'; b.className = 'sp-bar'; b.innerHTML = '<button type="button" id="spStop" data-newsstop>⏹ Stop reading</button><button type="button" data-newspause>⏸ Pause</button><button type="button" data-newsrepeat>🔁 Repeat that</button>'; document.body.appendChild(b); } if (b) { b.hidden = !on; $s('spStop').hidden = !on; } pauseDraw(); }
@@ -7345,7 +7582,11 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       <div data-srclist class="sp-topics"></div>
       <div class="sp-voice sp-add"><label for="spSrcUrl"><b>➕ Add a news source</b></label><input type="text" id="spSrcName" maxlength="60" aria-label="Its name" placeholder="Its name"><input type="text" id="spSrcUrl" maxlength="200" inputmode="url" placeholder="Its web address, e.g. www.paper.com"><button type="button" id="spSrcAdd">Add</button></div>
       <p class="small" id="spSrcMsg" role="status"></p>
-      <div class="sp-voice sp-many"><label for="spNewsN">How many headlines</label><input type="number" id="spNewsN" min="1" step="1" inputmode="numeric"><label class="${C.row} sp-tick"><input type="checkbox" id="spNewsAll"> All of them</label></div>
+      <div class="sp-many" role="radiogroup" aria-labelledby="spNewsHow"><p class="small sp-group" id="spNewsHow"><b>How many headlines</b></p>
+        <label class="${C.row} sp-tick"><input type="radio" name="spNewsHow" id="spNewsEach"> One from each subject and news source I ticked</label>
+        <div class="sp-voice"><label class="${C.row} sp-tick"><input type="radio" name="spNewsHow" id="spNewsSome"> This many in all:</label><input type="number" id="spNewsN" min="1" step="1" inputmode="numeric" aria-label="How many headlines in all"></div>
+        <label class="${C.row} sp-tick"><input type="radio" name="spNewsHow" id="spNewsAll"> Every headline there is (this can take many minutes)</label>
+        <p class="small muted">Warnings, weather and local stories are read as well, before these.</p></div>
       <p class="small muted">Headlines come from Google News's free public feeds. Only your subjects are sent, to look them up.</p>
       ${stHtml()}
       ${alarmHtml()}
@@ -7355,7 +7596,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       <div data-ownlist="apps" class="sp-topics"></div>
       <div class="sp-voice sp-add"><label for="spAppsOwn"><b>➕ Add another app</b></label><input type="text" id="spAppsOwn" maxlength="200" placeholder="e.g. Discord"><button type="button" id="spAppsAdd">Add</button></div>
       <div class="notice small hidden" id="spHow" hidden></div>
-      ${C.bar === false ? '' : `<div class="sp-save"><button type="button" id="spSaveAll">💾 Save settings</button><span class="small muted">Every change also saves by itself.</span><button type="button" id="spClose">Close</button><button type="button" id="spUndo" disabled>↶ Undo my changes (nothing yet)</button><span class="small" id="spSaveMsg" role="status"></span></div>`}`; }
+      ${C.bar === false ? '' : `<div class="sp-save"><button type="button" id="spSaveAll">💾 Save settings</button><span class="small"><b>Auto saves:</b> every change is saved by itself.</span><button type="button" id="spClose">Close</button><button type="button" id="spUndo" disabled>↶ Undo my changes (nothing yet)</button><span class="small" id="spSaveMsg" role="status"></span></div>`}`; }
   /* 💾 The same line as in the Health Monitor's Settings (Eric 2026-12-22). Every tick is saved at once; the button checks that it really was. */
   async function saveAll() { const m = $s('spSaveMsg'); m.textContent = 'Saving…'; if (pending) await push(); let ok = true; try { const k = C.key + '_try'; localStorage.setItem(k, '1'); localStorage.removeItem(k); } catch (e) { ok = false; } m.textContent = !ok ? 'Not saved: this browser has no room left for the app.' : pending ? "Kept on this page. It saves by itself as soon as the app answers again." : '✓ Saved'; }
   function undoAll() { const back = olds; olds = {}; if (Object.keys(back).length) save(back); olds = {}; draw(); undoDraw(); $s('spSaveMsg').textContent = '✓ Your changes are undone.'; }
@@ -7399,7 +7640,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
     if (!box || !box.isConnected) return; const put = (el, v) => { if (el && document.activeElement !== el) el.value = v; };
     box.querySelectorAll('[data-sp]').forEach(b => { b.checked = !!c[b.dataset.sp]; });
     box.querySelectorAll('[data-spapp]').forEach(b => { b.checked = !!(c.apps || {})[b.dataset.spapp]; });
-    put($s('spRate'), c.rate); put($s('spPitch'), c.pitch); whenDraw(c); put($s('spQuietFrom'), c.quietFrom); put($s('spQuietTo'), c.quietTo); put($s('spTown'), townText(c.place) || c.town); put($s('spNewsFrom'), c.newsFrom); famDraw(c); stDraw(c); zipDraw(c); townNote(c.place ? '✓ Weather for ' + (townText(c.place) || 'your location') + '.' : 'No town saved: local warnings, local news and the weather line are off.'); put($s('spAlarmSound'), c.alarmSound); put($s('spAlarmText'), c.alarmText); put($s('spNewsN'), String(c.newsN || 5)); $s('spNewsN').disabled = !!c.newsAll; $s('spNewsAll').checked = !!c.newsAll; fillVoices(); how(); }
+    put($s('spRate'), c.rate); put($s('spPitch'), c.pitch); whenDraw(c); put($s('spQuietFrom'), c.quietFrom); put($s('spQuietTo'), c.quietTo); put($s('spTown'), townText(c.place) || c.town); put($s('spNewsFrom'), c.newsFrom); famDraw(c); stDraw(c); zipDraw(c); townNote(c.place ? '✓ Weather for ' + (townText(c.place) || 'your location') + '.' : 'No town saved: local warnings, local news and the weather line are off.'); put($s('spAlarmSound'), c.alarmSound); put($s('spAlarmText'), c.alarmText); put($s('spNewsN'), String(c.newsN || 5)); $s(c.newsAll ? 'spNewsAll' : c.newsEach ? 'spNewsEach' : 'spNewsSome').checked = true; fillVoices(); how(); }
   // Only when the town itself changed: a redraw (the other app ticked something) must not take away the question or the zip codes on the screen.
   const townNote = t => { const m = $s('spTownMsg'); if (m.dataset.t !== t) { m.dataset.t = t; m.textContent = t; } };
   const msg = t => { const m = $s('spMsg'); if (m) m.textContent = t; };
@@ -7423,8 +7664,9 @@ let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk
     [['news', 'spNewsOwn', 'spNewsAdd'], ['apps', 'spAppsOwn', 'spAppsAdd']].forEach(([k, i, b]) => { $s(b).addEventListener('click', () => ownAdd(k, $s(i))); $s(i).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ownAdd(k, $s(i)); } }); });
     $s('spSrcAdd').addEventListener('click', srcAdd); ['spSrcName', 'spSrcUrl'].forEach(i => $s(i).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); srcAdd(); } }));
     if ($s('spSaveAll')) { $s('spSaveAll').addEventListener('click', saveAll); $s('spUndo').addEventListener('click', undoAll); $s('spClose').addEventListener('click', () => { const t = document.querySelector('[role=tab][data-tab="today"]'); if (t) t.click(); }); }
-    $s('spNewsN').addEventListener('change', () => { const n = Math.max(1, Math.floor(+$s('spNewsN').value) || 5); $s('spNewsN').value = n; save({newsN: n}); });
-    $s('spNewsAll').addEventListener('change', () => { save({newsAll: $s('spNewsAll').checked}); draw(); });
+    $s('spNewsN').addEventListener('change', () => { const n = Math.floor(+$s('spNewsN').value) >= 1 ? Math.floor(+$s('spNewsN').value) : get().newsN || 5; $s('spNewsN').value = n; save({newsN: n, newsAll: false, newsEach: false}); draw(); });   // typing a number picks it
+    $s('spNewsN').addEventListener('input', () => { const n = Math.floor(+$s('spNewsN').value); if (n >= 1) { save({newsN: n, newsAll: false, newsEach: false}); draw(); } });   // saved while it is typed
+    ['spNewsEach', 'spNewsSome', 'spNewsAll'].forEach(i => $s(i).addEventListener('change', () => { save({newsAll: i === 'spNewsAll', newsEach: i === 'spNewsEach'}); draw(); }));
     ['From', 'To'].forEach(k => $s('spQuiet' + k).addEventListener('change', e => { if (e.target.value) save({['quiet' + k]: e.target.value}); }));
     const town = () => { const t = $s('spTown').value.trim(), m = $s('spTownMsg'); if (!t) { save({town: '', place: null}); return draw(); }
       return pickTown(t, m, async p => { save({town: townText(p), place: p}); draw(); $s('spTown').value = townText(p); const w = await weatherLine(get()), n = await warnings(p).catch(() => []); m.textContent = '✓ ' + townText(p) + ' is saved. ' + w + (n === null ? ' Official weather warnings are not available here for ' + (p.country || p.name) + '. Everything else works.' : ''); }); };
@@ -7450,10 +7692,13 @@ let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk
         const w = await weatherLine(get()); m.textContent = (near ? '✓ Found you near ' + near.town + '. Not right? Type your town or zip code. ' : '✓ Your location is saved. ') + w; }, no, {timeout: 15000}); });
     $s('spAlarmSound').addEventListener('change', () => { save({alarmSound: $s('spAlarmSound').value}); tone($s('spAlarmSound').value); }); $s('spAlarmText').addEventListener('change', () => save({alarmText: $s('spAlarmText').value})); $s('spAlarmTry').addEventListener('click', () => ring('This is how the alarm sounds'));
     try { speechSynthesis.addEventListener('voiceschanged', fillVoices); } catch (e) { /* no voices here */ }
+    box.addEventListener('input', e => { touch(e.target); typed = /^(text|number|time)$/.test(e.target.type) && !e.target.closest('.sp-fam-f') ? e.target : null; }, true);
+    box.addEventListener('change', e => { touch(e.target); if (typed === e.target) typed = null; }, true);
     draw(); }
   // Choices made before the two apps shared them: keep everything that was turned on or changed in either one.
   function adopt(old, now) { const add = {}; Object.keys(STD).forEach(k => { const same = v => v === undefined || JSON.stringify(v) === JSON.stringify(STD[k]); if (!same(old[k]) && same(now[k])) add[k] = old[k]; }); return add; }
-  async function start(cfg) { C = Object.assign(C, cfg); voices();
+  async function start(cfg) { C = Object.assign(C, cfg); voices(); if (C.server) { const p = rd(C.key + '_pend'); if (Object.keys(p).length) pending = Object.assign(p, pending || {}); }
+    window.addEventListener('pagehide', keepTyped); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') keepTyped(); });
     if (C.from && C.from !== C.key && localStorage.getItem(C.from) && !localStorage.getItem(C.key + '_moved')) { const add = adopt(rd(C.from), rd(C.key)); if (Object.keys(add).length) wr(C.key, Object.assign(rd(C.key), add)); try { localStorage.setItem(C.key + '_moved', '1'); } catch (e) { /* full */ } }
     at('alarm', alarmDue); at('wxt', weatherAt, 9000); setTimeout(watch, C.watchAfter || 90000); setInterval(watch, 300000); mount(C.box); document.querySelectorAll('[data-sptoday]').forEach(today);
     window.addEventListener('storage', e => { if (e.key === C.key) draw(); });
