@@ -367,6 +367,18 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     return Object.entries(v).map(([k, c]) => `--${k}:${c}`).join(';');
   }
 
+  /* The row of tabs (Eric 2026-12-23): a stripe with one little box for each tab, all the same shape and size. Only the open
+     tab is filled, with color `on`; the others stay plain. bar: the selector of the row; phone: its columns on a small screen. */
+  function tabRow(base, bar, { stripe, on, accent, line, pad, padPhone, phoneAt, phone }) {
+    const fg = textOn(stripe), plain = mix(stripe, fg, .1), tab = `${bar}>button,${bar}>.tab-list>button,${bar} .about-btn`, fill = isHex(on) ? on : isHex(accent) ? accent : base.brand;
+    const wide = x => `margin-left:-${x};margin-right:-${x};padding-left:${x};padding-right:${x}`;
+    return `${bar}{${zone(base, { bg: stripe, own: true, accent, line })};color:var(--text);background:${stripe};${wide(pad)};padding-top:.4rem;padding-bottom:.4rem;gap:.4rem;grid-template-columns:repeat(auto-fit,minmax(6.75rem,1fr));grid-auto-rows:1fr;-webkit-mask-image:none;mask-image:none}`
+      + `${bar} .about-menu{margin-left:0}${bar} #about-btn{border-color:${readable(mix(stripe, fg, .45), stripe)}}`
+      + `${tab}{box-sizing:border-box;width:100%;min-width:0;max-width:none;height:100%;min-height:44px;margin:0;padding:.3rem .35rem;border:1px solid ${readable(mix(stripe, fg, .45), stripe)};border-radius:8px;background:${plain};color:${fg}!important;white-space:normal;overflow-wrap:break-word;line-height:1.2;font-size:.92rem;text-align:center}`
+      + `${bar}>button[aria-selected=true],${bar}>.tab-list>button[aria-selected=true]{background:${fill};color:${textOn(fill)}!important;border:2px solid ${fg}}`
+      + `@media (max-width:${phoneAt}){${bar}{${wide(padPhone)};${phone}}${tab}{font-size:.82rem;padding:.3rem .15rem}}`;
+  }
+
   // ---- The menu ----
   const states = new Map(), WIDE = 600;   // states: id -> {open, item, wide}, so a redraw keeps what is open
   function h(tag, cls, ...kids) { const e = document.createElement(tag); if (cls) e.className = cls; if (tag === 'button') e.type = 'button'; kids.forEach(k => k != null && e.append(k)); return e; }
@@ -475,7 +487,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 @media (pointer:coarse){.cf .cf-main,.cf .cf-item,.cf .cf-reset,.cf .cf-basics .cf-chip{min-height:44px}.cf .cf-grid .cf-chip{min-width:48px;min-height:36px;justify-content:center}}
 @media print{.cf-drop{display:none}}`;
   document.head.append(css);
-  window.ColorFly = { menu, isHex, contrast, mix, textOn, readable, zone };
+  window.ColorFly = { menu, isHex, contrast, mix, textOn, readable, zone, tabRow };
 })();
 </script>
 <script>
@@ -487,8 +499,8 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
 (function () {
   'use strict';
   if (window.LookWeb || !window.ColorFly) return;
-  const { isHex, contrast, zone } = ColorFly;
-  const STD = { theme: 'system', accent: '', border: '', box: '', page: '', top: '', side: '', ink: '', boxSize: 'medium', boxBorder: 'thin', shadow: 'soft', corners: 'rounded', density: 'roomy', width: 'normal', textSize: 'normal', font: 'system' };
+  const { isHex, contrast, zone, tabRow } = ColorFly, STRIPE = '#000000';   // the stripe behind the tabs starts out black
+  const STD = { theme: 'system', accent: '', border: '', box: '', page: '', top: '', tabs: '', tabOn: '', side: '', ink: '', boxSize: 'medium', boxBorder: 'thin', shadow: 'soft', corners: 'rounded', density: 'roomy', width: 'normal', textSize: 'normal', font: 'system', mine: '' };
   const CHOICES = {
     theme: [['system', 'Match my device'], ['light', '☀ Light'], ['dark', '🌙 Dark (soft)'], ['darkDeep', '🌑 Dark (deep, near-black)'], ['highContrast', 'High contrast']],
     boxSize: [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']],
@@ -500,6 +512,16 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     textSize: [['small', 'A− Small'], ['normal', 'A Normal'], ['large', 'A+ Large'], ['xlarge', 'A++ Extra large']],
     font: [['system', 'Standard'], ['readable', 'Easy to read'], ['serif', 'Book'], ['mono', 'Typewriter']],
   };
+  // A click on a mode shows it as a whole: picked backgrounds and a picked font color would hide it, so they are kept in
+  // `mine`, to go back to (Eric 2026-12-23). The color of buttons and lines fits every mode and stays.
+  const COVER = ['ink', 'box', 'page', 'top', 'tabs', 'side'];
+  const picked = L => Object.fromEntries(COVER.filter(k => isHex(L[k])).map(k => [k, L[k]]));
+  const any = o => Object.keys(o).length > 0, kept = L => L.mine && typeof L.mine === 'object' && L.mine.colors ? L.mine : null;
+  function pickMode(L, v) {
+    const now = picked(L);
+    if (v === 'mine') return any(now) || !kept(L) ? {} : { ...picked(L.mine.colors), theme: L.mine.theme || STD.theme, mine: '' };
+    return { ...(any(now) ? { mine: { theme: L.theme || STD.theme, colors: { ...(kept(L) ? picked(L.mine.colors) : {}), ...now } } } : {}), ...Object.fromEntries(COVER.filter(k => L[k]).map(k => [k, ''])), theme: v };
+  }
   const deviceDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
   const isDark = L => L.theme === 'dark' || L.theme === 'darkDeep' || ((L.theme || 'system') === 'system' && deviceDark());
 
@@ -521,12 +543,14 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
     const choice = (k, label, words) => ({ k, label, words, options: CHOICES[k], value: L[k] || STD[k], def: STD[k] });
     const hard = isHex(L.ink) && contrast(L.ink, isHex(L.box) ? L.box : b.card) < 4.5;
     return [
-      choice('theme', 'Mode', 'Light or dark for everything at once. The colors you pick yourself below stay on top of it.'),
-      color('accent', 'Buttons and tabs', 'The main buttons, the links and the name of the open page. The text on buttons picks black or white by itself.', o.accentName, { names: o.accentNames }),
+      { ...choice('theme', 'Mode', 'Light or dark for everything at once. The backgrounds and the font color you picked yourself are kept: click My own colors to get them back.'), options: [...(any(picked(L)) || kept(L) ? [['mine', '🎨 My own colors']] : []), ...CHOICES.theme], value: any(picked(L)) ? 'mine' : L.theme || STD.theme },
+      color('accent', 'Buttons and tabs', 'The main buttons, the links and the page that is open. The text on buttons picks black or white by itself.', o.accentName, { names: o.accentNames }),
       color('ink', 'Font color', 'The words in all the boxes and on the page.', follows, { warn: hard ? 'This is hard to read on your box background, so the boxes keep their easy-to-read words. Pick a lighter or darker one.' : '' }),
       color('box', 'Box background', 'The inside of every box.', follows),
       color('page', 'Middle (behind the boxes)', 'The page around and between the boxes.', follows),
-      color('top', 'Top bar background', o.hm ? 'The bar at the top, with the page names.' : 'The bar at the top, with the name and the tabs.', follows),
+      o.hm ? color('top', 'Top bar background', 'The bar at the top, with the page names.', follows) : color('top', 'Top bar, upper half', 'The part with the name and the buttons.', follows),
+      o.hm ? null : color('tabs', 'Top bar, lower half', 'The stripe behind the tabs, such as Today and Setup.', 'Black', { value: isHex(L.tabs) ? L.tabs : STRIPE, def: STRIPE }),
+      o.hm ? null : color('tabOn', 'Open tab', 'Only the tab you have open is filled with this color. The other tabs stay plain.', 'Same as Buttons and tabs'),
       o.hm ? color('side', 'Side bar background', 'The menu at the left side.', follows) : null,
       color('border', 'Border color', 'The lines around the boxes and buttons.', 'Follows the theme'),
       choice('boxSize', 'Box size', 'How much room there is inside each box.'),
@@ -562,6 +586,10 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
         if (isHex(L.side)) out += `${R} .hm-side{background:${L.side}}`;
       }
     }
+    if (!hm) {   // .top has 1.1rem of room at its sides, .7rem on a phone
+      const row = `${R}:not(.solo):not(.paged) .top .tabs`;
+      out += `${row}{display:grid}` + tabRow(b, row, { stripe: isHex(L.tabs) ? L.tabs : STRIPE, on: L.tabOn, accent: L.accent, line: L.border, pad: '1.1rem', padPhone: '.7rem', phoneAt: '600px', phone: 'grid-template-columns:repeat(auto-fit,minmax(6.4rem,1fr))' });
+    }
     // Words on a button or mark in the picked color: black or white, whichever reads.
     out += `${R} button.primary,${R} .btn.primary,${R} .logo,${R} .count,${R} .skip,${R} .sw-btn[aria-expanded=true],${R} .hm-bar button.active,${R} .hm-range button[aria-pressed=true]{color:var(--on-brand,#fff)}${R} button.ok,${R} .steps li.done .n{color:var(--ok-on,#fff)}`;
     const hb = '.card,.tile,.item,.pcard,.hm-tile'.split(',').map(s => H + s).join(',');
@@ -582,7 +610,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:1.5rem 1rem
   // The Theme drop-down in box. set(k, v) saves one choice.
   function menu(box, id, L, o, set) {
     const b = base(L, o);
-    ColorFly.menu(box, { id, now: [isHex(L.page) ? L.page : b.bg, isHex(L.accent) ? L.accent : b.brand], items: items(L, o), onPick: (k, v) => set(k, v === 'default' ? STD[k] : v) });
+    ColorFly.menu(box, { id, now: [isHex(L.page) ? L.page : b.bg, isHex(L.accent) ? L.accent : b.brand], items: items(L, o), onPick: (k, v) => { v = v === 'default' ? STD[k] : v; if (k !== 'theme') return set(k, v); for (const [x, y] of Object.entries(pickMode(L, v))) set(x, y); } });
   }
   // One box with a color of its own (each box of the Health Monitor): everything in it stays readable. No color: back to normal.
   function paint(el, color, L, o) {
@@ -3719,6 +3747,7 @@ var qrcode = function() {
 'use strict';
 // ===================== APP CHANGES (add new ones at the top) =====================
 const APP_NEWS = [
+  {v: '1.25.0', title: 'A calmer top bar, and themes that show at once', items: ['🌙 Mode: a click on Light, Dark or High contrast now shows all of it, also when you had picked your own backgrounds. Yours are kept: click My own colors to get them back.']},
   {v: '1.24.0', title: 'Radio volume times', items: ['📻 New in Setup: Radio volume times. Pick an hour of the day and a volume, and the radio changes to it by itself every day.', 'Add as many times as you like. It works for every station you play in this app.', 'Move the volume by hand whenever you want: that stays until the next time in your list.', 'If this device sleeps through a time, the radio starts at the right volume afterwards.']},
   {v: '1.23.0', title: 'Your own colors, and one headline from each subject', items: ['🎨 Theme: in Settings, under Look and feel, click Theme, then the part you want to change. Its colors open right beside it.', 'Every part has its own choice: buttons and tabs, font color, box background, the middle behind the boxes, the top bar, the borders, and the box size, border, shadow and corners.', 'The words pick a lighter or darker shade by themselves when a color would make them hard to read.', 'Study Buddy and the Health Monitor each keep their own colors. Changing one never changes the other.', '📰 News: under How many headlines, pick One from each subject and news source I ticked. Every subject is heard, and the news stays short.', 'The other two choices are a number you type, and every headline there is. What you had picked before stays picked.', '💾 Speech and alerts says Auto saves, and ✓ Saved shows right beside what you changed.', 'A number or a text you are typing is kept, also when the page is refreshed before you click somewhere else.']},
   {v: '1.22.2', title: 'A radio station comes back by itself', items: ['📻 When the internet drops out while a radio station plays, the station starts again by itself when the internet is back.', 'A station that you paused stays paused.']},
@@ -3758,7 +3787,7 @@ const APP_NEWS = [
   {v: '1.1.0', title: 'Easier to see and use', items: ['Works with a keyboard alone and with screen readers, with clear focus and a Skip link.', 'Colour-blind modes (red-green, blue-yellow, no colour), also on the charts, plus Reduce motion and Underline links in Settings.', 'Setup › Terms and disclaimer: this is not medical advice and not for emergencies. You agree once before you start.', 'Weight and meal plans remind you to get medical advice, if possible, before starting.']},
   {v: '1.0.0', title: 'Your Health Monitor is here', items: ['Health Monitor with a top bar, a side bar and your name at the top, like the one on the computer.', 'Settings with colour pickers, alert levels and where your blood sugar comes from (type in, Dexcom, Nightscout or Libre).', 'Meals: take a photo, describe it in your own words, and get calories and carbs right away from the built-in food list.', 'All my to-dos in one list (add them from photos of handwritten pages, one to-do per line), and a to-do report you can tick (late, today, tomorrow, next 7 days, next month).', 'Pick what to track for each person, back and forward arrows, and a menu under your name at the top.', 'Each person has their own Health Monitor, kept completely apart.']}
 ];
-const APP_VERSION = '1.24.0', BUILD_DATE = '2026-12-23';
+const APP_VERSION = '1.25.0', BUILD_DATE = '2026-12-23';
 const HOME_URL = 'https://paulinas-study-buddy.web.app/health/';
 const UPDATE_URL = HOME_URL + 'version.json';
 const HOSTED = /^https?:/.test(location.protocol);
@@ -3839,7 +3868,7 @@ function mergeState(a, b){ a = fill(a); b = fill(b); const out = fill(JSON.parse
 // box style, page width, text size, font, colour-blind friendly, plus time format, start page and alert levels.
 // Saved in hm_<who>_look on this device only (never synced). Blue is the standard look for every fresh install.
 let LOOK_KEY = PFX + 'look'; // PFX + 'look:<id>' while someone else is shown in the Health Monitor
-const LOOK_STD = {theme: 'system', accent: '', border: '', box: '', page: '', top: '', ink: '', boxSize: 'medium', boxBorder: 'thin', shadow: 'soft', corners: 'rounded', density: 'roomy',
+const LOOK_STD = {theme: 'system', accent: '', border: '', box: '', page: '', top: '', tabs: '', tabOn: '', ink: '', boxSize: 'medium', boxBorder: 'thin', shadow: 'soft', corners: 'rounded', density: 'roomy',
   side: '', width: 'normal', textSize: 'normal', font: 'system', cb: false, time: '12h', start: 'last', gluLow: 70, gluHigh: 180, bpSys: 140, bpDia: 90,
   range: 30, hmStart: 'main', cgm: 'none', cuff: 'none', nsUrl: '', nsToken: ''};
 const ACCENTS = [['#1d5f7a', 'Study Buddy blue (standard)'], ['#2563eb', 'Bright blue'], ['#047857', 'Green'], ['#6d28d9', 'Purple'], ['#c2410c', 'Orange'], ['#be185d', 'Pink'], ['#0f766e', 'Teal'], ['#b91c1c', 'Red'], ['#475569', 'Gray']];
@@ -3936,7 +3965,7 @@ const THEMES = {
 function lookOpts(L, hm){ const cb = cbMode(L); return {hm, themes: THEMES, marks: cb ? CB_PAL[cb][LookWeb.isDark(L) ? 1 : 0] : '', accentName: ACCENTS[0][1], accentNames: Object.fromEntries(ACCENTS)}; }
 function lookCss(L, sc){ return LookWeb.css(L, sc, lookOpts(L, sc === 'body.hm')); }
 const SB_KEY = PFX + 'sblook';
-const SB_STD = {theme: 'system', accent: '', border: '', box: '', page: '', top: '', ink: '', boxSize: 'medium', boxBorder: 'thin', shadow: 'soft', corners: 'rounded', density: 'roomy', width: 'normal', textSize: 'normal', font: 'system', cb: false,
+const SB_STD = {theme: 'system', accent: '', border: '', box: '', page: '', top: '', tabs: '', tabOn: '', ink: '', boxSize: 'medium', boxBorder: 'thin', shadow: 'soft', corners: 'rounded', density: 'roomy', width: 'normal', textSize: 'normal', font: 'system', cb: false,
   dueSoon: 3, dueAlert: true, todoGroup: 'due', remSound: true, remEvery: 60};
 let SBLOOK = (() => { try { return Object.assign({}, SB_STD, JSON.parse(ls.get(SB_KEY) || '{}')); } catch(e) { return Object.assign({}, SB_STD); } })();
 // Colour-blind modes: good / borderline / bad colours each person can tell apart. Symbols (✓ ! ⚠) are always shown too.
@@ -3969,7 +3998,7 @@ function bindLook(box, set){ const NUM = /^(range|gluLow|gluHigh|bpSys|bpDia|due
   box.querySelectorAll('[data-lkb]').forEach(i => i.onchange = () => set(i.dataset.lkb, i.checked));
   box.querySelectorAll('[data-lks]').forEach(i => i.onchange = () => set(i.dataset.lks, i.value.trim()));
   box.querySelectorAll('[data-lkn]').forEach(i => i.onchange = () => { const v = Math.round(+i.value); if (v > 0 && v < 700) set(i.dataset.lkn, v); else i.value = i.defaultValue; }); }
-const LOOK_ONLY = ['theme', 'accent', 'border', 'box', 'ink', 'page', 'top', 'side', 'boxSize', 'boxBorder', 'shadow', 'corners', 'density', 'width', 'textSize', 'font', 'cb', 'calm', 'underline'];
+const LOOK_ONLY = ['theme', 'accent', 'border', 'box', 'ink', 'page', 'top', 'tabs', 'tabOn', 'side', 'boxSize', 'boxBorder', 'shadow', 'corners', 'density', 'width', 'textSize', 'font', 'cb', 'calm', 'underline'];
 function renderLook(){ const box = $('lookBox'); if (!box) return; const L = LOOK, same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
   const openF = (() => { try { return JSON.parse(ls.get(PFX + 'hmfold') || '{}'); } catch(e) { return {}; } })();
   const fold = (id, title, inner) => `<details class="hm-fold" data-fold="${id}" ${openF[id] === false ? '' : 'open'}><summary>${title}</summary><div class="stack">${inner}</div></details>`;
