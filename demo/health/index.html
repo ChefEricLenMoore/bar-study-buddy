@@ -7452,7 +7452,7 @@ let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk
    Goes right after speech.js in every copy (tools/patch_speech.py, tools/copy_speech.py); the weather screen doesn't have it.
    - Off until the person ticks "ear". It listens only while the app is open, on the screen, silent, and no station is playing.
    - The stations are the person's own (SP.stationList): the ones they kept or added. No station is named in this file.
-   - It acts only when the request is all that was said ("play KFI", "can you play K-Rock please"), not inside other talk.
+   - It acts only when the request is all that was said ("play KTST", "can you play K-Rock please"), not inside other talk.
    - One microphone, one listener: any other part of the app that starts the microphone comes first, and so does the weather
      screen (the browser lock "sbMic"). Study Buddy and Health Monitor open together: SP.claim lets one of them answer. */
 const Ear = (() => {
