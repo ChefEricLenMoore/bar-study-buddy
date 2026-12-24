@@ -40,9 +40,9 @@ return Promise.all(w).then(go,go);}).catch(function(){});}catch(e){}})();
 <style>
 :root{--bg:#f6f4fa;--card:#fff;--text:#1f1b2d;--muted:#5f5a70;--line:#e2ddeb;--brand:#5b3a8c;--brand-dark:#47296f;--brand-soft:#efe8f8;
 --ok:#1e7a46;--ok-bg:#e5f4ea;--warn:#8a5a00;--warn-bg:#fff4dc;--bad:#b3261e;--bad-bg:#fde7e5;--radius:12px;--shadow:0 1px 3px rgba(40,20,70,.08);color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#15121c;--card:#1f1a28;--text:#ece8f3;--muted:#a59fb4;--line:#332c40;--brand:#b99cf0;--brand-dark:#cdb6f7;--brand-soft:#2a2238;
+@media (prefers-color-scheme:dark){:root{--bg:#15121c;--card:#1f1a28;--text:#ece8f3;--muted:#a59fb4;--line:#332c40;--on-brand:#1d2430;--ok-on:#1d2430;--brand:#b99cf0;--brand-dark:#cdb6f7;--brand-soft:#2a2238;
 --ok:#6fd39a;--ok-bg:#173324;--warn:#f0c36a;--warn-bg:#3a2e12;--bad:#ff8a80;--bad-bg:#3d1c1a;color-scheme:dark}}
-html.easy{--bg:#fff;--card:#fff;--text:#000;--muted:#222;--line:#9aa3b5;--brand:#4a2380;--brand-dark:#3a1a66;--brand-soft:#f1ebfa;color-scheme:light}
+html.easy{--on-brand:#fff;--ok-on:#fff;--bg:#fff;--card:#fff;--text:#000;--muted:#222;--line:#9aa3b5;--brand:#4a2380;--brand-dark:#3a1a66;--brand-soft:#f1ebfa;color-scheme:light}
 html.easy body{font-size:19px;line-height:1.65}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
@@ -284,6 +284,8 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
 .sp-play.sp-small{width:min(19rem,calc(100vw - 24px))}.sp-small .sp-play-in{height:1px;overflow:hidden;opacity:0}.sp-small .sp-play-h{margin-bottom:0}.sp-small .sp-vol{margin:.2rem 0 0}.sp-small .sp-vol .small,.sp-small .sp-w{display:none}.sp-play-r{display:none}.sp-small .sp-row{display:flex;align-items:center;gap:.6rem;margin-top:.3rem}.sp-small .sp-row .sp-vol{flex:1 1 auto;min-width:0;margin:0;flex-wrap:nowrap}.sp-play .sp-play-r{flex:none;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:50%;background:#1f5f7a;color:#fff;place-items:center;cursor:pointer}.sp-play.sp-small .sp-play-r{display:grid}.sp-drag iframe{pointer-events:none}
 @media (max-width:1000px){.sp-open .hdr-tx{display:none}}
 @media (pointer:coarse){.sp-tick{min-height:34px}.sp-tick input{width:24px;height:24px}.sp-own button{min-width:36px;min-height:32px}}
+.sp-ok{font-weight:700;color:var(--ok,var(--good,#1c6b34));white-space:nowrap}
+.sp-vp{display:inline-flex;align-items:center;gap:.5rem;min-width:0}.sp-vp label{min-width:0}.sp-vp select{flex:0 1 auto;width:auto;min-width:6.5rem}.sp-vr{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,8rem) 44px}.sp-vr select{width:100%;min-width:0}.sp-vt button{min-height:44px;padding:0 .9rem;border-radius:8px;font:inherit}.sp-vr button{min-width:0;padding:0}
 /* 🔊 speech:end */
 /* 🎚 volume:begin */
 .vm{position:relative;flex:none}.vm[hidden],.vm-drop[hidden],.vm-msg[hidden],#vmSet[hidden]{display:none}
@@ -297,6 +299,442 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
 #vmSet>*{margin:.55rem 0}#vmSet button{min-height:44px}
 /* 🎚 volume:end */
 </style>
+<!-- LOOK:BEGIN (tools/patch_look.py) -->
+<script>
+/* 🎨 The Theme menu, with the color swatches of Eric's Health Monitor in a fly-out (Eric 2026-12-23: "when you click on
+   Theme, it should first open up to a drop down of those items like the box background, middle behind the boxes, top bar
+   background, and then a fly out to the right would be the swatches").
+   Theme ▾ opens the list of parts. A click on a part opens its fly-out to the right: Default, Now, ↺ Reset to default, then
+   the swatches (White, Charcoal, Black, 🎨 Any color, and Light, Pastel and Dark of each color) or its choices (Small,
+   Medium, Large...). On a phone, where there is no room at the right, the fly-out opens right under the part.
+   A pick shows right away and the fly-out stays open, so the next color is one click. Esc closes one step.
+   Same file in every copy; source: gregs-study-buddy tools/color_fly/. Names, colors and look come from the Health
+   Monitor's client/src/colourStudio.jsx (ColourPicker, FlyChoice) and App.css.
+   Used as ColorFly.menu(box, {id, now, items, onPick}); call it again after every change. */
+(function () {
+  'use strict';
+  if (window.ColorFly) return;
+  const FAMILIES = [['Red', '#fee2e2', '#fca5a5', '#b91c1c'], ['Orange', '#ffedd5', '#fdba74', '#c2410c'], ['Yellow', '#fef9c3', '#fde047', '#b8860b'],
+    ['Cream', '#fdf8ec', '#f3e5c0', '#6b5a3a'], ['Green', '#dcfce7', '#86efac', '#15803d'], ['Teal', '#ccfbf1', '#5eead4', '#0f766e'],
+    ['Blue', '#dbeafe', '#93c5fd', '#1d4ed8'], ['Purple', '#ede9fe', '#c4b5fd', '#6d28d9'], ['Pink', '#fce7f3', '#f9a8d4', '#c2185b'],
+    ['Brown', '#efe3d3', '#d2b48c', '#7b3f00'], ['Gray', '#f1f5f9', '#cbd5e1', '#475569']];
+  const SHADES = ['Light', 'Pastel', 'Dark'], BASICS = [['#ffffff', 'White'], ['#262626', 'Charcoal'], ['#000000', 'Black']];
+  const NAMES = new Map(BASICS); FAMILIES.forEach(f => SHADES.forEach((s, i) => NAMES.set(f[i + 1], s + ' ' + f[0].toLowerCase())));
+  const same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();
+  const isHex = v => /^#[0-9a-f]{6}$/i.test(v || '');
+
+  // ---- Colors that stay easy to read (4.5 to 1) ----
+  const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  const lum = c => { const [r, g, b] = rgb(c).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const mix = (a, b, t) => { const y = rgb(b); return '#' + rgb(a).map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+  const textOn = bg => ['#1d2430', '#ffffff', '#000000'].reduce((best, c) => contrast(best, bg) >= 4.5 && contrast(best, bg) >= contrast('#ffffff', bg) ? best : contrast(c, bg) > contrast(best, bg) ? c : best);
+  // The same color, moved toward black or white only as far as it needs to be readable on every background given.
+  function readable(c, ...bgs) { const to = contrast('#ffffff', bgs[0]) > contrast('#000000', bgs[0]) ? '#ffffff' : '#000000';
+    for (let t = 0; t <= 1; t += .05) { const m = mix(c, to, t); if (bgs.every(b => contrast(m, b) >= 4.5)) return m; } return to; }
+
+  // The colors of one area of a page as style variables, so its text, links, lines and marks always read on its background.
+  // base: the theme's own colors {bg, card, text, muted, line, brand, ok, warn, bad}. own: bg was picked by the person.
+  // text, accent, line: the person's own font, button and border color, if any. A font color that can't be read is left out.
+  function zone(base, { bg, own, text, accent, line }) {
+    const fits = isHex(text) && contrast(text, bg) >= 4.5, fg = fits ? text : own ? textOn(bg) : base.text, inset = own ? mix(bg, fg, .06) : base.bg;
+    const brand = readable(isHex(accent) ? accent : base.brand, bg, inset), soft = mix(bg, brand, .12);
+    const v = { text: fg, muted: fits ? fg : own ? readable(mix(fg, bg, .3), bg, inset) : base.muted, card: own ? bg : base.card, bg: inset, line: isHex(line) ? line : own ? mix(bg, fg, .22) : base.line,
+      brand, 'brand-dark': readable(brand, soft, bg), 'brand-soft': soft, 'on-brand': textOn(brand) };
+    ['ok', 'warn', 'bad'].forEach(k => { const back = own || !base[k + '-bg'] ? mix(bg, base[k], .14) : base[k + '-bg']; v[k] = readable(base[k], bg, back); v[k + '-bg'] = back; });
+    v['ok-on'] = textOn(v.ok);
+    return Object.entries(v).map(([k, c]) => `--${k}:${c}`).join(';');
+  }
+
+  /* The row of tabs (Eric 2026-12-23): a stripe with one little box for each tab, all the same shape and size. Only the open
+     tab is filled, with color `on`; the others stay plain. bar: the selector of the row; phone: its columns on a small screen. */
+  function tabRow(base, bar, { stripe, on, accent, line, pad, padPhone, phoneAt, phone }) {
+    const fg = textOn(stripe), plain = mix(stripe, fg, .1), tab = `${bar}>button,${bar}>.tab-list>button,${bar} .about-btn`, fill = isHex(on) ? on : isHex(accent) ? accent : base.brand;
+    const wide = x => `margin-left:-${x};margin-right:-${x};padding-left:${x};padding-right:${x}`;
+    return `${bar}{${zone(base, { bg: stripe, own: true, accent, line })};color:var(--text);background:${stripe};${wide(pad)};padding-top:.3rem;padding-bottom:.45rem;gap:3px .3rem;grid-template-columns:repeat(auto-fit,minmax(6.75rem,1fr));grid-auto-rows:1fr;-webkit-mask-image:none;mask-image:none}`
+      + `${bar} .about-menu{margin-left:0}${bar} #about-btn{border-color:${readable(mix(stripe, fg, .45), stripe)}}`
+      + `${tab}{box-sizing:border-box;width:100%;min-width:0;max-width:none;height:100%;min-height:34px;margin:0;padding:.15rem .3rem;border:1px solid ${readable(mix(stripe, fg, .45), stripe)};border-radius:8px;background:${plain};color:${fg}!important;white-space:normal;overflow-wrap:break-word;line-height:1.15;font-size:var(--tab-size,.84rem);text-align:center}`
+      + `${bar}>button[aria-selected=true],${bar}>.tab-list>button[aria-selected=true]{background:${fill};color:${textOn(fill)}!important;border:2px solid ${fg}}`
+      + `@media (max-width:${phoneAt}){${bar}{${wide(padPhone)};${phone}}${tab}{font-size:.82rem;padding:.3rem .15rem}}@media (pointer:coarse),(max-width:${phoneAt}){${tab}{min-height:44px}}`;
+  }
+
+  // ---- The menu ----
+  const states = new Map(), WIDE = 600;   // states: id -> {open, item, wide}, so a redraw keeps what is open
+  function h(tag, cls, ...kids) { const e = document.createElement(tag); if (cls) e.className = cls; if (tag === 'button') e.type = 'button'; kids.forEach(k => k != null && e.append(k)); return e; }
+  function sample(bg, dot, big) {
+    const s = h('span', 'cf-sample' + (big ? ' big' : '')); s.setAttribute('aria-hidden', 'true');
+    s.style.background = bg || 'var(--card)'; s.style.borderStyle = bg ? 'solid' : 'dashed';
+    if (dot) { const d = h('span', 'cf-dot'); d.style.background = dot; s.append(d); }
+    return s;
+  }
+  // An item: {k, label, words, value, def, defName, names: {hex: name}, warn} for a color,
+  // with options [[value, name], ...] for choices, or options [[value, name, background, button color, group], ...] for ready-made themes.
+  function nameOf(o, v) {
+    if (o.options) { const c = o.options.find(x => same(x[0], v)); return c ? c[1] : o.other || String(v); }
+    if (!isHex(v)) return o.defName || 'Default';
+    const own = Object.entries(o.names || {}).find(([k]) => same(k, v));
+    return own ? own[1] : NAMES.get(v.toLowerCase()) || 'Your color ' + v;
+  }
+  const isDef = o => same(o.value, o.def);
+  const nowName = o => (isDef(o) && o.defName) || nameOf(o, o.value);
+  function look(o, v, big) {
+    if (!o.options) return sample(isHex(v) ? v : '', '', big);
+    const c = o.options.find(x => same(x[0], v)); return c && c[2] ? sample(c[2], c[3], big) : null;
+  }
+  function flyOut(o, pick) {
+    const def = isDef(o), fly = h('div', 'cf-fly', h('p', 'cf-title', o.label)); fly.setAttribute('role', 'group'); fly.setAttribute('aria-label', o.label);
+    if (o.words) fly.append(h('p', 'cf-words', o.words));
+    const reset = h('button', 'cf-reset', '↺ Reset to default'); reset.disabled = def; reset.dataset.f = 'reset'; reset.setAttribute('aria-label', `Reset ${o.label} to its default`); reset.onclick = () => pick('default');
+    fly.append(h('div', 'cf-row', h('span', 'cf-was', h('span', 'cf-tag', 'Default'), look(o, o.def, true), h('span', '', o.defName || nameOf(o, o.def))),
+      h('span', 'cf-was cf-is', h('span', 'cf-tag', 'Now'), look(o, o.value, true), h('span', '', nowName(o))), reset));
+    if (o.warn) { const w = h('p', 'cf-warn', '⚠ ' + o.warn); w.setAttribute('role', 'status'); fly.append(w); }
+    const chip = (v, text, on, smp, hide) => { const b = h('button', 'cf-chip' + (on ? ' on' : '') + (smp ? '' : ' cf-plain'), smp); if (hide) b.setAttribute('aria-label', text); else b.append(text);
+      b.title = text; b.dataset.f = 'v' + v; b.dataset.v = v; b.setAttribute('aria-pressed', String(!!on)); b.onclick = () => pick(v); return b; };
+    if (o.options) {
+      let group = null, line = null;
+      o.options.forEach(c => { const g = c[4] || ''; if (g !== group) { group = g; if (g) fly.append(h('p', 'cf-group', g)); fly.append(line = h('div', 'cf-basics')); }
+        line.append(chip(c[0], c[1] + (!c[2] && same(c[0], o.def) ? ' (default)' : ''), same(c[0], o.value), look(o, c[0]))); });
+      return fly;
+    }
+    const top = h('div', 'cf-basics', chip('default', `Default (${o.defName || nameOf(o, o.def)})`, def, look(o, o.def)));
+    BASICS.forEach(([c, t]) => top.append(chip(c, t, !def && same(o.value, c), sample(c))));
+    const any = h('input'); any.type = 'color'; any.dataset.f = 'any'; any.value = isHex(o.value) ? o.value : isHex(o.def) ? o.def : '#4f7cac'; any.setAttribute('aria-label', 'Pick any color for ' + o.label); any.onchange = () => pick(any.value);
+    top.append(h('label', 'cf-chip cf-any' + (!def && isHex(o.value) && nameOf(o, o.value).startsWith('Your color') ? ' on' : ''), any, '🎨 Any color'));
+    const body = h('tbody'), head = h('tr', '', h('td')); SHADES.forEach(s => { const th = h('th', '', s); th.scope = 'col'; head.append(th); });
+    FAMILIES.forEach(f => { const th = h('th', '', f[0]); th.scope = 'row'; body.append(h('tr', '', th, ...SHADES.map((s, i) => h('td', '', chip(f[i + 1], s + ' ' + f[0].toLowerCase(), !def && same(o.value, f[i + 1]), sample(f[i + 1]), true))))); });
+    fly.append(top, h('table', 'cf-grid', h('thead', '', head), body));
+    return fly;
+  }
+  function menu(box, o) {
+    const id = o.id || 'theme', st = states.get(id) || { open: false, item: null }; states.set(id, st); st.box = box; st.draw = () => menu(box, o);
+    const had = st.focus || (box.contains(document.activeElement) ? document.activeElement.dataset.f : ''); st.focus = '';
+    if (!box.firstChild && st.tall) box.style.minHeight = st.tall + 'px';   // a new box: keep its height, so the page doesn't jump
+    if (box.clientWidth) st.wide = box.clientWidth >= WIDE;   // 0: not on the screen now
+    const again = focus => { menu(box, o); if (focus) { const b = box.querySelector(`[data-f="${focus}"]`); if (b) b.focus({ preventScroll: true }); } };
+    const main = h('button', 'cf-main', o.now ? sample(o.now[0], o.now[1], true) : null, h('span', '', '🎨 Theme'), h('span', 'cf-arrow', st.open ? '▾' : '▸'));
+    main.dataset.f = 'main'; main.setAttribute('aria-expanded', String(st.open)); main.onclick = () => { st.open = !st.open; st.item = null; again('main'); };
+    const kids = [main]; let fly = null, at = null;
+    if (st.open) {
+      const list = h('ul', 'cf-list');
+      o.items.forEach(it => {
+        const on = st.item === it.k, b = h('button', 'cf-item' + (on ? ' on' : ''), look(it, it.value) || h('span', 'cf-none'), h('span', 'cf-name', it.label), h('span', 'cf-value', nowName(it)), h('span', 'cf-arrow', on && !st.wide ? '▾' : '▸'));
+        b.dataset.f = 'i-' + it.k; b.dataset.k = it.k; b.setAttribute('aria-expanded', String(on));
+        b.onclick = () => { st.item = on ? null : it.k; again('i-' + it.k); const f = box.querySelector('.cf-fly'); if (f) f.scrollIntoView({ block: 'nearest' }); };
+        const li = h('li', '', b); list.append(li);
+        if (on) { fly = flyOut(it, v => { st.focus = document.activeElement.dataset.f || ''; o.onPick(it.k, v); st.focus = ''; }); at = li; if (!st.wide) li.append(fly); }
+      });
+      kids.push(h('div', 'cf-drop' + (st.wide ? ' wide' : ''), list, st.wide ? fly : null));
+    }
+    box.classList.add('cf'); box.setAttribute('data-noexplain', ''); box.replaceChildren(...kids); box.style.minHeight = '';
+    // At the right, the fly-out starts level with its part, but never hangs below the list when it would fit beside it.
+    if (fly && st.wide) fly.style.marginTop = Math.max(0, Math.min(at.offsetTop - at.parentElement.offsetTop, at.parentElement.offsetHeight - fly.offsetHeight)) + 'px';
+    st.tall = box.offsetHeight;
+    if (had) { const b = box.querySelector(`[data-f="${had}"]:not(:disabled)`) || box.querySelector('.cf-fly button.on') || main; b.focus({ preventScroll: true }); }
+    box.onkeydown = e => {
+      if (e.key === 'Escape' && st.open) { e.preventDefault(); e.stopPropagation(); if (st.item) { const k = st.item; st.item = null; again('i-' + k); } else { st.open = false; again('main'); } return; }
+      const items = [...box.querySelectorAll('.cf-item')], i = items.indexOf(document.activeElement); if (i < 0) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus(); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); if (st.item !== items[i].dataset.k) items[i].click(); const f = box.querySelector('.cf-fly .on, .cf-fly .cf-chip'); if (f) f.focus(); }
+    };
+  }
+  window.addEventListener('resize', () => states.forEach(st => { if (st.open && st.box.isConnected && st.box.clientWidth && (st.box.clientWidth >= WIDE) !== st.wide) st.draw(); }));
+
+  const css = document.createElement('style');
+  css.textContent = `.cf{margin:.7rem 0}.cf button{min-height:0;margin:0;width:auto}
+.cf .cf-main{display:inline-flex;align-items:center;gap:.6rem;padding:.45rem .9rem .45rem .45rem;border:2px solid var(--brand);border-radius:8px;background:var(--card);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+.cf-drop{margin-top:.4rem;max-width:32rem}.cf-drop.wide{display:flex;align-items:flex-start;gap:.5rem;max-width:none}
+.cf-list{list-style:none;margin:0;padding:.3rem;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);box-shadow:0 10px 30px #0003}.cf-drop.wide .cf-list{flex:0 0 min(21rem,45%)}
+.cf-list li{margin:0;padding:0}
+.cf .cf-item{display:flex;align-items:center;gap:.5rem;width:100%;padding:.4rem .5rem;border:1px solid transparent;border-radius:8px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.cf .cf-item:hover,.cf .cf-item.on{border-color:var(--brand)}.cf .cf-item.on{font-weight:700;box-shadow:inset 3px 0 0 var(--brand)}
+.cf-name{flex:1 1 auto}.cf-value{flex:0 1 auto;font-size:.82rem;font-weight:400;color:var(--muted);text-align:right}.cf-none{width:20px;flex:none}.cf-arrow{color:var(--muted)}
+.cf-words{margin:0 0 .5rem;font-size:.88rem;color:var(--muted)}.cf-warn{margin:.4rem 0;font-weight:600}
+.cf-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-bottom:.6rem}
+.cf-was{display:inline-flex;align-items:center;gap:.45rem;padding:.3rem .7rem .3rem .3rem;border:1px dashed var(--line);border-radius:8px;font-size:.92rem}.cf-is{border-style:solid}
+.cf-tag{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding-left:.3rem}
+.cf-sample{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;border:2px solid var(--line);box-sizing:border-box;flex:none}.cf-sample.big{width:28px;height:28px}
+.cf-dot{width:60%;height:40%;border-radius:2px}
+.cf .cf-reset{padding:.35rem .7rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;font:inherit;cursor:pointer}.cf .cf-reset:disabled{opacity:.55;cursor:default}
+.cf-fly{flex:0 1 30rem;min-width:0;padding:.7rem .8rem;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);box-shadow:0 10px 30px #0006}.cf-fly,.cf-item{scroll-margin:calc(var(--top-h,0px) + .5rem) 0 .5rem}li>.cf-fly{margin:.3rem 0 .5rem}
+.cf-title{margin:0 0 .3rem;font-weight:700}.cf-group{margin:.5rem 0 .25rem;font-size:.85rem;font-weight:600}.cf-basics{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.5rem}
+.cf .cf-chip{display:inline-flex;align-items:center;gap:.35rem;padding:3px 8px 3px 3px;border:1px solid var(--line);border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:.88rem;font-weight:400;cursor:pointer;margin:0}.cf .cf-plain{padding:.3rem .8rem}
+.cf .cf-chip.on{outline:3px solid var(--brand);outline-offset:1px;font-weight:700}
+.cf .cf-any input{width:26px;height:22px;min-height:0;padding:0;border:0;background:none;margin:0}
+.cf .cf-grid{border-collapse:collapse;width:auto;margin:0}.cf .cf-grid th,.cf .cf-grid td{border:0;background:none;color:inherit}.cf .cf-grid th{font-size:.85rem;font-weight:600;padding:2px 8px;text-align:left}.cf .cf-grid td{padding:2px 6px;text-align:center}
+.cf .cf-grid .cf-chip{padding:3px}.cf-grid .cf-sample{width:34px;height:22px}
+.cf button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+@media (pointer:coarse){.cf .cf-main,.cf .cf-item,.cf .cf-reset,.cf .cf-basics .cf-chip{min-height:44px}.cf .cf-grid .cf-chip{min-width:48px;min-height:36px;justify-content:center}}
+@media print{.cf-drop{display:none}}`;
+  document.head.append(css);
+  window.ColorFly = { menu, isHex, contrast, mix, textOn, readable, zone, tabRow };
+})();
+</script>
+<script>
+/* 🎨 Look and feel for the web copies (Greg's, Jacen's, the standard one, Paulina's Study Buddy and Paulina's Health
+   Monitor): the parts in the Theme drop-down (color_fly.js) and the style rules they make.
+   The Study Buddy and the Health Monitor each keep their own choices: this file only turns one set of choices (L) into a
+   list and into rules for one part of the app (sc), and never saves anything (Eric 2026-12-23).
+   Source: gregs-study-buddy tools/color_fly/; put into a page by tools/patch_look.py. */
+(function () {
+  'use strict';
+  if (window.LookWeb || !window.ColorFly) return;
+  const { isHex, contrast, zone, tabRow } = ColorFly, STRIPE = '#000000';   // the stripe behind the tabs starts out black
+  const STD = { theme: 'system', accent: '', border: '', box: '', page: '', top: '', tabs: '', tabOn: '', side: '', ink: '', boxSize: 'medium', boxBorder: 'thin', shadow: 'soft', corners: 'rounded', density: 'roomy', width: 'normal', textSize: 'normal', font: 'system', mine: '' };
+  const CHOICES = {
+    theme: [['system', 'Match my device'], ['light', '☀ Light'], ['dark', '🌙 Dark (soft)'], ['darkDeep', '🌑 Dark (deep, near-black)'], ['highContrast', 'High contrast']],
+    boxSize: [['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']],
+    boxBorder: [['none', 'None'], ['thin', 'Thin'], ['thick', 'Thick']],
+    shadow: [['none', 'Flat'], ['soft', 'Soft'], ['strong', 'Strong']],
+    corners: [['rounded', 'Rounded'], ['square', 'Square']],
+    density: [['roomy', 'Roomy'], ['compact', 'Compact']],
+    width: [['normal', 'Normal'], ['wide', 'Wide'], ['full', 'Full screen']],
+    textSize: [['small', 'A− Small'], ['normal', 'A Normal'], ['large', 'A+ Large'], ['xlarge', 'A++ Extra large']],
+    font: [['system', 'Standard'], ['readable', 'Easy to read'], ['serif', 'Book'], ['mono', 'Typewriter']],
+  };
+  // A click on a mode shows it as a whole: picked backgrounds and a picked font color would hide it, so they are kept in
+  // `mine`, to go back to (Eric 2026-12-23). The color of buttons and lines fits every mode and stays.
+  const COVER = ['ink', 'box', 'page', 'top', 'tabs', 'side'];
+  const picked = L => Object.fromEntries(COVER.filter(k => isHex(L[k])).map(k => [k, L[k]]));
+  const any = o => Object.keys(o).length > 0, kept = L => L.mine && typeof L.mine === 'object' && L.mine.colors ? L.mine : null;
+  function pickMode(L, v) {
+    const now = picked(L);
+    if (v === 'mine') return any(now) || !kept(L) ? {} : { ...picked(L.mine.colors), theme: L.mine.theme || STD.theme, mine: '' };
+    return { ...(any(now) ? { mine: { theme: L.theme || STD.theme, colors: { ...(kept(L) ? picked(L.mine.colors) : {}), ...now } } } : {}), ...Object.fromEntries(COVER.filter(k => L[k]).map(k => [k, ''])), theme: v };
+  }
+  const deviceDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
+  const isDark = L => L.theme === 'dark' || L.theme === 'darkDeep' || ((L.theme || 'system') === 'system' && deviceDark());
+
+  // '--bg:#fff;--card:...' as { bg: '#ffffff', card: ... }
+  function read(text) {
+    const out = {};
+    for (const [, k, v] of text.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6}|#[0-9a-f]{3})\b/gi)) out[k] = v.length === 4 ? '#' + [...v.slice(1)].map(c => c + c).join('') : v;
+    return out;
+  }
+  // The theme's own colors. o: {hm, themes: {light, dark, darkDeep, highContrast}, marks: the good and bad colors in use}
+  function base(L, o) {
+    const name = (L.theme || 'system') === 'system' ? (deviceDark() ? 'dark' : 'light') : L.theme;
+    return Object.assign(read(o.themes[name] || o.themes.light), read(o.marks || ''));
+  }
+
+  function items(L, o) {
+    const b = base(L, o), follows = 'Follows light or dark mode';
+    const color = (k, label, words, defName, more) => ({ k, label, words, defName, value: L[k] || '', def: '', ...more });
+    const choice = (k, label, words) => ({ k, label, words, options: CHOICES[k], value: L[k] || STD[k], def: STD[k] });
+    const hard = isHex(L.ink) && contrast(L.ink, isHex(L.box) ? L.box : b.card) < 4.5;
+    return [
+      { ...choice('theme', 'Mode', 'Light or dark for everything at once. The backgrounds and the font color you picked yourself are kept: click My own colors to get them back.'), options: [...(any(picked(L)) || kept(L) ? [['mine', '🎨 My own colors']] : []), ...CHOICES.theme], value: any(picked(L)) ? 'mine' : L.theme || STD.theme },
+      color('accent', 'Buttons and tabs', 'The main buttons, the links and the page that is open. The text on buttons picks black or white by itself.', o.accentName, { names: o.accentNames }),
+      color('ink', 'Font color', 'The words in all the boxes and on the page.', follows, { warn: hard ? 'This is hard to read on your box background, so the boxes keep their easy-to-read words. Pick a lighter or darker one.' : '' }),
+      color('box', 'Box background', 'The inside of every box.', follows),
+      color('page', 'Middle (behind the boxes)', 'The page around and between the boxes.', follows),
+      o.hm ? color('top', 'Top bar background', 'The bar at the top, with the page names.', follows) : color('top', 'Top bar, upper half', 'The part with the name and the buttons. On a computer, drag its lower edge up or down to make it lower or higher.', follows),
+      o.hm ? null : color('tabs', 'Top bar, lower half', 'The stripe behind the tabs, such as Today and Setup.', 'Black', { value: isHex(L.tabs) ? L.tabs : STRIPE, def: STRIPE }),
+      o.hm ? null : color('tabOn', 'Open tab', 'Only the tab you have open is filled with this color. The other tabs stay plain.', 'Same as Buttons and tabs'),
+      o.hm ? color('side', 'Side bar background', 'The menu at the left side.', follows) : null,
+      color('border', 'Border color', 'The lines around the boxes and buttons.', 'Follows the theme'),
+      choice('boxSize', 'Box size', 'How much room there is inside each box.'),
+      choice('boxBorder', 'Box border', 'The line around each box.'),
+      choice('shadow', 'Box shadow', 'Makes the boxes look flat, or lifted off the page.'),
+      choice('corners', 'Box corners', 'Round or square corners on boxes and buttons.'),
+      choice('density', 'Space between boxes', 'Compact fits more on the screen.'),
+      choice('width', 'Page width', 'How much of a wide screen the page uses.'),
+      choice('textSize', 'Text size', 'The size of all the words.'),
+      choice('font', 'Font', 'The style of the letters.'),
+    ].filter(Boolean);
+  }
+
+  // The rules for one set of choices. sc: the part of the app they are for, such as body.hm.
+  function css(L, sc, o) {
+    const hm = o.hm, b = base(L, o), R = 'html:not(.easy) ' + sc, H = sc + ' ';
+    const boxes = '.card,.tile,.item,.pcard,.hm-tile,.modal .card'.split(',').map(s => `${R} ${s}`).join(',');
+    let out = '';
+    if ((L.theme || 'system') !== 'system' && o.themes[L.theme]) out += `${R}{${o.themes[L.theme]}}`;
+    if (o.marks) out += `${R}{${o.marks}}`;
+    if (isHex(L.border)) { b.line = L.border; out += `${R}{--line:${L.border}}`; }
+    if (['accent', 'ink', 'box', 'page', 'top', 'side'].some(k => isHex(L[k]))) {
+      const area = (selector, bg, picked, text) => { out += `${selector}{${zone(b, { bg, own: picked, text, accent: L.accent, line: L.border })};color:var(--text)}`; };
+      area(R, isHex(L.page) ? L.page : b.bg, isHex(L.page), L.ink);
+      if (isHex(L.page)) out += `${R}{background:${L.page}}`;
+      area(boxes, isHex(L.box) ? L.box : b.card, isHex(L.box), L.ink);
+      if (isHex(L.box)) out += `${boxes}{background:${L.box}}`;
+      const bar = hm ? `${R} .hm-bar` : `${R} .top`;
+      area(bar, isHex(L.top) ? L.top : b.card, isHex(L.top));
+      if (isHex(L.top)) out += `${bar}{background:${L.top}}`;
+      if (hm) {
+        area(`${R} .hm-side`, isHex(L.side) ? L.side : b.card, isHex(L.side));
+        if (isHex(L.side)) out += `${R} .hm-side{background:${L.side}}`;
+      }
+    }
+    if (!hm) {   // .top has 1.1rem of room at its sides, .7rem on a phone
+      const row = `${R}:not(.solo):not(.paged) .top .tabs`;
+      out += `${row}{display:grid}` + tabRow(b, row, { stripe: isHex(L.tabs) ? L.tabs : STRIPE, on: L.tabOn, accent: L.accent, line: L.border, pad: '1.1rem', padPhone: '.7rem', phoneAt: '600px', phone: 'grid-template-columns:repeat(auto-fit,minmax(6.4rem,1fr))' });
+    }
+    // Words on a button or mark in the picked color: black or white, whichever reads.
+    out += `${R} button.primary,${R} .btn.primary,${R} .logo,${R} .count,${R} .skip,${R} .sw-btn[aria-expanded=true],${R} .hm-bar button.active,${R} .hm-range button[aria-pressed=true]{color:var(--on-brand,#fff)}${R} button.ok,${R} .steps li.done .n{color:var(--ok-on,#fff)}`;
+    const hb = '.card,.tile,.item,.pcard,.hm-tile'.split(',').map(s => H + s).join(',');
+    if (L.boxBorder === 'none') out += `${hb}{border-width:0}`; else if (L.boxBorder === 'thick') out += `${hb},${H}.notice{border-width:2px}`;
+    out += L.shadow === 'none' ? `${sc}{--shadow:none}` : L.shadow === 'strong' ? `${sc}{--shadow:0 6px 18px rgba(0,0,0,.28)}` : '';
+    if (L.corners === 'square') out += ['.card', '.item', '.tile', '.pcard', '.hm-tile', 'button', 'input', 'select', 'textarea', '.notice', '.lookgrp', '.hm-bar', '.hm-side'].map(s => H + s).join(',') + '{border-radius:0!important}';
+    const pad = { small: 10, large: 24 }[L.boxSize];
+    if (pad) out += `${H}.card{padding:${pad}px}`;
+    if (L.density === 'compact') out += `${H}.stack{gap:.5rem}${H}.grid{gap:.5rem}${H}.card{padding:${Math.round((pad || 16) * .7)}px}${H}.parts{gap:.6rem}`;
+    if (hm) out += L.width === 'wide' ? '@media (min-width:801px){body.hm #tab-health{max-width:1500px;margin:0 auto}}' : L.width === 'full' ? '' : '@media (min-width:801px){body.hm #tab-health{max-width:1100px;margin:0 auto}}';
+    else out += L.width === 'wide' ? `${H}main{max-width:1600px}` : L.width === 'full' ? `${H}main{max-width:none}` : '';
+    out += { small: `${R}{font-size:14px}`, large: `${R}{font-size:18px}`, xlarge: `${R}{font-size:20px}` }[L.textSize] || '';
+    const F = [sc, H + 'button', H + 'input', H + 'select', H + 'textarea'].join(',');
+    out += { readable: F + '{font-family:Verdana,Tahoma,"Segoe UI",sans-serif;letter-spacing:.01em}', serif: F + '{font-family:Georgia,Cambria,"Times New Roman",serif}', mono: F + '{font-family:Consolas,"Cascadia Mono",Menlo,monospace}' }[L.font] || '';
+    return out;
+  }
+
+  // The Theme drop-down in box. set(k, v) saves one choice.
+  function menu(box, id, L, o, set) {
+    const b = base(L, o);
+    ColorFly.menu(box, { id, now: [isHex(L.page) ? L.page : b.bg, isHex(L.accent) ? L.accent : b.brand], items: items(L, o), onPick: (k, v) => { v = v === 'default' ? STD[k] : v; if (k !== 'theme') return set(k, v); for (const [x, y] of Object.entries(pickMode(L, v))) set(x, y); } });
+  }
+  // One box with a color of its own (each box of the Health Monitor): everything in it stays readable. No color: back to normal.
+  function paint(el, color, L, o) {
+    if (el.dataset.lookVars) { el.dataset.lookVars.split(' ').forEach(k => el.style.removeProperty(k)); delete el.dataset.lookVars; }
+    if (!isHex(color)) return;
+    const vars = zone(base(L, o), { bg: color, own: true, accent: L.accent, line: L.border }).split(';').map(x => x.split(':'));
+    vars.forEach(([k, v]) => el.style.setProperty(k, v)); el.dataset.lookVars = vars.map(x => x[0]).join(' ');
+  }
+  window.LookWeb = { paint, STD, KEYS: Object.keys(STD), isDark, css, menu };
+})();
+</script>
+<script>
+// The bar at the top of every Study Buddy (Eric 2026-12-23): the tabs get as small as it takes to fit on one line, and
+// the bar's lower edge can be dragged up or down. The height is remembered on this device. The colors come from tabRow in
+// color_fly.js. Source: gregs-study-buddy tools/color_fly/ (tools/patch_look.py; Eric's own app: scripts/copy_helpers.py).
+(function () {
+  'use strict';
+  if (window.TopBar) return;
+  const KEY = 'study_top_bar', SMALLEST = 11, GAP = 0.3, PAD = 0.3;   // px; rem; rem at each side of a tab's words
+  const big = matchMedia('(min-width:761px) and (min-height:521px)');   // a phone keeps its own row of tabs and the whole bar
+  const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  let top, brand, bar, grip, pen;
+
+  // ---- The tabs on one line ----
+  // Some tabs are stacked, two or three in the room of one, and every stack is as high as a whole tab (Eric's own choice,
+  // 12/23/2026). A stack stands where its first tab was. The course button is never stacked and stays wider.
+  const STACKS = [['today', 'courses'], ['slTbBtn', 'todos'], ['projects', 'capstone'], ['tools', 'cheat'], ['tasks', 'toolbox', 'activity'], ['rules', 'about-btn'], ['classes', 'plan'], ['mbe', 'essays']];
+  const WIDE = 1.75, wide = t => t.classList.contains('prog-btn') ? WIDE : 1;
+  const name = t => t.dataset.tab || t.dataset.tb || t.id;
+  // How wide a label is, in units of its own letter size: its longest word, the narrowest width that takes two lines, and all of it.
+  function widths(tab, font) {
+    pen.font = `${font.fontWeight} 100px ${font.fontFamily}`;
+    const words = tab.textContent.trim().split(/\s+/), w = s => pen.measureText(s).width / 100, whole = w(words.join(' '));
+    let two = whole;
+    for (let i = 1; i < words.length; i++) two = Math.min(two, Math.max(w(words.slice(0, i).join(' ')), w(words.slice(i).join(' '))));
+    return { word: Math.max(...words.map(w)), two, whole };
+  }
+  const cell = t => t.closest('.about-menu') || t;
+  function fitTabs() {
+    const all = [...bar.querySelectorAll(':scope>button,:scope>.tab-list>button,.about-btn')], tabs = all.filter(t => t.getClientRects().length);
+    if (!tabs.length) return;
+    let cols = [], columns = '', size = '';
+    if (big.matches) {
+      for (const t of tabs) {
+        if (cols.some(c => c.includes(t))) continue;
+        const stack = STACKS.find(s => s.includes(name(t)));
+        cols.push(stack ? stack.map(n => tabs.find(o => name(o) === n)).filter(Boolean) : [t]);
+      }
+      const r = rem(), box = getComputedStyle(bar), room = bar.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
+      const font = getComputedStyle(tabs[0]), w = new Map(tabs.map(t => [t, widths(t, font)])), pad = 2 * PAD * r + 6;
+      const one = (room - GAP * r * (cols.length - 1)) / cols.reduce((n, c) => n + wide(c[0]), 0);
+      // The biggest letters with which every label fits: a stacked one on one line, the others on two (small letters: on more).
+      const fits = k => Math.min(...cols.flatMap(c => c.map(t => (one * wide(t) - pad) / w.get(t)[c[1] ? 'whole' : k])));
+      const px = Math.max(fits('two'), Math.min(fits('word'), 12));
+      if (px >= SMALLEST) { size = Math.min(px, 0.84 * r); columns = cols.map(c => `minmax(0,${wide(c[0])}fr)`).join(' '); }
+      else { cols = []; size = 0.8 * r; columns = `repeat(auto-fit,minmax(${Math.ceil(Math.max(...[...w.values()].map(x => x.word)) * size + pad)}px,1fr))`; }
+    }
+    bar.style.gridTemplateColumns = columns; bar.style.gridTemplateRows = cols.length ? 'repeat(6,minmax(0,1fr))' : '';
+    if (size) bar.style.setProperty('--tab-size', size.toFixed(2) + 'px'); else bar.style.removeProperty('--tab-size');
+    for (const t of all) {
+      const i = cols.findIndex(c => c.includes(t)), c = cols[i] || [];
+      const n = 6 / c.length;   // six thin rows: a whole tab takes all six, one of two takes three, one of three takes two
+      t.classList.toggle('tb-part', c.length > 1); cell(t).style.gridArea = i < 0 ? '' : `${c.indexOf(t) * n + 1} / ${i + 1} / span ${n}`;
+    }
+  }
+
+  // ---- The height ----
+  // The richest look that fits: everything, one low line (icons without their words), or only the tabs. Nothing is cut off.
+  const LOOKS = ['', 'tb-small', 'tb-none'];
+  let height = null;   // of the upper half in px; null = everything shows
+  const look = name => LOOKS.forEach(c => c && top.classList.toggle(c, c === name));
+  function natural(name) { look(name); brand.style.minHeight = ''; return brand.offsetHeight; }
+  function show() {
+    if (!big.matches) { look(''); brand.style.minHeight = ''; grip.hidden = true; return; }
+    grip.hidden = false;
+    const full = natural(''), low = height === null || height >= full ? 0 : natural('tb-small');
+    if (height === null || height >= full) { height = null; look(''); }
+    else if (height >= low / 2) { look('tb-small'); brand.style.minHeight = Math.max(low, height) + 'px'; }
+    else { look('tb-none'); brand.style.minHeight = ''; }
+    const now = height === null ? full : height >= low / 2 ? Math.max(low, height) : 0;
+    grip.setAttribute('aria-valuemax', full); grip.setAttribute('aria-valuenow', Math.round(now));
+    grip.setAttribute('aria-valuetext', height === null ? 'The whole bar shows' : now ? 'A lower bar' : 'Only the tabs show');
+    grip.title = now ? 'Drag up for a lower bar, down for more room. Double-click: the whole bar' : 'Click to show the whole bar again';
+  }
+  function read() { let h = null; try { h = localStorage.getItem(KEY); } catch (e) { /* no storage: the whole bar */ } h = h === null || h === '' ? NaN : Number(h); height = Number.isFinite(h) && h >= 0 ? h : null; }
+  function save() { try { if (height === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, String(Math.round(height))); } catch (e) { /* it still counts until the page closes */ } }
+  const set = h => { height = h === null ? null : Math.max(0, h); show(); };
+
+  function makeGrip() {
+    grip = document.createElement('div'); grip.className = 'tb-grip'; grip.tabIndex = 0;
+    for (const [k, v] of [['role', 'separator'], ['aria-orientation', 'horizontal'], ['aria-label', 'Height of the top bar'], ['aria-valuemin', 0]]) grip.setAttribute(k, v);
+    top.append(grip);
+    let from = 0, start = 0, before = null, moved = false, frame = 0, y = 0;
+    const holds = e => grip.hasPointerCapture(e.pointerId);
+    const step = () => { frame = 0; set(start + y - from); };
+    const done = keep => { cancelAnimationFrame(frame); if (frame && keep) step(); frame = 0; top.classList.remove('tb-drag'); if (!keep) set(before); else save(); };
+    grip.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); grip.focus({ preventScroll: true }); grip.setPointerCapture(e.pointerId); from = y = e.clientY; start = brand.offsetHeight; before = height; moved = false; top.classList.add('tb-drag'); });
+    grip.addEventListener('pointermove', e => { if (!holds(e)) return; y = e.clientY; if (Math.abs(y - from) > 3) moved = true; if (moved && !frame) frame = requestAnimationFrame(step); });
+    grip.addEventListener('pointerup', e => { if (!holds(e)) return; grip.releasePointerCapture(e.pointerId); if (!moved && !brand.offsetHeight) set(null); done(true); });
+    grip.addEventListener('pointercancel', () => { if (top.classList.contains('tb-drag')) done(false); });
+    grip.addEventListener('dblclick', () => { set(null); save(); });
+    grip.addEventListener('keydown', e => {
+      if (!['ArrowUp', 'ArrowDown', 'Home', 'End', 'Enter', ' '].includes(e.key) || e.ctrlKey || e.altKey || e.metaKey) return;
+      e.preventDefault();
+      const now = brand.offsetHeight, line = natural('tb-small');   // the low line is the last step before only the tabs
+      const to = { ArrowUp: now > line ? Math.max(line, now - 12) : 0, ArrowDown: now ? now + 12 : line, Home: 0 };
+      set(e.key in to ? to[e.key] : null); save();
+    });
+  }
+
+  function start() {
+    top = document.querySelector('.top'); brand = top && top.querySelector('.brand'); bar = top && top.querySelector('.tabs');
+    if (!brand || !bar || grip) return;
+    pen = document.createElement('canvas').getContext('2d');
+    makeGrip(); read(); show(); fitTabs();
+    let room = bar.clientWidth, due = 0;
+    const later = () => { if (!due) due = requestAnimationFrame(() => { due = 0; fitTabs(); }); };
+    if (window.ResizeObserver) new ResizeObserver(() => { if (bar.clientWidth !== room) { room = bar.clientWidth; show(); fitTabs(); } }).observe(bar);
+    new MutationObserver(list => { if (list.some(m => m.type !== 'attributes' || m.attributeName === 'hidden' || m.oldValue?.replace(/ ?tb-part/, '').trim() !== m.target.className.replace(/ ?tb-part/, '').trim())) later(); }).observe(bar, { childList: true, subtree: true, characterData: true, attributes: true, attributeOldValue: true, attributeFilter: ['hidden', 'class'] });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { show(); fitTabs(); });
+    big.addEventListener('change', () => { show(); fitTabs(); });
+    window.addEventListener('storage', e => { if (e.key === KEY || e.key === null) { read(); show(); } });
+  }
+
+  const css = document.createElement('style');
+  css.textContent = `.tb-grip{position:absolute;left:0;right:0;bottom:-7px;height:14px;z-index:1;cursor:row-resize;touch-action:none}.tb-grip[hidden]{display:none}
+.tb-grip::after{content:"";position:absolute;left:50%;top:4px;width:64px;height:6px;margin-left:-32px;border-radius:6px;background:var(--brand);border:1px solid var(--card);box-sizing:border-box}
+.tb-grip:hover::after,.tb-grip:focus-visible::after,.tb-drag .tb-grip::after{left:0;width:100%;margin-left:0;border-radius:0}.tb-grip:focus-visible{outline:3px solid var(--brand);outline-offset:-2px}
+.tb-none .tb-grip{cursor:pointer}.tb-none .tb-grip::after{content:"▾";top:1px;height:14px;font-size:12px;line-height:11px;text-align:center;color:var(--on-brand,#fff)}
+.tb-drag{user-select:none}
+.top .tabs .tb-part.tb-part{min-height:21px!important;padding-top:0!important;padding-bottom:0!important;white-space:nowrap}
+.top.tb-small{padding-top:.25rem}.top.tb-small .tabs,.top.tb-none .tabs{margin-top:.25rem}.top.tb-none{padding-top:0}.top.tb-none .tabs{margin-top:0}.top.tb-none .brand{display:none}
+.tb-small .brand{flex-wrap:nowrap;gap:.5rem}.tb-small .brand>div>p,.tb-small .brand .hdr-tx{display:none}
+.tb-small .title-row{flex-wrap:nowrap}.tb-small .brand h1{font-size:1.05rem;white-space:nowrap}.tb-small .hdr-stack{flex-direction:row;align-items:center}
+.tb-small .brand>img,.tb-small .logo{width:28px;height:28px;font-size:16px}
+.tb-small .search-box{flex:0 1 16rem;min-width:7rem}.tb-small .picker{flex:0 1 auto;min-width:0}.tb-small .picker select{min-width:4rem}
+.tb-small :is(.navarrows button,.app-menu-btn,.hdr-buddy,.sp-open,.ai-badge,.close-btn,.picker select,.picker .ghost,.search-box input,.hdr-inst,#aboutBtn,#hdrTimer,#examPill){min-height:30px;padding:.15rem .5rem;font-size:.85rem;white-space:nowrap}
+@media (pointer:coarse){.top .tabs .tb-part.tb-part{min-height:32px!important}.tb-grip{height:24px;bottom:-14px}.tb-grip::after{top:7px}}
+@media print{.tb-grip{display:none}}`;
+  document.head.append(css);
+  window.TopBar = { fit: () => top && fitTabs() };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<!-- LOOK:END -->
 </head>
 <body>
 <a class="skip" href="#main">Skip to the main part</a>
@@ -650,6 +1088,16 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
       <h2>🔊 Speech and alerts</h2>
       <div class="wx-link"><button type="button" id="wxOpen" data-wx="">🌤 Weather screen</button></div>
   </div>
+  <div class="card stack" id="radioTimes" style="margin-bottom:1rem">
+    <h2>📻 Radio volume times</h2>
+  </div>
+  <div class="card stack" id="lookCard" style="margin-bottom:1rem">
+    <h2>🎨 Look and feel</h2>
+    <p class="small muted">Click <b>Theme</b>, then the part you want to change. Changes show right away and save by themselves on this device. This is only for Study Buddy. The Health Monitor has its own.</p>
+    <p class="small hidden" id="lookEasy" role="status">These colors are resting while <b>Easy to read</b> is ticked under About you.</p>
+    <div id="lookMenu"></div>
+    <div class="row"><button type="button" id="lookReset">↺ Put the whole look back to the standard</button><span class="msg" id="lookMsg" role="status"></span></div>
+  </div>
   <div class="card stack" id="crsCfgCard" style="margin-bottom:1rem">
     <h2>🎓 Program and courses</h2>
     <p class="small muted">Your program, its tools, the names on your start and stop buttons, and which course setup items you see. Saved for you and shared with your synced devices.</p>
@@ -797,8 +1245,6 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
       <div class="card stack" id="a11yCard">
       <h2>♿ Easier to see and use</h2>
       <label>Colour-blind friendly<br><select id="a11yCb"><option value="">Off</option><option value="rg">Red-green (most common)</option><option value="by">Blue-yellow</option><option value="mono">No colour</option></select></label>
-      <label>Text colour<br><select id="a11yInk"><option value="">Black (white in dark mode)</option><option value="#000000">Black</option><option value="#262626">Very dark grey</option><option value="#0b2545">Dark navy</option><option value="#3b2412">Dark brown</option><option value="#123d24">Dark green</option><option value="#ffffff">White</option></select></label>
-      <p class="small hidden" id="a11yInkWarn" style="color:var(--bad);font-weight:700" role="status">⚠ This text colour is hard to read on your boxes. Pick a darker one (or white in dark mode).</p>
       <label class="chk"><input type="checkbox" id="a11yCalm"> <span>Reduce motion (also follows your device's setting)</span></label>
       <label class="chk"><input type="checkbox" id="a11yLine"> <span>Underline links</span></label>
       <p class="small muted">Saved on this device. Works with a keyboard alone (Tab, Enter, Esc closes a window) and with screen readers. This app aims to meet WCAG 2.2 level AA.</p>
@@ -1032,6 +1478,10 @@ const LAW_UPDATES = [
 // ===================== APP CHANGES (add new ones at the top) =====================
 // Shown once in the same "What's new" box after an update (not law changes: those go in LAW_UPDATES).
 const APP_NEWS = [
+  {v: '1.31.0', title: 'Smaller tabs on one line, and a top bar you can move', items: ['The tabs are smaller now, so they all fit on one line on a computer. Some stand one above the other, such as MBE & MPRE and Essays.', '↕️ The bar at the top moves: put the mouse on its lower edge, hold the button and drag up. All the way up leaves only the tabs.', 'To get the whole bar back, drag the edge down or double-click it. It stays the way you leave it.']},
+  {v: '1.30.0', title: 'A calmer top bar, and themes that show at once', items: ['🎨 The bar at the top is now two halves, each with its own color. In Setup, under Look and feel, click Theme, then Top bar, upper half or Top bar, lower half.', 'The tabs are little boxes, all one size. Only the tab you have open is filled with a color, and Open tab lets you pick which one.', 'The stripe behind the tabs starts out black. Pick any color you like for it.', '🌙 Mode: a click on Light, Dark or High contrast now shows all of it, also when you had picked your own backgrounds. Yours are kept: click My own colors to get them back.']},
+  {v: '1.29.0', title: 'Radio volume times', items: ['📻 New in Setup: Radio volume times. Pick an hour of the day and a volume, and the radio changes to it by itself every day.', 'Add as many times as you like. It works for every station you play in this app.', 'Move the volume by hand whenever you want: that stays until the next time in your list.', 'If this device sleeps through a time, the radio starts at the right volume afterwards.']},
+  {v: '1.28.0', title: 'Your own colors, and one headline from each subject', items: ['🎨 Theme: in Setup, under Look and feel, click Theme, then the part you want to change. Its colors open right beside it.', 'Every part has its own choice: buttons and tabs, font color, box background, the middle behind the boxes, the top bar, the borders, and the box size, border, shadow and corners.', 'The words pick a lighter or darker shade by themselves when a color would make them hard to read.', 'Study Buddy and the Health Monitor each keep their own colors. Changing one never changes the other.', '📰 News: under How many headlines, pick One from each subject and news source I ticked. Every subject is heard, and the news stays short.', 'The other two choices are a number you type, and every headline there is. What you had picked before stays picked.', '💾 Speech and alerts says Auto saves, and ✓ Saved shows right beside what you changed.', 'A number or a text you are typing is kept, also when the page is refreshed before you click somewhere else.']},
   {v: '1.27.1', title: 'A radio station comes back by itself', items: ['📻 When the internet drops out while a radio station plays, the station starts again by itself when the internet is back.', 'A station that you paused stays paused.']},
   {v: '1.27.0', title: 'The Windows volume mixer, in your Study Buddy', items: ['🎚 Volume mixer, beside Speech and alerts: the sound of each program on this computer, with the same sliders as Windows. Move one here and it moves there.', 'By voice: with the 🎤 of Speech and alerts on, say “lower Chrome”, “raise Chrome” or “mute Chrome”, with the name of any program in the list.', 'For Windows computers. It needs one small setup per computer, shown one step at a time.']},
   {v: '1.26.1', title: 'Play and pause in the small radio bar', items: ['⏯ The small radio bar has a small round button to play and pause the station.', 'It always shows what the radio does, also when you use the button in the big player.']},
@@ -1091,7 +1541,7 @@ const JURIS = {
     glance: 'Day 1: five 1-hour essays + one 90-minute Performance Test. Day 2: 200 MBE questions. Written and MBE count 50% each. Passing: 1390 of 2000. Graders score each essay 40–100 in 5-point steps.',
     essaySubjects: ['Business Associations','Civil Procedure','Community Property','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Professional Responsibility','Real Property','Remedies','Torts','Trusts','Wills & Succession']}
 };
-const APP_VERSION = '1.27.1', CONTENT_DATE = '/*__BUILD_DATE__*/';
+const APP_VERSION = '1.31.0', CONTENT_DATE = '/*__BUILD_DATE__*/';
 const HOME_URL = 'https://paulinas-study-buddy.web.app/';
 const UPDATE_URL = HOME_URL + 'version.json';   // {version, date, notes}
 const HOSTED = /^https?:/.test(location.protocol);
@@ -3004,13 +3454,29 @@ function termsGet(){ try { return JSON.parse(ls.get('sb_terms') || 'null'); } ca
 function termsDraw(){ const a = termsGet(); $('termsWhen').textContent = a ? 'You agreed on ' + new Date(a.at).toLocaleDateString([], {year: 'numeric', month: 'long', day: 'numeric'}) + '.' : 'Not agreed yet.'; }
 $('termsTick').onchange = () => $('termsGo').disabled = !$('termsTick').checked;
 $('termsGo').onclick = () => { if (!$('termsTick').checked) return; const a = termsGet(); if (!(a && a.v >= TERMS_V)) ls.set('sb_terms', JSON.stringify({v: TERMS_V, at: new Date().toISOString()})); $('termsModal').classList.add('hidden'); termsDraw(); const n = $('newsModal'); if (n._wait) { n._wait = false; n.classList.remove('hidden'); } else wtsMaybe(); };
-// Text colour (Eric 2026-12-16): standard black (white in dark mode); a warning when it is under 4.5:1 on the boxes.
-function hexLum(h){ const c = h.replace('#', '').match(/../g).map(x => { const v = parseInt(x, 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
-function rgbHex(s){ const m = String(s).match(/\d+/g); return m ? '#' + m.slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join('') : '#ffffff'; }
-function inkApply(){ const a = a11yGet(), h = document.documentElement; if (/^#[0-9a-f]{6}$/i.test(a.ink || '')) h.style.setProperty('--text', a.ink); else h.style.removeProperty('--text');
-  if (!$('a11yInk')) return; $('a11yInk').value = a.ink || ''; const bg = rgbHex(getComputedStyle(document.querySelector('.card') || document.body).backgroundColor);
-  const L1 = hexLum(a.ink || '#000000'), L2 = hexLum(bg), ratio = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05); $('a11yInkWarn').classList.toggle('hidden', !a.ink || ratio >= 4.5); }
-$('a11yInk').onchange = () => { a11ySet('ink', $('a11yInk').value); inkApply(); }; inkApply(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', inkApply);
+// ===================== LOOK AND FEEL (Eric 2026-12-23) =====================
+// The Theme drop-down (tools/color_fly/): this device only, in sb_look. The Health Monitors keep their own choices.
+const SB_THEMES = {
+  light: '--bg:#f6f4fa;--card:#fff;--text:#1f1b2d;--muted:#5f5a70;--line:#e2ddeb;--brand:#5b3a8c;--brand-dark:#47296f;--brand-soft:#efe8f8;--on-brand:#fff;--ok-on:#fff;--ok:#1e7a46;--ok-bg:#e5f4ea;--warn:#8a5a00;--warn-bg:#fff4dc;--bad:#b3261e;--bad-bg:#fde7e5;color-scheme:light',
+  dark: '--bg:#15121c;--card:#1f1a28;--text:#ece8f3;--muted:#a59fb4;--line:#332c40;--brand:#b99cf0;--brand-dark:#cdb6f7;--brand-soft:#2a2238;--on-brand:#1d2430;--ok-on:#1d2430;--ok:#6fd39a;--ok-bg:#173324;--warn:#f0c36a;--warn-bg:#3a2e12;--bad:#ff8a80;--bad-bg:#3d1c1a;color-scheme:dark',
+  darkDeep: '--bg:#07050a;--card:#120e19;--text:#ece8f3;--muted:#a59fb4;--line:#332c40;--brand:#b99cf0;--brand-dark:#cdb6f7;--brand-soft:#2a2238;--on-brand:#1d2430;--ok-on:#1d2430;--ok:#6fd39a;--ok-bg:#10261a;--warn:#f0c36a;--warn-bg:#2c220c;--bad:#ff8a80;--bad-bg:#2e1412;color-scheme:dark',
+  highContrast: '--bg:#fff;--card:#fff;--text:#000;--muted:#000;--line:#000;--brand:#4a2380;--brand-dark:#2c1250;--brand-soft:#efe8f8;--on-brand:#fff;--ok-on:#fff;--ok:#005a2b;--ok-bg:#d9f2e3;--warn:#5c3b00;--warn-bg:#fff0c8;--bad:#8a0000;--bad-bg:#ffe0dd;color-scheme:light'};
+const SB_MARKS = {rg: ['--ok:#0b62b8;--ok-bg:#e3eefa;--bad:#b35900;--bad-bg:#fdeedd;--warn:#6b5b00;--warn-bg:#fbf5d6', '--ok:#7cb8f5;--ok-bg:#132a40;--bad:#ffad5c;--bad-bg:#3d2610;--warn:#f0c36a;--warn-bg:#3a2e12'],
+  by: ['--ok:#00796b;--ok-bg:#e0f2ef;--bad:#c2185b;--bad-bg:#fce4ec;--warn:#5d4037;--warn-bg:#efe7e3', '--ok:#5fd3c0;--ok-bg:#103530;--bad:#ff80ab;--bad-bg:#3d1424;--warn:#f0c36a;--warn-bg:#3a2e12'],
+  mono: ['--ok:#1a1a1a;--ok-bg:#ececec;--bad:#1a1a1a;--bad-bg:#d6d6d6;--warn:#1a1a1a;--warn-bg:#f4f4f4', '--ok:#eeeeee;--ok-bg:#333333;--bad:#eeeeee;--bad-bg:#444444;--warn:#eeeeee;--warn-bg:#333333']};
+const SB_LOOK = 'sb_look';
+function sbLookGet(){ let L = null; try { L = JSON.parse(ls.get(SB_LOOK) || 'null'); } catch(e) {}
+  return Object.assign({}, LookWeb.STD, L && typeof L === 'object' ? L : {ink: a11yGet().ink || ''}); }   // a text color picked before this version is kept
+function sbLookOpts(L){ const m = SB_MARKS[a11yGet().cb]; return {hm: false, themes: SB_THEMES, marks: m ? m[LookWeb.isDark(L) ? 1 : 0] : '', accentName: 'Purple (standard)', accentNames: {'#5b3a8c': 'Purple (standard)'}}; }
+function sbLookApply(){ const L = sbLookGet(), o = sbLookOpts(L); let el = $('lookCss'); if (!el) { el = document.createElement('style'); el.id = 'lookCss'; document.head.appendChild(el); }
+  el.textContent = LookWeb.css(L, 'body', o); $('lookEasy').classList.toggle('hidden', !document.documentElement.classList.contains('easy')); LookWeb.menu($('lookMenu'), 'sb', L, o, sbLookSet); }
+function sbLookSave(L){ const keep = {}; LookWeb.KEYS.forEach(k => { if (L[k] !== LookWeb.STD[k]) keep[k] = L[k]; });
+  const ok = ls.set(SB_LOOK, JSON.stringify(keep)); sbLookApply(); $('lookMsg').textContent = ok === false ? 'That could not be saved on this device.' : '✔ Saved on this device'; }
+function sbLookSet(k, v){ const L = sbLookGet(); L[k] = v; sbLookSave(L); }
+$('lookReset').onclick = () => sbLookSave(LookWeb.STD);
+window.addEventListener('storage', e => { if (e.key === SB_LOOK) sbLookApply(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sbLookApply); $('a11yCb').addEventListener('change', sbLookApply); $('setEasy').addEventListener('change', sbLookApply);
+sbLookApply();
 function termsShow(){ const a = termsGet(), ok = !!(a && a.v >= TERMS_V); $('termsTick').checked = ok; $('termsGo').disabled = !ok; $('termsGo').textContent = ok ? 'Close' : 'Continue';
   $('termsModal').classList.remove('hidden'); $('termsModal').querySelector('.terms-scroll').scrollTop = 0; $('termsH').setAttribute('tabindex', '-1'); $('termsH').focus(); }
 ABOUT_HOOKS.terms = () => termsShow();
@@ -3547,7 +4013,7 @@ const Forecast = (() => {
      from    an older localStorage name whose choices are taken over once                how   text for "Messages from other apps" */
 const SP = (() => {
   const STD = {on: false, voice: '', rate: .95, pitch: 1, daily: false, todo: false, timer: false, due: false, shared: false, meds: false, sugar: false, log: false, appt: false,
-    news: false, newsTopics: ['top'], newsOwn: '', newsMine: [], newsSrc: [], srcMine: [], newsN: 5, newsAll: false, dailyWhen: ['open'], dailyMine: [], newsWhen: ['open'], newsMineT: [], alarm: false, alarmWhen: [], alarmMine: [], alarmSound: 'chime', alarmTime: false, alarmNews: false, alarmText: '', weather: false, wxt: false, wxtWhen: [], wxtMine: [], wxItems: ['temp', 'sky'], mild: false, warnNow: false, town: '', place: null, towns: [], newsFrom: 'town', quiet: false, quietFrom: '22:00', quietTo: '07:00', chime: false, pop: false, apps: {}, appsMine: [], stations: [], ear: false};
+    news: false, newsTopics: ['top'], newsOwn: '', newsMine: [], newsSrc: [], srcMine: [], newsN: 5, newsAll: false, newsEach: false, dailyWhen: ['open'], dailyMine: [], newsWhen: ['open'], newsMineT: [], alarm: false, alarmWhen: [], alarmMine: [], alarmSound: 'chime', alarmTime: false, alarmNews: false, alarmText: '', weather: false, wxt: false, wxtWhen: [], wxtMine: [], wxItems: ['temp', 'sky'], mild: false, warnNow: false, town: '', place: null, towns: [], newsFrom: 'town', quiet: false, quietFrom: '22:00', quietTo: '07:00', chime: false, pop: false, apps: {}, appsMine: [], stations: [], ear: false, volTimes: []};
   const DAILY = [['daily', 'Daily update: a short hello and what is on today'], ['todo', 'My to-dos due today']];
   const STUDY = [['due', 'Tell me when something is due tomorrow'], ['timer', 'Tell me when a study timer starts and stops'], ['shared', 'Tell me when someone sends me a list']];
   const HEALTH = [['meds', 'Tell me when a medicine is due'], ['appt', 'Tell me when an appointment is coming up'], ['sugar', 'Tell me when a blood sugar reading is low or high'],
@@ -3565,16 +4031,26 @@ const SP = (() => {
   const $s = id => document.getElementById(id), KINDS = () => ['on', ...[...DAILY, ...STUDY, ...HEALTH].map(x => x[0]), 'news', 'chime', 'pop'];
   const esc2 = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const rd = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
-  const wr = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) { /* full */ } };
+  const wr = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); return true; } catch (e) { return false; /* full */ } };
   const get = () => Object.assign({}, STD, rd(C.key));
   // ↶ Undo my changes puts back what was there when the page was opened: only what was changed here, never the other app's changes.
   let olds = {};
-  function save(patch) { const c = get(); Object.keys(patch).forEach(k => { if (!(k in olds)) olds[k] = c[k] === undefined ? null : c[k]; }); edits++; wr(C.key, Object.assign(rd(C.key), patch)); if (C.server) { pending = Object.assign(pending || {}, patch); push(); } undoDraw(); if ($s('spSaveMsg')) $s('spSaveMsg').textContent = ''; }
+  function save(patch) { const c = get(); Object.keys(patch).forEach(k => { if (!(k in olds)) olds[k] = c[k] === undefined ? null : c[k]; }); edits++; const el = touched, kept = wr(C.key, Object.assign(rd(C.key), patch)); if (C.server) { pending = Object.assign(pending || {}, patch); wr(C.key + '_pend', pending); push().then(() => savedNote(el, kept || !pending)); } else savedNote(el, kept); undoDraw(); if ($s('spSaveMsg')) $s('spSaveMsg').textContent = ''; }
+
+  /* "✓ Saved" right beside what was changed (Eric 2026-12-23: "if it auto saves, it should say auto saves"). It is said only when it is true. */
+  let touched = null, typed = null, okTimer = 0;
+  function savedNote(el, kept) { const home = [box, vtBox].find(b => b && el && b.contains(el)), row = home && el.closest('label,.sp-voice'); if (!row || !home.contains(row)) return; let s = $s('spOk'); if (!s) { s = document.createElement('span'); s.id = 'spOk'; s.className = 'small sp-ok'; s.setAttribute('role', 'status'); }
+    s.textContent = !kept ? 'Not saved: this browser has no room left' : pending ? 'Kept here. Saves as soon as the app answers' : '✓ Saved'; row.appendChild(s); clearTimeout(okTimer); okTimer = setTimeout(() => s.remove(), 5000); }
+  const touch = el => { touched = el; setTimeout(() => { if (touched === el) touched = null; }); };
+  // Something typed counts when the box is left. A page that is refreshed or closed before that keeps it too.
+  const keepTyped = () => { const el = typed; typed = null; if (el && el.isConnected) el.dispatchEvent(new Event('change', {bubbles: true})); };
 
   // ----- the two apps at two addresses on one computer: the choices are kept by the computer (see /api/speech) -----
-  const call = async (path, method, body) => { const r = await fetch(C.server + path, {method, headers: Object.assign(body ? {'Content-Type': 'application/json'} : {}, C.headers ? C.headers() : {}), body: body ? JSON.stringify(body) : undefined, cache: 'no-store'});
+  const call = async (path, method, body) => { const r = await fetch(C.server + path, {method, headers: Object.assign(body ? {'Content-Type': 'application/json'} : {}, C.headers ? C.headers() : {}), body: body ? JSON.stringify(body) : undefined, cache: 'no-store', keepalive: !!body && JSON.stringify(body).length < 20000});   // keepalive: a save still arrives when the page closes
     if (!r.ok) throw new Error(String(r.status)); return r.json(); };
-  async function push() { const p = pending; if (!p) return; try { await call('', 'POST', {patch: p}); serverOn = true; if (pending === p) pending = null; } catch (e) { /* kept here, sent with the next look */ } }
+  // One save after the other: an older one that is slow never lands on top of a newer one. What was not sent yet is kept over a refresh.
+  let line = Promise.resolve(); const push = () => (line = line.then(pushOne));
+  async function pushOne() { const p = pending && Object.assign({}, pending), at = edits; if (!p) return; try { await call('', 'POST', {patch: p}); serverOn = true; if (at === edits) { pending = null; localStorage.removeItem(C.key + '_pend'); } } catch (e) { /* kept here, sent with the next look */ } }
   async function pull() { if (!C.server) return; if (pending) await push(); const was = edits;
     try { const j = await call('', 'GET'); serverOn = true; if (was !== edits || pending) return; const now = JSON.stringify(rd(C.key)); if (JSON.stringify(j.prefs || {}) !== now) { wr(C.key, j.prefs || {}); draw(); } } catch (e) { serverOn = false; } }
 
@@ -3768,9 +4244,9 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
      screen on every page of the app until ✕ is pressed. One at a time, and reading out loud stops first. */
   let pl = null;
   function playOff() { const o = pl; pl = null; if (o) { clearInterval(o.dog); clearTimeout(o.again); clearTimeout(o.wait); (o.late || []).forEach(clearTimeout); if (o.audio) { o.audio.pause(); o.audio.removeAttribute('src'); o.audio.load(); } } const b = $s('spPlay'); if (b) b.remove(); }
-  function playBox(name, middle) { stop(); playOff(); const b = document.createElement('div'); b.id = 'spPlay'; b.className = 'sp-play'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', name + ', live');
+  function playBox(name, middle) { stop(); playOff(); vtTick(); const b = document.createElement('div'); b.id = 'spPlay'; b.className = 'sp-play'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', name + ', live');
     b.innerHTML = `<div class="sp-play-h"><button type="button" class="sp-play-m" title="Drag to move it. Or press an arrow key." aria-label="Move the player: drag it, or press an arrow key">✥</button><b>📻 ${esc2(name)}</b><button type="button" class="sp-play-s"></button><button type="button" data-liveoff title="Stop and close" aria-label="Stop and close">✕</button></div><div class="sp-row"><button type="button" class="sp-play-r"></button><div class="sp-vol" hidden><label for="spVol" title="Only the radio. Everything else keeps its own sound."><b>🔉 Radio<span class="sp-w"> volume</span></b></label><input type="range" id="spVol" min="0" max="100" step="1"><span id="spVolN" aria-hidden="true"></span></div></div><div class="sp-play-in">${middle}</div>`; document.body.appendChild(b);
-    const v = $s('spVol'); v.value = vol(); volSay(); v.addEventListener('input', () => { wr(C.said + '_vol', {v: +v.value}); volSay(); volSet(); }); b.querySelector('.sp-play-r').addEventListener('click', () => { if (pl && pl.flip) pl.flip(); }); round(false); boxPlace(b); return b; }
+    const v = $s('spVol'); v.value = vol(); volSay(); v.addEventListener('input', () => { volPut(+v.value, Date.now()); volSay(); volSet(); }); b.querySelector('.sp-play-r').addEventListener('click', () => { if (pl && pl.flip) pl.flip(); }); round(false); boxPlace(b); return b; }
   // ▶ / ⏸ as a small round button in the small bar, where the player's own button can't be seen (Eric 2026-12-22). It shows what the player says it does.
   function round(on) { const r = document.querySelector('#spPlay .sp-play-r'); if (!r) return; r.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="${on ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4l14 8-14 8z'}"/></svg>`; r.title = on ? 'Pause' : 'Play'; r.setAttribute('aria-label', on ? 'Pause the radio' : 'Play the radio'); }
   /* The player can be dragged anywhere on the screen (by its top line, or ✥ and the arrow keys) and made into a small bar; the sound goes
@@ -3793,13 +4269,15 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   /* 🔉 The radio's own volume (Eric 2026-12-22: KFI came in much louder than the study sound, and the computer's volume turns both down).
      Kept on this device only, one for all stations. It starts at half. iHeart's player takes it through the open player.js messages that it
      offers to the page it is in; a station's own sound is played right here. iPhones let only their own buttons change the volume: no slider there. */
-  const vol = () => { const v = rd(C.said + '_vol').v; return typeof v === 'number' && v >= 0 && v <= 100 ? v : 50; }, volSay = () => { const v = $s('spVol'); $s('spVolN').textContent = v.value + '%'; v.setAttribute('aria-valuetext', v.value + ' percent'); };
+  let volMem = null;   // only when the browser has no room left: then it counts until the page closes
+  const volRd = () => volMem || rd(C.said + '_vol'), volPut = (v, at) => { volMem = wr(C.said + '_vol', {v, at}) ? null : {v, at}; };
+  const vol = () => { const v = volRd().v; return typeof v === 'number' && v >= 0 && v <= 100 ? v : 50; }, volSay = () => { const v = $s('spVol'); $s('spVolN').textContent = v.value + '%'; v.setAttribute('aria-valuetext', v.value + ' percent'); };
   const canVol = () => { try { const a = new Audio(); a.volume = .3; return Math.abs(a.volume - .3) < .01; } catch (e) { return false; } }, volShow = () => { const b = document.querySelector('#spPlay .sp-vol'); if (b) b.hidden = !canVol(); };
   const IH = 'https://www.iheart.com', tellIt = (method, value, listener) => { try { pl.frame.contentWindow.postMessage(JSON.stringify({context: 'player.js', version: '0.0.11', method, value, listener}), IH); } catch (e) { /* closed */ } };
   function volSet() { if (!pl) return; if (pl.audio) pl.audio.volume = vol() / 100; else if (pl.ready) tellIt('setVolume', vol()); }
   window.addEventListener('message', e => { if (!pl || !pl.frame || e.source !== pl.frame.contentWindow || e.origin !== IH || typeof e.data !== 'string') return; let m; try { m = JSON.parse(e.data); } catch (er) { return; } if (!m || m.context !== 'player.js') return;
     if (m.event === 'ready') { pl.ready = true; ['play', 'pause', 'ended', 'timeupdate'].forEach(t => tellIt('addEventListener', t, 'sp')); volSet(); volShow(); if (pl.now) { pl.now = false; tellIt('play'); } }
-    if (m.event === 'timeupdate') { pl.moved = Date.now(); return; }
+    if (m.event === 'timeupdate') { pl.moved = Date.now(); vtSoon(); return; }
     if (['play', 'pause', 'ended'].includes(m.event)) { clearTimeout(pl.wait); round(pl.on = m.event === 'play'); }
     if (m.event === 'ended' && pl.back) { pl.on = true; pl.back(); }   // live radio has no end: the internet dropped
     if (m.event === 'play') { const o = pl; volSet(); o.late.forEach(clearTimeout); o.late = [300, 1200, 4000].map(t => setTimeout(() => { if (pl === o) volSet(); }, t)); } });   // it can go back to its own volume when it starts
@@ -3824,11 +4302,50 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
     const start = () => { if (pl !== o || !o.on) return; clearTimeout(o.again); o.again = 0; o.at = Date.now(); o.last = 0; a.src = url; volSet(); const p = a.play(); if (p) p.catch(e => { if (pl === o && o.on && e.name === 'NotAllowedError') off('Press ▶ to listen.'); }); };
     const lost = () => { if (pl !== o || !o.on || o.again) return; if (navigator.onLine === false) { quiet(); return say2('No internet. It starts again when the internet is back.'); } if (++o.tries > 5) return off("It won't play right now." + (page ? ' Try its own page.' : '')); say2('Trying to get it…'); o.again = setTimeout(start, Math.min(15000, 1000 * 2 ** (o.tries - 1))); };
     a.preload = 'none'; a.addEventListener('playing', () => { if (pl === o && o.on) say2('Playing live.'); }); a.addEventListener('error', () => { if (a.getAttribute('src')) lost(); }); a.addEventListener('ended', lost);
-    a.addEventListener('timeupdate', () => { if (a.currentTime > o.last) { o.at = Date.now(); if (a.currentTime > 20) o.tries = 0; o.last = a.currentTime; } });
+    a.addEventListener('timeupdate', () => { vtSoon(); if (a.currentTime > o.last) { o.at = Date.now(); if (a.currentTime > 20) o.tries = 0; o.last = a.currentTime; } });
     o.back = () => { if (o.on) { o.tries = 0; start(); } }; o.dog = setInterval(() => { if (o.on && !o.again && Date.now() - o.at > 20000) { o.at = Date.now(); lost(); } }, 5000);   // no sound for 20 seconds: get it again
     go.addEventListener('click', () => { if (o.on) return off('Stopped.'); o.on = true; o.tries = 0; face(); say2('Starting…'); start(); });
     o.flip = () => go.click(); volSet(); volShow(); go.click(); }
   window.addEventListener('online', () => { if (pl && pl.back) pl.back(); });
+
+  /* ----- 📻 Radio volume times (Eric 2026-12-23): a list in Setup of hours of the day, each with its own volume, for whatever station plays.
+     - Each time counts once a day. The slider moved by hand after it (or from ELM, or by voice) stays until the next time in the list.
+     - volTimes = [{t: '22:00', v: 10, s: when it was added}]: a time never counts for an hour that had already passed when it was added.
+     - Asleep, or closed at that hour: the latest time that passed counts as soon as the app is back, before a station makes a sound.
+     - It only moves the radio's own volume. It never starts or stops a station. ----- */
+  let vtBox = null, vtAt = 0;
+  const vtList = c => { const seen = new Set(); return (Array.isArray(c.volTimes) ? c.volTimes : []).filter(x => x && /^([01]\d|2[0-3]):[0-5]\d$/.test(x.t) && typeof x.v === 'number' && x.v >= 0 && x.v <= 100 && !seen.has(x.t) && seen.add(x.t)).sort((a, b) => a.t < b.t ? -1 : 1); };
+  const vtWhen = (t, now, days) => { const d = new Date(now); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + days, +t.slice(0, 2), +t.slice(3)).getTime(); };
+  // A moment in the future (the device's clock was wrong) counts as none, so the list can't get stuck.
+  const vtPast = (x, now) => typeof x === 'number' && x <= now + 60000 ? x : 0;
+  function vtLast(l, now) { let best = null; l.forEach(x => [0, -1].forEach(d => { const at = vtWhen(x.t, now, d); if (at <= now && at > vtPast(x.s, now) && (!best || at > best.at)) best = {at, v: x.v, t: x.t}; })); return best; }
+  function vtTick() { vtAt = Date.now(); const last = vtLast(vtList(get()), vtAt); if (last && last.at > vtPast(volRd().at, vtAt)) volPut(last.v, last.at);
+    const v = $s('spVol'); if (v && +v.value !== vol()) { v.value = vol(); volSay(); volSet(); } vtNote(); }   // also when another window of the app moved it
+  // A window behind others has a slow clock; the playing station still reports, so the time is looked at then too.
+  const vtSoon = () => { if (Date.now() - vtAt > 5000) vtTick(); };
+  const vtHour = t => clock(t) + (t === '00:00' ? ' (midnight)' : t === '12:00' ? ' (noon)' : ''), vtPct = v => v + '%' + (v ? '' : ' (silent)');
+  const vtHours = (off, mine) => [...new Set([...QUICK, ...(mine ? [mine] : [])])].sort().map(t => `<option value="${t}"${off.includes(t) && t !== mine ? ' disabled' : ''}>${vtHour(t)}</option>`).join('');
+  const vtVols = mine => [...new Set([...Array.from({length: 21}, (_, i) => i * 5), ...(mine === undefined ? [] : [mine])])].sort((a, b) => a - b).map(v => `<option value="${v}">${vtPct(v)}</option>`).join('');
+  function vtMount(el) { if (!el || (vtBox && vtBox.isConnected)) return; const no = !canVol();
+    el.insertAdjacentHTML('beforeend', `<p class="small muted">Pick a time and a volume. Every day at that time the radio changes to that volume by itself, whichever station you play in this app. Add as many times as you like.</p>
+      ${no ? '<p class="small"><b>This device lets only its own buttons change the volume, so this list can\'t work here.</b> It works on a computer and on Android phones and tablets.</p>' : ''}
+      <div class="sp-voice sp-vt"><span class="sp-vp"><label for="spVtH"><b>Time</b></label><select id="spVtH">${vtHours([])}</select></span><span class="sp-vp"><label for="spVtV"><b>Volume</b></label><select id="spVtV">${vtVols()}</select></span><button type="button" id="spVtAdd">➕ Add this time</button></div>
+      <p class="small" id="spVtMsg" role="status"></p><p class="small sp-group"><b>My times</b></p><div id="spVtList" data-noexplain></div><p class="small" id="spVtNow"></p>
+      <p class="small muted"><b>Auto saves:</b> every change is saved by itself. You can still move the radio's volume by hand: that stays until the next time in this list. The app has to be open for the radio to change. A time never starts or stops a station, and everything else on this device keeps its own sound.</p>`);
+    vtBox = el; $s('spVtH').value = '22:00'; $s('spVtV').value = '10'; if (no) el.querySelectorAll('select,button').forEach(x => { x.disabled = true; });
+    const put = (l, m) => { save({volTimes: l}); $s('spVtMsg').textContent = m; draw(); vtNote(); };
+    $s('spVtAdd').addEventListener('click', () => { const t = $s('spVtH').value, v = +$s('spVtV').value, l = vtList(get()), had = l.find(x => x.t === t); put(had ? l.map(x => x === had ? Object.assign({}, x, {v}) : x) : [...l, {t, v, s: Date.now()}], `✓ ${vtHour(t)}: ${vtPct(v)}.` + (had ? ' That time was in your list, so its volume is changed.' : '')); });
+    el.addEventListener('input', e => touch(e.target), true); el.addEventListener('change', e => touch(e.target), true);
+    $s('spVtList').addEventListener('change', e => { const b = e.target, k = b.dataset.vth || b.dataset.vtv, l = vtList(get()); if (!l.some(x => x.t === k)) return draw();   // taken away in the other window meanwhile
+      if (b.dataset.vtv) return put(l.map(x => x.t === k ? Object.assign({}, x, {v: +b.value}) : x), `✓ ${vtHour(k)}: ${vtPct(+b.value)}.`);
+      const t = b.value; if (l.some(x => x.t === t)) return draw(); put(l.map(x => x.t === k ? {t, v: x.v, s: Date.now()} : x), `✓ Moved from ${vtHour(k)} to ${vtHour(t)}.`); const n = el.querySelector(`[data-vth="${t}"]`); if (n) n.focus(); });
+    $s('spVtList').addEventListener('click', e => { const b = e.target.closest('[data-vtx]'); if (!b) return; const k = b.dataset.vtx; put(vtList(get()).filter(x => x.t !== k), `${vtHour(k)} is taken off the list.`); (el.querySelector('[data-vtx]') || $s('spVtH')).focus(); });
+    vtDraw(get()); vtNote(); }
+  function vtDraw(c) { const el = vtBox && vtBox.isConnected && $s('spVtList'); if (!el) return; const l = vtList(c), ts = l.map(x => x.t), no = !canVol() ? ' disabled' : '';
+    const h = l.map(x => `<div class="sp-voice sp-vt sp-vr"><select data-vth="${x.t}" aria-label="Time"${no}>${vtHours(ts, x.t)}</select><select data-vtv="${x.t}" aria-label="Volume at ${clock(x.t)}"${no}>${vtVols(x.v)}</select><button type="button" data-vtx="${x.t}" aria-label="Remove ${clock(x.t)}" title="Remove ${clock(x.t)}">✕</button></div>`).join('') || '<p class="small">No times yet. The radio keeps the volume you give it.</p>';
+    if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; } l.forEach(x => { el.querySelector(`[data-vth="${x.t}"]`).value = x.t; const v = el.querySelector(`[data-vtv="${x.t}"]`); if (document.activeElement !== v || +v.value !== x.v) v.value = String(x.v); }); }
+  function vtNote() { const el = vtBox && vtBox.isConnected && $s('spVtNow'); if (!el) return; const l = vtList(get()), now = Date.now(), next = l.map(x => ({x, at: vtWhen(x.t, now, 0) > now ? vtWhen(x.t, now, 0) : vtWhen(x.t, now, 1)})).sort((a, b) => a.at - b.at)[0];
+    const t = !l.length || !canVol() ? '' : `The radio's volume is ${vol()}% now. Next change: ${vtPct(next.x.v)} at ${vtHour(next.x.t)}${new Date(next.at).getDate() === new Date(now).getDate() ? '' : ' tomorrow'}.`; if (el.textContent !== t) el.textContent = t; }
   // ➕ Lists a person can add to (Eric 2026-12-22): own subjects and own apps are tick boxes like the ready-made ones, with ✕ to take one away.
   const ownSubjects = c => String(c.newsOwn || '').split(',').map(x => x.trim()).filter(Boolean);   // the ticked ones
   const mineNews = c => [...new Set([...(c.newsMine || []), ...ownSubjects(c)])], mineApps = c => c.appsMine || [];
@@ -3841,7 +4358,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
     draw(); }
   function ownAdd(kind, i) { const was = kind === 'news' ? mineNews(get()) : mineApps(get());
     i.value.split(',').map(x => x.replace(/\s+/g, ' ').trim().slice(0, 60)).filter(Boolean).forEach(x => ownSet(kind, was.find(y => y.toLowerCase() === x.toLowerCase()) || x, true)); i.value = ''; i.focus(); }
-  // How many headlines: any number the person types, or all of them (Eric 2026-12-22: no upper limit).
+  // How many headlines: one from each ticked subject and source (Eric 2026-12-23), any number the person types, or every one there is (Eric 2026-12-22: no upper limit).
   // Headlines already given today, so a later reading brings only new ones (the news changes all day).
   async function heads(add) { let o = rd(C.said + '_news'); if (o.d !== day()) o = {d: day(), h: []}; if (add) { o.h = [...new Set([...o.h, ...add])].slice(-2000); wr(C.said + '_news', o); }
     if (C.server) try { const j = await call('/heads', 'POST', {day: day(), add: add || []}); return new Set([...o.h, ...(j.heads || [])]); } catch (e) { /* this page's own list */ } return new Set(o.h); }
@@ -3892,18 +4409,20 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       if (loud) { let far1 = false; l.forEach(([x, p]) => { if (c.place && p !== at4(c.place) && !far1) { far1 = true; say(`This is not for ${c.place.name || 'your town'}.`, true); } say(x, true); }); } } catch (e) { /* the next look */ } finally { looking = false; } }
   const checks = near => (near.bad ? " Couldn't check for some warnings right now." : '') + (near.none.length ? ' Official warnings are not available here for ' + near.none.join(', ') + '.' : '');
   const localCode = p => p && p.full ? 'geo:' + p.full.split(', ').slice(0, p.us ? 2 : 3).join(', ') : '';
-  const howMany = c => c.newsAll ? Infinity : Math.max(1, Math.floor(+c.newsN) || 5);
+  const howMany = c => c.newsAll || c.newsEach ? Infinity : Math.max(1, Math.floor(+c.newsN) || 5);
   async function headlines(fresh) { const c = get(), want = topicsOn(c), n = howMany(c), codes = TOPICS.filter(t => want.includes(t[0])).map(t => t[2]);
     String(c.newsOwn || '').split(',').map(x => x.trim()).filter(Boolean).forEach(x => codes.push('?' + x)); srcOn(c).forEach(x => codes.push(srcCode(x)));
     // Subjects looked up by English words stay with an English edition; the rest follow the town's country (or the U.S. when picked).
     const ed = c.newsFrom === 'us' ? HOME : edition(c.place), edOf = cd => isSrc(cd) ? (ready().some(x => srcCode(x[0]) === cd) ? HOME : ed) : cd[0] === '?' && !/^en/.test(ed.lang) ? HOME : ed, mark = (h, l) => { langOf.set(h, l); return h; }, fam = towns(c, 'news');
-    const lists = await Promise.all(codes.map(async cd => { const e = edOf(cd); return (await feed(newsUrl(cd, e), n > 10 * codes.length)).map(x => mark(srcClean(cd, clean(x)), e.lang)); }));
+    const lists = await Promise.all(codes.map(async cd => { const e = edOf(cd); return (await feed(newsUrl(cd, e), !c.newsEach && n > 10 * codes.length)).map(x => mark(srcClean(cd, clean(x)), e.lang)); }));
     const near = await Promise.all([c.place, ...fam.map(t => t.place)].map(async p => { const e = edition(p); return localCode(p) ? (await feed(newsUrl(localCode(p), e))).map(x => [clean(x), e.lang]) : []; }));
     const out = [], seen = new Set(), old = fresh ? await heads() : seen; let any = 0;
     // The two top local stories, then one from each family or friend's town.
     const local = []; near.forEach((l, k) => { let left = k ? 1 : 2; any += l.length; l.forEach(([h, lang]) => { const pre = k ? who(fam[k - 1]) + ': ' : '', id = h.toLowerCase(); if (h && left && !seen.has(id) && !(fresh && old.has((pre + h).toLowerCase()))) { left--; seen.add(id); local.push(mark(pre + h, lang)); } }); });
-    for (let i = 0; out.length < n && lists.some(l => i < l.length); i++) lists.forEach(l => { const h = l[i], id = h && h.toLowerCase(); if (!h) return; any++; if (out.length < n && !seen.has(id) && !(fresh && old.has(id))) { seen.add(id); out.push(h); } });
-    const all = [...local, ...out]; all.any = any; all.short = out.length < n; return all; }
+    // One from each: the first headline of every list that was not given yet, so a subject never drops out because its top story was heard before.
+    if (c.newsEach) lists.forEach(l => { any += l.length; const h = l.find(x => x && !seen.has(x.toLowerCase()) && !(fresh && old.has(x.toLowerCase()))); if (h) { seen.add(h.toLowerCase()); out.push(h); } });
+    else for (let i = 0; out.length < n && lists.some(l => i < l.length); i++) lists.forEach(l => { const h = l[i], id = h && h.toLowerCase(); if (!h) return; any++; if (out.length < n && !seen.has(id) && !(fresh && old.has(id))) { seen.add(id); out.push(h); } });
+    const all = [...local, ...out]; all.any = any; all.short = !c.newsEach && out.length < n; return all; }
   // Reads one headline after the other, with a ⏹ Stop button on the screen the whole time. One at a time, so an alert (a medicine) is heard between two headlines and not after the last one.
   let reading = null;
   function stopButton(on) { let b = $s('spBar'); if (!b && on) { b = document.createElement('div'); b.id = 'spBar'; b.className = 'sp-bar'; b.innerHTML = '<button type="button" id="spStop" data-newsstop>⏹ Stop reading</button><button type="button" data-newspause>⏸ Pause</button><button type="button" data-newsrepeat>🔁 Repeat that</button>'; document.body.appendChild(b); } if (b) { b.hidden = !on; $s('spStop').hidden = !on; } pauseDraw(); }
@@ -4048,6 +4567,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       ${tick('ear', '<b>🎤 Play by voice:</b> say “play” and the name of one of your stations')}
       <p class="small" data-ear role="status"></p>
       <p class="small muted">It listens only while this app is open on the screen, and stops while a station plays. Your browser may send what the microphone hears to its maker (Google, Apple or Microsoft) to work out the words; this app keeps none of it. Some phones beep when listening starts, and an app like this can't turn that off.</p>
+      <p class="small muted">The radio can change its volume by itself at the times you pick: see <b>📻 Radio volume times</b>, listed right after Speech and alerts.</p>
       <div id="spStKept"></div><div id="spStTowns"></div>
       <div class="sp-voice sp-add"><label for="spStFind"><b>🔎 Find radio by name</b></label><input type="text" id="spStFind" maxlength="80" placeholder="e.g. its call letters"><button type="button" id="spStFindGo">Find</button></div><div id="spStFound" role="status"></div>
       <div class="sp-voice sp-add"><label for="spStName"><b>➕ Add a station</b></label><input type="text" id="spStName" maxlength="80" placeholder="Its name"><input type="text" id="spStUrl" maxlength="500" inputmode="url" aria-label="Its web address" placeholder="Its web address, e.g. www.station.com"><select id="spStTown" aria-label="For which town"></select><button type="button" id="spStAdd">Add</button></div>
@@ -4157,7 +4677,11 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       <div data-srclist class="sp-topics"></div>
       <div class="sp-voice sp-add"><label for="spSrcUrl"><b>➕ Add a news source</b></label><input type="text" id="spSrcName" maxlength="60" aria-label="Its name" placeholder="Its name"><input type="text" id="spSrcUrl" maxlength="200" inputmode="url" placeholder="Its web address, e.g. www.paper.com"><button type="button" id="spSrcAdd">Add</button></div>
       <p class="small" id="spSrcMsg" role="status"></p>
-      <div class="sp-voice sp-many"><label for="spNewsN">How many headlines</label><input type="number" id="spNewsN" min="1" step="1" inputmode="numeric"><label class="${C.row} sp-tick"><input type="checkbox" id="spNewsAll"> All of them</label></div>
+      <div class="sp-many" role="radiogroup" aria-labelledby="spNewsHow"><p class="small sp-group" id="spNewsHow"><b>How many headlines</b></p>
+        <label class="${C.row} sp-tick"><input type="radio" name="spNewsHow" id="spNewsEach"> One from each subject and news source I ticked</label>
+        <div class="sp-voice"><label class="${C.row} sp-tick"><input type="radio" name="spNewsHow" id="spNewsSome"> This many in all:</label><input type="number" id="spNewsN" min="1" step="1" inputmode="numeric" aria-label="How many headlines in all"></div>
+        <label class="${C.row} sp-tick"><input type="radio" name="spNewsHow" id="spNewsAll"> Every headline there is (this can take many minutes)</label>
+        <p class="small muted">Warnings, weather and local stories are read as well, before these.</p></div>
       <p class="small muted">Headlines come from Google News's free public feeds. Only your subjects are sent, to look them up.</p>
       ${stHtml()}
       ${alarmHtml()}
@@ -4167,7 +4691,7 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
       <div data-ownlist="apps" class="sp-topics"></div>
       <div class="sp-voice sp-add"><label for="spAppsOwn"><b>➕ Add another app</b></label><input type="text" id="spAppsOwn" maxlength="200" placeholder="e.g. Discord"><button type="button" id="spAppsAdd">Add</button></div>
       <div class="notice small hidden" id="spHow" hidden></div>
-      ${C.bar === false ? '' : `<div class="sp-save"><button type="button" id="spSaveAll">💾 Save settings</button><span class="small muted">Every change also saves by itself.</span><button type="button" id="spClose">Close</button><button type="button" id="spUndo" disabled>↶ Undo my changes (nothing yet)</button><span class="small" id="spSaveMsg" role="status"></span></div>`}`; }
+      ${C.bar === false ? '' : `<div class="sp-save"><button type="button" id="spSaveAll">💾 Save settings</button><span class="small"><b>Auto saves:</b> every change is saved by itself.</span><button type="button" id="spClose">Close</button><button type="button" id="spUndo" disabled>↶ Undo my changes (nothing yet)</button><span class="small" id="spSaveMsg" role="status"></span></div>`}`; }
   /* 💾 The same line as in the Health Monitor's Settings (Eric 2026-12-22). Every tick is saved at once; the button checks that it really was. */
   async function saveAll() { const m = $s('spSaveMsg'); m.textContent = 'Saving…'; if (pending) await push(); let ok = true; try { const k = C.key + '_try'; localStorage.setItem(k, '1'); localStorage.removeItem(k); } catch (e) { ok = false; } m.textContent = !ok ? 'Not saved: this browser has no room left for the app.' : pending ? "Kept on this page. It saves by itself as soon as the app answers again." : '✓ Saved'; }
   function undoAll() { const back = olds; olds = {}; if (Object.keys(back).length) save(back); olds = {}; draw(); undoDraw(); $s('spSaveMsg').textContent = '✓ Your changes are undone.'; }
@@ -4208,10 +4732,10 @@ const who = t => t.label ? `${t.label}'s town, ${t.place.name}` : t.place.name; 
   function draw() { const c = get(), on = c.newsTopics || [], wx = wxOn(c); document.querySelectorAll('[data-wxi]').forEach(b => { b.checked = wx.includes(b.dataset.wxi); }); document.querySelectorAll('[data-news]').forEach(b => { b.checked = on.includes(b.dataset.news); }); ownDraw(c); srcDraw(c); if (menu || (box && box.isConnected && box.offsetParent)) seek(c);
     if (menu) menu.querySelectorAll('[data-grp]').forEach(b => { const n = b.nextElementSibling.querySelectorAll('input:checked').length; b.querySelector('[data-grpn]').textContent = n ? n + ' on' : ''; }); const sm = menu && menu.querySelector('[data-stmenu]'); if (sm) sm.innerHTML = stKept(c, true);
     document.dispatchEvent(new Event('sp:draw'));   // listen.js
-    if (!box || !box.isConnected) return; const put = (el, v) => { if (el && document.activeElement !== el) el.value = v; };
+    vtDraw(c); if (!box || !box.isConnected) return; const put = (el, v) => { if (el && document.activeElement !== el) el.value = v; };
     box.querySelectorAll('[data-sp]').forEach(b => { b.checked = !!c[b.dataset.sp]; });
     box.querySelectorAll('[data-spapp]').forEach(b => { b.checked = !!(c.apps || {})[b.dataset.spapp]; });
-    put($s('spRate'), c.rate); put($s('spPitch'), c.pitch); whenDraw(c); put($s('spQuietFrom'), c.quietFrom); put($s('spQuietTo'), c.quietTo); put($s('spTown'), townText(c.place) || c.town); put($s('spNewsFrom'), c.newsFrom); famDraw(c); stDraw(c); zipDraw(c); townNote(c.place ? '✓ Weather for ' + (townText(c.place) || 'your location') + '.' : 'No town saved: local warnings, local news and the weather line are off.'); put($s('spAlarmSound'), c.alarmSound); put($s('spAlarmText'), c.alarmText); put($s('spNewsN'), String(c.newsN || 5)); $s('spNewsN').disabled = !!c.newsAll; $s('spNewsAll').checked = !!c.newsAll; fillVoices(); how(); }
+    put($s('spRate'), c.rate); put($s('spPitch'), c.pitch); whenDraw(c); put($s('spQuietFrom'), c.quietFrom); put($s('spQuietTo'), c.quietTo); put($s('spTown'), townText(c.place) || c.town); put($s('spNewsFrom'), c.newsFrom); famDraw(c); stDraw(c); zipDraw(c); townNote(c.place ? '✓ Weather for ' + (townText(c.place) || 'your location') + '.' : 'No town saved: local warnings, local news and the weather line are off.'); put($s('spAlarmSound'), c.alarmSound); put($s('spAlarmText'), c.alarmText); put($s('spNewsN'), String(c.newsN || 5)); $s(c.newsAll ? 'spNewsAll' : c.newsEach ? 'spNewsEach' : 'spNewsSome').checked = true; fillVoices(); how(); }
   // Only when the town itself changed: a redraw (the other app ticked something) must not take away the question or the zip codes on the screen.
   const townNote = t => { const m = $s('spTownMsg'); if (m.dataset.t !== t) { m.dataset.t = t; m.textContent = t; } };
   const msg = t => { const m = $s('spMsg'); if (m) m.textContent = t; };
@@ -4235,8 +4759,9 @@ let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk
     [['news', 'spNewsOwn', 'spNewsAdd'], ['apps', 'spAppsOwn', 'spAppsAdd']].forEach(([k, i, b]) => { $s(b).addEventListener('click', () => ownAdd(k, $s(i))); $s(i).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ownAdd(k, $s(i)); } }); });
     $s('spSrcAdd').addEventListener('click', srcAdd); ['spSrcName', 'spSrcUrl'].forEach(i => $s(i).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); srcAdd(); } }));
     if ($s('spSaveAll')) { $s('spSaveAll').addEventListener('click', saveAll); $s('spUndo').addEventListener('click', undoAll); $s('spClose').addEventListener('click', () => { const t = document.querySelector('[role=tab][data-tab="today"]'); if (t) t.click(); }); }
-    $s('spNewsN').addEventListener('change', () => { const n = Math.max(1, Math.floor(+$s('spNewsN').value) || 5); $s('spNewsN').value = n; save({newsN: n}); });
-    $s('spNewsAll').addEventListener('change', () => { save({newsAll: $s('spNewsAll').checked}); draw(); });
+    $s('spNewsN').addEventListener('change', () => { const n = Math.floor(+$s('spNewsN').value) >= 1 ? Math.floor(+$s('spNewsN').value) : get().newsN || 5; $s('spNewsN').value = n; save({newsN: n, newsAll: false, newsEach: false}); draw(); });   // typing a number picks it
+    $s('spNewsN').addEventListener('input', () => { const n = Math.floor(+$s('spNewsN').value); if (n >= 1) { save({newsN: n, newsAll: false, newsEach: false}); draw(); } });   // saved while it is typed
+    ['spNewsEach', 'spNewsSome', 'spNewsAll'].forEach(i => $s(i).addEventListener('change', () => { save({newsAll: i === 'spNewsAll', newsEach: i === 'spNewsEach'}); draw(); }));
     ['From', 'To'].forEach(k => $s('spQuiet' + k).addEventListener('change', e => { if (e.target.value) save({['quiet' + k]: e.target.value}); }));
     const town = () => { const t = $s('spTown').value.trim(), m = $s('spTownMsg'); if (!t) { save({town: '', place: null}); return draw(); }
       return pickTown(t, m, async p => { save({town: townText(p), place: p}); draw(); $s('spTown').value = townText(p); const w = await weatherLine(get()), n = await warnings(p).catch(() => []); m.textContent = '✓ ' + townText(p) + ' is saved. ' + w + (n === null ? ' Official weather warnings are not available here for ' + (p.country || p.name) + '. Everything else works.' : ''); }); };
@@ -4262,17 +4787,20 @@ let more = ''; if (k === 'pop' && b.checked) { save({pop: true}); let ok = popOk
         const w = await weatherLine(get()); m.textContent = (near ? '✓ Found you near ' + near.town + '. Not right? Type your town or zip code. ' : '✓ Your location is saved. ') + w; }, no, {timeout: 15000}); });
     $s('spAlarmSound').addEventListener('change', () => { save({alarmSound: $s('spAlarmSound').value}); tone($s('spAlarmSound').value); }); $s('spAlarmText').addEventListener('change', () => save({alarmText: $s('spAlarmText').value})); $s('spAlarmTry').addEventListener('click', () => ring('This is how the alarm sounds'));
     try { speechSynthesis.addEventListener('voiceschanged', fillVoices); } catch (e) { /* no voices here */ }
+    box.addEventListener('input', e => { touch(e.target); typed = /^(text|number|time)$/.test(e.target.type) && !e.target.closest('.sp-fam-f') ? e.target : null; }, true);
+    box.addEventListener('change', e => { touch(e.target); if (typed === e.target) typed = null; }, true);
     draw(); }
   // Choices made before the two apps shared them: keep everything that was turned on or changed in either one.
   function adopt(old, now) { const add = {}; Object.keys(STD).forEach(k => { const same = v => v === undefined || JSON.stringify(v) === JSON.stringify(STD[k]); if (!same(old[k]) && same(now[k])) add[k] = old[k]; }); return add; }
-  async function start(cfg) { C = Object.assign(C, cfg); voices();
+  async function start(cfg) { C = Object.assign(C, cfg); voices(); if (C.server) { const p = rd(C.key + '_pend'); if (Object.keys(p).length) pending = Object.assign(p, pending || {}); }
+    window.addEventListener('pagehide', keepTyped); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') keepTyped(); });
     if (C.from && C.from !== C.key && localStorage.getItem(C.from) && !localStorage.getItem(C.key + '_moved')) { const add = adopt(rd(C.from), rd(C.key)); if (Object.keys(add).length) wr(C.key, Object.assign(rd(C.key), add)); try { localStorage.setItem(C.key + '_moved', '1'); } catch (e) { /* full */ } }
-    at('alarm', alarmDue); at('wxt', weatherAt, 9000); setTimeout(watch, C.watchAfter || 90000); setInterval(watch, 300000); mount(C.box); document.querySelectorAll('[data-sptoday]').forEach(today);
-    window.addEventListener('storage', e => { if (e.key === C.key) draw(); });
+    at('alarm', alarmDue); at('wxt', weatherAt, 9000); setTimeout(watch, C.watchAfter || 90000); setInterval(watch, 300000); mount(C.box); vtMount(C.volBox); vtTick(); setInterval(vtTick, 10000); document.addEventListener('visibilitychange', () => { if (!document.hidden) vtTick(); }); document.querySelectorAll('[data-sptoday]').forEach(today);
+    window.addEventListener('storage', e => { if (e.key === C.key) draw(); if (e.key === C.said + '_vol') vtTick(); });
     if (C.server) { try { const s = C.key + '_joined'; if (!localStorage.getItem(s)) { const mine = rd(C.key); await call('/join', 'POST', {prefs: mine}); localStorage.setItem(s, '1'); } } catch (e) { /* on its own for now */ }
       await pull(); const look = () => { if (document.visibilityState === 'visible') pull(); }; window.addEventListener('focus', look); document.addEventListener('visibilitychange', look);
       setInterval(() => { if (box && box.offsetParent !== null) look(); }, 4000); } }
-  return {findTowns, suggest, townText, warnings, start, extra, read, whenVoices, quietNow: () => quietNow(get()), at, today, mount, show, stop, get, save, apply, say, short, alert, claim, draw, stationList, playStation, playState, radioBack, radioQuit, radioOn, voiceKind, voiceTag, goodVoices, likeIt, newsDaily, watch, day, adopt, STD};
+  return {findTowns, suggest, townText, warnings, start, extra, read, whenVoices, quietNow: () => quietNow(get()), at, today, mount, vtMount, show, stop, get, save, apply, say, short, alert, claim, draw, stationList, playStation, playState, radioBack, radioQuit, radioOn, voiceKind, voiceTag, goodVoices, likeIt, newsDaily, watch, day, adopt, STD};
 })();
 // ===== end of 🔊 speech and alerts =====
 /* ===== 🎤 PLAY A STATION BY VOICE (Eric 2026-12-22): say "play" and a station's name, and its live player starts =====
@@ -4504,7 +5032,7 @@ document.addEventListener('DOMContentLoaded', () => {   // after every part of t
 });
 // ===== end of 🎚 volume mixer, web copies =====
 // How this copy uses it: Paulina's Health Monitor (health/?who=paulina) has the same address, so both use sb_speech.
-SP.start({key: 'sb_speech', said: 'sb_spSaid', box: document.getElementById('sbSpeechCard'), row: 'chk', apps: 'both', from: 'hm_speech', healthNote: 'Study alerts are said by the Study Buddy and the Health Monitor, health alerts by the Health Monitor, while they are open.'});
+SP.start({key: 'sb_speech', said: 'sb_spSaid', box: document.getElementById('sbSpeechCard'), volBox: document.getElementById('radioTimes'), row: 'chk', apps: 'both', from: 'hm_speech', healthNote: 'Study alerts are said by the Study Buddy and the Health Monitor, health alerts by the Health Monitor, while they are open.'});
 window.sbSayAlert = SP.alert;
 document.getElementById('spOpen').onclick = () => spOpenCard();
 function spOpenCard(){ showTab('setup'); const c = document.getElementById('sbSpeechCard'), h = c.querySelector('.fold-h.folded'); if (h) h.click(); SP.show(); }
@@ -6332,7 +6860,7 @@ window.EXPLAIN_WORDS = {
     clRules: 'Change, add or take out any line before you copy.', clCopy: 'Copies the rules, so you can paste them in your Claude settings.', clReset: 'Takes out your changes and puts the suggested rules back.', clNext1: '', clNext2: '', clBack2: '', clBack3: '', clDone: 'Finishes the setup. Nothing is sent.',
     // ----- settings -----
     tbOpen: 'Opens the steps. Nothing changes until you save.', sbReset: 'Puts colours, letters and spacing back the way they came. Your lists and courses stay.',
-    a11yCb: 'Changes the good and bad colours to ones that are easier to tell apart.', a11yInk: 'The colour of the letters in the whole app.', a11yCalm: 'Ticked: nothing slides or flashes.', a11yLine: 'Ticked: every link has a line under it, so it is easy to spot.',
+    a11yCb: 'Changes the good and bad colours to ones that are easier to tell apart.', lookReset: 'Every color, size and font goes back to how it came. Your work stays.', a11yCalm: 'Ticked: nothing slides or flashes.', a11yLine: 'Ticked: every link has a line under it, so it is easy to spot.',
     ideaText: 'Write it the way you would say it.', ideaMail: 'The email you use. Your message opens there, ready to send.', ideaSend: 'Opens your email with the message in it. You press Send there.', ideaCopy: 'Copies your message, so you can paste it in a text.',
     backupBtn: 'Saves a file with all your things. Keep it somewhere safe.', restoreBtn: 'Pick a backup file to bring your things back.', restoreFile: '', mergeRestore: 'Ticked: the backup is added to what is here. Not ticked: the backup takes the place of what is here.', resetBtn: 'Takes everything of yours off this device. It asks you to press again first. Make a backup before you do this.', moveSetupBtn: 'Brings over what you saved when the app was at its old web address.',
     fixApp: '', updBtn: 'Looks for a newer version and puts it in. Your things stay.', newsBtn: 'Shows what changed in the last versions.', lawBtn: 'Shows what changed in the app and in the law.',
@@ -6340,10 +6868,11 @@ window.EXPLAIN_WORDS = {
     wxOpen: 'A screen of its own: say a word, or touch one big button, and hear the weather. This app stays open beside it.',
     spVoice: '', spTest: 'Says a few words in the voice you picked.', spNewsNow: 'Reads the headlines for the subjects you ticked below.', spNewsStop: 'Stops the voice.', spRate: 'Left is slower, right is faster.', spPitch: 'Left is a lower voice, right is a higher one.', spOn: '', spPop: '',
     spDaily: "One time a day: a hello, and what you have today.", spTodo: 'Tells you which to-dos have to be done today.', spDue: 'So you hear about it one day before.', spTimer: 'So you know the clock is really on or off.', spShared: 'Tells you when a shared list comes in.', spMeds: 'Uses the times you set in your Health Monitor.', spAppt: 'Uses the visits in your Health Monitor.', spSugar: 'Uses the low and high numbers set in your Health Monitor.', spLog: 'Only if you did not write that meal down yet.', spWeather: '', spWxt: 'Any weather, calm or stormy. Pick the times under it. The app has to be open.', spWxHear: 'Reads the things you ticked above, just this once.', spMild: 'Not ticked: only severe warnings, like a tornado.', spWarnNow: 'Uses your town under Daily news. The app has to be open.', spFamWarn: '', spFamWx: '', spFamNews: '', spQuiet: 'Pick the hours below, for example while you sleep.', spQuietFrom: '~When the quiet starts and when it ends.', spQuietTo: '', spChime: 'So you can hear that your tap worked.', spNews: 'Ticked: the news comes at the times you pick. Not ticked: only when you press Read the news now.',
-    spTown: '', spTownSet: 'Saves the town you typed.', spTownGps: 'Finds your town for you. Your device asks if that is okay first.', spNewsFrom: 'Which country the headlines come from, and in which language.', spFamName: '', spFamTown: '', spFamAdd: 'Adds that person to the list above, with what you ticked.', spFamPick: '', spZip: 'Pick your own. It is shown beside your town.', spNewsOwn: 'Anything you like to hear about, like a team or a hobby.', spNewsAdd: '', spNewsN: 'How many headlines you hear each time.', spNewsAll: 'Ticked: every new headline, however many there are.',
+    spTown: '', spTownSet: 'Saves the town you typed.', spTownGps: 'Finds your town for you. Your device asks if that is okay first.', spNewsFrom: 'Which country the headlines come from, and in which language.', spFamName: '', spFamTown: '', spFamAdd: 'Adds that person to the list above, with what you ticked.', spFamPick: '', spZip: 'Pick your own. It is shown beside your town.', spNewsOwn: 'Anything you like to hear about, like a team or a hobby.', spNewsAdd: '', spNewsEach: 'One headline for each subject and news source you ticked, so every one is heard and the news stays short.', spNewsSome: 'The number you type beside it, spread over your subjects.', spNewsN: 'How many headlines you hear each time. Typing a number picks this choice.', spNewsAll: 'Every new headline of every subject. That can be a hundred or more.',
     spSrcName: '', spSrcUrl: 'The web address of a station or paper you like. Its newest headlines are read with your news.', spSrcAdd: '', spSaveAll: '', spClose: '', spUndo: '',
     spEar: '',
     spStFind: 'Type part of the name of a radio station.', spStFindGo: 'Looks for stations with that name.', spStName: 'Your own station: its name, its web address and its town.', spStUrl: '', spStTown: '', spStAdd: '',
+    spVtH: 'The hour of the day when the volume changes. Every hour is in the list.', spVtV: 'How loud the radio is from that hour on. Only the radio, nothing else.', spVtAdd: 'Puts this time in your list below.',
     spAlarm: 'Ticked: it rings at the times below while the app is open.', spAlarmSound: 'The sound you wake up to.', spAlarmTry: 'Plays that sound now.', spAlarmTime: 'After the ring, the voice tells you the time.', spAlarmNews: 'After the ring, the voice reads the headlines.', spAlarmText: 'After the ring, the voice says these words.', spAppsOwn: 'An app that is not on the list above.', spAppsAdd: '', spT_daily: 'A time of your own, for example 7:15.', spT_news: 'A time of your own, for example 7:15.', spT_alarm: 'A time of your own, for example 7:15.',
     // ----- bar exam copy -----
     restDay: 'Your plan gives you nothing to do on this day.', ptDay: 'The day your plan puts a Performance Test on.', schedOn: 'Not ticked: your schedule stays, but it does not remind you.', schedWhat: 'What you want to study at that time.', schedTime: 'When the reminder comes.', schedSave: 'Puts this time on your schedule.', schedCancel: '', schedDel: 'Takes this time away.',
@@ -6357,7 +6886,7 @@ window.EXPLAIN_WORDS = {
     'toolbox-welcome-add': 'Opens the list, so you can add programs to it.', 'toolbox-welcome-done': 'Keeps these tools and closes this question.', 'toolbox-add-name': 'The words you want on the button.', 'toolbox-add-path': 'Where the program is. In File Explorer, right-click it and pick Copy as path.', 'snip-where': 'The folder your screenshots go in.',
     // ----- Eric's own copy: setup -----
     'school-policy': "Your school's rules about using AI, copied from its handbook or web page.", 'school-file': 'Type part of the file name, then press Find.', 'school-file-find': 'Looks for that file in your bootcamp folder.', 'school-copy': 'Copies a message with those rules. Paste it in your Claude chat.', 'school-answer': "Paste everything Claude wrote back.", 'school-import': 'Shows the answer as a list. Nothing counts until you confirm it.',
-    'theme-select': 'Colours and letters for the whole app. You see it right away.', 'theme-accent': 'The colour of buttons and links.', 'theme-accent-def': 'Puts this one colour back the way it came.', 'theme-background': 'The colour behind the boxes.', 'theme-background-def': 'Puts this one colour back the way it came.', 'theme-round': 'Left is square, right is round.', 'theme-follow': 'Ticked: the app turns dark when Windows is dark.', 'theme-vision': 'Changes the good and bad colours to ones that are easier to tell apart.', 'theme-size': 'Left is smaller, right is bigger.', 'theme-motion': '', 'theme-underline': 'So a link is easy to spot.', 'theme-undo': 'Goes back to the look you saved last.', 'theme-reset': 'Brings back the look the app came with.', 'theme-save': 'Keeps the look you see now.',
+    'theme-follow': 'Ticked: the app turns dark when Windows is dark.', 'theme-vision': 'Changes the good and bad colours to ones that are easier to tell apart.', 'theme-motion': '', 'theme-underline': 'So a link is easy to spot.', 'theme-reset': 'Brings back the look the app came with.',
     'layout-idea': 'Say it in your own words.', 'layout-ai-copy': 'Copies your idea as a message for Claude. Paste it in your Claude chat.', 'layout-ai-answer': 'Paste everything Claude wrote back.', 'layout-ai-import': 'Makes the tab or list Claude described.', 'layout-reset': 'Brings back the tabs and boxes the app came with.',
     'needs-check': 'Looks again, after you installed something.', 'needs-install': 'Opens a window that asks you before each program.',
     'ai-warn-mode': 'How often the app stops to tell you what goes to the AI.', 'ai-warn-forced': 'Ticked: nobody can turn the warnings off without the PIN.', 'ai-warn-pin': '', 'ai-warn-save': 'Keeps these choices.',

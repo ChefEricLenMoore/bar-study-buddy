@@ -1,5 +1,43 @@
 # Changelog
 
+## Study Buddy 1.31.0 (2026-12-23)
+The tabs took too much room, and the top bar could not be made lower (Eric 2026-12-23).
+- **Smaller tabs on one line**: on a computer or tablet every tab fits on one line, in letters as big as the room allows.
+- **Stacked tabs**: To-dos and My to-dos, My classes and Plan, and MBE & MPRE and Essays stand one above the other. Every stack is as high as a whole tab.
+- **A top bar that moves**: drag its lower edge up for a lower bar (one line, or only the tabs) and down again for the whole bar. It stays that way on this device. A click on the folded edge, or a double-click, brings the whole bar back; the arrow keys work too. A phone keeps its own row and the whole bar.
+- **Stability**: names that don't fit even in small letters go on more lines instead of being cut off; a damaged saved height shows the whole bar; the open menus hang from the right tab.
+- Tests: tools/look_test.mjs (gregs-study-buddy).
+
+## Study Buddy 1.30.0, Health Monitor 1.25.0 (2026-12-23)
+The top bar was one big block of color, and a click on a ready-made look seemed to do nothing (Eric 2026-12-23).
+- **Top bar in two halves**: the upper half (name and buttons) and the lower half (the stripe behind the tabs) each have their own color in the Theme drop-down. The stripe starts out black.
+- **Tabs as boxes**: every tab is a box of one size. Only the open one is filled, with its own color choice (**Open tab**); the others stay plain.
+- **Mode (light, dark, high contrast)**: a click shows it as a whole. Colors picked by hand used to stay on top and hide it; now they are kept aside, and **My own colors** in the same list brings them back.
+- **Stability**: a second click on another mode can't lose the colors picked before; a damaged backup can't put anything but colors there. Tab names stay readable on every color (some were gray on dark), and long names wrap instead of being cut off.
+- Tests: tools/look_test.mjs (gregs-study-buddy).
+
+The Health Monitor's own top bar is as it was; it gets the Mode change.
+
+## Study Buddy 1.29.0, Health Monitor 1.24.0 (2026-12-23)
+A list of hours, each with its own radio volume, so the radio gets quieter at night and louder in the morning by itself (Eric 2026-12-23).
+- **📻 Radio volume times** in Setup, right after Speech and alerts: a drop-down with all 24 hours, a volume for each time, as many times as wanted. For any station that plays in the app.
+- The slider moved by hand (or a mute) stays until the next time in the list. A time never starts or stops a station, and never touches any other sound.
+- **Stability**: a time that passed while the device slept, or while the app was closed, counts as soon as it is back. A time doesn't count twice, also with two windows open, and not for an hour that had already passed when it was added. A window behind others, whose clock the browser slows down, looks at the time whenever the station reports. A wrong clock can't stop the list, and a full browser can't undo the volume.
+- iPhones and iPads let only their own buttons change the volume: the box says so there.
+- Tests: tools/radio_times_test.mjs.
+
+## Study Buddy 1.28.0, Health Monitor 1.23.0 (2026-12-23)
+The spoken news took many minutes: "All of them" read as all subjects, but it meant all headlines (Eric 2026-12-23).
+- **🎨 Theme drop-down with color swatches (Eric 2026-12-23: just like the Health Monitor, in a fly-out)**: Look and feel has one Theme button. It opens a list of parts (buttons and tabs, font color, box background, middle, top bar, side bar, border color, box size, border, shadow, corners, space, page width, text size, font); a click on a part opens its swatches or choices to the right, or under it on a phone. Each part says what it changes, shows Default and Now, and has its own reset.
+- The Study Buddy and the Health Monitor each keep their own choices; one never changes the other.
+- **Stability**: words, links and marks stay readable (4.5 to 1) on every color; before, a light button color made links unreadable, and gray words could vanish on a box with its own color. Paulina's Study Buddy had only a text color: a color picked there is kept. White words on its light purple buttons in dark mode are dark now.
+- Tests: tools/look_test.mjs (gregs-study-buddy), every part and color at computer and phone size.
+- **📰 One from each subject**: How many headlines now has three choices in plain words: one from each ticked subject and news source, a number in all, or every headline there is. "One from each" takes the first headline of each that was not read yet, so no subject drops out.
+- What a person had picked before stays picked. Typing a number picks the number.
+- **💾 Auto saves**: the page says so, and ✓ Saved shows beside each change. A number jumped back when the page was refreshed before the box was left; now it is saved while it is typed, and other typed text is kept when the page closes.
+- **Stability**: saves go to the computer one after the other, so a slow older one never lands on top of a newer one; one that was not sent yet is kept over a refresh and sent later.
+- Tests: tools/speech_test.mjs.
+
 ## Study Buddy 1.27.1, Health Monitor 1.22.2 (2026-12-23)
 The internet was gone for half a minute and the radio stayed silent for the rest of the night (Eric 2026-12-23).
 - **📻 The station comes back by itself** when the browser says that the internet is back, or when its player says that the stream ended. Never after a pause, and not more than once in 15 seconds.
