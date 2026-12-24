@@ -351,11 +351,11 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
   function tabRow(base, bar, { stripe, on, accent, line, pad, padPhone, phoneAt, phone }) {
     const fg = textOn(stripe), plain = mix(stripe, fg, .1), tab = `${bar}>button,${bar}>.tab-list>button,${bar} .about-btn`, fill = isHex(on) ? on : isHex(accent) ? accent : base.brand;
     const wide = x => `margin-left:-${x};margin-right:-${x};padding-left:${x};padding-right:${x}`;
-    return `${bar}{${zone(base, { bg: stripe, own: true, accent, line })};color:var(--text);background:${stripe};${wide(pad)};padding-top:.4rem;padding-bottom:.4rem;gap:.4rem;grid-template-columns:repeat(auto-fit,minmax(6.75rem,1fr));grid-auto-rows:1fr;-webkit-mask-image:none;mask-image:none}`
+    return `${bar}{${zone(base, { bg: stripe, own: true, accent, line })};color:var(--text);background:${stripe};${wide(pad)};padding-top:.3rem;padding-bottom:.45rem;gap:3px .3rem;grid-template-columns:repeat(auto-fit,minmax(6.75rem,1fr));grid-auto-rows:1fr;-webkit-mask-image:none;mask-image:none}`
       + `${bar} .about-menu{margin-left:0}${bar} #about-btn{border-color:${readable(mix(stripe, fg, .45), stripe)}}`
-      + `${tab}{box-sizing:border-box;width:100%;min-width:0;max-width:none;height:100%;min-height:44px;margin:0;padding:.3rem .35rem;border:1px solid ${readable(mix(stripe, fg, .45), stripe)};border-radius:8px;background:${plain};color:${fg}!important;white-space:normal;overflow-wrap:break-word;line-height:1.2;font-size:.92rem;text-align:center}`
+      + `${tab}{box-sizing:border-box;width:100%;min-width:0;max-width:none;height:100%;min-height:34px;margin:0;padding:.15rem .3rem;border:1px solid ${readable(mix(stripe, fg, .45), stripe)};border-radius:8px;background:${plain};color:${fg}!important;white-space:normal;overflow-wrap:break-word;line-height:1.15;font-size:var(--tab-size,.84rem);text-align:center}`
       + `${bar}>button[aria-selected=true],${bar}>.tab-list>button[aria-selected=true]{background:${fill};color:${textOn(fill)}!important;border:2px solid ${fg}}`
-      + `@media (max-width:${phoneAt}){${bar}{${wide(padPhone)};${phone}}${tab}{font-size:.82rem;padding:.3rem .15rem}}`;
+      + `@media (max-width:${phoneAt}){${bar}{${wide(padPhone)};${phone}}${tab}{font-size:.82rem;padding:.3rem .15rem}}@media (pointer:coarse),(max-width:${phoneAt}){${tab}{min-height:44px}}`;
   }
 
   // ---- The menu ----
@@ -527,7 +527,7 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
       color('ink', 'Font color', 'The words in all the boxes and on the page.', follows, { warn: hard ? 'This is hard to read on your box background, so the boxes keep their easy-to-read words. Pick a lighter or darker one.' : '' }),
       color('box', 'Box background', 'The inside of every box.', follows),
       color('page', 'Middle (behind the boxes)', 'The page around and between the boxes.', follows),
-      o.hm ? color('top', 'Top bar background', 'The bar at the top, with the page names.', follows) : color('top', 'Top bar, upper half', 'The part with the name and the buttons.', follows),
+      o.hm ? color('top', 'Top bar background', 'The bar at the top, with the page names.', follows) : color('top', 'Top bar, upper half', 'The part with the name and the buttons. On a computer, drag its lower edge up or down to make it lower or higher.', follows),
       o.hm ? null : color('tabs', 'Top bar, lower half', 'The stripe behind the tabs, such as Today and Setup.', 'Black', { value: isHex(L.tabs) ? L.tabs : STRIPE, def: STRIPE }),
       o.hm ? null : color('tabOn', 'Open tab', 'Only the tab you have open is filled with this color. The other tabs stay plain.', 'Same as Buttons and tabs'),
       o.hm ? color('side', 'Side bar background', 'The menu at the left side.', follows) : null,
@@ -599,6 +599,139 @@ button.rec{background:#c62828;border-color:#c62828;color:#fff}button.rec-stop{ba
     vars.forEach(([k, v]) => el.style.setProperty(k, v)); el.dataset.lookVars = vars.map(x => x[0]).join(' ');
   }
   window.LookWeb = { paint, STD, KEYS: Object.keys(STD), isDark, css, menu };
+})();
+</script>
+<script>
+// The bar at the top of every Study Buddy (Eric 2026-12-23): the tabs get as small as it takes to fit on one line, and
+// the bar's lower edge can be dragged up or down. The height is remembered on this device. The colors come from tabRow in
+// color_fly.js. Source: gregs-study-buddy tools/color_fly/ (tools/patch_look.py; Eric's own app: scripts/copy_helpers.py).
+(function () {
+  'use strict';
+  if (window.TopBar) return;
+  const KEY = 'study_top_bar', SMALLEST = 11, GAP = 0.3, PAD = 0.3;   // px; rem; rem at each side of a tab's words
+  const big = matchMedia('(min-width:761px) and (min-height:521px)');   // a phone keeps its own row of tabs and the whole bar
+  const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  let top, brand, bar, grip, pen;
+
+  // ---- The tabs on one line ----
+  // Some tabs are stacked, two or three in the room of one, and every stack is as high as a whole tab (Eric's own choice,
+  // 12/23/2026). A stack stands where its first tab was. The course button is never stacked and stays wider.
+  const STACKS = [['today', 'courses'], ['slTbBtn', 'todos'], ['projects', 'capstone'], ['tools', 'cheat'], ['tasks', 'toolbox', 'activity'], ['rules', 'about-btn'], ['classes', 'plan'], ['mbe', 'essays']];
+  const WIDE = 1.75, wide = t => t.classList.contains('prog-btn') ? WIDE : 1;
+  const name = t => t.dataset.tab || t.dataset.tb || t.id;
+  // How wide a label is, in units of its own letter size: its longest word, the narrowest width that takes two lines, and all of it.
+  function widths(tab, font) {
+    pen.font = `${font.fontWeight} 100px ${font.fontFamily}`;
+    const words = tab.textContent.trim().split(/\s+/), w = s => pen.measureText(s).width / 100, whole = w(words.join(' '));
+    let two = whole;
+    for (let i = 1; i < words.length; i++) two = Math.min(two, Math.max(w(words.slice(0, i).join(' ')), w(words.slice(i).join(' '))));
+    return { word: Math.max(...words.map(w)), two, whole };
+  }
+  const cell = t => t.closest('.about-menu') || t;
+  function fitTabs() {
+    const all = [...bar.querySelectorAll(':scope>button,:scope>.tab-list>button,.about-btn')], tabs = all.filter(t => t.getClientRects().length);
+    if (!tabs.length) return;
+    let cols = [], columns = '', size = '';
+    if (big.matches) {
+      for (const t of tabs) {
+        if (cols.some(c => c.includes(t))) continue;
+        const stack = STACKS.find(s => s.includes(name(t)));
+        cols.push(stack ? stack.map(n => tabs.find(o => name(o) === n)).filter(Boolean) : [t]);
+      }
+      const r = rem(), box = getComputedStyle(bar), room = bar.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
+      const font = getComputedStyle(tabs[0]), w = new Map(tabs.map(t => [t, widths(t, font)])), pad = 2 * PAD * r + 6;
+      const one = (room - GAP * r * (cols.length - 1)) / cols.reduce((n, c) => n + wide(c[0]), 0);
+      // The biggest letters with which every label fits: a stacked one on one line, the others on two (small letters: on more).
+      const fits = k => Math.min(...cols.flatMap(c => c.map(t => (one * wide(t) - pad) / w.get(t)[c[1] ? 'whole' : k])));
+      const px = Math.max(fits('two'), Math.min(fits('word'), 12));
+      if (px >= SMALLEST) { size = Math.min(px, 0.84 * r); columns = cols.map(c => `minmax(0,${wide(c[0])}fr)`).join(' '); }
+      else { cols = []; size = 0.8 * r; columns = `repeat(auto-fit,minmax(${Math.ceil(Math.max(...[...w.values()].map(x => x.word)) * size + pad)}px,1fr))`; }
+    }
+    bar.style.gridTemplateColumns = columns; bar.style.gridTemplateRows = cols.length ? 'repeat(6,minmax(0,1fr))' : '';
+    if (size) bar.style.setProperty('--tab-size', size.toFixed(2) + 'px'); else bar.style.removeProperty('--tab-size');
+    for (const t of all) {
+      const i = cols.findIndex(c => c.includes(t)), c = cols[i] || [];
+      const n = 6 / c.length;   // six thin rows: a whole tab takes all six, one of two takes three, one of three takes two
+      t.classList.toggle('tb-part', c.length > 1); cell(t).style.gridArea = i < 0 ? '' : `${c.indexOf(t) * n + 1} / ${i + 1} / span ${n}`;
+    }
+  }
+
+  // ---- The height ----
+  // The richest look that fits: everything, one low line (icons without their words), or only the tabs. Nothing is cut off.
+  const LOOKS = ['', 'tb-small', 'tb-none'];
+  let height = null;   // of the upper half in px; null = everything shows
+  const look = name => LOOKS.forEach(c => c && top.classList.toggle(c, c === name));
+  function natural(name) { look(name); brand.style.minHeight = ''; return brand.offsetHeight; }
+  function show() {
+    if (!big.matches) { look(''); brand.style.minHeight = ''; grip.hidden = true; return; }
+    grip.hidden = false;
+    const full = natural(''), low = height === null || height >= full ? 0 : natural('tb-small');
+    if (height === null || height >= full) { height = null; look(''); }
+    else if (height >= low / 2) { look('tb-small'); brand.style.minHeight = Math.max(low, height) + 'px'; }
+    else { look('tb-none'); brand.style.minHeight = ''; }
+    const now = height === null ? full : height >= low / 2 ? Math.max(low, height) : 0;
+    grip.setAttribute('aria-valuemax', full); grip.setAttribute('aria-valuenow', Math.round(now));
+    grip.setAttribute('aria-valuetext', height === null ? 'The whole bar shows' : now ? 'A lower bar' : 'Only the tabs show');
+    grip.title = now ? 'Drag up for a lower bar, down for more room. Double-click: the whole bar' : 'Click to show the whole bar again';
+  }
+  function read() { let h = null; try { h = localStorage.getItem(KEY); } catch (e) { /* no storage: the whole bar */ } h = h === null || h === '' ? NaN : Number(h); height = Number.isFinite(h) && h >= 0 ? h : null; }
+  function save() { try { if (height === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, String(Math.round(height))); } catch (e) { /* it still counts until the page closes */ } }
+  const set = h => { height = h === null ? null : Math.max(0, h); show(); };
+
+  function makeGrip() {
+    grip = document.createElement('div'); grip.className = 'tb-grip'; grip.tabIndex = 0;
+    for (const [k, v] of [['role', 'separator'], ['aria-orientation', 'horizontal'], ['aria-label', 'Height of the top bar'], ['aria-valuemin', 0]]) grip.setAttribute(k, v);
+    top.append(grip);
+    let from = 0, start = 0, before = null, moved = false, frame = 0, y = 0;
+    const holds = e => grip.hasPointerCapture(e.pointerId);
+    const step = () => { frame = 0; set(start + y - from); };
+    const done = keep => { cancelAnimationFrame(frame); if (frame && keep) step(); frame = 0; top.classList.remove('tb-drag'); if (!keep) set(before); else save(); };
+    grip.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); grip.focus({ preventScroll: true }); grip.setPointerCapture(e.pointerId); from = y = e.clientY; start = brand.offsetHeight; before = height; moved = false; top.classList.add('tb-drag'); });
+    grip.addEventListener('pointermove', e => { if (!holds(e)) return; y = e.clientY; if (Math.abs(y - from) > 3) moved = true; if (moved && !frame) frame = requestAnimationFrame(step); });
+    grip.addEventListener('pointerup', e => { if (!holds(e)) return; grip.releasePointerCapture(e.pointerId); if (!moved && !brand.offsetHeight) set(null); done(true); });
+    grip.addEventListener('pointercancel', () => { if (top.classList.contains('tb-drag')) done(false); });
+    grip.addEventListener('dblclick', () => { set(null); save(); });
+    grip.addEventListener('keydown', e => {
+      if (!['ArrowUp', 'ArrowDown', 'Home', 'End', 'Enter', ' '].includes(e.key) || e.ctrlKey || e.altKey || e.metaKey) return;
+      e.preventDefault();
+      const now = brand.offsetHeight, line = natural('tb-small');   // the low line is the last step before only the tabs
+      const to = { ArrowUp: now > line ? Math.max(line, now - 12) : 0, ArrowDown: now ? now + 12 : line, Home: 0 };
+      set(e.key in to ? to[e.key] : null); save();
+    });
+  }
+
+  function start() {
+    top = document.querySelector('.top'); brand = top && top.querySelector('.brand'); bar = top && top.querySelector('.tabs');
+    if (!brand || !bar || grip) return;
+    pen = document.createElement('canvas').getContext('2d');
+    makeGrip(); read(); show(); fitTabs();
+    let room = bar.clientWidth, due = 0;
+    const later = () => { if (!due) due = requestAnimationFrame(() => { due = 0; fitTabs(); }); };
+    if (window.ResizeObserver) new ResizeObserver(() => { if (bar.clientWidth !== room) { room = bar.clientWidth; show(); fitTabs(); } }).observe(bar);
+    new MutationObserver(list => { if (list.some(m => m.type !== 'attributes' || m.attributeName === 'hidden' || m.oldValue?.replace(/ ?tb-part/, '').trim() !== m.target.className.replace(/ ?tb-part/, '').trim())) later(); }).observe(bar, { childList: true, subtree: true, characterData: true, attributes: true, attributeOldValue: true, attributeFilter: ['hidden', 'class'] });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { show(); fitTabs(); });
+    big.addEventListener('change', () => { show(); fitTabs(); });
+    window.addEventListener('storage', e => { if (e.key === KEY || e.key === null) { read(); show(); } });
+  }
+
+  const css = document.createElement('style');
+  css.textContent = `.tb-grip{position:absolute;left:0;right:0;bottom:-7px;height:14px;z-index:1;cursor:row-resize;touch-action:none}.tb-grip[hidden]{display:none}
+.tb-grip::after{content:"";position:absolute;left:50%;top:4px;width:64px;height:6px;margin-left:-32px;border-radius:6px;background:var(--brand);border:1px solid var(--card);box-sizing:border-box}
+.tb-grip:hover::after,.tb-grip:focus-visible::after,.tb-drag .tb-grip::after{left:0;width:100%;margin-left:0;border-radius:0}.tb-grip:focus-visible{outline:3px solid var(--brand);outline-offset:-2px}
+.tb-none .tb-grip{cursor:pointer}.tb-none .tb-grip::after{content:"▾";top:1px;height:14px;font-size:12px;line-height:11px;text-align:center;color:var(--on-brand,#fff)}
+.tb-drag{user-select:none}
+.top .tabs .tb-part.tb-part{min-height:21px!important;padding-top:0!important;padding-bottom:0!important;white-space:nowrap}
+.top.tb-small{padding-top:.25rem}.top.tb-small .tabs,.top.tb-none .tabs{margin-top:.25rem}.top.tb-none{padding-top:0}.top.tb-none .tabs{margin-top:0}.top.tb-none .brand{display:none}
+.tb-small .brand{flex-wrap:nowrap;gap:.5rem}.tb-small .brand>div>p,.tb-small .brand .hdr-tx{display:none}
+.tb-small .title-row{flex-wrap:nowrap}.tb-small .brand h1{font-size:1.05rem;white-space:nowrap}.tb-small .hdr-stack{flex-direction:row;align-items:center}
+.tb-small .brand>img,.tb-small .logo{width:28px;height:28px;font-size:16px}
+.tb-small .search-box{flex:0 1 16rem;min-width:7rem}.tb-small .picker{flex:0 1 auto;min-width:0}.tb-small .picker select{min-width:4rem}
+.tb-small :is(.navarrows button,.app-menu-btn,.hdr-buddy,.sp-open,.ai-badge,.close-btn,.picker select,.picker .ghost,.search-box input,.hdr-inst,#aboutBtn,#hdrTimer,#examPill){min-height:30px;padding:.15rem .5rem;font-size:.85rem;white-space:nowrap}
+@media (pointer:coarse){.top .tabs .tb-part.tb-part{min-height:32px!important}.tb-grip{height:24px;bottom:-14px}.tb-grip::after{top:7px}}
+@media print{.tb-grip{display:none}}`;
+  document.head.append(css);
+  window.TopBar = { fit: () => top && fitTabs() };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
 <!-- LOOK:END -->
@@ -1345,6 +1478,7 @@ const LAW_UPDATES = [
 // ===================== APP CHANGES (add new ones at the top) =====================
 // Shown once in the same "What's new" box after an update (not law changes: those go in LAW_UPDATES).
 const APP_NEWS = [
+  {v: '1.31.0', title: 'Smaller tabs on one line, and a top bar you can move', items: ['The tabs are smaller now, so they all fit on one line on a computer. Some stand one above the other, such as MBE & MPRE and Essays.', '↕️ The bar at the top moves: put the mouse on its lower edge, hold the button and drag up. All the way up leaves only the tabs.', 'To get the whole bar back, drag the edge down or double-click it. It stays the way you leave it.']},
   {v: '1.30.0', title: 'A calmer top bar, and themes that show at once', items: ['🎨 The bar at the top is now two halves, each with its own color. In Setup, under Look and feel, click Theme, then Top bar, upper half or Top bar, lower half.', 'The tabs are little boxes, all one size. Only the tab you have open is filled with a color, and Open tab lets you pick which one.', 'The stripe behind the tabs starts out black. Pick any color you like for it.', '🌙 Mode: a click on Light, Dark or High contrast now shows all of it, also when you had picked your own backgrounds. Yours are kept: click My own colors to get them back.']},
   {v: '1.29.0', title: 'Radio volume times', items: ['📻 New in Setup: Radio volume times. Pick an hour of the day and a volume, and the radio changes to it by itself every day.', 'Add as many times as you like. It works for every station you play in this app.', 'Move the volume by hand whenever you want: that stays until the next time in your list.', 'If this device sleeps through a time, the radio starts at the right volume afterwards.']},
   {v: '1.28.0', title: 'Your own colors, and one headline from each subject', items: ['🎨 Theme: in Setup, under Look and feel, click Theme, then the part you want to change. Its colors open right beside it.', 'Every part has its own choice: buttons and tabs, font color, box background, the middle behind the boxes, the top bar, the borders, and the box size, border, shadow and corners.', 'The words pick a lighter or darker shade by themselves when a color would make them hard to read.', 'Study Buddy and the Health Monitor each keep their own colors. Changing one never changes the other.', '📰 News: under How many headlines, pick One from each subject and news source I ticked. Every subject is heard, and the news stays short.', 'The other two choices are a number you type, and every headline there is. What you had picked before stays picked.', '💾 Speech and alerts says Auto saves, and ✓ Saved shows right beside what you changed.', 'A number or a text you are typing is kept, also when the page is refreshed before you click somewhere else.']},
@@ -1407,7 +1541,7 @@ const JURIS = {
     glance: 'Day 1: five 1-hour essays + one 90-minute Performance Test. Day 2: 200 MBE questions. Written and MBE count 50% each. Passing: 1390 of 2000. Graders score each essay 40–100 in 5-point steps.',
     essaySubjects: ['Business Associations','Civil Procedure','Community Property','Constitutional Law','Contracts','Criminal Law & Procedure','Evidence','Professional Responsibility','Real Property','Remedies','Torts','Trusts','Wills & Succession']}
 };
-const APP_VERSION = '1.30.0', CONTENT_DATE = '/*__BUILD_DATE__*/';
+const APP_VERSION = '1.31.0', CONTENT_DATE = '/*__BUILD_DATE__*/';
 const HOME_URL = 'https://paulinas-study-buddy.web.app/';
 const UPDATE_URL = HOME_URL + 'version.json';   // {version, date, notes}
 const HOSTED = /^https?:/.test(location.protocol);
