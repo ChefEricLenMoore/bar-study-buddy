@@ -73,6 +73,18 @@ try {
     finally { [void](Ask "move?id=$($me.id)&volume=$($me.volume)&mute=$([int]$me.mute)" 'POST') }
     Check ($x.volume -eq $to -and $x.mute -ne $me.mute) "System sounds moved $($me.volume) to $($x.volume), mute $($me.mute) to $($x.mute)"
     $now = @((ConvertFrom-Json (Ask 'look')[1]).apps); $same = -not (Compare-Object ($apps | ForEach-Object { "$($_.id) $($_.volume) $($_.mute)" }) ($now | ForEach-Object { "$($_.id) $($_.volume) $($_.mute)" })); Check $same 'put back, and no other slider changed' }
+  # a station's phrases for Windows Voice Access: in a made-up list here, never in the real one
+  $list = Join-Path $dir 'CustomCommands.json'; $mine = '{"Id":"20260101120000","CustomIntent":"Task.Customcommand.prompt","IsEnabled":true,"CustomEntities":[],"Details":{"Utterance":"Prompt","CustomCommandGroup":"General (default)","ApplicationName":"All applications","Actions":[{"intent":"Task.OpenFilePath","entities":[{"entity":"C:\\Prompt.vbs","type":"Path.File"}]}]}}'
+  $utf = New-Object Text.UTF8Encoding($true); [IO.File]::WriteAllText($list, '{"CommandList":[' + $mine + ']}', $utf); $was = [IO.File]::ReadAllText($list)
+  $r = Ask 'phrases?set=KTST,The%20Test%20Wave&drop=' 'POST'; $said = @((ConvertFrom-Json ([IO.File]::ReadAllText($list))).CommandList); $lnk = Join-Path $dir 'Phrases\Play KTST.lnk'
+  Check ($r[1] -match '"state":"ok"' -and $said.Count -eq 9 -and [IO.File]::ReadAllText($list).EndsWith($mine + ']}')) "two stations get eight phrases, the person's own stays as it was: $($r[1])"
+  $sc = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk); Check ($sc.TargetPath -eq $exe -and $sc.Arguments -eq 'play "KTST" https://gregs-study-buddy.web.app') "the phrase opens: $($sc.Arguments)"
+  $page = Join-Path $dir 'page.txt'; Start-Process -FilePath $lnk; for ($i = 0; $i -lt 60 -and -not (Test-Path -LiteralPath $page); $i++) { Start-Sleep -Milliseconds 250 }
+  Check ((Test-Path -LiteralPath $page) -and [IO.File]::ReadAllText($page) -eq 'https://gregs-study-buddy.web.app/?play=KTST') 'said while no page is open: it would open that Study Buddy'; Remove-Item -LiteralPath $page -ErrorAction SilentlyContinue
+  $job = Start-Job { param($f) Start-Sleep -Seconds 2; Start-Process -FilePath $f } -ArgumentList $lnk; $r = Ask 'wait?seen=0'; Check ($r[1] -match '"do":"play"' -and $r[1] -match '"say":"KTST"') "said while a page is open: the page hears it: $($r[1])"; Wait-Job $job -Timeout 20 | Out-Null; Remove-Job $job -Force
+  Start-Sleep -Seconds 6; Check (-not (Test-Path -LiteralPath $page)) 'and nothing opens a second time'
+  Check ((Ask 'phrases?set=KTST%22%20calc&drop=' 'POST')[1] -notmatch '"added":[1-9]' -and (Ask 'phrases?set=KTST&drop=' 'GET')[0] -eq '404' -and (Ask 'phrases?set=EVIL&drop=' 'POST' 'https://example.com')[0] -eq '403') 'refused: a name with anything but letters and numbers, and any other page'
+  $r = Ask 'phrases?set=&drop=KTST,The%20Test%20Wave' 'POST'; Check ([IO.File]::ReadAllText($list) -eq $was -and -not (Test-Path -LiteralPath $lnk)) 'taken out again: the list is letter for letter as before'
   $sw = [Diagnostics.Stopwatch]::StartNew(); $bad20 = 0; for ($i = 0; $i -lt 20; $i++) { if ((Ask 'look')[0] -ne '200') { $bad20++ } }; Check (-not $bad20) ('20 looks in a row, {0:n0} ms each' -f ($sw.ElapsedMilliseconds / 20))
   $p = Get-Process -Name 'Study Buddy Sound' | Where-Object { $_.Path -eq $exe }; Check (@($p).Count -eq 1) ('one running, {0:n0} MB' -f ($p.WorkingSet64 / 1MB))
   # left open for a long time: memory and handles must not keep growing

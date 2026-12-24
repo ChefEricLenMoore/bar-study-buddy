@@ -1,6 +1,7 @@
 @echo off
 rem Study Buddy Helper (Windows). Eric Moore, ELM Creative Productions. All rights reserved.
-rem It lets Study Buddy open your essay in the program you picked, and move the sliders of the Windows volume mixer.
+rem It lets Study Buddy open your essay in the program you picked, move the sliders of the Windows volume mixer, and
+rem give your radio stations their phrases in Windows Voice Access ("Play" and the name).
 rem It does nothing else. You can read all of it below.
 rem It is kept for you only (no administrator needed). Remove it any time: Settings, Apps, "Study Buddy Helper".
 title Study Buddy Helper
@@ -165,6 +166,9 @@ $Dir = Split-Path $MyInvocation.MyCommand.Path -Parent
 $Exe = Join-Path $Dir 'Study Buddy Sound.exe'
 Remove-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'Study Buddy Sound' -Force -ErrorAction SilentlyContinue
 Get-Process -Name 'Study Buddy Sound' -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $Exe } | ForEach-Object { $_.Kill(); [void]$_.WaitForExit(5000) }
+# the phrases of the radio stations leave Voice Access too
+if ([IO.File]::Exists($Exe)) { try { $c = Start-Process -FilePath $Exe -ArgumentList 'clear' -PassThru; [void]$c.WaitForExit(15000) } catch { } }
+Remove-Item -LiteralPath (Join-Path $Dir 'Phrases') -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item -LiteralPath $Exe -Force -ErrorAction SilentlyContinue
 Remove-Item -LiteralPath 'HKCU:\Software\Classes\studybuddy-open' -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Study Buddy Helper' -Recurse -Force -ErrorAction SilentlyContinue
@@ -178,7 +182,7 @@ $Sound = @'
 function Set-Sound {
   $exe = Join-Path $Dir "$Start.exe"; $new = Join-Path $Dir 'sound new.exe'
   Remove-Item -LiteralPath $new -Force -ErrorAction SilentlyContinue
-  Add-Type -TypeDefinition $Sound -OutputAssembly $new -OutputType WindowsApplication -ReferencedAssemblies 'System', 'System.Core', 'System.Xml'
+  Add-Type -TypeDefinition $Sound -OutputAssembly $new -OutputType WindowsApplication -ReferencedAssemblies 'System', 'System.Core', 'System.Xml', 'System.Web.Extensions'
   if (-not [IO.File]::Exists($new)) { throw 'Windows did not make it.' }
   # the one from an earlier setup makes room first
   Get-Process -Name $Start -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe } | ForEach-Object { $_.Kill(); [void]$_.WaitForExit(5000) }
@@ -218,7 +222,7 @@ try {
     [IO.File]::WriteAllText((Join-Path $Dir 'remove.ps1'), $Gone, $bom)
     $un = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Study Buddy Helper'
     [void](New-Item -Path $un -Force)
-    foreach ($v in @(@('DisplayName', 'Study Buddy Helper'), @('Publisher', 'ELM Creative Productions'), @('DisplayVersion', '2.0'), @('UninstallString', ('"{0}" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "{1}"' -f $ps, (Join-Path $Dir 'remove.ps1'))))) { Set-ItemProperty -LiteralPath $un -Name $v[0] -Value $v[1] }
+    foreach ($v in @(@('DisplayName', 'Study Buddy Helper'), @('Publisher', 'ELM Creative Productions'), @('DisplayVersion', '3.0'), @('UninstallString', ('"{0}" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "{1}"' -f $ps, (Join-Path $Dir 'remove.ps1'))))) { Set-ItemProperty -LiteralPath $un -Name $v[0] -Value $v[1] }
     foreach ($v in 'NoModify', 'NoRepair') { Set-ItemProperty -LiteralPath $un -Name $v -Value 1 -Type DWord }
     if ($soundBad) { Write-Host ''; Write-Host ('  Your essays will open. The volume mixer could not be set up: ' + $soundBad) -ForegroundColor Yellow; [void](Read-Host '  Press Enter to close'); exit 0 }
     Write-Host ''; Write-Host '  Done. Go back to Study Buddy.' -ForegroundColor Green

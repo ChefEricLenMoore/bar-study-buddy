@@ -15,6 +15,8 @@ def rd(n): return open(os.path.join(HERE, n), encoding='utf-8').read()
 JS, CSS = rd('speech.js'), rd('speech.css')
 EAR = rd('listen.js')   # 🎤 play a station by voice: right after the card's code
 EAR_A, EAR_B = EAR.split('\n', 1)[0] + '\n', '// ===== end of 🎤 play a station by voice =====\n'
+PHR = rd('phrases.js')   # 🎙 each station's own phrases in Windows Voice Access: only where the Study Buddy Helper is (web.js)
+PHR_A, PHR_B = PHR.split('\n', 1)[0] + '\n', '// ===== end of 🎙 voice access phrases =====\n'
 WX = rd('../weather/forecast.js')   # 🌤 the weather sentences: the card needs them, so they go in just before it
 WX_A, WX_B = WX.split('\n', 1)[0] + '\n', '// ===== end of 🌤 forecast =====\n'
 FIRST, END = JS.split('\n', 1)[0] + '\n', '// ===== end of 🔊 speech and alerts =====\n'
@@ -42,8 +44,9 @@ def patch(path):
         a, b = s.index(FIRST), s.index(END) + len(END); s = s[:a] + JS + s[b:]
         if WX_A in s: a, b = s.index(WX_A), s.index(WX_B) + len(WX_B); s = s[:a] + s[b:]
         if EAR_A in s: a, b = s.index(EAR_A), s.index(EAR_B) + len(EAR_B); s = s[:a] + s[b:]
+        if PHR_A in s: a, b = s.index(PHR_A), s.index(PHR_B) + len(PHR_B); s = s[:a] + s[b:]
         a = s.index(FIRST); s = s[:a] + WX + s[a:]
-        a = s.index(END) + len(END); s = s[:a] + EAR + s[a:]
+        a = s.index(END) + len(END); s = s[:a] + EAR + (PHR if 'id="vm"' in s else '') + s[a:]
         a, b = s.index(CSS_A), s.index(CSS_B); s = s[:a] + CSS_A + CSS + s[b:]
         open(path, 'w', encoding='utf-8').write(s); print('updated', path); return
     k = s.index('</style>'); s = s[:k] + ('' if s[k - 1] == '\n' else '\n') + CSS_A + CSS + CSS_B + s[k:]
