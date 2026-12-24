@@ -1,7 +1,9 @@
 // Study Buddy Sound: the part of the Study Buddy Helper that moves the sliders of the Windows volume mixer.
 // Eric Moore, ELM Creative Productions. All rights reserved.
-// It answers only on this computer (127.0.0.1, never the network), only the Study Buddy's own web addresses, and it can
-// do two things: tell the sliders, and move or mute one. It opens, reads and sends nothing else, and keeps nothing.
+// It answers only on this computer (127.0.0.1, never the network), only the Study Buddy's own web addresses, and it can do
+// three things: tell the sliders, move or mute one, and give the person's radio stations their phrases in Windows Voice Access
+// ("Play NAME", "Stop NAME"). Such a phrase reaches the open Study Buddy page, or opens that Study Buddy. The page can send names
+// only, never a file, an address or a command. Nothing leaves this computer.
 // Built on the person's own computer by the setup (opener.cmd), with the compiler of Windows: C# 5, plain letters only.
 using System;
 using System.Collections.Generic;
@@ -12,16 +14,18 @@ using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.ComTypes;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Web.Script.Serialization;
 using System.Xml;
 
 [assembly: AssemblyTitle("Study Buddy Sound")]
 [assembly: AssemblyProduct("Study Buddy Helper")]
 [assembly: AssemblyCompany("ELM Creative Productions")]
-[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyVersion("3.0.0.0")]
 
 namespace StudyBuddy {
 
@@ -31,12 +35,34 @@ interface ISound { List<Slider> Look(); bool Move(string id, int? volume, bool? 
 
 static class Program {
   [STAThread] static int Main(string[] args) {
-    bool test = args.Length > 0 && args[0] == "test";
+    bool test = Environment.GetEnvironmentVariable("SBH_TEST") != null || args.Length > 0 && args[0] == "test";
+    if (args.Length == 1 && args[0] == "clear") { Server.Voice(test).Clear(); return 0; }
+    if (args.Length == 3 && (args[0] == "play" || args[0] == "stop")) return Said(args[0], args[1], args[2], test);
     bool first;
     using (new Mutex(true, "Local\\StudyBuddySound" + (test ? "Test" : ""), out first)) {   // one for each signed-in person
       if (!first) return 0;
-      return new Server(new WindowsSound(), test ? Server.TestPorts : Server.Ports).Run();
+      return new Server(new WindowsSound(), test ? Server.TestPorts : Server.Ports, Server.Voice(test)).Run();
     }
+  }
+
+  // A phrase was said. The helper that runs passes it to the open page. No page is open: "play" opens that Study Buddy, "stop" does nothing.
+  static int Said(string does, string name, string site, bool test) {
+    if (!Phrases.Good(name) || Array.IndexOf(Server.Pages, site) < 0) return 2;
+    foreach (int port in test ? Server.TestPorts : Server.Ports) {
+      try {
+        using (TcpClient c = new TcpClient()) {
+          IAsyncResult going = c.BeginConnect(IPAddress.Loopback, port, null, null); if (!going.AsyncWaitHandle.WaitOne(1500)) continue; c.EndConnect(going);
+          c.ReceiveTimeout = Server.SaidMs + 4000; NetworkStream s = c.GetStream();
+          byte[] b = Encoding.ASCII.GetBytes("POST /v1/said?do=" + does + "&say=" + Uri.EscapeDataString(name) + " HTTP/1.1\r\nHost: 127.0.0.1:" + port + "\r\nOrigin: " + site + "\r\nContent-Length: 0\r\n\r\n"); s.Write(b, 0, b.Length);
+          string answer = new StreamReader(s, Encoding.UTF8).ReadToEnd(); if (answer.IndexOf("\"ok\":true", StringComparison.Ordinal) < 0) continue;
+          if (answer.IndexOf("\"taken\":true", StringComparison.Ordinal) >= 0) return 0; break;
+        }
+      } catch (SocketException) { } catch (IOException) { }
+    }
+    if (does == "stop") return 3;
+    string open = site + "/?play=" + Uri.EscapeDataString(name);
+    if (test) { File.WriteAllText(Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "page.txt"), open); return 0; }
+    Process.Start(new ProcessStartInfo(open) { UseShellExecute = true }); return 0;
   }
 }
 
@@ -44,12 +70,13 @@ static class Program {
 class Server {
   // More than one: the first can be taken by another program, or by the helper of another person signed in on this computer.
   public static readonly int[] Ports = { 47611, 47612, 47613 }, TestPorts = { 47711, 47712, 47713 };
-  static readonly string[] Pages = { "https://gregs-study-buddy.web.app", "https://jacens-study-buddy.web.app", "https://study-buddy-sync.web.app",
+  public static readonly string[] Pages = { "https://gregs-study-buddy.web.app", "https://jacens-study-buddy.web.app", "https://study-buddy-sync.web.app",
     "https://paulinas-study-buddy.web.app", "https://gregs-study-buddy-test.web.app" };
-  const int LimitMs = 4000, Most = 16;
-  readonly ISound sound; readonly int[] ports; readonly object busy = new object(); int open, port;
+  public const int SaidMs = 5000; const int LimitMs = 4000, Most = 24, WaitMs = 25000;
+  readonly ISound sound; readonly int[] ports; readonly object busy = new object(); readonly Phrases voice; readonly Line line = new Line(); readonly object list = new object(); int open, port;
 
-  public Server(ISound sound, int[] ports) { this.sound = sound; this.ports = ports; }
+  public Server(ISound sound, int[] ports, Phrases voice) { this.sound = sound; this.ports = ports; this.voice = voice; }
+  public static Phrases Voice(bool test) { string exe = Assembly.GetExecutingAssembly().Location, here = Path.GetDirectoryName(exe); return new Phrases(Path.Combine(here, "Phrases"), exe, test ? Path.Combine(here, "CustomCommands.json") : null); }
 
   public int Run() {
     TcpListener listener = null;
@@ -58,6 +85,7 @@ class Server {
       catch (SocketException) { listener = null; }
     }
     if (listener == null) return 1;
+    int threads, io; ThreadPool.GetMinThreads(out threads, out io); ThreadPool.SetMinThreads(Math.Max(threads, Most), io);   // pages that wait must not hold up the others
     while (true) {
       TcpClient client;
       try { client = listener.AcceptTcpClient(); } catch (SocketException) { Thread.Sleep(200); continue; }
@@ -81,7 +109,7 @@ class Server {
     if (first.Length != 3 || host != "127.0.0.1:" + port || Array.IndexOf(Pages, origin) < 0) { Answer(stream, 403, "", "{\"ok\":false}"); return; }
     if (first[0] == "OPTIONS") { Answer(stream, 204, origin, ""); return; }
     int status; string body;
-    try { body = Do(first[0], first[1], out status); } catch (Exception) { status = 503; body = "{\"ok\":false,\"error\":\"busy\"}"; }
+    try { body = Do(first[0], first[1], origin, client.Client, out status); } catch (Exception) { status = 503; body = "{\"ok\":false,\"error\":\"busy\"}"; }
     Answer(stream, status, origin, body);
   }
 
@@ -102,11 +130,11 @@ class Server {
     byte[] top = Encoding.ASCII.GetBytes(head + "\r\n"); stream.Write(top, 0, top.Length); stream.Write(content, 0, content.Length); stream.Flush();
   }
 
-  string Do(string method, string target, out int status) {
+  string Do(string method, string target, string site, Socket from, out int status) {
     // Another person is using this computer now: their own helper answers, on the next address
     if (!sound.Here()) { status = 409; return "{\"ok\":false,\"error\":\"other\"}"; }
     if (method == "GET" && target == "/v1/look") {
-      List<Slider> all = Limited(delegate { return sound.Look(); }); StringBuilder s = new StringBuilder("{\"ok\":true,\"v\":2,\"apps\":[");
+      List<Slider> all = Limited(delegate { return sound.Look(); }); StringBuilder s = new StringBuilder("{\"ok\":true,\"v\":3,\"apps\":[");
       for (int i = 0; i < all.Count; i++) {
         Slider a = all[i];
         s.Append(i > 0 ? "," : "").Append("{\"id\":").Append(Quote(a.Id)).Append(",\"name\":").Append(Quote(a.Name)).Append(",\"volume\":").Append(a.Volume.ToString(CultureInfo.InvariantCulture))
@@ -121,6 +149,24 @@ class Server {
       if (m.Groups[3].Success) mute = m.Groups[3].Value == "1";
       bool there = Limited(delegate { return sound.Move(id, volume, mute); });
       status = 200; return "{\"ok\":true,\"there\":" + (there ? "true" : "false") + "}";
+    }
+    m = Regex.Match(target, "^/v1/phrases\\?set=([^&#]{0,3000})&drop=([^&#]{0,3000})$");
+    if (method == "POST" && m.Success) {
+      if (!Monitor.TryEnter(list, LimitMs)) throw new TimeoutException();   // two pages at the same moment: one after the other
+      try {
+        int added, removed; string state = voice.Change(site, Uri.UnescapeDataString(m.Groups[1].Value).Split(','), Uri.UnescapeDataString(m.Groups[2].Value).Split(','), out added, out removed);
+        status = 200; return "{\"ok\":true,\"state\":" + Quote(state) + ",\"added\":" + added.ToString(CultureInfo.InvariantCulture) + ",\"removed\":" + removed.ToString(CultureInfo.InvariantCulture) + "}";
+      } finally { Monitor.Exit(list); }
+    }
+    m = Regex.Match(target, "^/v1/wait\\?seen=([0-9]{1,9})$");
+    if (method == "GET" && m.Success) {
+      string wish = line.Wait(site, int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture), delegate { try { return !(from.Poll(0, SelectMode.SelectRead) && from.Available == 0); } catch (Exception) { return false; } }, WaitMs);
+      status = 200; return "{\"ok\":true" + wish + "}";
+    }
+    m = Regex.Match(target, "^/v1/said\\?do=(play|stop)&say=([A-Za-z0-9%]{1,120})$");
+    if (method == "POST" && m.Success && Phrases.Good(Uri.UnescapeDataString(m.Groups[2].Value))) {
+      bool taken = line.Ask(site, m.Groups[1].Value, Uri.UnescapeDataString(m.Groups[2].Value), SaidMs);
+      status = 200; return "{\"ok\":true,\"taken\":" + (taken ? "true" : "false") + "}";
     }
     status = 404; return "{\"ok\":false}";
   }
@@ -139,10 +185,183 @@ class Server {
     return value;
   }
 
-  static string Quote(string text) {
+  public static string Quote(string text) {
     StringBuilder s = new StringBuilder("\"");
     foreach (char c in text) { if (c == '"' || c == '\\') s.Append('\\').Append(c); else if (c < 32 || c > 126) s.Append("\\u").Append(((int)c).ToString("x4", CultureInfo.InvariantCulture)); else s.Append(c); }
     return s.Append('"').ToString();
+  }
+}
+
+// ---- phrases for Windows Voice Access: "Play NAME", "Start NAME", "Stop NAME", "Close NAME" for the person's radio stations --------
+// The page sends names only. A phrase opens a shortcut that is made here, in the helper's own folder, and that can do one thing: tell this
+// program "play" or "stop" with that name. Voice Access has no official way to add a phrase, so this writes into the list it keeps.
+// The rules are those of bsm/voice_phrases.py in the laptop app (change both together): a list that looks different is left alone, every
+// other phrase stays letter for letter, a copy is kept, and only phrases that open our own shortcuts are ever taken out.
+class PhraseError : Exception { public PhraseError(string state) : base(state) { } }
+
+class Phrases {
+  static readonly string[] Does = { "Play", "Start", "Stop", "Close" };
+  static readonly Regex Name = new Regex("^[A-Za-z0-9]+(?: [A-Za-z0-9]+){0,5}\\z");
+  const string Head = "{\"CommandList\":[", Tail = "]}", Fields = "Id,CustomIntent,IsEnabled,CustomEntities,Details", Inside = "Utterance,CustomCommandGroup,ApplicationName,Actions";
+  const int Longest = 40, Most = 40, Copies = 5;
+  readonly string home, exe, fixedList;
+  class Entry { public string Raw, Id, Word, Intent, Opens, Group; }
+
+  public Phrases(string home, string exe, string list) { this.home = home; this.exe = exe; fixedList = list; }
+  public static bool Good(string name) { return name.Length <= Longest && Name.IsMatch(name); }
+  static string Word(string text) { return Regex.Replace(text.ToLowerInvariant(), "[^a-z0-9]", ""); }
+
+  // "ok", or why nothing was changed: "off" = Voice Access was never used here, "language", "unknown" = its list looks different, "busy"
+  public string Change(string site, string[] names, string[] drop, out int added, out int removed) {
+    added = removed = 0; List<string> want = new List<string>(), gone = new List<string>();
+    foreach (string n in names) if (Good(n) && want.Count < Most && !want.Exists(delegate(string w) { return Word(w) == Word(n); })) want.Add(n);
+    foreach (string n in drop) if (Good(n) && gone.Count < Most && !want.Exists(delegate(string w) { return Word(w) == Word(n); })) gone.Add(n);
+    for (int turn = 0; ; turn++) {
+      string state;
+      try { Once(site, want, gone, out added, out removed); return "ok"; }
+      catch (PhraseError e) { state = e.Message; if (state != "busy") return state; }
+      catch (IOException) { state = "busy"; }   // Voice Access or a virus scanner holds the file for a moment
+      catch (UnauthorizedAccessException) { state = "busy"; }
+      if (turn == 4) return state; Thread.Sleep(300);
+    }
+  }
+
+  // Everything this helper ever added is taken out (when the helper is removed)
+  public string Clear() {
+    for (int turn = 0; ; turn++) {
+      try { string file = ListFile(); byte[] was = Read(file); if (was == null) return "ok"; List<Entry> all = Split(was), kept = all.FindAll(delegate(Entry e) { return !Mine(e); }); if (kept.Count != all.Count) Save(file, was, kept, 0); return "ok"; }
+      catch (PhraseError e) { if (e.Message != "busy" || turn == 4) return e.Message; }
+      catch (IOException) { if (turn == 4) return "busy"; } catch (UnauthorizedAccessException) { if (turn == 4) return "busy"; }
+      Thread.Sleep(300);
+    }
+  }
+
+  void Once(string site, List<string> want, List<string> gone, out int added, out int removed) {
+    string file = ListFile(); byte[] was = Read(file); List<Entry> all = was == null ? new List<Entry>() : Split(was);
+    HashSet<string> away = new HashSet<string>(), have = new HashSet<string>(), ids = new HashSet<string>();
+    foreach (string n in gone) foreach (string d in Does) away.Add(Word(d + n));
+    List<Entry> kept = all.FindAll(delegate(Entry e) { return !(Mine(e) && away.Contains(e.Word)); });
+    foreach (Entry e in kept) { have.Add(e.Word); have.Add(e.Intent); ids.Add(e.Id); }
+    Entry like = kept.Find(delegate(Entry e) { return e.Opens != ""; }); DateTime when = DateTime.Now; List<Entry> fresh = new List<Entry>();
+    foreach (string n in want) foreach (string d in Does) {
+      string phrase = d + " " + n, link = Path.Combine(home, phrase + ".lnk");
+      if (have.Contains(Word(phrase))) { if (File.Exists(link)) Link(link, d, n, site); continue; }
+      Link(link, d, n, site); if (!File.Exists(link)) throw new PhraseError("busy");
+      while (!ids.Add(when.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture))) when = when.AddSeconds(1);
+      string id = when.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture); have.Add(Word(phrase));
+      fresh.Insert(0, new Entry { Raw = "{\"Id\":\"" + id + "\",\"CustomIntent\":\"Task.Customcommand." + Word(phrase) + "\",\"IsEnabled\":true,\"CustomEntities\":[],\"Details\":{\"Utterance\":\"" + phrase
+        + "\",\"CustomCommandGroup\":" + Server.Quote(like == null ? "General (default)" : like.Group) + ",\"ApplicationName\":\"All applications\",\"Actions\":[{\"intent\":\"Task.OpenFilePath\",\"entities\":[{\"entity\":" + Server.Quote(link) + ",\"type\":\"Path.File\"}]}]}}" });
+    }
+    added = fresh.Count; removed = all.Count - kept.Count;
+    if (added + removed > 0) { fresh.AddRange(kept); Save(file, was, fresh, added); }
+    foreach (string n in gone) foreach (string d in Does) { string link = Path.Combine(home, d + " " + n + ".lnk"); if (!kept.Exists(delegate(Entry e) { return string.Equals(e.Opens, link, StringComparison.OrdinalIgnoreCase); })) try { File.Delete(link); } catch (IOException) { } }
+  }
+
+  bool Mine(Entry e) { return e.Opens.StartsWith(home + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase); }
+
+  string ListFile() {
+    if (fixedList != null) return fixedList;
+    string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "VoiceAccess"); if (!Directory.Exists(root)) throw new PhraseError("off");
+    string language = Convert.ToString(Microsoft.Win32.Registry.GetValue("HKEY_CURRENT_USER\\Software\\Microsoft\\VoiceAccess", "CurrentLanguage", null), CultureInfo.InvariantCulture), lists = Path.Combine(root, "CustomCommands");
+    if (language == "") { string[] there = Directory.Exists(lists) ? Directory.GetDirectories(lists, "*-*") : new string[0]; if (there.Length != 1) throw new PhraseError("off"); language = Path.GetFileName(there[0]); }
+    if (!Regex.IsMatch(language, "^en-[A-Za-z]{2}\\z")) throw new PhraseError("language");   // the words "Play" and "Stop" are English
+    return Path.Combine(Path.Combine(lists, language), "CustomCommands.json");
+  }
+
+  static byte[] Read(string file) { try { return File.ReadAllBytes(file); } catch (FileNotFoundException) { return null; } catch (DirectoryNotFoundException) { return null; } }
+
+  // Every phrase as it stands in the file, and what it says
+  static List<Entry> Split(byte[] data) {
+    try {
+      string text = new UTF8Encoding(false, true).GetString(data); if (text.StartsWith("\uFEFF", StringComparison.Ordinal)) text = text.Substring(1);
+      if (!text.StartsWith(Head, StringComparison.Ordinal) || !text.EndsWith(Tail, StringComparison.Ordinal)) throw new PhraseError("unknown");
+      text = text.Substring(Head.Length, text.Length - Head.Length - Tail.Length); List<Entry> all = new List<Entry>(); JavaScriptSerializer json = new JavaScriptSerializer();
+      for (int at = 0; at < text.Length; ) {
+        if (all.Count > 0 && text[at++] != ',') throw new PhraseError("unknown");
+        int from = at, deep = 0; bool quoted = false; if (text[at] != '{') throw new PhraseError("unknown");
+        for (; at < text.Length; at++) { char c = text[at];
+          if (quoted) { if (c == '\\') at++; else if (c == '"') quoted = false; continue; }
+          if (c == '"') quoted = true; else if (c == '{') deep++; else if (c == '}' && --deep == 0) { at++; break; } }
+        if (deep != 0 || quoted) throw new PhraseError("unknown");
+        string raw = text.Substring(from, at - from); Dictionary<string, object> e = (Dictionary<string, object>)json.DeserializeObject(raw), d = e.ContainsKey("Details") ? e["Details"] as Dictionary<string, object> : null;
+        if (d == null || string.Join(",", new List<string>(e.Keys).ToArray()) != Fields || string.Join(",", new List<string>(d.Keys).ToArray()) != Inside) throw new PhraseError("unknown");
+        string intent = (string)e["CustomIntent"];
+        all.Add(new Entry { Raw = raw, Id = (string)e["Id"], Word = Word((string)d["Utterance"]), Intent = intent.Substring(intent.LastIndexOf('.') + 1), Group = (string)d["CustomCommandGroup"], Opens = Opens(d["Actions"] as object[]) });
+      }
+      return all;
+    } catch (Exception e) { if (e is PhraseError) throw; if (e is ArgumentException || e is InvalidOperationException || e is InvalidCastException || e is NullReferenceException || e is IndexOutOfRangeException) throw new PhraseError("unknown"); throw; }
+  }
+
+  // The file a phrase opens, "" when it does something else
+  static string Opens(object[] actions) {
+    if (actions == null || actions.Length != 1) return ""; Dictionary<string, object> a = actions[0] as Dictionary<string, object>; object intent, list, what;
+    if (a == null || !a.TryGetValue("intent", out intent) || !"Task.OpenFilePath".Equals(intent) || !a.TryGetValue("entities", out list)) return "";
+    object[] all = list as object[]; Dictionary<string, object> first = all == null || all.Length != 1 ? null : all[0] as Dictionary<string, object>;
+    return first != null && first.TryGetValue("entity", out what) && what is string ? (string)what : "";
+  }
+
+  void Save(string file, byte[] was, List<Entry> all, int added) {
+    string text = Head + string.Join(",", all.ConvertAll(delegate(Entry e) { return e.Raw; }).ToArray()) + Tail; byte[] data = new UTF8Encoding(true).GetPreamble(), body = Encoding.UTF8.GetBytes(text);
+    Array.Resize(ref data, data.Length + body.Length); Array.Copy(body, 0, data, data.Length - body.Length, body.Length);
+    List<Entry> back = Split(data); if (back.Count != all.Count) throw new PhraseError("unknown"); for (int i = added; i < all.Count; i++) if (back[i].Raw != all[i].Raw) throw new PhraseError("unknown");
+    if (was != null) {
+      string copies = Path.Combine(home, "Copies"); Put(Path.Combine(copies, "CustomCommands-" + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture) + ".json"), was);
+      string[] old = Directory.GetFiles(copies, "CustomCommands-*.json"); Array.Sort(old, StringComparer.Ordinal); for (int i = 0; i < old.Length - Copies; i++) File.Delete(old[i]);
+    }
+    byte[] now = Read(file); if ((now == null) != (was == null) || now != null && Convert.ToBase64String(now) != Convert.ToBase64String(was)) throw new PhraseError("busy");   // Voice Access saved something this very moment
+    Put(file, data);
+  }
+
+  // All of it or nothing: a power cut never leaves half a file
+  static void Put(string file, byte[] data) {
+    Directory.CreateDirectory(Path.GetDirectoryName(file)); string fresh = file + ".new";
+    try {
+      using (FileStream f = new FileStream(fresh, FileMode.Create, FileAccess.Write)) { f.Write(data, 0, data.Length); f.Flush(true); }
+      if (File.Exists(file)) File.Replace(fresh, file, null); else File.Move(fresh, file);
+    } finally { if (File.Exists(fresh)) File.Delete(fresh); }
+  }
+
+  // A shortcut to this program. Everything in it comes from here: the word, a checked name, and one of the fixed web addresses.
+  void Link(string file, string does, string name, string site) {
+    Directory.CreateDirectory(home); IShortcut link = (IShortcut)new Shortcut();
+    try { link.SetPath(exe); link.SetArguments((does == "Play" || does == "Start" ? "play" : "stop") + " \"" + name + "\" " + site); link.SetWorkingDirectory(Path.GetDirectoryName(exe)); link.SetDescription("Study Buddy: " + does + " " + name); ((IPersistFile)link).Save(file, true); }
+    finally { Marshal.ReleaseComObject(link); }
+  }
+}
+[ComImport, Guid("00021401-0000-0000-C000-000000000046")] class Shortcut { }
+[ComImport, Guid("000214F9-0000-0000-C000-000000000046"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface IShortcut {
+  void Skip3(); void Skip4(); void Skip5(); void Skip6(); void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string text); void Skip8(); void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string folder);
+  void Skip10(); void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string text); void Skip12(); void Skip13(); void Skip14(); void Skip15(); void Skip16(); void Skip17(); void Skip18(); void Skip19(); void SetPath([MarshalAs(UnmanagedType.LPWStr)] string file);
+}
+
+// ---- the way back: a phrase was said, and the open page of that Study Buddy hears it ---------------------------------------
+class Line {
+  class Wish { public int Id; public string Site, Text; public bool Taken; }
+  class Waiter { public string Site; }
+  const int MostWaiting = 4; readonly object change = new object(); readonly List<Waiter> waiting = new List<Waiter>(); Wish open; int last = (int)(DateTime.UtcNow.Ticks / 10000000 % 1000000000);
+
+  // For the page: the next wish, or "" after a while. A page that was closed must not take it.
+  public string Wait(string site, int seen, Func<bool> there, int ms) {
+    Waiter me = new Waiter { Site = site }; DateTime until = DateTime.UtcNow.AddMilliseconds(ms);
+    lock (change) {
+      waiting.Add(me); if (waiting.Count > MostWaiting) { waiting.RemoveAt(0); Monitor.PulseAll(change); }
+      try {
+        while (waiting.Contains(me)) {
+          if (open != null && !open.Taken && open.Site == site && open.Id != seen) { if (!there()) return ""; open.Taken = true; Monitor.PulseAll(change); return open.Text; }
+          int left = (int)(until - DateTime.UtcNow).TotalMilliseconds; if (left <= 0 || !there()) return ""; Monitor.Wait(change, Math.Min(left, 5000));
+        }
+        return "";
+      } finally { waiting.Remove(me); }
+    }
+  }
+  // For a phrase: did an open page take it?
+  public bool Ask(string site, string does, string name, int ms) {
+    DateTime until = DateTime.UtcNow.AddMilliseconds(ms);
+    lock (change) {
+      Wish mine = new Wish { Id = ++last, Site = site }; mine.Text = ",\"id\":" + mine.Id.ToString(CultureInfo.InvariantCulture) + ",\"do\":\"" + does + "\",\"say\":" + Server.Quote(name); open = mine; Monitor.PulseAll(change);
+      while (!mine.Taken && open == mine) { int left = (int)(until - DateTime.UtcNow).TotalMilliseconds; if (left <= 0) break; Monitor.Wait(change, left); }
+      bool newer = open != mine; if (!newer) open = null; return mine.Taken || newer;   // too late now: a page that comes later must not start it twice
+    }
   }
 }
 

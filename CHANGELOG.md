@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.32.0 (2026-12-24)
+A radio station that is added sets up its own phrases for Windows Voice Access, so "Play" and its name works from across the room (Eric 2026-12-22).
+- **🎙 From across the room**, in Speech and alerts under Radio and TV stations: each station gets "Play", "Start", "Stop" and "Close" with its name. A station that is removed loses them, and so does everything when the tick is taken away. Windows computers only.
+- It works while the app is covered, and "Play" opens the app if it is closed. The app never turns Voice Access on.
+- **Study Buddy Helper 3.0** does it for this copy. An older helper keeps moving the volume sliders; only the phrases ask for the new one. The app can send it names and nothing else: letters and numbers, and what a phrase opens is made by the helper.
+- **Stability**: a phrase made by hand is never changed or removed, letter for letter. A list of Voice Access that looks different is left alone and the app says so. A copy of the list is kept before each change. Two open windows can't both play the station.
+- **Fixed**: the helper no longer answers an address that was planned for the standard copy and now belongs to somebody else.
+- Tests: tools/phrases_test.mjs, tools/volume_test.mjs, tools/opener_test.ps1 (Windows). Source: tools/speech/phrases.js, tools/volume/.
+
 ## Study Buddy 1.31.0 (2026-12-23)
 The tabs took too much room, and the top bar could not be made lower (Eric 2026-12-23).
 - **Smaller tabs on one line**: on a computer or tablet every tab fits on one line, in letters as big as the room allows.
